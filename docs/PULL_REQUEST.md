@@ -39,7 +39,7 @@
 
 **תמונות מבדיקות — נתונים סינתטיים בלבד**
 
-[בית בתצוגה המחוברת](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/client-home-live-android.png) · [מסלול בתצוגה המחוברת](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/client-itinerary-live-android.png)
+[בית בתצוגה המחוברת לפני הסרת הכפתורים](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/client-home-live-android.png) · [מסלול בתצוגה המחוברת](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/client-itinerary-live-android.png)
 
 [בית](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/client-home-android.png) · [מסלול](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/client-itinerary-android.png) · [פעילות](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/client-activity-android.png) · [מסמכים](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/client-documents-android.png) · [יצירת קשר](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/client-contact-android.png)
 
