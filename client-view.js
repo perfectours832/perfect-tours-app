@@ -116,9 +116,9 @@
         });
       };
       page.addEventListener('click', event => {
-        const button = event.target.closest('[data-client-tab], [data-client-open]');
+        const button = event.target.closest('[data-client-tab]');
         if (!button || !page.contains(button)) return;
-        state.show(button.dataset.clientTab || button.dataset.clientOpen, {historyEntry: true, focus: true});
+        state.show(button.dataset.clientTab, {historyEntry: true, focus: true});
       });
       const restore = () => {
         if (!page.classList.contains('hidden')) state.show(currentPanel(), {focus: true});

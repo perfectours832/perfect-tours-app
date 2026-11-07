@@ -55,12 +55,6 @@
 #clientPage #hotelText { margin: 0; font-size: 14px; color: var(--ink); font-weight: 500; line-height: 1.5; overflow-wrap: anywhere; }
 #clientPage .hotel-navigation { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px; min-width: 44px; min-height: 44px; color: #80622e; font-size: 10px; font-weight: 500; }
 #clientPage .hotel-navigation svg { width: 17px; height: 17px; }
-#clientPage .home-shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 14px; }
-#clientPage .home-shortcut { display: flex; align-items: center; gap: 8px; min-height: 58px; min-width: 0; padding: 12px 11px; border: 1px solid var(--edge); border-radius: 11px; background: #fffefa; color: #345567; text-align: start; font-size: 11px; line-height: 1.5; font-weight: 500; }
-#clientPage .home-shortcut > svg { width: 19px; height: 19px; color: #9c8353; }
-#clientPage .home-shortcut > span { flex: 1; min-width: 0; }
-#clientPage .home-shortcut > .shortcut-arrow { width: 11px; height: 11px; color: #9babae; }
-#clientPage:dir(ltr) .shortcut-arrow { transform: rotate(180deg); }
 #clientPage .trip-details-card { padding: 14px 16px; }
 #clientPage .trip-details-card h2 { font-size: 13px; margin-bottom: 10px; }
 #clientPage .info { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -151,8 +145,6 @@
   #clientPage .pt-activity > summary { gap: 8px; padding-inline: 10px; }
   #clientPage .pt-ticket > span { display: none; }
   #clientPage .pt-title { font-size: 13px; }
-  #clientPage .home-shortcut { gap: 6px; padding-inline: 9px; font-size: 10px; }
-  #clientPage .home-shortcut > svg { width: 17px; height: 17px; }
 }
 @media (min-width: 700px) {
   #clientPage .client-header-inner { min-height: 68px; padding-inline: 24px; }
