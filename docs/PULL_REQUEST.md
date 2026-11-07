@@ -21,7 +21,7 @@
 
 **ראיות קודמות למסד ללא שינוי בקוד השרת בעדכון זה:** PostgreSQL 17 מקומי ומבודד עבר 76 בדיקות אבטחה ושמירה ושני תרחישי כשל מקדים אטומי.
 
-השינוי הנוכחי בתצוגה ובניווט אינו מוסיף מיגרציה או משנה את הגדרות Supabase. לבדיקת התצוגה המקדימה עודכנה רק תמונת פעילות בחופשת `TEST ONLY` הקיימת לדוגמת רומא ציבורית מ־Unsplash; טביעות המידע של הלקוחות המקוריים נשארו ללא שינוי. [התנהגות הממשק ומגבלותיו](https://github.com/perfectours832/perfect-tours-app/blob/codex/structured-itinerary-client/docs/CLIENT-EXPERIENCE.md) מתועדות בנפרד.
+השינוי הנוכחי בתצוגה ובניווט אינו מוסיף מיגרציה או משנה את הגדרות Supabase. לבדיקת התצוגה המקדימה עודכנו בחופשת `TEST ONLY` הקיימת בלבד תמונת פעילות לדוגמת רומא ציבורית מ־Unsplash ופרטי מלון וטיסות המסומנים כדוגמה ללא הזמנות אמיתיות; טביעות המידע של הלקוחות המקוריים נשארו ללא שינוי. [התנהגות הממשק ומגבלותיו](https://github.com/perfectours832/perfect-tours-app/blob/codex/structured-itinerary-client/docs/CLIENT-EXPERIENCE.md) מתועדות בנפרד.
 
 **אימות ההפעלה:** ארבע טבלאות המשוב נמצאו עם RLS וללא גישה ישירה לתפקידים הציבוריים; 16 הפונקציות נמצאו עם הרשאות מדויקות וללא הרשאות PUBLIC. קורא החופשה מחזיר רשימת 16 שדות מפורשת. שמונה בקשות HTTP אמיתיות עם קישורים לא תקינים או ללא הרשאת סוכן נחסמו בקוד `42501`.
 
@@ -33,7 +33,11 @@
 
 תמונת הבית נלקחת מתמונת הפעילות הראשונה בעלת קישור HTTP/HTTPS תקין. עדיין אין שדה או בורר נפרד לתמונת שער. כאשר אין תמונה זמינה מוצג רקע מותג.
 
+**אימות התצוגה המחוברת:** ארבע הלשוניות, תמונת הבית, פרטי המלון והטיסות המסומנים ודיווח שנשמר קודם נטענו מול ה־API האמיתי בחופשת הבדיקה בלבד. ברוחבי 360 ו־393 לא נמצאו גלילה אופקית, שגיאות דפדפן או כתיבות אוטומטיות. `main` והאתר הראשי נשארו בגרסה המקורית.
+
 **תמונות מבדיקות — נתונים סינתטיים בלבד**
+
+[בית בתצוגה המחוברת](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/client-home-live-android.png) · [מסלול בתצוגה המחוברת](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/client-itinerary-live-android.png)
 
 [בית](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/client-home-android.png) · [מסלול](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/client-itinerary-android.png) · [פעילות](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/client-activity-android.png) · [מסמכים](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/client-documents-android.png) · [יצירת קשר](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/client-contact-android.png)
 
