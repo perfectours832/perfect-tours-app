@@ -76,8 +76,15 @@ async function editTrip(page) {
   await page.locator('#itineraryEditor').waitFor({ state: 'visible' });
 }
 
+async function openClientItinerary(page) {
+  await page.locator('#clientNav [data-client-tab="itinerary"]').click();
+  await page.locator('#client-itinerary').waitFor({ state: 'visible' });
+}
+
 test('Android client groups days, keeps summaries compact and distinguishes booked tickets from entry time', async t => {
   const page = await openFixture(t);
+  await openClientItinerary(page);
+  await page.locator('#timeline .pt-day-button').first().click();
   await page.locator('#timeline details').first().waitFor();
   assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
   assert.equal(await page.locator('html').getAttribute('lang'), 'he');
@@ -125,6 +132,7 @@ test('ticket purchase alone does not invent a mandatory entry time', async t => 
   const trip = structuredClone(structuredTrip);
   trip.itinerary = [{ ...trip.itinerary[0], entry_time: '' }];
   const page = await openFixture(t, { trips: [trip] });
+  await openClientItinerary(page);
   await page.locator('#timeline summary').click();
   assert.equal(await page.locator('#timeline .pt-ticket').count(), 1);
   assert.equal(await page.locator('#timeline .pt-fixed-entry, #timeline .pt-entry-note').count(), 0);
@@ -133,6 +141,7 @@ test('ticket purchase alone does not invent a mandatory entry time', async t => 
 
 test('ambiguous legacy rows remain one preserved text block instead of invented activity cards', async t => {
   const page = await openFixture(t, { trips: [legacyTrip], pathname: '/?trip=synthetic-legacy-token' });
+  await openClientItinerary(page);
   await page.locator('#timeline').getByText('מוזיאון הוותיקן', { exact: false }).waitFor();
   assert.equal(await page.locator('#timeline details').count(), 0);
   const text = await page.locator('#timeline').innerText();
@@ -150,6 +159,7 @@ test('unsupported itinerary shapes show a useful fallback without exposing raw m
   ]) {
     const trip = { ...structuredClone(structuredTrip), itinerary };
     const page = await openFixture(t, { trips: [trip] });
+    await openClientItinerary(page);
     await page.locator('#timeline .pt-empty').waitFor();
     assert.match(await page.locator('#timeline').innerText(), /המסלול יתווסף בהמשך/);
     assert.doesNotMatch(await page.locator('#clientPage').innerText(), /PRIVATE-|internal_note|supplier_cost/);
@@ -334,19 +344,23 @@ test('login and logout continue to use the Supabase auth flow and clear the dash
 
 test('historical entry pages preserve personal links and anchors when routing to the canonical app', async t => {
   const page = await openFixture(t, { pathname: '/client.html?id=synthetic-test-token&source=test#schedule' });
-  await page.locator('#timeline summary').first().waitFor();
+  await page.locator('#clientNav').waitFor();
   let url = new URL(page.url());
   assert.equal(url.pathname, '/');
   assert.equal(url.searchParams.get('trip'), structuredTrip.public_id);
   assert.equal(url.searchParams.get('source'), 'test');
   assert.equal(url.searchParams.has('id'), false);
   assert.equal(url.hash, '#schedule');
+  assert.equal(await page.locator('#client-itinerary').isVisible(), true);
   await page.goto(`${baseURL}/index-new.html?trip=synthetic-test-token#docs`);
-  await page.locator('#timeline summary').first().waitFor();
+  await page.locator('#clientNav').waitFor();
   url = new URL(page.url());
   assert.equal(url.pathname, '/');
   assert.equal(url.searchParams.get('trip'), structuredTrip.public_id);
   assert.equal(url.hash, '#docs');
+  assert.equal(await page.locator('#client-documents').isVisible(), true);
+  await openClientItinerary(page);
+  await page.locator('#timeline details').first().waitFor();
   await page.goto(`${baseURL}/admin.html?source=recovery#loginCard`);
   await page.locator('#loginCard').waitFor({ state: 'visible' });
   url = new URL(page.url());

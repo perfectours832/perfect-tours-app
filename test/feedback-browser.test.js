@@ -79,12 +79,35 @@ const activity = (page, id = 'test-museum') => page.locator(`[data-cf-activity="
 const activityForm = (page, id) => activity(page, id).locator('.cf-activity-form');
 const requestForm = (page, id) => activity(page, id).locator('.cf-request-form');
 const chooseRating = (form, name, value) => form.locator(`label.cf-rating-option:has(input[name="${name}"][value="${value}"])`).click();
-async function openActivity(page, id = 'test-museum') {
+async function openClientItinerary(page) {
+  if (!await page.locator('#client-itinerary').isVisible()) await page.locator('#clientNav [data-client-tab="itinerary"]').click();
+  await page.locator('#client-itinerary').waitFor({ state: 'visible' });
+}
+async function openActivity(page, id = 'test-museum', { report = true } = {}) {
+  await openClientItinerary(page);
   const card = page.locator(`details[data-activity-id="${id}"]`);
+  if (!await card.count()) {
+    const days = page.locator('#timeline .pt-day-button');
+    for (let i = 0; i < await days.count(); i++) {
+      await days.nth(i).click();
+      if (await card.count()) break;
+    }
+  }
   await card.waitFor();
   if (await card.getAttribute('open') === null) await card.locator(':scope > summary').click();
-  await activityForm(page, id).waitFor();
+  if (report) {
+    const details = activity(page, id).locator('.cf-report-details');
+    if (await details.getAttribute('open') === null) await details.locator(':scope > summary').click();
+    await activityForm(page, id).waitFor();
+  }
   return activityForm(page, id);
+}
+async function openDaySummary(page, dayId) {
+  await openClientItinerary(page);
+  const details = page.locator(`[data-cf-day="${dayId}"] details.cf-details`);
+  await details.waitFor({ state: 'attached' });
+  if (await details.getAttribute('open') === null) await details.locator(':scope > summary').click();
+  return page.locator(`[data-cf-day="${dayId}"] .cf-day-form`);
 }
 async function assertNoOverflow(page) {
   const fits = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
@@ -101,7 +124,7 @@ async function agentTab(page) {
   await page.locator('#agentFeedback [data-af-activity="test-museum"]').waitFor();
 }
 async function openRequest(page) {
-  await openActivity(page);
+  await openActivity(page, 'test-museum', { report: false });
   const details = activity(page).locator('.cf-request-details');
   if (await details.getAttribute('open') === null) await details.locator(':scope > summary').click();
   return requestForm(page);
@@ -176,6 +199,7 @@ test('past activity times stay unreported in both client and agent views until t
   const page = await openFixture(t, { trips: [trip] });
   await openActivity(page);
   assert.equal(await activity(page).locator('.cf-current-status').getAttribute('data-status'), 'unreported');
+  await openDaySummary(page, 'test-day-1');
   assert.equal(await page.locator('[data-cf-day="test-day-1"] .cf-day-counts [data-status="unreported"] strong').innerText(), '2');
   await agentTab(page);
   assert.equal(await page.locator('.af-status-unreported').count(), 2);
@@ -185,25 +209,24 @@ test('past activity times stay unreported in both client and agent views until t
 
 test('day summaries and final vacation/service ratings persist as internal feedback', async t => {
   const page = await openFixture(t);
-  let day = page.locator('[data-cf-day="test-day-1"]');
-  await day.locator('details.cf-details > summary').click();
-  let form = day.locator('.cf-day-form');
+  await openClientItinerary(page);
+  await page.locator('#timeline .pt-day-button').first().click();
+  let form = await openDaySummary(page, 'test-day-1');
   await chooseRating(form, 'rating', 4);
   await form.locator('[name="comment"]').fill('יום מוצלח עם מעט עומס · בדיקה');
   await form.locator('[name="tomorrow_preferences"]').fill('מחר נעדיף יותר זמן חופשי');
   await form.locator('button[type="submit"]').click();
   await waitRpcWrite(page, 'pt_feedback_save_day');
   const review = page.locator('.cf-trip-form');
-  await review.locator('..').locator('summary').click();
+  const reviewDetails = review.locator('xpath=ancestor::details[1]');
+  if (await reviewDetails.getAttribute('open') === null) await reviewDetails.locator(':scope > summary').click();
   await chooseRating(review, 'vacation_rating', 5);
   await chooseRating(review, 'service_rating', 4);
   await review.locator('[name="comment"]').fill('שירות קשוב · משוב בדיקה');
   await review.locator('button[type="submit"]').click();
   await waitRpcWrite(page, 'pt_feedback_save_trip');
   await page.reload();
-  day = page.locator('[data-cf-day="test-day-1"]');
-  await day.locator('details.cf-details > summary').click();
-  form = day.locator('.cf-day-form');
+  form = await openDaySummary(page, 'test-day-1');
   assert.equal(await form.locator('[name="rating"][value="4"]').isChecked(), true);
   assert.equal(await form.locator('[name="tomorrow_preferences"]').inputValue(), 'מחר נעדיף יותר זמן חופשי');
   const persisted = await page.evaluate(() => window.__testFeedback['test-trip-1']);
@@ -247,7 +270,7 @@ test('unsaved activity and day drafts survive switching days and language', asyn
   let form = await openActivity(page);
   await form.locator('[name="status"][value="skipped"]').check();
   await form.locator('[name="reason"]').fill('טיוטת סיבת דילוג שלא נשמרה');
-  await page.locator('[data-cf-day="test-day-1"] details.cf-details > summary').click();
+  await openDaySummary(page, 'test-day-1');
   await page.locator('[data-cf-day="test-day-1"] [name="tomorrow_preferences"]').fill('טיוטת העדפה למחר');
   await page.locator('#timeline .pt-day-button').nth(1).click();
   await page.locator('#langBtn').click();
@@ -255,7 +278,7 @@ test('unsaved activity and day drafts survive switching days and language', asyn
   form = await openActivity(page);
   assert.equal(await form.locator('[name="status"][value="skipped"]').isChecked(), true);
   assert.equal(await form.locator('[name="reason"]').inputValue(), 'טיוטת סיבת דילוג שלא נשמרה');
-  await page.locator('[data-cf-day="test-day-1"] details.cf-details > summary').click();
+  await openDaySummary(page, 'test-day-1');
   assert.equal(await page.locator('[data-cf-day="test-day-1"] [name="tomorrow_preferences"]').inputValue(), 'טיוטת העדפה למחר');
   assert.equal(await page.evaluate(() => window.__testRpcWrites.length), 0);
   await assertNoOverflow(page);
@@ -263,11 +286,13 @@ test('unsaved activity and day drafts survive switching days and language', asyn
 
 test('missing feedback RPCs and missing stored IDs expose no pretend feedback controls', async t => {
   const unavailable = await openFixture(t, { feedbackEnabled: false });
+  await openClientItinerary(unavailable);
   await unavailable.locator('#timeline summary').first().waitFor();
   assert.equal(await unavailable.locator('.cf-activity-form, .cf-day-form, .cf-trip-form').count(), 0);
   const trip = feedbackTrip();
   trip.itinerary.forEach(item => { delete item.activity_id; delete item.day_id; });
   const noIds = await openFixture(t, { trips: [trip] });
+  await openClientItinerary(noIds);
   await noIds.locator('#timeline summary').first().waitFor();
   assert.equal(await noIds.locator('.cf-activity-form, .cf-day-form, .cf-request-form').count(), 0);
   assert.equal(await noIds.locator('.cf-trip-form').count(), 1, 'Trip-wide ratings do not depend on stored activity IDs');
@@ -320,7 +345,7 @@ for (const mode of ['alternative', 'rejected']) {
       await page.locator('#agentFeedback').screenshot({ path: path.join(root, 'artifacts', 'feedback-agent-android.png'), style: '.top { position: static !important; }' });
     }
     await page.goto(`${baseURL}/?trip=synthetic-test-token`);
-    await openActivity(page);
+    await openRequest(page);
     await activity(page).locator(`.cf-request-status[data-status="${mode}"]`).waitFor();
     assert.match(await activity(page).locator('.cf-agent-response').innerText(), new RegExp(reply));
   });
@@ -350,7 +375,7 @@ test('agent approval sends the actual edited itinerary and expected revision in 
   assert.equal(await page.evaluate(() => window.__testWrites.length), 0, 'Approval uses a single atomic RPC rather than a separate trip update');
   assert.notEqual(await page.evaluate(() => window.__testTrips[0].updated_at), feedbackTrip().updated_at);
   await page.goto(`${baseURL}/?trip=synthetic-test-token`);
-  await openActivity(page);
+  await openRequest(page);
   assert.match(await page.locator('details[data-activity-id="test-museum"] > summary').innerText(), /11:30/);
   await activity(page).locator('.cf-request-status[data-status="approved"]').waitFor();
 });
@@ -391,6 +416,7 @@ test('stored IDs are prepared explicitly by the agent before activity/day report
   assert.equal(new Set(rows.map(row => row.activity_id)).size, 3);
   assert.deepEqual(rows[0].supplier_reference, trip.itinerary[0].supplier_reference);
   await page.goto(`${baseURL}/?trip=synthetic-test-token`);
+  await openClientItinerary(page);
   await page.locator('.cf-day-form').waitFor({ state: 'attached' });
   assert.equal(await page.locator('.cf-activity-form').count(), 2);
   assert.equal(await page.locator('.cf-day-form').count(), 1);
@@ -483,6 +509,7 @@ test('moving an activity preserves the original day report and summary while the
   await page.goto(`${baseURL}/?trip=synthetic-test-token`);
   let form = await openActivity(page);
   assert.equal(await activity(page).locator('.cf-current-status').getAttribute('data-status'), 'unreported');
+  await openDaySummary(page, 'test-day-2');
   assert.equal(await page.locator('[data-cf-day="test-day-2"] .cf-day-counts [data-status="done"] strong').innerText(), '0');
   await form.locator('[name="status"][value="done"]').check();
   await chooseRating(form, 'rating', 4);

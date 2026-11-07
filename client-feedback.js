@@ -91,6 +91,7 @@
       this.onState = typeof onState === 'function' ? onState : null;
       this.drafts = {activities: new Map(), days: new Map(), requests: new Map(), trip: new Map()};
       this._mounts = new Map();
+      this._disclosures = new Map();
       this._operations = new Map();
       this._busy = new Set();
       this._prefix = `cf-${++instanceSequence}`;
@@ -123,7 +124,11 @@
     _register(type, key, host, context, builder) {
       if (!host || !this.available) return null;
       const mountKey = `${type}:${key}`;
-      this._mounts.get(mountKey)?.node.remove();
+      const previous = this._mounts.get(mountKey);
+      if (previous) {
+        this._captureDisclosures(previous);
+        previous.node.remove();
+      }
       const node = document.createElement('section');
       node.className = `cf-section cf-${type}`;
       node.dataset.cfType = type;
@@ -133,7 +138,30 @@
       const mount = {type, key, host, node, context, builder};
       this._mounts.set(mountKey, mount);
       builder.call(this, mount);
+      this._restoreDisclosures(mount);
       return node;
+    }
+
+    _disclosureKey(mount, details) {
+      return JSON.stringify([mount.type, mount.context.day?.id || '', mount.key, details.dataset.cfDisclosure]);
+    }
+
+    _captureDisclosures(mount) {
+      mount.node.querySelectorAll('details[data-cf-disclosure]').forEach(details => {
+        this._disclosures.set(this._disclosureKey(mount, details), details.open);
+      });
+    }
+
+    _restoreDisclosures(mount) {
+      mount.node.querySelectorAll('details[data-cf-disclosure]').forEach(details => {
+        const key = this._disclosureKey(mount, details);
+        details.open = this._disclosures.get(key) === true;
+        details.addEventListener('toggle', () => {
+          if (!this._destroyed && details.isConnected && this._mounts.get(`${mount.type}:${mount.key}`) === mount) {
+            this._disclosures.set(key, details.open);
+          }
+        });
+      });
     }
 
     _rating(name, label, value, prefix, required = false) {
@@ -242,19 +270,18 @@
       const reportKey = `report:${reportIdentity}`;
       const requestKey = `request:${id}`;
       node.dataset.cfActivity = id;
-      node.innerHTML = `<h3>${esc(w.experience)}</h3><p class="cf-status-line">${esc(w.current)}<span class="cf-current-status cf-state-badge" data-status="unreported">${esc(w.unreported)}</span></p>
-        <form class="cf-form cf-activity-form" novalidate data-operation="${esc(reportKey)}" data-submit="saveReport" data-success="saved" data-pending="saving">
+      node.innerHTML = `<details class="cf-details cf-report-details" data-cf-disclosure="report"><summary id="${prefix}-report-heading" aria-controls="${prefix}-report-content">${esc(w.report)}</summary><div class="cf-disclosure-body" id="${prefix}-report-content"><p class="cf-status-line">${esc(w.current)}<span class="cf-current-status cf-state-badge" data-status="unreported">${esc(w.unreported)}</span></p>
+        <form class="cf-form cf-activity-form" aria-labelledby="${prefix}-report-heading" novalidate data-operation="${esc(reportKey)}" data-submit="saveReport" data-success="saved" data-pending="saving">
           <fieldset class="cf-choice-group"><legend>${esc(w.status)}</legend><div class="cf-status-options">${statuses.map(status => `<label class="cf-status-option"><input type="radio" name="status" value="${status}" ${draft.status === status ? 'checked' : ''}><span>${esc(w[status])}</span></label>`).join('')}</div></fieldset><p class="cf-hint">${esc(w.reportNote)}</p>
           <div class="cf-reason">${this._field('reason', w.reason, draft.reason, prefix, {hint: w.reasonHint, max: 2000})}</div>
           <div class="cf-grid">${this._field('delay_minutes', w.delay, draft.delay_minutes, prefix, {number: true, full: true, hint: w.delayHint})}${this._rating('rating', w.activityRating, draft.rating, prefix)}${this._field('comment', w.comment, draft.comment, prefix, {full: true})}</div>
           ${this._messages()}<div class="cf-actions"><button class="cf-button" type="submit">${esc(w.saveReport)}</button></div>
-        </form>
-        <div class="cf-request-list" aria-live="polite"></div>
-        <details class="cf-details cf-request-details"><summary>${esc(w.request)}</summary><p class="cf-hint">${esc(w.requestNote)}</p>
-          <form class="cf-form cf-request-form" novalidate data-operation="${esc(requestKey)}" data-submit="sendRequest" data-success="requestSaved" data-pending="sending">
+        </form><p class="cf-private-note">${esc(w.private)}</p></div></details>
+        <details class="cf-details cf-request-details" data-cf-disclosure="request"><summary id="${prefix}-request-heading" aria-controls="${prefix}-request-content">${esc(w.request)}</summary><div class="cf-disclosure-body" id="${prefix}-request-content"><p class="cf-hint">${esc(w.requestNote)}</p>
+          <form class="cf-form cf-request-form" aria-labelledby="${prefix}-request-heading" novalidate data-operation="${esc(requestKey)}" data-submit="sendRequest" data-success="requestSaved" data-pending="sending">
             ${this._field('message', w.requestText, request.message, `${prefix}-request`, {max: 4000, rows: 3})}${this._messages()}<div class="cf-actions"><button class="cf-button cf-secondary" type="submit">${esc(w.sendRequest)}</button></div>
-          </form>
-        </details><p class="cf-private-note">${esc(w.private)}</p>`;
+          </form><div class="cf-request-list" aria-live="polite"></div></div>
+        </details>`;
       const reportForm = node.querySelector('.cf-activity-form');
       const requestForm = node.querySelector('.cf-request-form');
       const sync = () => {
@@ -342,10 +369,10 @@
       const key = `day:${id}`;
       const prefix = `${this._prefix}-${++this._mountSequence}`;
       node.dataset.cfDay = id;
-      node.innerHTML = `<h3>${esc(w.dayTitle)}</h3><div class="cf-day-counts" aria-live="polite"></div><p class="cf-hint">${esc(w.countsNote)}</p><details class="cf-details"><summary>${esc(w.dayOpen)}</summary>
+      node.innerHTML = `<details class="cf-details cf-day-details" data-cf-disclosure="day"><summary>${esc(w.dayOpen)}</summary><div class="cf-disclosure-body"><div class="cf-day-counts" aria-live="polite"></div><p class="cf-hint">${esc(w.countsNote)}</p>
         <form class="cf-form cf-day-form" novalidate data-operation="${esc(key)}" data-submit="saveDay" data-success="daySaved" data-pending="saving">
           ${this._rating('rating', w.dayRating, draft.rating, prefix, true)}${this._field('comment', w.dayComment, draft.comment, prefix)}${this._field('tomorrow_preferences', w.tomorrow, draft.tomorrow_preferences, prefix)}${this._messages()}<div class="cf-actions"><button class="cf-button" type="submit">${esc(w.saveDay)}</button></div>
-        </form></details><p class="cf-private-note">${esc(w.private)}</p><p class="cf-day-saved cf-saved" hidden></p>`;
+        </form><p class="cf-private-note">${esc(w.private)}</p><p class="cf-day-saved cf-saved" hidden></p></div></details>`;
       const form = node.querySelector('form');
       this._bindDraft(form, draft);
       form.addEventListener('submit', event => {
@@ -383,7 +410,7 @@
       const draft = this._draft('trip', 'trip', {vacation_rating: valueString(saved?.vacation_rating), service_rating: valueString(saved?.service_rating), comment: valueString(saved?.comment)});
       const key = 'trip:review';
       const prefix = `${this._prefix}-${++this._mountSequence}`;
-      node.innerHTML = `<h3>${esc(w.tripTitle)}</h3><details class="cf-details"><summary>${esc(w.tripOpen)}</summary><form class="cf-form cf-trip-form" novalidate data-operation="${key}" data-submit="saveTrip" data-success="tripSaved" data-pending="saving">${this._rating('vacation_rating', w.vacationRating, draft.vacation_rating, prefix, true)}${this._rating('service_rating', w.serviceRating, draft.service_rating, prefix, true)}${this._field('comment', w.tripComment, draft.comment, prefix)}${this._messages()}<div class="cf-actions"><button class="cf-button" type="submit">${esc(w.saveTrip)}</button></div></form></details><p class="cf-private-note">${esc(w.private)}</p><p class="cf-trip-saved cf-saved" hidden></p>`;
+      node.innerHTML = `<details class="cf-details" data-cf-disclosure="trip"><summary>${esc(w.tripOpen)}</summary><div class="cf-disclosure-body"><form class="cf-form cf-trip-form" novalidate data-operation="${key}" data-submit="saveTrip" data-success="tripSaved" data-pending="saving">${this._rating('vacation_rating', w.vacationRating, draft.vacation_rating, prefix, true)}${this._rating('service_rating', w.serviceRating, draft.service_rating, prefix, true)}${this._field('comment', w.tripComment, draft.comment, prefix)}${this._messages()}<div class="cf-actions"><button class="cf-button" type="submit">${esc(w.saveTrip)}</button></div></form><p class="cf-private-note">${esc(w.private)}</p><p class="cf-trip-saved cf-saved" hidden></p></div></details>`;
       const form = node.querySelector('form');
       this._bindDraft(form, draft);
       form.addEventListener('submit', event => {
@@ -417,11 +444,11 @@
       this.lang = next;
       for (const mount of this._mounts.values()) {
         if (!mount.node.isConnected) continue;
-        const open = [...mount.node.querySelectorAll('details')].map(details => details.open);
+        this._captureDisclosures(mount);
         mount.node.setAttribute('dir', next === 'en' ? 'ltr' : 'rtl');
         mount.node.setAttribute('lang', next);
         mount.builder.call(this, mount);
-        mount.node.querySelectorAll('details').forEach((details, index) => { details.open = open[index] === true; });
+        this._restoreDisclosures(mount);
       }
     }
 
@@ -431,6 +458,7 @@
       if (typeof this._unsubscribe === 'function') this._unsubscribe();
       for (const mount of this._mounts.values()) mount.node.remove();
       this._mounts.clear();
+      this._disclosures.clear();
     }
   }
 

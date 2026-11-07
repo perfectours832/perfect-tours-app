@@ -3,6 +3,9 @@
   'use strict';
 
   const M = window.ItineraryModel;
+  const navigationStates = new WeakMap();
+  const timelineStates = new WeakMap();
+  const panels = ['home', 'itinerary', 'documents', 'contact'];
   const esc = value => M.escapeHtml(value);
   const text = (id, value) => {
     const element = document.getElementById(id);
@@ -22,7 +25,10 @@
     planned: 'Planned', not_booked: 'Not booked', requested: 'Requested',
     count: count => `${count} activities`, greeting: names => `${names}’s personal getaway`,
     help: 'Hello, I need help with my trip', activityHelp: (title, day, time) => `Hello, I would like to discuss ${title} (${day}${time ? `, ${time}` : ''}).`,
-    durationValue: value => `${value} minutes`
+    durationValue: value => `${value} minutes`,
+    flights: 'Flights & boarding passes', hotel: 'Hotel & accommodation', tickets: 'Attraction tickets', other: 'Other documents',
+    noContact: 'Your agent’s contact details will appear here.',
+    today: 'Today', switchLanguage: 'החלפה לעברית'
   } : {
     itinerary: 'המסלול שלכם', days: 'ימי החופשה', day: 'יום', activities: 'פעילויות',
     empty: 'המסלול שלכם יופיע כאן בהמשך.', emptyDay: 'יום בקצב שלכם. עדיין לא נוספו פעילויות.',
@@ -37,7 +43,10 @@
     planned: 'מתוכננת', not_booked: 'לא הוזמן', requested: 'התבקשה הזמנה',
     count: count => `${count} פעילויות`, greeting: names => `החופשה האישית של ${names}`,
     help: 'שלום, אשמח לעזרה בקשר לחופשה שלי', activityHelp: (title, day, time) => `שלום, אשמח לשוחח על הפעילות ${title} (${day}${time ? `, ${time}` : ''}).`,
-    durationValue: value => `${value} דקות`
+    durationValue: value => `${value} דקות`,
+    flights: 'טיסות ובורדינג פס', hotel: 'מלון ולינה', tickets: 'כרטיסים לאטרקציות', other: 'מסמכים נוספים',
+    noContact: 'פרטי ההתקשרות עם הסוכן יופיעו כאן.',
+    today: 'היום', switchLanguage: 'Switch to English'
   };
 
   function dateFormat(value, lang, short = false) {
@@ -66,6 +75,69 @@
   function externalLink(url, label, className = '') {
     const safe = M.safeUrl(url);
     return safe ? `<a class="${className}" href="${esc(safe)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${esc(label)}<svg class="pt-link-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M4.5 4H12v7.5"/></svg></a>` : '';
+  }
+
+  function currentPanel() {
+    const hash = location.hash.slice(1);
+    const aliases = {schedule: 'itinerary', docs: 'documents', documentsSection: 'documents', top: 'home'};
+    return panels.includes(hash) ? hash : (Object.hasOwn(aliases, hash) ? aliases[hash] : 'home');
+  }
+
+  // Navigation keeps the existing panels mounted: drafts, saved feedback and
+  // expanded activity cards survive a visit to documents or contact.
+  function renderNavigation(page, tripKey) {
+    let state = navigationStates.get(page);
+    if (!state) {
+      state = {tripKey, active: null, scroll: new Map(), epoch: 0};
+      navigationStates.set(page, state);
+      // The browser otherwise restores the outgoing panel's document offset
+      // after popstate, overriding the offset saved for the newly shown panel.
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      state.show = (key, {historyEntry = false, focus = false, initial = false} = {}) => {
+        if (!panels.includes(key) || (!initial && state.active === key)) return;
+        if (state.active) state.scroll.set(state.active, window.scrollY);
+        state.active = key;
+        page.dataset.clientActive = key;
+        page.querySelectorAll('[data-client-panel]').forEach(panel => { panel.hidden = panel.dataset.clientPanel !== key; });
+        page.querySelectorAll('[data-client-tab]').forEach(button => {
+          if (button.dataset.clientTab === key) button.setAttribute('aria-current', 'page');
+          else button.removeAttribute('aria-current');
+        });
+        if (historyEntry) {
+          const url = new URL(location.href);
+          url.hash = key;
+          history.pushState(null, '', url);
+        }
+        const epoch = ++state.epoch;
+        requestAnimationFrame(() => {
+          if (epoch !== state.epoch) return;
+          window.scrollTo({top: state.scroll.get(key) || 0, behavior: 'instant'});
+          if (focus) page.querySelector(`[data-client-panel="${key}"] h1, [data-client-panel="${key}"] h2`)?.focus({preventScroll: true});
+        });
+      };
+      page.addEventListener('click', event => {
+        const button = event.target.closest('[data-client-tab], [data-client-open]');
+        if (!button || !page.contains(button)) return;
+        state.show(button.dataset.clientTab || button.dataset.clientOpen, {historyEntry: true, focus: true});
+      });
+      const restore = () => {
+        if (!page.classList.contains('hidden')) state.show(currentPanel(), {focus: true});
+      };
+      window.addEventListener('popstate', restore);
+      window.addEventListener('hashchange', restore);
+    }
+    if (state.tripKey !== tripKey) {
+      state.tripKey = tripKey;
+      state.active = null;
+      state.scroll.clear();
+    }
+    if (state.active) state.scroll.set(state.active, window.scrollY);
+    state.show(state.active || currentPanel(), {initial: true});
+  }
+
+  function localToday() {
+    const date = new Date();
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
   }
 
   function renderActivity(activity, day, index, lang, phone) {
@@ -116,6 +188,12 @@
   function renderTimeline(host, input, lang = 'he', options = {}) {
     if (!host) return;
     const w = words(lang);
+    let state = timelineStates.get(host);
+    state?.capture?.();
+    if (!state) {
+      state = {openByDay: new Map()};
+      timelineStates.set(host, state);
+    }
     const decoded = M.decode(input);
     if (decoded.kind !== 'structured') {
       const originalText = clientLegacyText(input);
@@ -130,24 +208,49 @@
       return;
     }
     const savedDay = host.dataset.selectedDay;
-    let activeIndex = Math.max(0, days.findIndex(day => day.id === savedDay));
-    host.innerHTML = `<nav class="pt-day-nav" aria-label="${esc(w.days)}">${days.map((day, index) => `<button type="button" class="pt-day-button" data-day-index="${index}" aria-pressed="${index === activeIndex}"><span>${esc(day.label || `${w.day} ${index + 1}`)}</span>${day.date ? `<small>${esc(dateFormat(day.date, lang, true))}</small>` : ''}</button>`).join('')}</nav><div class="pt-day-content" aria-live="polite"></div>`;
+    const today = localToday();
+    const previousIndex = days.findIndex(day => day.id === savedDay);
+    const validDate = value => /^\d{4}-\d{2}-\d{2}$/.test(value || '');
+    const withinTrip = (!validDate(options.startDate) || today >= options.startDate) && (!validDate(options.endDate) || today <= options.endDate);
+    const todayIndex = withinTrip ? days.findIndex(day => day.date === today) : -1;
+    let activeIndex = previousIndex >= 0 ? previousIndex : Math.max(0, todayIndex);
+    host.innerHTML = `<nav class="pt-day-nav" aria-label="${esc(w.days)}">${days.map((day, index) => `<button type="button" class="pt-day-button" data-day-index="${index}" aria-pressed="${index === activeIndex}"${day.date === today ? ' aria-current="date"' : ''}><span>${esc(day.label || `${w.day} ${index + 1}`)}</span>${day.date ? `<small>${esc(day.date === today ? `${w.today} · ` : '')}${esc(dateFormat(day.date, lang, true))}</small>` : ''}</button>`).join('')}</nav><div class="pt-day-content" aria-live="polite"></div>`;
     const content = host.querySelector('.pt-day-content');
+    let shownDay = null;
+    state.capture = () => {
+      if (shownDay) state.openByDay.set(shownDay, new Set([...content.querySelectorAll('.pt-activity[open]')].map(card => card.dataset.activityId)));
+    };
     const show = index => {
+      state.capture();
       activeIndex = index;
       const day = days[activeIndex];
+      shownDay = day.id;
       host.dataset.selectedDay = day.id;
       host.querySelectorAll('.pt-day-button').forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
       const activities = M.orderedActivities(day.activities);
       content.innerHTML = `<div class="pt-day-heading"><h3>${esc(day.label || `${w.day} ${index + 1}`)}</h3><span>${esc(w.count(activities.length))}</span></div>${activities.length ? activities.map((activity, i) => renderActivity(activity, day, i, lang, options.phone)).join('') : `<p class="pt-empty">${esc(w.emptyDay)}</p>`}`;
+      content.querySelectorAll('.pt-activity').forEach(card => { card.open = state.openByDay.get(day.id)?.has(card.dataset.activityId) || false; });
       content.querySelectorAll('img').forEach(image => image.addEventListener('error', () => { image.hidden = true; }, {once: true}));
       if (options.feedback) {
         content.querySelectorAll('.pt-activity-body').forEach((host, i) => options.feedback.mountActivity(host, activities[i], day));
         options.feedback.mountDay(content, day);
       }
     };
-    host.querySelectorAll('.pt-day-button').forEach(button => button.addEventListener('click', () => show(Number(button.dataset.dayIndex))));
+    host.querySelectorAll('.pt-day-button').forEach(button => button.addEventListener('click', () => {
+      if (Number(button.dataset.dayIndex) !== activeIndex) show(Number(button.dataset.dayIndex));
+    }));
     show(activeIndex);
+  }
+
+  function documentCategory(doc) {
+    const explicit = String(doc.category || doc.type || '').toLowerCase();
+    const aliases = {flight: 'flights', flights: 'flights', boarding_pass: 'flights', check_in: 'flights', hotel: 'hotel', accommodation: 'hotel', ticket: 'tickets', tickets: 'tickets', attraction: 'tickets', other: 'other'};
+    if (Object.hasOwn(aliases, explicit)) return aliases[explicit];
+    const name = String(doc.name || '');
+    if (/מלון|לינה|hotel|accommodation/iu.test(name)) return 'hotel';
+    if (/טיס|בורדינג|כרטיס עלי[יה]|boarding|flight|check[ -]?in|צ.?ק[ -]?אין/iu.test(name)) return 'flights';
+    if (/אטרקצי|כניסה|כרטיס|ticket|attraction|admission/iu.test(name)) return 'tickets';
+    return 'other';
   }
 
   function renderDocuments(host, documents, lang) {
@@ -158,21 +261,39 @@
       return;
     }
     const list = Array.isArray(documents) ? documents : [];
-    host.innerHTML = list.length ? list.map(doc => {
-      if (!doc || typeof doc !== 'object') return `<p class="pt-document-unavailable">${esc(String(doc ?? ''))}</p>`;
-      return externalLink(doc.url, doc.name || w.ticket, 'doc') || `<div class="pt-document-unavailable"><strong>${esc(doc.name || w.ticket)}</strong><small>${esc(w.invalidDoc)}</small></div>`;
-    }).join('') : `<p class="pt-empty">${esc(w.noDocs)}</p>`;
+    if (!list.length) {
+      host.innerHTML = `<p class="pt-empty">${esc(w.noDocs)}</p>`;
+      return;
+    }
+    const groups = {flights: [], hotel: [], tickets: [], other: []};
+    list.forEach(doc => {
+      const record = doc && typeof doc === 'object' && !Array.isArray(doc);
+      const label = record ? (typeof doc.name === 'string' && doc.name.trim() ? doc.name : w.ticket) : (typeof doc === 'string' ? doc : w.ticket);
+      const item = (record && externalLink(doc.url, label, 'doc')) || `<div class="pt-document-unavailable"><strong>${esc(label)}</strong><small>${esc(w.invalidDoc)}</small></div>`;
+      groups[record ? documentCategory(doc) : 'other'].push(item);
+    });
+    host.innerHTML = Object.entries(groups).filter(([, items]) => items.length).map(([category, items]) => `<section class="pt-document-group" data-document-category="${category}"><h3>${esc(w[category])}</h3>${items.join('')}</section>`).join('');
   }
 
   function render(trip, settings = {}, lang = 'he', options = {}) {
     const w = words(lang);
     const page = document.getElementById('clientPage');
     if (!page) return;
+    const tripKey = trip.public_id || trip.id || '';
+    if (navigationStates.has(page) && navigationStates.get(page).tripKey !== tripKey) {
+      const timeline = document.getElementById('timeline');
+      if (timeline) {
+        delete timeline.dataset.selectedDay;
+        timelineStates.delete(timeline);
+      }
+    }
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl';
     page.querySelectorAll('[data-he][data-en]').forEach(element => { element.textContent = element.dataset[lang === 'en' ? 'en' : 'he']; });
+    page.querySelectorAll('[data-he-label][data-en-label]').forEach(element => { element.setAttribute('aria-label', element.dataset[lang === 'en' ? 'enLabel' : 'heLabel']); });
     const names = [trip.client_name, trip.partner_name].filter(Boolean).join(lang === 'en' ? ' & ' : ' ו');
     text('clientBusinessName', settings.business_name || 'Perfect Tours');
+    text('contactBusinessName', settings.business_name || 'Perfect Tours');
     const logo = document.getElementById('clientLogo');
     if (logo) {
       const data = typeof settings.logo_data === 'string' ? settings.logo_data : '';
@@ -188,24 +309,44 @@
     }
     text('heroTitle', trip.destination || (lang === 'en' ? 'Your getaway' : 'החופשה שלכם'));
     text('heroGreeting', names ? w.greeting(names) : '');
-    text('heroDates', [dateFormat(trip.start_date, lang), dateFormat(trip.end_date, lang)].filter(Boolean).join(' — '));
+    const tripDates = [dateFormat(trip.start_date, lang), dateFormat(trip.end_date, lang)].filter(Boolean).join(' — ');
+    text('heroDates', tripDates);
+    const datesRow = page.querySelector('.hero-dates-row');
+    if (datesRow) datesRow.hidden = !tripDates;
     text('langBtn', lang === 'en' ? 'עברית' : 'English');
+    document.getElementById('langBtn')?.setAttribute('aria-label', w.switchLanguage);
     text('welcome', trip.welcome_message || settings.default_welcome || '');
     const welcome = document.getElementById('welcome');
     if (welcome) welcome.closest('section').hidden = !welcome.textContent;
-    for (const [id, value] of [['booking', trip.booking_number], ['hotel', trip.hotel_name], ['outbound', trip.outbound_flight], ['returnFlightView', trip.return_flight]]) text(id, value || '—');
+    for (const [id, value] of [['booking', trip.booking_number], ['outbound', trip.outbound_flight], ['returnFlightView', trip.return_flight]]) {
+      text(id, value || '');
+      const field = document.getElementById(id);
+      if (field) field.parentElement.hidden = !value;
+    }
+    const tripDetails = page.querySelector('.trip-details-card');
+    if (tripDetails) tripDetails.hidden = !trip.booking_number && !trip.outbound_flight && !trip.return_flight;
     text('hotelText', trip.hotel_name || '');
     setLink('hotelLink', trip.hotel_map);
-    setLink('mapQuick', trip.hotel_map);
     const hotelSection = document.getElementById('hotelSection');
     if (hotelSection) hotelSection.hidden = !trip.hotel_name && !M.safeUrl(trip.hotel_map);
-    const phone = String(settings.whatsapp_phone || settings.contact_phone || '').replace(/\D/g, '');
-    const callPhone = String(settings.contact_phone || '').replace(/\D/g, '');
+    const normalizePhone = value => {
+      const source = String(value || '').trim();
+      const digits = source.replace(/\D/g, '');
+      return /^[+\d\s().-]+$/.test(source) && digits.length >= 7 && digits.length <= 15 ? digits : '';
+    };
+    const phone = normalizePhone(settings.whatsapp_phone || settings.contact_phone);
+    const callPhone = normalizePhone(settings.contact_phone);
     const whatsapp = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(w.help)}` : '';
-    setLink('waQuick', whatsapp);
     setLink('contactWa', whatsapp);
-    setLink('callBtn', callPhone ? `tel:${callPhone}` : '', true);
-    renderTimeline(document.getElementById('timeline'), trip.itinerary, lang, {phone, feedback: options.feedback});
+    setLink('callBtn', callPhone ? `tel:${String(settings.contact_phone).trim().startsWith('+') ? '+' : ''}${callPhone}` : '', true);
+    const email = typeof settings.email === 'string' ? settings.email.trim() : '';
+    const safeEmail = /^[^\s@<>?&#%:;,"\\]+@[a-z\d](?:[a-z\d.-]*[a-z\d])?\.[a-z]{2,63}$/i.test(email) ? email : '';
+    setLink('contactEmail', safeEmail ? `mailto:${encodeURIComponent(safeEmail).replace('%40', '@')}` : '', true);
+    const website = M.safeUrl(settings.website);
+    setLink('contactWebsite', website);
+    const contactEmpty = document.getElementById('contactEmpty');
+    if (contactEmpty) { contactEmpty.hidden = Boolean(phone || callPhone || safeEmail || website); contactEmpty.textContent = w.noContact; }
+    renderTimeline(document.getElementById('timeline'), trip.itinerary, lang, {phone, feedback: options.feedback, startDate: trip.start_date, endDate: trip.end_date});
     renderDocuments(document.getElementById('docs'), trip.documents, lang);
     const tripFeedback = document.getElementById('tripFeedback');
     if (tripFeedback) {
@@ -235,6 +376,7 @@
         hero.classList.remove('has-photo');
       }
     }
+    renderNavigation(page, tripKey);
   }
 
   window.ClientView = Object.freeze({render, renderTimeline});
