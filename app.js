@@ -14,6 +14,7 @@
   let trips = [];
   let db, editor, documentsEditor, toastTimer, activeUserId;
   let destinationPicker = null;
+  let destinationAutoTimezone = '';
   let agentFeedback, agentFeedbackService, clientFeedback, clientFeedbackService;
   let saving = false;
   let tripDirty = false;
@@ -233,6 +234,7 @@
     $('coverImageFile').value = '';
     setTimezoneControl(trip.destination_timezone);
     destinationPicker?.setValue(trip.destination);
+    destinationAutoTimezone = '';
     editor.load(trip.itinerary);
     loadDocuments(trip.documents);
     updateCoverPreview();
@@ -294,6 +296,7 @@
     coverBusy = false;
     $('tripForm').reset();
     destinationPicker?.setValue('');
+    destinationAutoTimezone = '';
     $('tripForm').inert = false;
     $('editId').value = '';
     editingRevision = null;
@@ -621,11 +624,12 @@
       input: $('destination'), list: $('destinationOptions'), hint: $('destinationHint'),
       catalog: window.DestinationCatalog,
       onSelect(choice) {
-        if (!choice.timezone) return;
-        // Do not overwrite an intentional zone in an existing trip. Only populate
-        // a zone automatically when the field is currently empty.
-        if (!$('destinationTimezone').value.trim()) {
+        // Keep a manually configured timezone on edited trips, but replace an
+        // auto-selected timezone when the agent picks another destination.
+        const current = $('destinationTimezone').value.trim();
+        if (!current || current === destinationAutoTimezone) {
           setTimezoneControl(choice.timezone);
+          destinationAutoTimezone = choice.timezone;
         }
       }
     }) || null;
@@ -634,11 +638,13 @@
     $('closePreviewBtn').addEventListener('click', closePreview);
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && previewState) { event.preventDefault(); closePreview(); } });
     $('destinationTimezoneChoice').addEventListener('change', () => {
+      destinationAutoTimezone = '';
       const choice = $('destinationTimezoneChoice').value;
       $('destinationTimezoneCustom').hidden = choice !== 'custom';
       if (choice !== 'custom') $('destinationTimezone').value = choice;
       else { $('destinationTimezone').value = ''; $('destinationTimezone').focus(); }
     });
+    $('destinationTimezone').addEventListener('input', () => { destinationAutoTimezone = ''; });
     $('discardDraftBtn').addEventListener('click', () => { void discardDraft(); });
     $('retryDraftBtn').addEventListener('click', () => { if ($('editId').value) void editTrip($('editId').value); });
     $('langBtn').addEventListener('click', () => {
