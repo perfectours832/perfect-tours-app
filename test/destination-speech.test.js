@@ -1,0 +1,216 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const DestinationSpeech = require('../destination-speech');
+
+const english = {name: 'Synthetic English', lang: 'en-US', default: true, localService: true, voiceURI: 'test-en'};
+const georgian = {name: 'Synthetic Georgian', lang: 'ka-GE', localService: true, voiceURI: 'test-ka'};
+const phrase = {native: 'გამარჯობა', audioUrl: null};
+
+// Device API fakes only. Nothing is pronounced, downloaded or sent to a service.
+function device(initialVoices = [], {legacyEvents = false, speakError = null} = {}) {
+  let voices = initialVoices;
+  let nextTimer = 0;
+  const timers = new Map();
+  const listeners = new Set();
+  const sent = [];
+  let cancelCount = 0;
+  const synthesis = {
+    getVoices: () => voices,
+    speak(utterance) {
+      if (speakError) throw speakError;
+      sent.push(utterance);
+    },
+    cancel() { cancelCount += 1; }
+  };
+  if (!legacyEvents) {
+    synthesis.addEventListener = (type, listener) => { assert.equal(type, 'voiceschanged'); listeners.add(listener); };
+    synthesis.removeEventListener = (type, listener) => { assert.equal(type, 'voiceschanged'); listeners.delete(listener); };
+  }
+  const platform = {
+    speechSynthesis: synthesis,
+    SpeechSynthesisUtterance: class { constructor(text) { this.text = text; } },
+    setTimeout(callback, delay) { const id = ++nextTimer; timers.set(id, {callback, delay}); return id; },
+    clearTimeout(id) { timers.delete(id); }
+  };
+  return {
+    platform, sent, listeners, timers,
+    get cancelCount() { return cancelCount; },
+    setVoices(value) {
+      voices = value;
+      for (const listener of [...listeners]) listener({type: 'voiceschanged'});
+      synthesis.onvoiceschanged?.({type: 'voiceschanged'});
+    },
+    expire(delay) {
+      const timer = [...timers.entries()].find(([, value]) => value.delay === delay);
+      assert.ok(timer, `Synthetic timer exists for ${delay} ms`);
+      timers.delete(timer[0]);
+      timer[1].callback();
+    }
+  };
+}
+
+function controller(t, runtime, options = {}) {
+  const speech = DestinationSpeech.create({languageCode: 'ka', locale: 'ka-GE', ...options}, runtime.platform);
+  t.after(() => speech.destroy());
+  return speech;
+}
+
+test('missing device speech and an unimplemented recording URL cannot pretend to support pronunciation', async () => {
+  const speech = DestinationSpeech.create({languageCode: 'ka', locale: 'ka-GE'}, {});
+  assert.equal(speech.available, false);
+  assert.equal(speech.supports({...phrase, audioUrl: 'https://audio.example.test/hello.mp3'}), false);
+  assert.deepEqual(await speech.speak(phrase), {ok: false, reason: 'unavailable'});
+  speech.destroy();
+  assert.deepEqual(await speech.speak(phrase), {ok: false, reason: 'destroyed'});
+});
+
+test('an English default is never used when the requested Georgian voice is absent', async t => {
+  const runtime = device([english]);
+  const speech = controller(t, runtime);
+  assert.equal(speech.available, false);
+  assert.equal(speech.supports(phrase), false);
+  assert.deepEqual(await speech.speak(phrase), {ok: false, reason: 'unavailable'});
+  assert.equal(runtime.sent.length, 0);
+  assert.equal(runtime.cancelCount, 0);
+});
+
+test('a matching device voice is assigned explicitly and playback confirms only after start and end', async t => {
+  const runtime = device([english, {...georgian, lang: 'ka', voiceURI: 'test-ka-general'}, georgian]);
+  const changes = [];
+  const speech = controller(t, runtime, {onChange: state => changes.push(state)});
+  assert.equal(speech.available, true);
+  assert.equal(speech.supports({...phrase, languageCode: 'en'}), false);
+  const playing = speech.speak(phrase);
+  let completed = false;
+  playing.then(() => { completed = true; });
+  await Promise.resolve();
+  assert.equal(completed, false);
+  assert.equal(speech.busy, true);
+  assert.equal(speech.status.phase, 'preparing');
+  const utterance = runtime.sent[0];
+  assert.equal(utterance.voice, georgian);
+  assert.equal(utterance.lang, 'ka-GE');
+  assert.equal(utterance.text, phrase.native);
+  utterance.onstart();
+  await Promise.resolve();
+  assert.equal(completed, false, 'Starting audio is not confirmation that playback completed');
+  assert.equal(speech.status.phase, 'speaking');
+  utterance.onend();
+  assert.deepEqual(await playing, {ok: true});
+  assert.equal(speech.busy, false);
+  assert.equal(runtime.timers.size, 0);
+  assert.deepEqual(changes.map(state => state.phase), ['preparing', 'speaking', 'idle']);
+});
+
+test('late voiceschanged makes the supported speaker available without starting speech', t => {
+  const runtime = device([english]);
+  const changes = [];
+  const speech = controller(t, runtime, {onChange: state => changes.push(state)});
+  assert.equal(speech.supports(phrase), false);
+  runtime.setVoices([english, georgian]);
+  assert.equal(speech.available, true);
+  assert.equal(speech.supports(phrase), true);
+  assert.equal(changes.at(-1).available, true);
+  assert.equal(runtime.sent.length, 0, 'Discovering a voice never auto-plays');
+});
+
+test('a new request cancels the old phrase and stale callbacks cannot finish the new one', async t => {
+  const runtime = device([georgian]);
+  const speech = controller(t, runtime);
+  const first = speech.speak(phrase);
+  const staleEnd = runtime.sent[0].onend;
+  runtime.sent[0].onstart();
+  const second = speech.speak({native: 'მადლობა'});
+  assert.deepEqual(await first, {ok: false, reason: 'cancelled'});
+  assert.equal(runtime.cancelCount, 1);
+  assert.equal(runtime.sent.length, 2);
+  staleEnd();
+  assert.equal(speech.busy, true);
+  runtime.sent[1].onstart();
+  runtime.sent[1].onend();
+  assert.deepEqual(await second, {ok: true});
+  const third = speech.speak(phrase);
+  speech.stop();
+  assert.deepEqual(await third, {ok: false, reason: 'cancelled'});
+  assert.equal(speech.busy, false);
+  assert.equal(runtime.timers.size, 0);
+});
+
+test('a device language-unavailable error removes that voice and never falls back to English', async t => {
+  const runtime = device([english, georgian]);
+  const speech = controller(t, runtime);
+  const playing = speech.speak(phrase);
+  runtime.sent[0].onerror({error: 'language-unavailable'});
+  assert.deepEqual(await playing, {ok: false, reason: 'unavailable'});
+  assert.equal(speech.available, false);
+  assert.equal(speech.supports(phrase), false);
+  assert.deepEqual(await speech.speak(phrase), {ok: false, reason: 'unavailable'});
+  assert.equal(runtime.sent.length, 1);
+  assert.equal(speech.status.phase, 'unavailable');
+});
+
+test('destroy cancels pending speech, removes voice listeners and ignores retained late callbacks', async () => {
+  const runtime = device([georgian]);
+  const changes = [];
+  const speech = DestinationSpeech.create({languageCode: 'ka', locale: 'ka-GE', onChange: state => changes.push(state)}, runtime.platform);
+  const playing = speech.speak(phrase);
+  const lateStart = runtime.sent[0].onstart;
+  const lateEnd = runtime.sent[0].onend;
+  const lateVoices = [...runtime.listeners][0];
+  const before = changes.length;
+  speech.destroy();
+  assert.deepEqual(await playing, {ok: false, reason: 'cancelled'});
+  assert.equal(runtime.cancelCount, 1);
+  assert.equal(runtime.listeners.size, 0);
+  assert.equal(runtime.timers.size, 0);
+  lateStart(); lateEnd(); lateVoices();
+  assert.equal(changes.length, before);
+  assert.equal(speech.available, false);
+  assert.equal(speech.busy, false);
+  speech.destroy();
+  assert.equal(runtime.cancelCount, 1);
+});
+
+test('an end event without a start event and a start timeout never report successful pronunciation', async t => {
+  const runtime = device([georgian]);
+  const speech = controller(t, runtime);
+  const notStarted = speech.speak(phrase);
+  runtime.sent[0].onend();
+  assert.deepEqual(await notStarted, {ok: false, reason: 'not-started'});
+  const stuck = speech.speak(phrase);
+  runtime.expire(8000);
+  assert.deepEqual(await stuck, {ok: false, reason: 'timeout'});
+  assert.equal(speech.status.phase, 'error');
+  assert.equal(speech.busy, false);
+});
+
+test('a renderer exception cannot break speech and a platform exception resolves a friendly failure', async t => {
+  const runtime = device([georgian]);
+  const speech = controller(t, runtime, {onChange: () => { throw new Error('Synthetic display failure'); }});
+  const playing = speech.speak(phrase);
+  runtime.sent[0].onstart(); runtime.sent[0].onend();
+  assert.deepEqual(await playing, {ok: true});
+  const failure = device([georgian], {speakError: Object.assign(new Error('Synthetic user-gesture denial'), {name: 'NotAllowedError'})});
+  const denied = controller(t, failure);
+  assert.deepEqual(await denied.speak(phrase), {ok: false, reason: 'not-allowed'});
+  assert.equal(denied.busy, false);
+  assert.equal(failure.timers.size, 0);
+});
+
+test('legacy voice event properties preserve other listeners and cannot mutate a destroyed controller', () => {
+  const runtime = device([], {legacyEvents: true});
+  let previousCalls = 0;
+  const previous = () => { previousCalls += 1; };
+  runtime.platform.speechSynthesis.onvoiceschanged = previous;
+  const speech = DestinationSpeech.create({languageCode: 'ka', locale: 'ka-GE'}, runtime.platform);
+  runtime.setVoices([georgian]);
+  assert.equal(previousCalls, 1);
+  assert.equal(speech.available, true);
+  speech.destroy();
+  assert.equal(runtime.platform.speechSynthesis.onvoiceschanged, previous);
+  runtime.setVoices([georgian]);
+  assert.equal(previousCalls, 2);
+  assert.equal(speech.available, false);
+});
