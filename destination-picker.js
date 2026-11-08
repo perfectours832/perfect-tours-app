@@ -152,7 +152,7 @@
     input.setAttribute('aria-autocomplete','list');
     input.setAttribute('aria-expanded','false');
     input.setAttribute('aria-controls',list.id);
-    input.addEventListener('input', () => {selected=null; clearError(); render();});
+    input.addEventListener('input', () => {if (selected?.value === input.value) return; selected=null; clearError(); render();});
     input.addEventListener('focus', () => { if (input.value.trim()) render(); });
     input.addEventListener('keydown', event => {
       if (event.key === 'Escape') {close();return;}
