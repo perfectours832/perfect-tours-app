@@ -12,4 +12,7 @@
 
 **נתונים ופריסה:** אין שינוי סכמת מסד נתונים בעדכון המדריך. המיגרציות הקודמות של המשוב והטיוטות כבר הותקנו ואומתו; אין להריצן שוב. לצורך תצוגה נוצרה חופשת TEST ONLY חדשה בלבד, וטביעות המידע של יתר החופשות ושל הגדרות העסק נשארו זהות. ה־PR נשאר טיוטה, ללא מיזוג ל־main וללא פריסה לאתר הראשי.
 
-[הוראות בדיקה לפני פרסום](RELEASE-CHECKLIST.md) · [תוצאות הבדיקות](VALIDATION.md) · [תוכן, מקורות והוספת מדינות](destination-guide-content.md)
+[הוראות בדיקה לפני פרסום](https://github.com/perfectours832/perfect-tours-app/blob/codex/structured-itinerary-client/docs/RELEASE-CHECKLIST.md) · [תוצאות הבדיקות](https://github.com/perfectours832/perfect-tours-app/blob/codex/structured-itinerary-client/docs/VALIDATION.md) · [תוכן, מקורות והוספת מדינות](https://github.com/perfectours832/perfect-tours-app/blob/codex/structured-itinerary-client/docs/destination-guide-content.md)
+
+
+**תצוגה מוכנה לבדיקה:** [פתח את חופשת TEST ONLY החדשה](https://deploy-preview-1--glittering-fox-943f2e.netlify.app/?trip=d3bc80073791458d954e3a6a93997b36&v=concierge#home). אומתה מול ה־SDK וה־API האמיתיים בארבעת רוחבי המסך, ללא שגיאות או כתיבות אוטומטיות; מסמך PDF הדוגמה נפתח ונבדק. [צילום הבית](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/concierge-home-live-393.png) · [מדריך היעד](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/concierge-guide-live-he-393.png) · [מילון הכיס](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/concierge-phrases-live-he-393.png).
