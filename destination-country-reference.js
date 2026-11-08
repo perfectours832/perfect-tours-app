@@ -54,6 +54,7 @@
     AE:[['דובאי','Dubai','Asia/Dubai',[]],['אבו דאבי','Abu Dhabi','Asia/Dubai',[]]],
     TH:[['בנגקוק','Bangkok','Asia/Bangkok',[]],['פוקט','Phuket','Asia/Bangkok',[]]],
     JP:[['טוקיו','Tokyo','Asia/Tokyo',[]],['אוסקה','Osaka','Asia/Tokyo',[]]],
+    RU:[['מוסקבה','Moscow','Europe/Moscow',[]],['סנקט פטרבורג','Saint Petersburg','Europe/Moscow',['סנט פטרסבורג','St Petersburg']],['סוצ׳י','Sochi','Europe/Moscow',['סוצי']],['קאזאן','Kazan','Europe/Moscow',[]],['ולדיווסטוק','Vladivostok','Asia/Vladivostok',[]]],
     US:[['ניו יורק','New York','America/New_York',['NYC']],['לוס אנג׳לס','Los Angeles','America/Los_Angeles',[]]],
     CA:[['טורונטו','Toronto','America/Toronto',[]],['ונקובר','Vancouver','America/Vancouver',[]]]
   };
@@ -75,6 +76,20 @@
     ['no','לא','No','Όχι','אוֹחִי','ochi'],
     ['how-much','כמה זה עולה?','How much is it?','Πόσο κάνει;','פּוֹסוֹ קָאנִי','poso kani'],
     ['toilet','איפה השירותים?','Where is the toilet?','Πού είναι η τουαλέτα;','פּוּ אִינֶה אִי טוּאַלֶטָה','pu ine i tualeta']
+  ];
+  // Approximate Hebrew transliterations; original Russian text cross-checked against Wikivoyage.
+  const russianPhrases = [
+    ['hello','שלום','Hello','Здравствуйте','זְדְרַאסְטְבוּיְטֶה','zdravstvuyte'],
+    ['good-morning','בוקר טוב','Good morning','Доброе утро','דוֹבְּרַיֶה אוּטְרָה','dobroye utro'],
+    ['good-evening','ערב טוב','Good evening','Добрый вечер','דוֹבְּרִי וֶצֶ׳ר','dobryy vecher'],
+    ['thank-you','תודה','Thank you','Спасибо','סְפַּסִיבָּה','spasibo'],
+    ['please','בבקשה','Please','Пожалуйста','פַּזַ׳אלוּסְטָה','pozhaluysta'],
+    ['excuse-me','סליחה','Excuse me','Извините','אִיזְוִינִיטֶה','izvinite'],
+    ['goodbye','להתראות','Goodbye','До свидания','דַה סְוִידָאנִיָה','do svidaniya'],
+    ['yes','כן','Yes','Да','דָה','da'],
+    ['no','לא','No','Нет','נְיֶט','nyet'],
+    ['how-much','כמה זה עולה?','How much does it cost?','Сколько это стоит?','סְקוֹלְקָה אֶטָה סְטוֹיִיט','skolko eto stoit'],
+    ['toilet','איפה השירותים?','Where is the toilet?','Где туалет?','גְדְיֶה טוּאַלְיֶט','gde tualet']
   ];
   const localeName = (code, type, locale, fallback) => {
     try { return new Intl.DisplayNames([locale], {type}).of(code) || fallback; }
@@ -168,6 +183,19 @@
         {id:'greece-ferries',title:'Greek ferry schedules and planning',url:'https://www.visitgreece.gr/'},
         {id:'greek-phrasebook',title:'Wikivoyage — Greek phrasebook',url:'https://en.wikivoyage.org/wiki/Greek_phrasebook'}
       );
+    }
+    if (code === 'RU') {
+      guides.summary = {
+        he:'מרחקים עצומים, ערים היסטוריות ונופים מגוונים — רוסיה משתרעת על פני אזורי זמן רבים. לפני כל נסיעה יש לבדוק הנחיות רשמיות עדכניות.',
+        en:'Vast distances, historic cities and varied landscapes — Russia spans many time zones. Always check current official travel advisories before a trip.'
+      };
+      guides.phrases = russianPhrases.map(([id,he,en,native,pronunciationHe,pronunciationEn]) => ({
+        id,he,en,native,pronunciationHe,pronunciationEn,sourceId:'russian-phrasebook'
+      }));
+      guides.sources.push({
+        id:'russian-phrasebook',title:'Wikivoyage — Russian phrasebook',
+        url:'https://en.wikivoyage.org/wiki/Russian_phrasebook'
+      });
     }
     return guides;
   }
