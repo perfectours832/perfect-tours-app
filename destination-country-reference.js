@@ -114,7 +114,7 @@
         url:'https://data.worldbank.org/indicator/SP.POP.TOTL?locations=' + code}
     ];
     const guides = {
-      code, names, nativeName:native, flag:emoji(code),
+      code, names, nativeName:native, flag:emoji(code), generic:true,
       aliases:[...(specialAliases[code] || [])],
       excludedAliases: code === 'US' ? ['Georgia','גיאורגיה','גאורגיה','ג׳ורג׳יה'] : [],
       population: null,
