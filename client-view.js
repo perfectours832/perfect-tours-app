@@ -406,8 +406,6 @@
     };
     const phone = normalizePhone(settings.whatsapp_phone) || normalizePhone(settings.contact_phone);
     const callPhone = normalizePhone(settings.contact_phone);
-    const localPhone = callPhone.startsWith('972') ? `0${callPhone.slice(3)}` : callPhone;
-    text('contactPhoneDisplay', /^05\d{8}$/.test(localPhone) ? `${localPhone.slice(0, 2)}-${localPhone.slice(2, 5)}-${localPhone.slice(5, 8)}-${localPhone.slice(8)}` : settings.contact_phone || '');
     const whatsapp = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(w.help)}` : '';
     setLink('contactWa', whatsapp);
     setLink('callBtn', callPhone ? `tel:${String(settings.contact_phone).trim().startsWith('+') ? '+' : ''}${callPhone}` : '', true);
