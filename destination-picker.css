@@ -1,0 +1,28 @@
+/* Accessible, compact destination autosuggest within the admin editor. */
+#adminPage .destination-picker { position: relative; min-width: 0; }
+#adminPage .destination-picker > label { display: block; }
+#adminPage .destination-picker-anchor { position: relative; }
+#adminPage #destination { width: 100%; padding-inline-end: 34px; }
+#adminPage #destination[aria-expanded="true"] { border-color: #b89a62; border-end-start-radius: 6px; border-end-end-radius: 6px; }
+#adminPage .destination-options {
+  position: absolute; inset-inline: 0; top: calc(100% + 3px);
+  z-index: 50; margin: 0; padding: 5px; list-style: none;
+  max-height: min(310px, 46vh); overflow-y: auto; overscroll-behavior: contain;
+  border: 1px solid #ddd5c6; border-radius: 12px;
+  background: #fffefa; box-shadow: 0 15px 30px rgba(14,44,62,.18);
+}
+#adminPage .destination-options[hidden] { display: none !important; }
+#adminPage .destination-option {
+  display: flex; gap: 10px; align-items: center;
+  min-height: 49px; padding: 9px 11px;
+  border-radius: 8px; cursor: pointer; color: #173443;
+}
+#adminPage .destination-option:hover,
+#adminPage .destination-option[aria-selected="true"] {
+  background: #f3ede0;
+}
+#adminPage .destination-option-flag { font-size: 21px; flex: none; }
+#adminPage .destination-option-text { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+#adminPage .destination-option-text strong { font-weight: 650; font-size: 14px; }
+#adminPage .destination-option-text small { font-size: 12px; color: #627580; font-weight: 400; }
+#adminPage .destination-picker-error { color: #a73f3f; }
