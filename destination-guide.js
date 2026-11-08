@@ -161,7 +161,7 @@
     const translationLink = (source, target) => 'https://translate.google.com/?sl=' + lang +
       '&tl=' + encodeURIComponent(target) + '&text=' + encodeURIComponent(source) + '&op=translate';
     const fallbackLanguage = dictionaryLanguages[0]?.code || '';
-    const fallbackDictionary = Boolean(guide?.generic && !phrases.length);
+    const fallbackDictionary = Boolean(guide?.generic && !phrases.length && dictionaryLanguages.length);
     const fallbackPhraseMarkup = fallbackPhrases.map((phrase, index) => {
       const source = lang === 'he' ? phrase.he : phrase.en;
       const href = translationLink(source, fallbackLanguage || 'auto');
