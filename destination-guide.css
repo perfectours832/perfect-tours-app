@@ -133,3 +133,28 @@
 @media (prefers-reduced-motion: reduce) {
   .destination-guide *, .destination-guide *::before, .destination-guide *::after { scroll-behavior: auto; transition: none; }
 }
+
+/* A consistent phrasebook layout for verified phrases and external translation links. */
+.destination-guide .dg-language-control { display: grid; gap: 6px; margin: 0 0 14px; }
+.destination-guide .dg-language-label { font-size: 12px; font-weight: 600; color: var(--dg-ink); }
+.destination-guide .dg-language-select {
+  display: block; width: 100%; min-height: 44px; border: 1px solid #ded4c0;
+  border-radius: 9px; padding: 8px 12px; color: var(--dg-ink);
+  background: #fffdf8; font: inherit; font-size: 14px;
+}
+.destination-guide .dg-language-single { margin: 0; color: var(--dg-muted); font-size: 12px; }
+.destination-guide .dg-phrase-external .dg-phrase-heading { min-height: 45px; }
+.destination-guide .dg-phrase-translate {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  flex: 0 0 auto; min-height: 42px; padding: 9px 11px;
+  border: 1px solid #ddd3bc; border-radius: 9px;
+  background: #faf7ef; color: #795e27; text-decoration: none;
+  font-size: 12px; font-weight: 600; white-space: nowrap;
+}
+.destination-guide .dg-phrase-translate .dg-icon { width: 15px; height: 15px; }
+.destination-guide .dg-phrase-translate:focus-visible,
+.destination-guide .dg-language-select:focus-visible { outline: 2px solid #a67b2c; outline-offset: 2px; }
+@media (max-width: 520px) {
+  .destination-guide .dg-phrase-external .dg-phrase-heading { gap: 8px; }
+  .destination-guide .dg-phrase-translate { padding-inline: 8px; font-size: 11px; }
+}
