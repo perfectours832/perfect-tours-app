@@ -1,7 +1,11 @@
 /* Country guides are shared content, resolved without changing any trip data. */
 (function (root, factory) {
   'use strict';
-  const catalog = factory(() => root?.DestinationGuideData?.guides || []);
+  const catalog = factory(() => {
+    const editorial = root?.DestinationGuideData?.guides || [];
+    const generated = root?.DestinationCountryReference?.guides?.(editorial) || [];
+    return [...editorial, ...generated];
+  });
   if (typeof module === 'object' && module.exports) module.exports = catalog;
   if (root) root.DestinationCatalog = catalog;
 })(typeof globalThis === 'object' ? globalThis : this, function catalogFactory(readGuides) {
