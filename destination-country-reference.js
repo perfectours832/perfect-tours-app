@@ -77,6 +77,23 @@
     ['how-much','כמה זה עולה?','How much is it?','Πόσο κάνει;','פּוֹסוֹ קָאנִי','poso kani'],
     ['toilet','איפה השירותים?','Where is the toilet?','Πού είναι η τουαλέτα;','פּוּ אִינֶה אִי טוּאַלֶטָה','pu ine i tualeta']
   ];
+  // Spain Spanish: familiar traveller expressions with approximate Hebrew pronunciation.
+  // Checked against Omniglot and Wikivoyage; spellings vary by region in Spain.
+  const spanishPhrases = [
+    ['hello','שלום','Hello','Hola','אוֹלָה','hola'],
+    ['good-morning','בוקר טוב','Good morning','Buenos días','בּוּאֶנוֹס דִיאַס','buenos dias'],
+    ['good-evening','ערב טוב','Good evening','Buenas tardes','בּוּאֶנַס טַרְדֶס','buenas tardes'],
+    ['good-night','לילה טוב','Good night','Buenas noches','בּוּאֶנַס נוֹצ׳ֶס','buenas noches'],
+    ['thank-you','תודה','Thank you','Gracias','גְרַתְיָאס','gracias'],
+    ['thank-you-very-much','תודה רבה','Thank you very much','Muchas gracias','מוּצ׳ַאס גְרַתְיָאס','muchas gracias'],
+    ['please','בבקשה','Please','Por favor','פּוֹר פַבוֹר','por favor'],
+    ['excuse-me','סליחה','Excuse me','Perdón','פֶּרְדוֹן','perdon'],
+    ['goodbye','להתראות','Goodbye','Hasta luego','אַסְטָה לוּאֶגוֹ','hasta luego'],
+    ['yes','כן','Yes','Sí','סִי','si'],
+    ['no','לא','No','No','נוֹ','no'],
+    ['how-much','כמה זה עולה?','How much does it cost?','¿Cuánto cuesta?','קוּאַנְטוֹ קוּאֶסְטָה','cuanto cuesta'],
+    ['toilet','איפה השירותים?','Where is the bathroom?','¿Dónde está el baño?','דוֹנְדֶה אֶסְטָה אֶל בַּנְיוֹ','donde esta el bano']
+  ];
   // Approximate Hebrew transliterations; original Russian text cross-checked against Wikivoyage.
   const russianPhrases = [
     ['hello','שלום','Hello','Здравствуйте','זְדְרַאסְטְבוּיְטֶה','zdravstvuyte'],
@@ -185,6 +202,19 @@
         {id:'greece-ferries',title:'Greek ferry schedules and planning',url:'https://www.visitgreece.gr/'},
         {id:'greek-phrasebook',title:'Wikivoyage — Greek phrasebook',url:'https://en.wikivoyage.org/wiki/Greek_phrasebook'}
       );
+    }
+    if (code === 'ES') {
+      guides.phrases = spanishPhrases.map(([id, he, en, native, pronunciationHe, pronunciationEn]) => ({
+        id, he, en, native, pronunciationHe, pronunciationEn, sourceId:'spanish-phrasebook'
+      }));
+      guides.sources.push({
+        id:'spanish-phrasebook', title:'Omniglot — Useful Spanish phrases',
+        url:'https://www.omniglot.com/language/phrases/spanish.php'
+      });
+      guides.sources.push({
+        id:'spanish-travel', title:'Wikivoyage — Spanish phrasebook',
+        url:'https://en.wikivoyage.org/wiki/Spanish_phrasebook'
+      });
     }
     if (code === 'RU') {
       guides.summary = {
