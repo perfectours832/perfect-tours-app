@@ -12,7 +12,7 @@
 
 יכולות המשוב מהשלב הקודם נשמרות: דיווחי פעילות, דירוגי יום וחופשה, בקשות שינוי ותשובות סוכן, שמירה אטומית של שינוי מאושר והיסטוריה המשויכת לפעילות וליום. חלוף שעה אינו מסמן פעילות כבוצעה, ודילוג אינו מבטל הזמנה או יוצר החזר.
 
-**מצב הגרסה:** העבודה בענף `codex/structured-itinerary-client`; ה־PR נשאר טיוטה וללא מיזוג ל־`main`. מיגרציית השער וטיוטות העבודה הותקנה ואומתה בפרויקט הפעיל ב־8 בנובמבר 2026, בגרסה `20261108015359` ובשם `vacation_presentation_drafts`. נתוני החופשות המקוריות והגדרות העסק נשארו ללא שינוי. טרם תועדה כאן פריסה ובדיקת דפדפן של תצוגת ה־PR החדשה; התקנת שירות השמירה אינה פרסום האתר הראשי.
+**מצב הגרסה:** העבודה בענף `codex/structured-itinerary-client`; ה־PR נשאר טיוטה וללא מיזוג ל־`main`. מיגרציית השער וטיוטות העבודה הותקנה ואומתה בפרויקט הפעיל ב־8 בנובמבר 2026, בגרסה `20261108015359` ובשם `vacation_presentation_drafts`. נתוני החופשות המקוריות והגדרות העסק נשארו ללא שינוי. תצוגת ה־PR נפרסה ואומתה גם בדפדפן מול ה־API האמיתי בחופשת הבדיקה החדשה בלבד. האתר הראשי לא פורסם מחדש.
 
 **בדיקות העדכון הנוכחי:** כל 98 בדיקות JavaScript ודפדפן עברו. PostgreSQL 17 מבודד עבר 128 assertions — 76 לשירות המשוב ו־52 לשער ולטיוטות — וכן תרחיש פרסום מתחרה בשני חיבורי SQL וארבע בדיקות כשל מקדים אטומי. בדיקות הקוד משתמשות בנתונים סינתטיים ומונעות גישה ללקוחות אמיתיים.
 
@@ -28,8 +28,13 @@
 
 **צילומי מסך**
 
-הצילומים עודכנו מהבדיקות הנוכחיות ומשתמשים בנתונים סינתטיים בלבד. הם מתעדים את הממשק המקומי ואינם טענה לבדיקת דפדפן שכבר הושלמה מול פריסת ה־PR החדשה.
+הצילומים המקומיים עודכנו מהבדיקות הנוכחיות ומשתמשים בנתונים סינתטיים בלבד. נוספו גם צילומים מהתצוגה המחוברת, בחופשת בדיקה חדשה ומסומנת.
 
 [בית](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/client-home-android.png) · [מסלול](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/client-itinerary-android.png) · [פעילות](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/client-activity-android.png) · [פרטי החופשה](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/client-documents-android.png) · [יצירת קשר](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/client-contact-android.png)
 
 [הגדרות תמונת השער בדשבורד](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/admin-cover-settings-android.png) · [תצוגת לקוח מתוך הדשבורד](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/admin-client-preview-android.png) · [כרטיסיות פרטי החופשה](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/client-trip-details-android.png)
+
+
+**אימות תצוגת ה־PR:** Chromium ברוחבי 360 ו־393 נטען מול ה־SDK וה־API האמיתיים דרך relay הבודק TLS. אומתו בית עם תמונה ומוקד חיתוך, פרטי החופשה, פתיחת PDF הדוגמה, פעילות פתוחה אחת, בקשת שינוי לפני דיווח ודיווח אופציונלי. לא נמצאו גלילה אופקית, שגיאות דפדפן או כתיבות אוטומטיות. אחרי התאמת כרטיסיית המלון עברו שוב כל 13 בדיקות הניווט; הרצת 98 הבדיקות המלאה קדמה לשינוי תצוגה קטן זה.
+
+[שער מחובר](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/vacation-home-live-393.png) · [פרטי חופשה מחוברים](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/vacation-details-live-393.png) · [פעילות מחוברת](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/vacation-activity-live-393.png)
