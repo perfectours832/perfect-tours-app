@@ -13,6 +13,7 @@
   let settings = { ...defaults };
   let trips = [];
   let db, editor, documentsEditor, toastTimer, activeUserId;
+  let destinationPicker = null;
   let agentFeedback, agentFeedbackService, clientFeedback, clientFeedbackService;
   let saving = false;
   let tripDirty = false;
@@ -231,6 +232,7 @@
     $('coverImageLink').value = /^https?:/i.test(trip.cover_image_url || '') ? trip.cover_image_url : '';
     $('coverImageFile').value = '';
     setTimezoneControl(trip.destination_timezone);
+    destinationPicker?.setValue(trip.destination);
     editor.load(trip.itinerary);
     loadDocuments(trip.documents);
     updateCoverPreview();
@@ -291,6 +293,7 @@
     ++coverSequence;
     coverBusy = false;
     $('tripForm').reset();
+    destinationPicker?.setValue('');
     $('tripForm').inert = false;
     $('editId').value = '';
     editingRevision = null;
@@ -369,6 +372,7 @@
 
   function buildTripPayload(publish = false) {
     if (coverBusy) throw new Error('המתינו לסיום הכנת התמונה.');
+    if (destinationPicker && !destinationPicker.validate()) return null;
     if (!$('tripForm').reportValidity()) return null;
     if ($('endDate').value < $('startDate').value) throw new Error('תאריך החזרה צריך להיות מאוחר מתאריך היציאה או זהה לו.');
     if ($('hotelMap').value.trim() && !model.safeUrl($('hotelMap').value.trim())) throw new Error('קישור המלון חייב להתחיל ב־HTTP או HTTPS.');
@@ -613,6 +617,19 @@
     }));
     document.querySelectorAll('[data-open-tab]').forEach(button => button.addEventListener('click', () => showTab(button.dataset.openTab)));
     $('searchTrips').addEventListener('input', renderTrips);
+    destinationPicker = window.DestinationPicker?.mount?.({
+      input: $('destination'), list: $('destinationOptions'), hint: $('destinationHint'),
+      catalog: window.DestinationCatalog,
+      onSelect(choice) {
+        if (!choice.timezone) return;
+        // Do not overwrite an intentional zone in an existing trip. Only populate
+        // a zone automatically when the field is currently empty.
+        if (!$('destinationTimezone').value.trim()) {
+          setTimezoneControl(choice.timezone);
+          $('destinationTimezoneChoice').dispatchEvent(new Event('change', {bubbles: true}));
+        }
+      }
+    }) || null;
     $('tripForm').addEventListener('submit', saveTrip);
     $('previewBtn').addEventListener('click', () => openPreview());
     $('closePreviewBtn').addEventListener('click', closePreview);
@@ -694,7 +711,7 @@
 
   async function start() {
     try {
-      if (!window.supabase || !model || !window.TripEditor || !window.ClientView ||
+      if (!window.supabase || !model || !window.TripEditor || !window.ClientView || !window.DestinationPicker ||
           !window.FeedbackService || !window.ClientFeedback || !window.AgentFeedback || !presentation || !window.TripDocumentsEditor) throw new Error('לא ניתן לטעון את רכיבי המערכת. בדקו את חיבור האינטרנט ורעננו.');
       db = window.supabase.createClient('https://pcwosixpckdiodixmvhq.supabase.co', 'sb_publishable_fz6-acfY-axDH35LNKrwvA_3lC5iOKT');
       editor = new window.TripEditor($('itineraryEditor'));
