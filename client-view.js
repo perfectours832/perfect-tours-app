@@ -5,8 +5,9 @@
   const M = window.ItineraryModel;
   const navigationStates = new WeakMap();
   const timelineStates = new WeakMap();
+  const destinationGuides = new WeakMap();
   let timelineSequence = 0;
-  const panels = ['home', 'itinerary', 'documents', 'contact'];
+  const panels = ['home', 'itinerary', 'documents', 'destination', 'contact'];
   const esc = value => M.escapeHtml(value);
   const text = (id, value) => {
     const element = document.getElementById(id);
@@ -84,7 +85,7 @@
 
   function currentPanel() {
     const hash = location.hash.slice(1);
-    const aliases = {schedule: 'itinerary', docs: 'documents', documentsSection: 'documents', 'trip-details': 'documents', top: 'home'};
+    const aliases = {schedule: 'itinerary', docs: 'documents', documentsSection: 'documents', 'trip-details': 'home', top: 'home'};
     return panels.includes(hash) ? hash : (Object.hasOwn(aliases, hash) ? aliases[hash] : 'home');
   }
 
@@ -103,6 +104,7 @@
         if (state.active) state.scroll.set(state.active, window.scrollY);
         state.active = key;
         page.dataset.clientActive = key;
+        destinationGuides.get(page)?.setActive(key === 'destination');
         page.querySelectorAll('[data-client-panel]').forEach(panel => { panel.hidden = panel.dataset.clientPanel !== key; });
         page.querySelectorAll('[data-client-tab]').forEach(button => {
           if (button.dataset.clientTab === key) button.setAttribute('aria-current', 'page');
@@ -319,10 +321,6 @@
     const counts = {flights: 0, hotel: 0, other: 0, total: 0};
     if (!host) return counts;
     const w = words(lang);
-    const flightHost = document.getElementById('flightDocs');
-    const hotelHost = document.getElementById('hotelDocs');
-    flightHost?.replaceChildren();
-    hotelHost?.replaceChildren();
     if (typeof documents === 'string') {
       counts.other = documents.trim() ? 1 : 0;
       counts.total = counts.other;
@@ -346,11 +344,7 @@
     counts.hotel = groups.hotel.length;
     counts.other = groups.tickets.length + groups.other.length;
     counts.total = list.length;
-    if (flightHost && hotelHost) {
-      flightHost.innerHTML = markup([['flights', groups.flights]]);
-      hotelHost.innerHTML = markup([['hotel', groups.hotel]]);
-      host.innerHTML = markup([['tickets', groups.tickets], ['other', groups.other]]);
-    } else host.innerHTML = markup(Object.entries(groups));
+    host.innerHTML = markup(Object.entries(groups));
     return counts;
   }
 
@@ -412,6 +406,8 @@
     };
     const phone = normalizePhone(settings.whatsapp_phone) || normalizePhone(settings.contact_phone);
     const callPhone = normalizePhone(settings.contact_phone);
+    const localPhone = callPhone.startsWith('972') ? `0${callPhone.slice(3)}` : callPhone;
+    text('contactPhoneDisplay', /^05\d{8}$/.test(localPhone) ? `${localPhone.slice(0, 2)}-${localPhone.slice(2, 5)}-${localPhone.slice(5, 8)}-${localPhone.slice(8)}` : settings.contact_phone || '');
     const whatsapp = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(w.help)}` : '';
     setLink('contactWa', whatsapp);
     setLink('callBtn', callPhone ? `tel:${String(settings.contact_phone).trim().startsWith('+') ? '+' : ''}${callPhone}` : '', true);
@@ -442,24 +438,22 @@
     renderTimeline(document.getElementById('timeline'), trip.itinerary, lang, {feedback: options.feedback, startDate: trip.start_date, endDate: trip.end_date, timezone});
     const documents = renderDocuments(document.getElementById('docs'), trip.documents, lang);
     const sections = {
-      flightDetails: Boolean(trip.outbound_flight || trip.return_flight || documents.flights),
-      hotelSection: Boolean(trip.hotel_name || M.safeUrl(trip.hotel_map) || documents.hotel),
-      documentsSection: Boolean(documents.other),
+      flightDetails: Boolean(trip.outbound_flight || trip.return_flight),
+      hotelSection: Boolean(trip.hotel_name || M.safeUrl(trip.hotel_map)),
+      documentsSection: Boolean(documents.total),
       tripExtraDetails: Boolean(trip.booking_number || welcome?.textContent)
     };
     Object.entries(sections).forEach(([id, hasContent]) => {
       const section = document.getElementById(id);
       if (section) section.hidden = !hasContent;
     });
-    let emptyDetails = document.getElementById('tripDetailsEmpty');
-    if (!emptyDetails) {
-      emptyDetails = document.createElement('p');
-      emptyDetails.id = 'tripDetailsEmpty';
-      emptyDetails.className = 'pt-empty';
-      document.querySelector('#client-documents .client-panel-content')?.append(emptyDetails);
-    }
-    emptyDetails.hidden = Object.values(sections).some(Boolean);
-    emptyDetails.textContent = w.emptyDetails;
+    const homeDetails = document.getElementById('homeTripDetails');
+    const hasDetails = sections.flightDetails || sections.hotelSection || sections.tripExtraDetails;
+    const detailsEmpty = document.getElementById('homeTripDetailsEmpty');
+    if (detailsEmpty) { detailsEmpty.hidden = hasDetails; detailsEmpty.textContent = w.emptyDetails; }
+    if (homeDetails && !options.preview && location.hash === '#trip-details') homeDetails.open = true;
+    const documentsEmpty = document.getElementById('documentsEmpty');
+    if (documentsEmpty) { documentsEmpty.hidden = Boolean(documents.total); documentsEmpty.textContent = w.noDocs; }
     const tripFeedback = document.getElementById('tripFeedback');
     if (tripFeedback) {
       tripFeedback.replaceChildren();
@@ -493,8 +487,22 @@
         hero.classList.remove('has-photo');
       }
     }
+    destinationGuides.get(page)?.destroy();
+    const guideHost = document.getElementById('destinationGuide');
+    if (guideHost && window.DestinationGuide) {
+      destinationGuides.set(page, window.DestinationGuide.mount(guideHost, {trip, language: lang, active: false}));
+    }
     renderNavigation(page, tripKey, options);
   }
 
-  window.ClientView = Object.freeze({render, renderTimeline});
+  function deactivate() {
+    const page = document.getElementById('clientPage');
+    if (page) destinationGuides.get(page)?.setActive(false);
+  }
+  window.addEventListener('pagehide', deactivate);
+  window.addEventListener('pageshow', () => {
+    const page = document.getElementById('clientPage');
+    if (page && !page.classList.contains('hidden')) destinationGuides.get(page)?.setActive(navigationStates.get(page)?.active === 'destination');
+  });
+  window.ClientView = Object.freeze({render, renderTimeline, deactivate});
 })();

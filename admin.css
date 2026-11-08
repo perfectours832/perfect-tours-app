@@ -431,7 +431,7 @@ fieldset {
 body.agent-preview { --agent-preview-height: 64px; padding-top: calc(var(--agent-preview-height) + env(safe-area-inset-top)); }
 body.agent-preview #clientPage { min-height: calc(100vh - var(--agent-preview-height) - env(safe-area-inset-top)); min-height: calc(100dvh - var(--agent-preview-height) - env(safe-area-inset-top)); }
 body.agent-preview #clientPage .client-header { top: calc(var(--agent-preview-height) + env(safe-area-inset-top)); padding-top: 0; }
-body.agent-preview #clientPage .hero { height: calc(100vh - var(--agent-preview-height) - var(--client-header-height) - var(--client-nav-height) - 2 * var(--home-gap) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); height: calc(100svh - var(--agent-preview-height) - var(--client-header-height) - var(--client-nav-height) - 2 * var(--home-gap) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+body.agent-preview #clientPage .hero { height: calc(100vh - var(--agent-preview-height) - var(--client-header-height) - var(--client-nav-height) - 2 * var(--home-gap) - var(--home-summary-height) - var(--home-details-gap) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); height: calc(100svh - var(--agent-preview-height) - var(--client-header-height) - var(--client-nav-height) - 2 * var(--home-gap) - var(--home-summary-height) - var(--home-details-gap) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
 body.agent-preview #clientPage .pt-day-nav { top: calc(var(--agent-preview-height) + 62px + env(safe-area-inset-top)); }
 @media (max-width: 520px) {
   #adminPage .cover-settings { padding: 12px; }

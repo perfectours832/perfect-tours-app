@@ -680,8 +680,8 @@ test('structured document editing preserves metadata and groups the edited docum
   await page.locator('#previewBtn').click();
   await page.locator('#agentPreviewToolbar').waitFor({ state: 'visible' });
   await page.locator('#clientNav [data-client-tab="documents"]').click();
-  assert.equal(await page.locator('#hotelDocs a[href="https://documents.example.test/hotel-updated.pdf"]').count(), 1);
-  assert.equal(await page.locator('#flightDocs a[href="https://documents.example.test/outbound.pdf"]').count(), 1);
+  assert.equal(await page.locator('#docs [data-document-category="hotel"] a[href="https://documents.example.test/hotel-updated.pdf"]').count(), 1);
+  assert.equal(await page.locator('#docs [data-document-category="flights"] a[href="https://documents.example.test/outbound.pdf"]').count(), 1);
   assert.doesNotMatch(await page.locator('#clientPage').innerText(), /TEST-ONLY-METADATA/);
   assert.equal(await page.evaluate(() => window.__testWrites.length + window.__testRpcWrites.length), 0);
   await page.locator('#closePreviewBtn').click();

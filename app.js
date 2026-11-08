@@ -6,8 +6,8 @@
   const model = window.ItineraryModel;
   const presentation = window.TripPresentation;
   const defaults = {
-    business_name: 'Perfect Tours', contact_phone: '0527142429',
-    whatsapp_phone: '972527142429', primary_color: '#0b4268',
+    business_name: 'Perfect Tours', contact_phone: '0583283262',
+    whatsapp_phone: '972583283262', primary_color: '#0b4268',
     default_welcome: 'ברוכים הבאים לחופשה שלכם.'
   };
   let settings = { ...defaults };
@@ -415,6 +415,7 @@
 
   function closePreview() {
     if (!previewState) return;
+    window.ClientView.deactivate?.();
     const previous = previewState;
     previewState = null;
     $('agentPreviewToolbar').hidden = true;

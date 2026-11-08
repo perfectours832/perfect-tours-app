@@ -1,0 +1,326 @@
+/* Read-only destination concierge. No customer data, quotes or speech are fabricated. */
+(function (root, factory) {
+  'use strict';
+  const api = factory(root);
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.DestinationGuide = api;
+})(typeof globalThis === 'object' ? globalThis : this, function (root) {
+  'use strict';
+
+  let sequence = 0;
+  const mounts = new WeakMap();
+  const str = value => typeof value === 'string' ? value : '';
+  const esc = value => str(value).replace(/[&<>"']/g, character => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[character]));
+  const local = (value, lang) => typeof value === 'string' ? value : str(value?.[lang]) || str(value?.he) || str(value?.en);
+  const list = value => Array.isArray(value) ? value.filter(item => item && typeof item === 'object') : [];
+  const dictionaries = {
+    he: {
+      guide: 'להכיר את היעד', population: 'אוכלוסייה', capital: 'עיר הבירה', language: 'שפה רשמית', currency: 'המטבע המקומי',
+      localTime: 'השעה המקומית', weather: 'מזג האוויר', forecast: 'לפתיחת תחזית עדכנית', maps: 'פתיחה ב־Google Maps',
+      translate: 'עברית לשפה המקומית', converter: 'לפתיחת ממיר מטבע עדכני', facts: 'שלושה דברים שכדאי להכיר',
+      tips: 'טיפים לדרך', dictionary: 'מדברים מקומית', phrases: 'ביטויים שימושיים', phonetic: 'תעתיק הגייה מקורב',
+      speak: phrase => `השמעת ${phrase}`, stop: 'עצירת ההשמעה', speaking: 'משמיע את הביטוי…', preparing: 'מכין את ההשמעה…',
+      unsupported: 'השמעה בשפה המקומית אינה זמינה במכשיר הזה כרגע. אפשר להיעזר בתעתיק או לפתוח את Google Translate.',
+      speechError: 'לא הצלחנו להשמיע את הביטוי. אפשר להיעזר בתעתיק או לפתוח את Google Translate.',
+      travel: 'מידע שימושי למטייל', emergency: 'מספרי חירום', embassy: 'שגרירות ישראל', chabad: 'בתי חב״ד', kosher: 'אוכל כשר',
+      transport: 'להתנייד ביעד', customs: 'מנהגים שכדאי להכיר', details: 'פרטים עדכניים', source: 'מקור',
+      sources: 'מקורות ועדכניות המידע', checked: 'נבדק בתאריך', photo: 'מקור התמונה', unavailable: 'מידע אינו זמין כרגע',
+      asOf: 'נכון ל־', localCity: 'לפי השעה המקומית ב', emptyTitle: 'עדיין אין מדריך ליעד הזה',
+      emptyText: 'אפשר להמשיך למסלול ולמסמכים מהתפריט התחתון.', today: 'התאריך ביעד',
+      sameTime: 'אותה השעה כמו בישראל', ahead: duration => `היעד מקדים את ישראל ב${duration}`, behind: duration => `היעד מאחר אחרי ישראל ב${duration}`
+    },
+    en: {
+      guide: 'Meet your destination', population: 'Population', capital: 'Capital city', language: 'Official language', currency: 'Local currency',
+      localTime: 'Local time', weather: 'Weather', forecast: 'Open the latest forecast', maps: 'Open in Google Maps',
+      translate: 'Hebrew to the local language', converter: 'Open a current currency converter', facts: 'Three things to discover',
+      tips: 'Tips for your trip', dictionary: 'Speak like a local', phrases: 'useful phrases', phonetic: 'Approximate pronunciation in Hebrew',
+      speak: phrase => `Listen to ${phrase}`, stop: 'Stop playback', speaking: 'Playing the phrase…', preparing: 'Preparing playback…',
+      unsupported: 'Speech in the local language is not available on this device right now. You can use the pronunciation guide or open Google Translate.',
+      speechError: 'The phrase could not be played. You can use the pronunciation guide or open Google Translate.',
+      travel: 'Useful travel information', emergency: 'Emergency numbers', embassy: 'Embassy of Israel', chabad: 'Chabad centres', kosher: 'Kosher food',
+      transport: 'Getting around', customs: 'Local customs', details: 'Current details', source: 'Source',
+      sources: 'Sources and information dates', checked: 'Checked on', photo: 'Photo source', unavailable: 'Information is not available yet',
+      asOf: 'As of ', localCity: 'Local time in ', emptyTitle: 'A guide is not available for this destination yet',
+      emptyText: 'Your itinerary and documents are still available from the bottom menu.', today: 'Date at your destination',
+      sameTime: 'Same time as Israel', ahead: duration => `${duration} ahead of Israel`, behind: duration => `${duration} behind Israel`
+    }
+  };
+
+  const icons = {
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a19 19 0 0 0 0 18 19 19 0 0 0 0-18Z"/>',
+    people: '<circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 5"/>',
+    pin: '<path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+    language: '<path d="M4 5h12M10 3v2M6 5c0 7 7 11 10 11M14 5c0 7-7 11-10 11m10 5 4-10 4 10m-7-3h6"/>',
+    currency: '<ellipse cx="10" cy="6" rx="7" ry="3"/><path d="M3 6v5c0 2 3 3 7 3m-7-3v5c0 2 3 3 7 3m7-13v5"/><circle cx="17" cy="17" r="5"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    weather: '<path d="M5 16a4 4 0 1 1 2-7 6 6 0 0 1 11 2 3 3 0 0 1 0 6H5Z"/><path d="M17 3v1m4 2-1 1M4 20h13"/>',
+    arrow: '<path d="M5 19 19 5M6 5h13v13"/>',
+    speaker: '<path d="m11 4-6 5H2v6h3l6 5V4Zm4 4a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',
+    phone: '<path d="m7 3 3 5-3 2c2 4 3 5 7 7l2-3 5 3-1 4C10 22 2 14 3 4l4-1Z"/>'
+  };
+  const icon = key => `<svg class="dg-icon" viewBox="0 0 24 24" aria-hidden="true">${Object.hasOwn(icons, key) ? icons[key] : icons.globe}</svg>`;
+
+  function safeUrl(value) {
+    if (typeof value !== 'string' || !value.trim() || value.length > 8192) return '';
+    try {
+      const url = new URL(value.trim());
+      return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password ? url.href : '';
+    } catch (_) { return ''; }
+  }
+
+  function safeImage(value) {
+    const external = safeUrl(value);
+    if (external) return external;
+    const path = str(value);
+    return /^(?:\.\/)?assets\/destinations\/[a-z\d][a-z\d._/-]*$/i.test(path) && !/(?:^|\/)\.\.(?:\/|$)/.test(path) ? path : '';
+  }
+
+  function external(url, label, className = '', extra = '') {
+    const safe = safeUrl(url);
+    return safe ? `<a class="${className}" href="${esc(safe)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" ${extra}>${label}</a>` : '';
+  }
+
+  function offsetMinutes(timezone, date) {
+    const fields = new Intl.DateTimeFormat('en-US', {timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'}).formatToParts(date);
+    const value = key => Number(fields.find(part => part.type === key)?.value);
+    const localTimestamp = Date.UTC(value('year'), value('month') - 1, value('day'), value('hour'), value('minute'), value('second'));
+    return Math.round((localTimestamp - Math.floor(date.getTime() / 1000) * 1000) / 60000);
+  }
+
+  function durationText(minutes, lang) {
+    const hours = Math.floor(minutes / 60), rest = minutes % 60;
+    if (lang === 'en') return [hours ? `${hours} ${hours === 1 ? 'hour' : 'hours'}` : '', rest ? `${rest} ${rest === 1 ? 'minute' : 'minutes'}` : ''].filter(Boolean).join(' and ');
+    return [hours ? hours === 1 ? 'שעה' : hours === 2 ? 'שעתיים' : `${hours} שעות` : '', rest ? rest === 1 ? 'דקה' : `${rest} דקות` : ''].filter(Boolean).join(' ו־');
+  }
+
+  function clockSnapshot(timezone, lang = 'he', at = new Date()) {
+    try {
+      const date = at instanceof Date ? at : new Date(at);
+      if (!Number.isFinite(date.getTime()) || !str(timezone)) return null;
+      const locale = lang === 'en' ? 'en-GB' : 'he-IL';
+      const differenceMinutes = offsetMinutes(timezone, date) - offsetMinutes('Asia/Jerusalem', date);
+      const w = dictionaries[lang === 'en' ? 'en' : 'he'];
+      return {
+        time: new Intl.DateTimeFormat(locale, {timeZone: timezone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).format(date),
+        date: new Intl.DateTimeFormat(locale, {timeZone: timezone, day: 'numeric', month: 'long'}).format(date),
+        iso: date.toISOString(), differenceMinutes,
+        difference: differenceMinutes === 0 ? w.sameTime : w[differenceMinutes > 0 ? 'ahead' : 'behind'](durationText(Math.abs(differenceMinutes), lang))
+      };
+    } catch (_) { return null; }
+  }
+
+  function dateLabel(value, lang) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(str(value))) return '';
+    const date = new Date(`${value}T12:00:00Z`);
+    if (!Number.isFinite(date.getTime())) return '';
+    return new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'he-IL', {year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC'}).format(date);
+  }
+
+  function mount(host, {trip = {}, language = 'he', active = false} = {}) {
+    if (!host || typeof host.innerHTML !== 'string') return {setActive() {}, destroy() {}};
+    mounts.get(host)?.destroy();
+    const lang = language === 'en' ? 'en' : 'he', w = dictionaries[lang], prefix = `dg-${++sequence}`;
+    const doc = host.ownerDocument;
+    const guide = root.DestinationCatalog?.resolve?.(trip) || null;
+    const city = guide ? root.DestinationCatalog?.city?.(guide, trip) : null;
+    let destroyed = false, isActive = false, timer = null, speech = null, currentPhrase = null, speechRun = 0;
+    host.classList.add('destination-guide');
+    host.setAttribute('lang', lang);
+    host.setAttribute('dir', lang === 'he' ? 'rtl' : 'ltr');
+    host.setAttribute('aria-labelledby', `${prefix}-title`);
+    if (guide) host.dataset.guideCountry = str(guide.code);
+    else delete host.dataset.guideCountry;
+
+    const sources = list(guide?.sources);
+    const sourceLink = id => {
+      const source = sources.find(item => item.id === id);
+      return source ? external(source.url, esc(w.source), 'dg-source-link', `aria-label="${esc(str(source.title) || w.source)}"`) : '';
+    };
+    const textList = values => list(values).map(item => {
+      const text = local(item.text || item, lang);
+      return text ? `<li><span>${esc(text)}</span>${sourceLink(item.sourceId)}</li>` : '';
+    }).join('');
+    const name = guide ? local(guide.names, lang) : '';
+    const cityName = city ? local(city.names, lang) : '';
+    const timezone = str(city?.timezone) || str(guide?.timezone);
+    const primaryLanguage = list(guide?.languages)[0] || null;
+    const phrases = list(guide?.phrases).filter(phrase => str(phrase.native) && str(phrase.he));
+    const languageName = local(primaryLanguage?.names, lang);
+    const targetLanguage = /^[a-z]{2,3}(?:-[a-z\d]+)?$/i.test(str(primaryLanguage?.code)) ? primaryLanguage.code : '';
+    const translateUrl = targetLanguage ? `https://translate.google.com/?sl=he&tl=${encodeURIComponent(targetLanguage)}&op=translate` : '';
+    const currency = /^[A-Z]{3}$/.test(str(guide?.currency?.code)) ? guide.currency.code : '';
+    const currencyUrl = currency ? `https://www.xe.com/currencyconverter/convert/?Amount=1&From=ILS&To=${encodeURIComponent(currency)}` : '';
+    const capitalName = local(guide?.capital?.names, lang);
+    const capitalQuery = str(guide?.capital?.mapQuery) || [local(guide?.capital?.names, 'en'), local(guide?.names, 'en')].filter(Boolean).join(', ');
+    const mapsUrl = capitalName && capitalQuery ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(capitalQuery)}` : '';
+    const weatherQuery = str(city?.weatherQuery) || [local(city?.names, 'en'), local(guide?.names, 'en'), 'weather'].filter(Boolean).join(' ');
+    const weatherUrl = safeUrl(city?.weatherUrl) || (cityName ? `https://www.google.com/search?q=${encodeURIComponent(weatherQuery)}` : '');
+
+    function card(key, label, value, hint, url = '', valueClass = '') {
+      const keys = {people: 'population', pin: 'capital', language: 'language', currency: 'currency', weather: 'weather'};
+      const attributes = `data-guide-card="${esc(keys[key] || key)}"`;
+      const body = `${icon(key)}<span class="dg-card-label">${esc(label)}</span><strong class="dg-card-value ${valueClass}">${value || esc(w.unavailable)}</strong>${hint ? `<span class="dg-card-hint">${esc(hint)}</span>` : ''}${url ? icon('arrow') : ''}`;
+      return (url && external(url, body, `dg-card dg-card-link dg-card-${key}`, attributes)) || `<article class="dg-card dg-card-${key}" ${attributes}>${body}</article>`;
+    }
+
+    function serviceGroup(title, entries) {
+      const rows = list(entries).map(item => {
+        const titleText = local(item.name, lang);
+        const detail = local(item.text, lang);
+        const rawPhone = str(item.phone).trim();
+        const phone = rawPhone.replace(/[ ()-]/g, '');
+        const safePhone = /^\+?\d{3,15}$/.test(phone) ? phone : '';
+        const address = local(item.address, lang);
+        const action = external(item.url, `${esc(w.details)}${icon('arrow')}`, 'dg-service-link');
+        if (!titleText || (!action && !safePhone && !address && !detail)) return '';
+        return `<li><strong>${esc(titleText)}</strong>${detail ? `<p>${esc(detail)}</p>` : ''}${address ? `<p class="dg-service-address">${esc(address)}</p>` : ''}<div class="dg-service-actions">${safePhone ? `<a class="dg-phone" href="tel:${esc(safePhone)}" target="_blank" rel="noopener noreferrer">${icon('phone')}<bdi dir="ltr">${esc(rawPhone)}</bdi></a>` : ''}${action}${sourceLink(item.sourceId)}</div></li>`;
+      }).join('');
+      return rows ? `<section class="dg-service-group"><h4>${esc(title)}</h4><ul class="dg-service-list">${rows}</ul></section>` : '';
+    }
+
+    if (!guide) {
+      const destination = str(trip?.destination).trim().slice(0, 200);
+      host.innerHTML = `<section class="dg-empty">${icon('globe')}<span class="dg-eyebrow">${esc(w.guide)}</span><h2 id="${prefix}-title" tabindex="-1">${esc(w.emptyTitle)}</h2>${destination ? `<p class="dg-empty-destination">${esc(destination)}</p>` : ''}<p>${esc(w.emptyText)}</p></section>`;
+    } else {
+      const image = safeImage(guide.image?.url);
+      const credit = external(guide.image?.sourceUrl, esc(str(guide.image?.credit) || w.photo), 'dg-image-credit');
+      const license = external(guide.image?.licenseUrl, esc(str(guide.image?.license) || 'License'), 'dg-image-credit');
+      const population = typeof guide.population?.value === 'number' ? guide.population.value : NaN;
+      const populationValue = Number.isFinite(population) && population > 0 ? new Intl.NumberFormat(lang === 'en' ? 'en-GB' : 'he-IL').format(population) : '';
+      const asOf = dateLabel(guide.population?.asOf, lang);
+      const facts = textList(guide.facts);
+      const tips = textList(guide.tips), transport = textList(guide.transport), customs = textList(guide.customs);
+      const emergency = list(guide.emergency).map(item => {
+        const number = str(item.number).replace(/[ ()-]/g, '');
+        const label = local(item.label, lang);
+        return /^\+?\d{3,15}$/.test(number) && label ? `<li><a class="dg-emergency-link" href="tel:${esc(number)}" target="_blank" rel="noopener noreferrer">${icon('phone')}<span>${esc(label)}</span><bdi dir="ltr">${esc(number)}</bdi></a>${sourceLink(item.sourceId)}</li>` : '';
+      }).join('');
+      const services = serviceGroup(w.embassy, guide.embassy) + serviceGroup(w.chabad, guide.chabad) + serviceGroup(w.kosher, guide.kosher);
+      const sourcesMarkup = sources.map(item => {
+        const link = external(item.url, `${esc(str(item.title) || w.source)}${icon('arrow')}`, 'dg-source-title');
+        const checked = dateLabel(item.checkedAt, lang);
+        return link ? `<li>${link}${checked ? `<small>${esc(w.checked)} ${esc(checked)}</small>` : ''}</li>` : '';
+      }).join('');
+      host.innerHTML = `<header class="dg-header"><div class="dg-hero${image ? ' dg-has-photo' : ''}">${image ? `<img class="dg-hero-photo" src="${esc(image)}" alt="${esc(local(guide.image?.alt, lang) || name)}" referrerpolicy="no-referrer">` : ''}<div class="dg-hero-content"><span class="dg-eyebrow">${esc(w.guide)}</span><h2 id="${prefix}-title" tabindex="-1"><span class="dg-country-flag" aria-hidden="true">${esc(str(guide.flag))}</span>${esc(name)}</h2></div></div>${credit || license ? `<div class="dg-photo-credits">${credit}${credit && license ? '<span aria-hidden="true"> · </span>' : ''}${license}</div>` : ''}<p class="dg-intro">${esc(local(guide.summary, lang))}</p></header>
+        <div class="dg-card-grid" aria-label="${esc(w.guide)}">
+          ${card('people', w.population, esc(populationValue), asOf ? `${w.asOf}${asOf}` : '')}
+          ${card('pin', w.capital, esc(capitalName), mapsUrl ? w.maps : '', mapsUrl)}
+          ${card('language', w.language, esc(languageName), translateUrl ? w.translate : '', translateUrl)}
+          ${card('currency', w.currency, `${esc(local(guide.currency?.names, lang))}${currency ? `<span class="dg-currency-pair" dir="ltr">ILS ⇄ ${esc(currency)}</span>` : ''}`, currencyUrl ? w.converter : '', currencyUrl)}
+          <article class="dg-card dg-card-clock" data-guide-card="clock">${icon('clock')}<span class="dg-card-label">${esc(w.localTime)}</span><time class="dg-card-value dg-clock-value" data-dg-time data-guide-clock dir="ltr">—</time><span class="dg-card-hint" data-dg-date></span><span class="dg-clock-difference" data-dg-difference data-guide-local-difference></span>${cityName ? `<small class="dg-clock-city">${esc(w.localCity)}${esc(cityName)}</small>` : ''}</article>
+          ${card('weather', w.weather, esc(cityName), weatherUrl ? w.forecast : '', weatherUrl)}
+        </div>
+        ${facts ? `<section class="dg-section dg-facts"><h3>${esc(w.facts)}</h3><ol>${facts}</ol></section>` : ''}
+        ${phrases.length ? `<details class="dg-disclosure dg-dictionary"><summary>${icon('language')}<span><strong>${esc(w.dictionary)}</strong><small>${phrases.length} ${esc(w.phrases)}</small></span></summary><div class="dg-disclosure-body"><p class="dg-phonetic-note">${esc(w.phonetic)}</p><p class="dg-speech-status" role="status" aria-live="polite"></p><ul class="dg-phrases">${phrases.map((phrase, index) => `<li class="dg-phrase" data-dg-phrase="${index}" data-guide-phrase="${esc(str(phrase.id))}"><div class="dg-phrase-heading"><strong lang="${lang}" dir="${lang === 'he' ? 'rtl' : 'ltr'}">${esc(lang === 'he' ? phrase.he : str(phrase.en) || phrase.he)}</strong><button type="button" class="dg-speak" data-dg-speak="${index}" data-guide-speak="${esc(str(phrase.id))}" aria-label="${esc(w.speak(lang === 'he' ? phrase.he : str(phrase.en) || phrase.he))}" aria-pressed="false" hidden>${icon('speaker')}</button></div><p class="dg-phrase-native" lang="${esc(targetLanguage)}" dir="auto">${esc(phrase.native)}</p><p class="dg-phrase-phonetic" lang="he" dir="rtl">${esc(str(phrase.pronunciationHe))}</p>${lang === 'en' && str(phrase.pronunciationEn) ? `<p class="dg-phrase-latin" lang="en" dir="ltr">${esc(phrase.pronunciationEn)}</p>` : ''}</li>`).join('')}</ul></div></details>` : ''}
+        ${tips ? `<section class="dg-section dg-tips"><h3>${esc(w.tips)}</h3><ul class="dg-text-list">${tips}</ul></section>` : ''}
+        ${emergency || services || transport || customs ? `<details class="dg-disclosure dg-travel"><summary>${icon('globe')}<span><strong>${esc(w.travel)}</strong></span></summary><div class="dg-disclosure-body">${emergency ? `<section class="dg-emergency"><h4>${esc(w.emergency)}</h4><ul>${emergency}</ul></section>` : ''}${services}${transport ? `<section class="dg-service-group"><h4>${esc(w.transport)}</h4><ul class="dg-text-list">${transport}</ul></section>` : ''}${customs ? `<section class="dg-service-group"><h4>${esc(w.customs)}</h4><ul class="dg-text-list">${customs}</ul></section>` : ''}</div></details>` : ''}
+        ${sourcesMarkup ? `<details class="dg-disclosure dg-sources"><summary><span><strong>${esc(w.sources)}</strong></span></summary><div class="dg-disclosure-body"><ul>${sourcesMarkup}</ul></div></details>` : ''}`;
+      host.querySelector('.dg-hero-photo')?.addEventListener('error', event => {
+        event.target.hidden = true;
+        host.querySelector('.dg-hero')?.classList.remove('dg-has-photo');
+      }, {once: true});
+    }
+
+    function updateClock() {
+      if (destroyed || !guide) return;
+      const value = clockSnapshot(timezone, lang);
+      const time = host.querySelector('[data-dg-time]');
+      if (!time) return;
+      if (!value) { time.textContent = w.unavailable; return; }
+      if (time.textContent !== value.time) time.textContent = value.time;
+      time.dateTime = value.iso;
+      const date = host.querySelector('[data-dg-date]'), difference = host.querySelector('[data-dg-difference]');
+      if (date && date.textContent !== value.date) date.textContent = value.date;
+      if (difference && difference.textContent !== value.difference) difference.textContent = value.difference;
+    }
+
+    function syncSpeech(state = {}) {
+      if (destroyed) return;
+      let supported = false;
+      host.querySelectorAll('[data-dg-speak]').forEach(button => {
+        const index = Number(button.dataset.dgSpeak), phrase = phrases[index];
+        const usable = Boolean(phrase && speech?.supports?.(phrase));
+        supported ||= usable;
+        button.hidden = !usable;
+        const playing = Boolean(usable && speech?.busy && currentPhrase === index);
+        button.setAttribute('aria-pressed', String(playing));
+        button.setAttribute('aria-label', playing ? w.stop : w.speak(lang === 'he' ? phrase?.he || '' : phrase?.en || phrase?.he || ''));
+      });
+      const status = host.querySelector('.dg-speech-status');
+      if (!status) return;
+      const message = state.phase === 'error' ? w.speechError : speech?.busy ? state.phase === 'speaking' ? w.speaking : w.preparing : supported ? '' : w.unsupported;
+      if (status.textContent !== message) status.textContent = message;
+      status.hidden = !message;
+    }
+
+    const onClick = async event => {
+      const button = event.target.closest('[data-dg-speak]');
+      if (!button || !host.contains(button) || destroyed || !isActive || doc.hidden) return;
+      const index = Number(button.dataset.dgSpeak), phrase = phrases[index];
+      if (!phrase || !speech?.supports?.(phrase)) return syncSpeech();
+      if (currentPhrase === index && speech.busy) {
+        currentPhrase = null;
+        ++speechRun;
+        speech.stop();
+        syncSpeech();
+        return;
+      }
+      const run = ++speechRun;
+      currentPhrase = index;
+      try {
+        const result = await speech.speak(phrase);
+        if (!destroyed && run === speechRun) {
+          currentPhrase = null;
+          syncSpeech(result?.ok ? {} : {phase: 'error'});
+        }
+      } catch (_) {
+        if (!destroyed && run === speechRun) { currentPhrase = null; syncSpeech({phase: 'error'}); }
+      }
+    };
+    host.addEventListener('click', onClick);
+
+    function refreshActivity() {
+      if (timer !== null) { root.clearInterval(timer); timer = null; }
+      if (destroyed) return;
+      if (isActive && !doc.hidden && guide) {
+        updateClock();
+        timer = root.setInterval(updateClock, 1000);
+      } else {
+        ++speechRun;
+        currentPhrase = null;
+        speech?.stop?.();
+        syncSpeech();
+      }
+    }
+
+    if (guide && phrases.length && targetLanguage && root.DestinationSpeech?.create) {
+      speech = root.DestinationSpeech.create({languageCode: targetLanguage, locale: str(primaryLanguage?.locale), onChange: syncSpeech});
+    }
+    syncSpeech();
+    updateClock();
+    doc.addEventListener('visibilitychange', refreshActivity);
+    const controller = {
+      setActive(value) {
+        if (destroyed) return;
+        isActive = Boolean(value);
+        refreshActivity();
+      },
+      destroy() {
+        if (destroyed) return;
+        destroyed = true;
+        ++speechRun;
+        if (timer !== null) root.clearInterval(timer);
+        timer = null;
+        speech?.destroy?.();
+        host.removeEventListener('click', onClick);
+        doc.removeEventListener('visibilitychange', refreshActivity);
+        if (mounts.get(host) === controller) mounts.delete(host);
+      }
+    };
+    mounts.set(host, controller);
+    controller.setActive(active);
+    return controller;
+  }
+
+  return Object.freeze({mount, clockSnapshot, offsetMinutes, safeUrl});
+});

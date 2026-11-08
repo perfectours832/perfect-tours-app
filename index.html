@@ -15,6 +15,7 @@
     />
     <link rel="stylesheet" href="admin.css" />
     <link rel="stylesheet" href="client.css" />
+    <link rel="stylesheet" href="destination-guide.css" />
     <link rel="stylesheet" href="editor.css" />
     <link rel="stylesheet" href="feedback.css" />
     <link rel="stylesheet" href="agent-feedback.css" />
@@ -177,7 +178,7 @@
                 >טלפון ליצירת קשר<input
                   id="contactPhone"
                   inputmode="tel"
-                  placeholder="052-7142429" /></label
+                  placeholder="05-832-832-62" /></label
               ><label
                 >WhatsApp<input
                   id="whatsappPhone"
@@ -239,6 +240,29 @@
               </div>
             </div>
           </div>
+          <details id="homeTripDetails" class="pt-trip-detail pt-home-trip">
+            <summary><svg class="pt-trip-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5V3h8v2M4 5h16v16H4zM4 10h16M9 5v5m6-5v5"/></svg><span class="pt-trip-summary"><strong id="homeTripDetailsHeading" data-he="פרטי הנסיעה" data-en="Trip details">פרטי הנסיעה</strong></span><span class="pt-trip-chevron" aria-hidden="true"></span></summary>
+            <div class="pt-trip-body">
+              <section id="flightDetails" class="pt-home-section" data-trip-detail="flights" aria-labelledby="homeFlightsHeading">
+                <h3 id="homeFlightsHeading" data-he="טיסות" data-en="Flights">טיסות</h3>
+                <div class="info">
+                  <div class="flight-detail"><small data-he="טיסת הלוך" data-en="Outbound flight">טיסת הלוך</small><strong id="outbound"></strong></div>
+                  <div class="flight-detail"><small data-he="טיסת חזור" data-en="Return flight">טיסת חזור</small><strong id="returnFlightView"></strong></div>
+                </div>
+              </section>
+              <section id="hotelSection" class="pt-home-section" data-trip-detail="hotel" aria-labelledby="hotelHeading">
+                <h3 id="hotelHeading" data-he="המלון שלכם" data-en="Your hotel">המלון שלכם</h3>
+                <p id="hotelText" class="pt-hotel-name"></p>
+                <a id="hotelLink" class="hotel-navigation" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 3-6.5 18-3.7-7.8L3 9.5 21 3Z"/></svg><span data-he="ניווט למלון" data-en="Hotel directions">ניווט למלון</span></a>
+              </section>
+              <section id="tripExtraDetails" class="pt-home-section" data-trip-detail="extra" aria-labelledby="tripDetailsHeading">
+                <h3 id="tripDetailsHeading" data-he="פרטים נוספים" data-en="Other details">פרטים נוספים</h3>
+                <div class="booking-detail"><small data-he="מספר הזמנה" data-en="Booking number">מספר הזמנה</small><strong id="booking"></strong></div>
+                <section class="welcome-card" aria-labelledby="welcomeHeading"><h3 id="welcomeHeading" data-he="אישי בשבילכם" data-en="A personal note">אישי בשבילכם</h3><p id="welcome"></p></section>
+              </section>
+              <p id="homeTripDetailsEmpty" class="pt-empty" data-he="פרטי הנסיעה יופיעו כאן לאחר שיתווספו לחופשה." data-en="Trip details will appear here when they are added to your getaway." hidden>פרטי הנסיעה יופיעו כאן לאחר שיתווספו לחופשה.</p>
+            </div>
+          </details>
         </section>
 
         <section id="client-itinerary" class="client-panel" data-client-panel="itinerary" aria-labelledby="itineraryHeading" hidden>
@@ -254,42 +278,15 @@
 
         <section id="client-documents" class="client-panel" data-client-panel="documents" aria-labelledby="documentsHeading" hidden>
           <div class="client-panel-content">
-            <div class="section-heading panel-heading"><span class="eyebrow" data-he="כל מה שצריך בדרך" data-en="Everything for your journey">כל מה שצריך בדרך</span><h2 id="documentsHeading" tabindex="-1" data-he="פרטי החופשה" data-en="Trip details">פרטי החופשה</h2><p data-he="הטיסות, המלון והמסמכים שלכם." data-en="Your flights, hotel and travel documents.">הטיסות, המלון והמסמכים שלכם.</p></div>
-
-            <details id="flightDetails" class="pt-trip-detail" data-trip-detail="flights">
-              <summary><svg class="pt-trip-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 16 18-5-2-2-7 1-5-6-2 1 3 7-5 2v2Z"/></svg><span class="pt-trip-summary"><strong data-he="טיסות" data-en="Flights">טיסות</strong><span class="pt-trip-subtitle" data-he="הלוך, חזור ומסמכי הטיסה" data-en="Outbound, return and flight documents">הלוך, חזור ומסמכי הטיסה</span></span><span class="pt-trip-chevron" aria-hidden="true"></span></summary>
-              <div class="pt-trip-body">
-                <div class="info">
-                  <div class="flight-detail"><small data-he="טיסת הלוך" data-en="Outbound flight">טיסת הלוך</small><strong id="outbound"></strong></div>
-                  <div class="flight-detail"><small data-he="טיסת חזור" data-en="Return flight">טיסת חזור</small><strong id="returnFlightView"></strong></div>
-                </div>
-                <div id="flightDocs" class="pt-trip-docs"></div>
-              </div>
-            </details>
-
-            <details id="hotelSection" class="pt-trip-detail" data-trip-detail="hotel">
-              <summary><svg class="pt-trip-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V6m18 13v-7a2 2 0 0 0-2-2H9v6m-6-3h6m-6 3h18M3 19v2m18-2v2"/><rect x="4" y="8" width="5" height="5" rx="1"/></svg><span class="pt-trip-summary"><strong id="hotelHeading" data-he="המלון שלכם" data-en="Your hotel">המלון שלכם</strong><span class="pt-trip-subtitle" data-he="פרטי המלון, ניווט ושובר" data-en="Hotel details, directions and voucher">פרטי המלון, ניווט ושובר</span></span><span class="pt-trip-chevron" aria-hidden="true"></span></summary>
-              <div class="pt-trip-body">
-                <p id="hotelText" class="pt-hotel-name"></p>
-                <a id="hotelLink" class="hotel-navigation" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 3-6.5 18-3.7-7.8L3 9.5 21 3Z"/></svg><span data-he="ניווט למלון" data-en="Hotel directions">ניווט למלון</span></a>
-                <div id="hotelDocs" class="pt-trip-docs"></div>
-              </div>
-            </details>
-
-            <details id="documentsSection" class="pt-trip-detail" data-trip-detail="documents">
-              <summary><svg class="pt-trip-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6Z"/><path d="M14 3v6h6M8 13h8m-8 4h5"/></svg><span class="pt-trip-summary"><strong data-he="מסמכים נוספים" data-en="Other documents">מסמכים נוספים</strong><span class="pt-trip-subtitle" data-he="כרטיסים ואישורים לחופשה" data-en="Tickets and confirmations for your trip">כרטיסים ואישורים לחופשה</span></span><span class="pt-trip-chevron" aria-hidden="true"></span></summary>
-              <div class="pt-trip-body"><div id="docs"></div></div>
-            </details>
-
-            <details id="tripExtraDetails" class="pt-trip-detail" data-trip-detail="extra">
-              <summary><svg class="pt-trip-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></svg><span class="pt-trip-summary"><strong id="tripDetailsHeading" data-he="פרטים אישיים לחופשה" data-en="Your trip essentials">פרטים אישיים לחופשה</strong></span><span class="pt-trip-chevron" aria-hidden="true"></span></summary>
-              <div class="pt-trip-body">
-                <div class="booking-detail"><small data-he="מספר הזמנה" data-en="Booking number">מספר הזמנה</small><strong id="booking"></strong></div>
-                <section class="welcome-card" aria-labelledby="welcomeHeading"><h2 id="welcomeHeading" data-he="אישי בשבילכם" data-en="A personal note">אישי בשבילכם</h2><p id="welcome"></p></section>
-              </div>
-            </details>
+            <div class="section-heading panel-heading"><span class="eyebrow" data-he="הכול מוכן לדרך" data-en="Ready when you are">הכול מוכן לדרך</span><h2 id="documentsHeading" tabindex="-1" data-he="מסמכי הנסיעה" data-en="Travel documents">מסמכי הנסיעה</h2><p data-he="כל הכרטיסים והאישורים, במקום אחד." data-en="All your tickets and confirmations, in one place.">כל הכרטיסים והאישורים, במקום אחד.</p></div>
+            <section id="documentsSection" class="client-card documents-card" aria-labelledby="documentsHeading"><div id="docs"></div></section>
+            <p id="documentsEmpty" class="pt-empty" hidden></p>
             <footer id="clientFooter"><span data-he="חופשה שתוכננה בשבילכם" data-en="A trip made for you">חופשה שתוכננה בשבילכם</span></footer>
           </div>
+        </section>
+
+        <section id="client-destination" class="client-panel" data-client-panel="destination" aria-label="מדריך היעד" data-he-label="מדריך היעד" data-en-label="Destination guide" hidden>
+          <div id="destinationGuide" class="destination-guide"></div>
         </section>
 
         <section id="client-contact" class="client-panel" data-client-panel="contact" aria-labelledby="contactHeading" hidden>
@@ -299,7 +296,7 @@
               <div class="contact-emblem" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 13H3v5h4v-7H4v2Zm16 0h1v5h-4v-7h3v2Zm0 5c0 3-4 3-6 3"/><path d="M11 21h3"/></svg></div>
               <h3 id="contactBusinessName"></h3>
               <div class="contact-links">
-                <a id="callBtn" class="contact-link" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 3 3 5-3 2c2 4 3 5 7 7l2-3 5 3-1 4C10 22 2 14 3 4l4-1Z"/></svg><span data-he="שיחה עם הסוכן" data-en="Call your agent">שיחה עם הסוכן</span></a>
+                <a id="callBtn" class="contact-link" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 3 3 5-3 2c2 4 3 5 7 7l2-3 5 3-1 4C10 22 2 14 3 4l4-1Z"/></svg><span data-he="שיחה עם הסוכן" data-en="Call your agent">שיחה עם הסוכן</span><bdi id="contactPhoneDisplay" dir="ltr"></bdi></a>
                 <a id="contactWa" class="contact-link" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5A8.5 8.5 0 0 1 8.7 19L3 21l2-5.7A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 11h8M8 8h5"/></svg><span>WhatsApp</span></a>
                 <a id="contactEmail" class="contact-link" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg><span data-he="שליחת אימייל" data-en="Send an email">שליחת אימייל</span></a>
                 <a id="contactWebsite" class="contact-link" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a18 18 0 0 0 0 18 18 18 0 0 0 0-18Z"/></svg><span data-he="לאתר הסוכנות" data-en="Agency website">לאתר הסוכנות</span></a>
@@ -313,13 +310,18 @@
       <nav id="clientNav" class="client-bottom-nav" aria-label="ניווט באפליקציית החופשה" data-he-label="ניווט באפליקציית החופשה" data-en-label="Trip app navigation">
         <button id="client-tab-home" type="button" data-client-tab="home" aria-controls="client-home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z"/></svg><span data-he="בית" data-en="Home">בית</span></button>
         <button id="client-tab-itinerary" type="button" data-client-tab="itinerary" aria-controls="client-itinerary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span data-he="מסלול" data-en="Itinerary">מסלול</span></button>
-        <button id="client-tab-documents" type="button" data-client-tab="documents" aria-controls="client-documents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6Z"/><path d="M14 3v6h6M8 13h8m-8 4h5"/></svg><span data-he="פרטי החופשה" data-en="Trip details">פרטי החופשה</span></button>
+        <button id="client-tab-documents" type="button" data-client-tab="documents" aria-controls="client-documents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6Z"/><path d="M14 3v6h6M8 13h8m-8 4h5"/></svg><span data-he="מסמכים" data-en="Documents">מסמכים</span></button>
+        <button id="client-tab-destination" type="button" data-client-tab="destination" aria-controls="client-destination"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a18 18 0 0 0 0 18 18 18 0 0 0 0-18ZM5 7h14M5 17h14"/></svg><span data-he="היעד" data-en="Destination">היעד</span></button>
         <button id="client-tab-contact" type="button" data-client-tab="contact" aria-controls="client-contact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5A8.5 8.5 0 0 1 8.7 19L3 21l2-5.7A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 11h8M8 8h5"/></svg><span data-he="יצירת קשר" data-en="Contact">יצירת קשר</span></button>
       </nav>
     </div>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
     <script src="itinerary-model.js"></script>
     <script src="trip-presentation.js"></script>
+    <script src="destination-guides-data.js"></script>
+    <script src="destination-catalog.js"></script>
+    <script src="destination-speech.js"></script>
+    <script src="destination-guide.js"></script>
     <script src="client-view.js"></script>
     <script src="trip-editor.js"></script>
     <script src="feedback-service.js"></script>

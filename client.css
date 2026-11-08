@@ -10,6 +10,8 @@
   --client-nav-height: 72px;
   --client-header-height: 63px;
   --home-gap: 8px;
+  --home-summary-height: 56px;
+  --home-details-gap: 8px;
   min-height: 100vh;
   min-height: 100dvh;
   padding-bottom: calc(var(--client-nav-height) + env(safe-area-inset-bottom));
@@ -36,7 +38,13 @@
 #clientPage .client-panel { min-width: 0; scroll-margin-top: 78px; }
 #clientPage .client-panel-content { padding: 23px 16px 26px; }
 #clientPage #client-home { padding: var(--home-gap) 8px; }
-#clientPage .hero { position: relative; isolation: isolate; display: flex; align-items: flex-end; height: calc(100vh - var(--client-header-height) - var(--client-nav-height) - 2 * var(--home-gap) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); height: calc(100svh - var(--client-header-height) - var(--client-nav-height) - 2 * var(--home-gap) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); min-height: 160px; margin: 0; overflow: hidden; border-radius: 13px; background: radial-gradient(ellipse at 75% 15%, #547e88, transparent 65%), linear-gradient(135deg, #1c4355, #102d42); color: #fff; }
+#clientPage .hero { position: relative; isolation: isolate; display: flex; align-items: flex-end; height: calc(100vh - var(--client-header-height) - var(--client-nav-height) - 2 * var(--home-gap) - var(--home-summary-height) - var(--home-details-gap) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); height: calc(100svh - var(--client-header-height) - var(--client-nav-height) - 2 * var(--home-gap) - var(--home-summary-height) - var(--home-details-gap) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); min-height: 160px; margin: 0; overflow: hidden; border-radius: 13px; background: radial-gradient(ellipse at 75% 15%, #547e88, transparent 65%), linear-gradient(135deg, #1c4355, #102d42); color: #fff; }
+#clientPage #homeTripDetails { margin: var(--home-details-gap) 0 0; }
+#clientPage #homeTripDetails > summary { min-height: var(--home-summary-height); padding: 11px 14px; }
+#clientPage .pt-home-trip .pt-trip-icon { width: 20px; height: 20px; }
+#clientPage .pt-home-section + .pt-home-section { margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee8dc; }
+#clientPage .pt-home-section > h3 { margin: 0 0 8px; color: var(--ink); font-size: 12px; line-height: 1.6; font-weight: 600; }
+#clientPage .pt-home-trip #welcomeHeading { margin: 0 0 4px; font-size: 10px; font-weight: 500; color: #80622e; }
 #clientPage .hero::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, #102d4200 10%, #102d4230 45%, #0b2336d9 100%); }
 #clientPage .hero.has-photo::before { background: linear-gradient(180deg, #071e3200 40%, #071e3240 65%, #071e32e6 100%); }
 #clientPage .hero::after { content: ''; position: absolute; width: 280px; height: 280px; border: 1px solid #ffffff12; border-radius: 50%; inset-inline-end: -165px; top: -120px; box-shadow: 0 0 0 36px #ffffff05, 0 0 0 72px #ffffff04; z-index: 1; pointer-events: none; }
@@ -79,9 +87,6 @@
 #clientPage .pt-trip-chevron { flex: 0 0 6px; width: 6px; height: 6px; border: solid #9da79e; border-width: 0 1px 1px 0; transform: rotate(45deg); transition: transform .15s; }
 #clientPage .pt-trip-detail[open] > summary .pt-trip-chevron { transform: rotate(225deg); }
 #clientPage .pt-trip-body { border-top: 1px solid #eee8dc; padding: 15px 14px; }
-#clientPage .pt-trip-docs:empty { display: none; }
-#clientPage .pt-trip-docs:not(:empty) { margin-top: 12px; }
-#clientPage .pt-trip-docs .doc { min-height: 50px; padding-block: 11px; font-size: 12px; }
 #clientPage .hotel-navigation { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 13px; border-radius: 8px; background: var(--navy); color: #fff; font-size: 12px; font-weight: 500; }
 #clientPage .hotel-navigation svg { width: 17px; height: 17px; }
 
@@ -137,10 +142,12 @@
 #clientPage .contact-links { display: grid; gap: 9px; }
 #clientPage .contact-link { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 12px 13px; border: 1px solid #e4e3d9; border-radius: 10px; background: #fffefa; color: #3f6071; font-size: 13px; line-height: 1.5; font-weight: 500; }
 #clientPage .contact-link > svg { width: 20px; height: 20px; color: #a18751; stroke-width: 1.5; }
+#clientPage #contactPhoneDisplay { margin-inline-start: auto; color: var(--muted-ink); font-size: 12px; font-weight: 400; white-space: nowrap; }
 #clientPage #contactWa > svg { color: #718a70; }
 #clientPage #contactEmpty { text-align: center; padding-block: 10px; }
-#clientPage .client-bottom-nav { position: fixed; z-index: 60; inset-inline: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; max-width: 780px; min-height: var(--client-nav-height); margin-inline: auto; padding-bottom: env(safe-area-inset-bottom); border-top: 1px solid #e5dfd4; background: #fffefaFA; box-shadow: 0 -5px 22px #17374a05; backdrop-filter: blur(16px); }
+#clientPage .client-bottom-nav { position: fixed; z-index: 60; inset-inline: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; max-width: 780px; min-height: var(--client-nav-height); margin-inline: auto; padding-bottom: env(safe-area-inset-bottom); border-top: 1px solid #e5dfd4; background: #fffefaFA; box-shadow: 0 -5px 22px #17374a05; backdrop-filter: blur(16px); }
 #clientPage .client-bottom-nav button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: var(--client-nav-height); margin: 0; padding: 10px 4px 9px; border: 0; border-radius: 0; background: transparent; color: #65736f; font-size: 11px; line-height: 1.4; font-weight: 500; }
+#clientPage .client-bottom-nav button > span { white-space: nowrap; }
 #clientPage .client-bottom-nav button > svg { width: 23px; height: 23px; stroke-width: 1.55; }
 #clientPage .client-bottom-nav button[aria-current=page] { color: var(--navy); }
 #clientPage .client-bottom-nav button[aria-current=page]::before { content: ''; position: absolute; top: -1px; width: 25px; height: 3px; border-radius: 0 0 3px 3px; background: #bd9d61; }
@@ -148,6 +155,7 @@
 @media (max-width: 360px) {
   #clientPage .client-header-inner { padding-inline: 14px; }
   #clientPage .client-brand strong { font-size: 14px; }
+  #clientPage .client-bottom-nav button { font-size: 10px; }
   #clientPage .hero-inner { padding: 20px 18px; }
   #clientPage .client-panel-content { padding-inline: 12px; }
   #clientPage .pt-activity > summary { gap: 8px; padding-inline: 10px; }

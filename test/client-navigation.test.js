@@ -10,8 +10,8 @@ const { chromium } = require('playwright');
 const { structuredTrip, settings, mockScript } = require('./fixtures');
 
 const root = path.resolve(__dirname, '..');
-const panels = ['home', 'itinerary', 'documents', 'contact'];
-const mimeTypes = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png' };
+const panels = ['home', 'itinerary', 'documents', 'destination', 'contact'];
+const mimeTypes = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg' };
 let server, browser, baseURL;
 
 before(async () => {
@@ -55,7 +55,7 @@ function navigationTrip() {
 async function openFixture(t, options = {}) {
   const {
     viewport = { width: 393, height: 851 },
-    hash = '', fixedTime = '2026-11-06T12:00:00Z', timezoneId = 'Asia/Jerusalem',
+    hash = '', fixedTime = '2026-11-06T12:00:00Z', timezoneId = 'Asia/Jerusalem', initScript,
     ...overrides
   } = options;
   const config = {
@@ -63,6 +63,7 @@ async function openFixture(t, options = {}) {
     settings: { ...settings, email: 'travel@example.test' }, ...overrides,
   };
   const context = await browser.newContext({ viewport, timezoneId, isMobile: true, hasTouch: true, deviceScaleFactor: 1, serviceWorkers: 'block' });
+  if (initScript) await context.addInitScript(initScript);
   const errors = [];
   const attemptedSupabase = [];
   await context.route('**/*', route => {
@@ -124,16 +125,18 @@ async function openDetailsAncestors(locator) {
   }
 }
 
-test('the client starts on home and switches explicitly between four accessible mobile panels', async t => {
+test('the client starts on home and switches explicitly between five accessible mobile panels', async t => {
   const page = await openFixture(t);
   await assertActivePanel(page, 'home');
   assert.equal(await page.locator('#heroTitle').innerText(), navigationTrip().destination);
   assert.match(await page.locator('#heroDates').innerText(), /2026/);
-  assert.equal(await page.locator('#client-home #hotelText, #client-home #outbound, #client-home #booking, #client-home #welcome, #client-home #heroGreeting').count(), 0, 'Home contains only the destination cover and dates');
-  assert.match(await tab(page, 'documents').innerText(), /פרטי החופשה/);
+  assert.equal(await page.locator('#homeTripDetails').getAttribute('open'), null, 'Home details start collapsed');
+  assert.equal(await page.locator('#hotelText').isVisible(), false);
+  assert.equal(await page.locator('#homeTripDetails #hotelText, #homeTripDetails #outbound, #homeTripDetails #booking, #homeTripDetails #welcome').count(), 4);
+  assert.match(await tab(page, 'documents').innerText(), /מסמכים/);
   await page.waitForFunction(() => document.querySelector('#client-home .hero-photo')?.naturalWidth > 0);
   assert.equal(await page.locator('#client-home .hero-photo').isVisible(), true);
-  assert.equal(await page.locator('#clientNav [data-client-tab]').count(), 4);
+  assert.equal(await page.locator('#clientNav [data-client-tab]').count(), 5);
   assert.equal(await page.locator('#client-itinerary details.pt-activity[open]').count(), 0);
   await screenshot(page, 'client-home-android.png');
   await chooseTab(page, 'itinerary');
@@ -155,16 +158,18 @@ test('the client starts on home and switches explicitly between four accessible 
   await screenshot(page, 'client-activity-android.png');
   await chooseTab(page, 'documents');
   await assertActivePanel(page, 'documents');
-  assert.equal(await page.locator('#flightDetails').getAttribute('open'), null);
-  assert.equal(await page.locator('#hotelSection').getAttribute('open'), null);
+  assert.equal(await page.locator('#docs a').count(), 4, 'All documents stay in Documents');
+  assert.equal(await page.locator('#client-documents #hotelText, #client-documents #outbound').count(), 0);
   await screenshot(page, 'client-documents-android.png');
-  await openDetailsAncestors(page.locator('#outbound'));
-  await openDetailsAncestors(page.locator('#hotelLink'));
-  assert.equal(await page.locator('#client-documents #hotelText').innerText(), navigationTrip().hotel_name);
-  assert.equal(await page.locator('#hotelText').isVisible(), true, 'The expanded hotel card contains its hotel name');
+  await chooseTab(page, 'home');
+  await page.locator('#homeTripDetails > summary').click();
+  assert.equal(await page.locator('#client-home #hotelText').innerText(), navigationTrip().hotel_name);
+  assert.equal(await page.locator('#hotelText').isVisible(), true);
   assert.match(await page.locator('#outbound').innerText(), /TEST 101/);
   assert.equal(await page.locator('#hotelLink').isVisible(), true);
+  assert.equal(await page.locator('#homeTripDetails a.doc').count(), 0, 'No duplicate document shortcuts on Home');
   await screenshot(page, 'client-trip-details-android.png');
+  await page.locator('#homeTripDetails > summary').click();
   await chooseTab(page, 'contact');
   await assertActivePanel(page, 'contact');
   await screenshot(page, 'client-contact-android.png');
@@ -178,8 +183,9 @@ test('the client starts on home and switches explicitly between four accessible 
         const header = await page.locator('.client-header').boundingBox();
         const navigation = await page.locator('#clientNav').boundingBox();
         assert.ok(hero && header && navigation);
-        assert.ok(hero.height >= (navigation.y - header.y - header.height) * .85, 'The cover fills almost all space between header and navigation');
-        assert.ok(hero.y + hero.height <= navigation.y - 2 && hero.y + hero.height >= navigation.y - 32, 'The cover ends just above the bottom navigation');
+        assert.ok(hero.height >= (navigation.y - header.y - header.height) * .8 && hero.height <= (navigation.y - header.y - header.height) * .91, 'The cover fills 80–90% of the usable Home screen');
+        const details = await page.locator('#homeTripDetails').boundingBox();
+        assert.ok(details && details.y >= hero.y + hero.height && details.y + details.height <= navigation.y, 'The closed trip card fits between the cover and bottom navigation');
       }
     }
     const boxes = await page.locator('#clientNav [data-client-tab]').evaluateAll(elements => elements.map(element => {
@@ -219,7 +225,7 @@ test('hash links and Back restore the selected panel without rebuilding itinerar
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   const itineraryScroll = await page.evaluate(() => window.scrollY);
   assert.ok(itineraryScroll > 50, 'Itinerary is scrollable for the restoration check');
-  await chooseTab(page, 'documents');
+  await chooseTab(page, 'home');
   await openDetailsAncestors(page.locator('#welcome'));
   await page.evaluate(() => window.scrollTo({ top: 300, behavior: 'instant' }));
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
@@ -227,8 +233,8 @@ test('hash links and Back restore the selected panel without rebuilding itinerar
   assert.ok(detailsScroll > 50);
   await chooseTab(page, 'contact');
   await page.goBack();
-  await panel(page, 'documents').waitFor({ state: 'visible' });
-  await assertActivePanel(page, 'documents');
+  await panel(page, 'home').waitFor({ state: 'visible' });
+  await assertActivePanel(page, 'home');
   await page.waitForFunction(expected => Math.abs(window.scrollY - expected) < 3, detailsScroll, { timeout: 3000 });
   await page.goBack();
   await panel(page, 'itinerary').waitFor({ state: 'visible' });
@@ -449,4 +455,193 @@ test('the configured destination timezone selects the destination day rather tha
   const invalid = await openFixture(t, { trips: [{ ...trip, destination_timezone: 'Invalid/Timezone' }], fixedTime: '2026-11-10T22:30:00Z' });
   await chooseTab(invalid, 'itinerary');
   assert.equal(await invalid.locator('.pt-day-button').nth(1).getAttribute('aria-pressed'), 'true', 'Unconfigured legacy timezone falls back to the device without inventing a destination zone');
+});
+
+function georgiaTrip(destination = 'גיאורגיה · TEST ONLY') {
+  return {...navigationTrip(), destination, destination_timezone: 'Asia/Tbilisi'};
+}
+
+test('the destination guide resolves the country, preserves Documents and provides safe current-service links in Hebrew and English', async t => {
+  const page = await openFixture(t, {trips: [georgiaTrip('טביליסי, גאורגיה · TEST ONLY')], hash: '#destination'});
+  await assertActivePanel(page, 'destination');
+  const guide = page.locator('#destinationGuide');
+  assert.match(await guide.innerText(), /גאורגיה|גיאורגיה/);
+  assert.match(await guide.innerText(), /3,941,100|3.94|3,941.1/);
+  assert.equal(await guide.locator('[data-guide-phrase]').count(), 12);
+  const image = guide.locator('img').first();
+  await image.waitFor();
+  await page.waitForFunction(() => document.querySelector('#destinationGuide img')?.naturalWidth > 0);
+  assert.match(await image.getAttribute('src'), /georgia\.jpg$/);
+  const translate = guide.locator('a[href^="https://translate.google.com/"]').first();
+  const translation = new URL(await translate.getAttribute('href'));
+  assert.equal(translation.searchParams.get('sl'), 'he');
+  assert.equal(translation.searchParams.get('tl'), 'ka');
+  const currency = new URL(await guide.locator('a[href^="https://www.xe.com/"]').getAttribute('href'));
+  assert.equal(currency.searchParams.get('From'), 'ILS');
+  assert.equal(currency.searchParams.get('To'), 'GEL');
+  assert.match(await guide.innerText(), /ILS/);
+  assert.match(await guide.innerText(), /GEL/);
+  assert.doesNotMatch(await guide.innerText(), /שער יציג/);
+  assert.equal(await guide.locator('a[href^="https://www.google.com/maps"]').count() >= 1, true);
+  const unsafe = await guide.locator('a[href^="http"]').evaluateAll(links => links.filter(a => a.target !== '_blank' || !a.rel.includes('noopener') || !a.rel.includes('noreferrer') || a.referrerPolicy !== 'no-referrer').map(a => a.href));
+  assert.deepEqual(unsafe, []);
+  assert.equal(await guide.locator('a[href="tel:112"]').count(), 1);
+  assert.equal(await guide.locator('a[href="tel:+995322556500"]').count(), 1);
+  await screenshot(page, 'destination-guide-android-he.png');
+  await page.locator('#langBtn').click();
+  await assertActivePanel(page, 'destination');
+  assert.equal(await page.locator('html').getAttribute('dir'), 'ltr');
+  assert.match(await guide.innerText(), /Georgia/);
+  assert.equal(await guide.locator('[data-guide-phrase]').count(), 12);
+  await screenshot(page, 'destination-guide-android-en.png');
+  await chooseTab(page, 'documents');
+  assert.equal(await page.locator('#docs a').count(), 4);
+  assert.equal(new URL(page.url()).searchParams.get('trip'), 'synthetic-test-token');
+  assert.equal(await page.evaluate(() => window.__testWrites.length + window.__testRpcWrites.length), 0, 'Country guides never write customer data');
+});
+
+test('destination clocks use the actual timezone and adapt the difference from Israel to summer time', async t => {
+  for (const [fixedTime, expected] of [['2026-01-15T12:00:00Z', 2], ['2026-07-15T12:00:00Z', 1]]) {
+    const page = await openFixture(t, {trips: [georgiaTrip()], hash: '#destination', fixedTime, timezoneId: 'America/New_York'});
+    const clock = page.locator('[data-guide-card="clock"]');
+    assert.match(await clock.innerText(), /16:00/);
+    assert.equal(await page.evaluate(at => window.DestinationGuide.clockSnapshot('Asia/Tbilisi', 'he', at).differenceMinutes, fixedTime), expected * 60);
+    assert.match(await clock.innerText(), expected === 2 ? /שעתיים/ : /בשעה/);
+    assert.doesNotMatch(await clock.innerText(), /12:00/);
+  }
+});
+
+test('unknown destinations show an honest empty guide while all existing trip screens remain available', async t => {
+  const page = await openFixture(t, {hash: '#destination'});
+  assert.match(await page.locator('#destinationGuide').innerText(), /עדיין|בהמשך|בקרוב/);
+  assert.equal(await page.locator('#destinationGuide [data-guide-phrase], #destinationGuide [data-guide-card]').count(), 0);
+  assert.doesNotMatch(await page.locator('#destinationGuide').innerText(), /GEL|גיאורגיה|גאורגיה/);
+  await screenshot(page, 'destination-guide-unavailable-android.png');
+  for (const key of ['home', 'itinerary', 'documents', 'contact']) {
+    await chooseTab(page, key);
+    await assertActivePanel(page, key);
+  }
+  await chooseTab(page, 'home');
+  await page.locator('#homeTripDetails > summary').click();
+  assert.equal(await page.locator('#hotelText').isVisible(), true);
+  await page.locator('#langBtn').click();
+  await chooseTab(page, 'destination');
+  assert.match(await page.locator('#destinationGuide').innerText(), /not.*available|soon|being prepared/i);
+});
+
+test('country guide cards and phrasebook fit narrow Android and desktop viewports in both directions', async t => {
+  const page = await openFixture(t, {trips: [georgiaTrip('Batumi, Georgia TEST ONLY')], hash: '#destination'});
+  for (const width of [320, 360, 393, 1280]) {
+    await page.setViewportSize({width, height: 851});
+    for (let language = 0; language < 2; language++) {
+      await page.locator('.dg-dictionary').evaluate(element => {element.open = true;});
+      await page.locator('.dg-travel').evaluate(element => {element.open = true;});
+      await assertNoOverflow(page);
+      const clipped = await page.locator('#destinationGuide a, #destinationGuide button').evaluateAll(items => items.filter(item => {
+        const box = item.getBoundingClientRect();
+        return box.width > 0 && (box.left < -1 || box.right > document.documentElement.clientWidth + 1);
+      }).map(item => item.textContent));
+      assert.deepEqual(clipped, []);
+      await page.locator('#langBtn').click();
+    }
+  }
+  assert.match(await page.locator('[data-guide-card="weather"]').innerText(), /בטומי|Batumi/);
+  await screenshot(page, 'destination-guide-desktop.png');
+});
+
+test('phrase playback appears only for an installed matching voice, handles late voices and stops when leaving the guide', async t => {
+  const initScript = () => {
+    const events = new EventTarget();
+    let voices = [{name: 'English TEST ONLY', lang: 'en-US', voiceURI: 'test-en', default: true, localService: true}];
+    window.__testSpeech = {spoken: [], cancelled: 0, current: null};
+    const synthesis = {
+      getVoices: () => voices,
+      addEventListener: events.addEventListener.bind(events),
+      removeEventListener: events.removeEventListener.bind(events),
+      cancel() { window.__testSpeech.cancelled++; },
+      speak(utterance) {
+        window.__testSpeech.spoken.push({text: utterance.text, lang: utterance.lang, voice: utterance.voice?.lang});
+        window.__testSpeech.current = utterance;
+        queueMicrotask(() => utterance.onstart?.({}));
+      }
+    };
+    Object.defineProperty(window, 'speechSynthesis', {configurable: true, value: synthesis});
+    Object.defineProperty(window, 'SpeechSynthesisUtterance', {configurable: true, value: class {constructor(text) {this.text = text;}}});
+    window.__installGeorgianVoice = () => {
+      voices = [...voices, {name: 'Georgian TEST ONLY', lang: 'ka-GE', voiceURI: 'test-ka', localService: true}];
+      events.dispatchEvent(new Event('voiceschanged'));
+    };
+  };
+  const page = await openFixture(t, {trips: [georgiaTrip()], hash: '#destination', initScript});
+  await page.locator('.dg-dictionary > summary').click();
+  assert.equal(await page.locator('[data-guide-speak]:visible').count(), 0, 'An English default voice is never used for Georgian');
+  assert.match(await page.locator('.dg-speech-status').innerText(), /אינה זמינה/);
+  await page.evaluate(() => window.__installGeorgianVoice());
+  await page.waitForFunction(() => [...document.querySelectorAll('[data-guide-speak]')].filter(item => !item.hidden).length === 12);
+  const first = page.locator('[data-guide-speak]').first();
+  await first.click();
+  await page.waitForFunction(() => window.__testSpeech.spoken.length === 1);
+  const spoken = await page.evaluate(() => window.__testSpeech.spoken[0]);
+  assert.equal(spoken.lang, 'ka-GE');
+  assert.equal(spoken.voice, 'ka-GE');
+  assert.equal(spoken.text, 'გამარჯობა');
+  assert.equal(await first.getAttribute('aria-pressed'), 'true');
+  await screenshot(page, 'destination-phrasebook-android.png');
+  await chooseTab(page, 'home');
+  assert.equal(await page.evaluate(() => window.__testSpeech.cancelled), 1);
+  await chooseTab(page, 'destination');
+  await first.click();
+  await page.evaluate(() => window.__testSpeech.current.onend?.({}));
+  await page.waitForFunction(() => document.querySelector('[data-guide-speak]').getAttribute('aria-pressed') === 'false');
+  await page.locator('#langBtn').click();
+  await page.locator('.dg-dictionary > summary').click();
+  await page.locator('[data-guide-speak]').first().click();
+  assert.equal((await page.evaluate(() => window.__testSpeech.spoken)).at(-1).voice, 'ka-GE');
+  await assertNoOverflow(page);
+});
+
+test('a device without speech APIs keeps the phrasebook and translation link usable', async t => {
+  const page = await openFixture(t, {trips: [georgiaTrip()], hash: '#destination', initScript: () => {
+    Object.defineProperty(window, 'speechSynthesis', {configurable: true, value: undefined});
+    Object.defineProperty(window, 'SpeechSynthesisUtterance', {configurable: true, value: undefined});
+  }});
+  await page.locator('.dg-dictionary > summary').click();
+  assert.equal(await page.locator('[data-guide-phrase]').count(), 12);
+  assert.equal(await page.locator('[data-guide-speak]:visible').count(), 0);
+  assert.match(await page.locator('.dg-speech-status').innerText(), /אינה זמינה/);
+  assert.match(await page.locator('.dg-phrases').innerText(), /გამარჯობა/);
+  assert.equal(await page.locator('[data-guide-card="language"]').getAttribute('target'), '_blank');
+});
+
+test('the configured business number is shown in the requested format with working call and WhatsApp links', async t => {
+  const page = await openFixture(t, {settings: {...settings, contact_phone: '+972583283262', whatsapp_phone: '+972583283262'}});
+  await chooseTab(page, 'contact');
+  assert.equal(await page.locator('#contactPhoneDisplay').innerText(), '05-832-832-62');
+  assert.equal(await page.locator('#callBtn').getAttribute('href'), 'tel:+972583283262');
+  assert.match(await page.locator('#contactWa').getAttribute('href'), /^https:\/\/wa.me\/972583283262\?/);
+  assert.equal(await page.locator('#contactPhoneDisplay').getAttribute('dir'), 'ltr');
+});
+
+test('the same destination renderer accepts another country from the catalog without changing its code', async t => {
+  const page = await openFixture(t, {hash: '#destination'});
+  await page.evaluate(() => {
+    const guide = {
+      code: 'ZZ', names: {he: 'יעד סינתטי בלבד', en: 'Zedland TEST ONLY'}, aliases: ['Zedland'],
+      flag: '', summary: {he: 'נתוני בדיקה בלבד', en: 'Synthetic guide data only'},
+      population: {value: 12345, asOf: '2026-01-01'},
+      capital: {names: {he: 'עיר בדיקה', en: 'ZedCity TEST ONLY'}, mapQuery: 'ZedCity TEST ONLY'},
+      currency: {code: 'ZZZ', names: {he: 'מטבע בדיקה', en: 'Synthetic currency'}},
+      languages: [{code: 'zz', locale: 'zz-ZZ', names: {he: 'שפת בדיקה', en: 'Synthetic language'}}],
+      timezone: 'Etc/UTC', cities: [{names: {he: 'עיר בדיקה', en: 'ZedCity TEST ONLY'}, timezone: 'Etc/UTC', weatherQuery: 'ZedCity TEST ONLY weather'}],
+      facts: [{text: {he: 'עובדת בדיקה', en: 'Synthetic fact'}}], phrases: []
+    };
+    window.DestinationGuideData = {version: 1, guides: [guide]};
+    window.ClientView.render({...window.__testTrips[0], destination: 'Zedland TEST ONLY'}, {}, 'en', {resetNavigation: true});
+  });
+  await assertActivePanel(page, 'destination');
+  assert.match(await page.locator('#destinationGuide').innerText(), /Zedland TEST ONLY/);
+  assert.match(await page.locator('[data-guide-card="currency"]').innerText(), /ZZZ/);
+  assert.match(await page.locator('[data-guide-card="capital"]').innerText(), /ZedCity TEST ONLY/);
+  assert.doesNotMatch(await page.locator('#destinationGuide').innerText(), /Georgia|GEL|גיאורגיה/);
+  assert.equal(await page.evaluate(() => window.__testWrites.length + window.__testRpcWrites.length), 0);
 });
