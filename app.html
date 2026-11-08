@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#102d46">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Perfect Tours">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <title>החופשה שלי | Perfect Tours</title>
+  <style>
+    :root { font-family: Arial, sans-serif; color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 24px 18px; background: #f6f3ec; color: #17374a; }
+    main { width: min(100%, 420px); padding: 28px 24px; text-align: center; border: 1px solid #e5dfd3; border-radius: 24px; background: #fffefa; box-shadow: 0 12px 45px #17374a10; }
+    img { width: 60px; height: 60px; margin-bottom: 12px; object-fit: contain; }
+    h1 { font-size: 26px; margin: 4px 0 8px; font-weight: 600; }
+    p { font-size: 15px; line-height: 1.65; color: #63716d; }
+    label { display: block; font-size: 13px; text-align: right; margin: 26px 0 7px; }
+    input { width: 100%; border: 1px solid #d5cdbc; border-radius: 11px; padding: 13px 12px; font: inherit; direction: ltr; text-align: left; background: white; }
+    button { width: 100%; margin-top: 12px; border: 0; border-radius: 11px; padding: 13px; background: #102d46; color: white; font: inherit; cursor: pointer; }
+    button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid #b28a48; outline-offset: 3px; }
+    a { display: inline-block; margin-top: 22px; color: #80622e; font-size: 13px; }
+    #message { min-height: 24px; color: #a04435; }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="./icon-192.png" alt="">
+    <h1>החופשה שלי</h1>
+    <p>כל פרטי החופשה שלכם, במקום אחד.<br>כדי להתחיל, הזינו את הקישור האישי שקיבלתם מ־Perfect Tours.</p>
+    <form id="tripForm" novalidate>
+      <label for="tripLink">קישור החופשה האישית</label>
+      <input id="tripLink" type="url" placeholder="https://.../?trip=..." autocomplete="off" inputmode="url" required>
+      <button type="submit">כניסה לחופשה</button>
+      <p id="message" role="alert" aria-live="polite"></p>
+    </form>
+    <a href="./">כניסת סוכן</a>
+  </main>
+  <script>
+    (function () {
+      'use strict';
+      var key = 'pt.savedTrip.v1';
+      var valid = function (value) { return /^[a-z0-9_-]{16,128}$/i.test(value || ''); };
+      var getSaved = function () { try { return localStorage.getItem(key); } catch (_) { return null; } };
+      var setSaved = function (value) { try { localStorage.setItem(key, value); } catch (_) {} };
+      var id = getSaved();
+      if (valid(id) && !new URLSearchParams(location.search).has('choose')) {
+        location.replace('./?trip=' + encodeURIComponent(id));
+        return;
+      }
+      var form = document.getElementById('tripForm');
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        var text = document.getElementById('tripLink').value.trim();
+        var parsed;
+        try {
+          var url = new URL(text, location.href);
+          if (url.origin === location.origin) parsed = url.searchParams.get('trip');
+        } catch (_) {}
+        if (!valid(parsed)) {
+          document.getElementById('message').textContent = 'יש להזין קישור אישי תקין של Perfect Tours.';
+          return;
+        }
+        setSaved(parsed);
+        location.assign('./?trip=' + encodeURIComponent(parsed));
+      });
+      if ('serviceWorker' in navigator && location.protocol === 'https:') {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      }
+    })();
+  </script>
+</body>
+</html>

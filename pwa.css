@@ -1,0 +1,23 @@
+/* Installation actions live only inside Contact, preserving a clean trip home. */
+#clientPage .pt-install-section {
+  margin-top: 16px;
+  padding: 18px 16px;
+  border: 1px solid #e5dfd3;
+  border-radius: 14px;
+  background: #fffefa;
+  color: #17374a;
+}
+#clientPage .pt-install-section h3 { margin: 0 0 6px; font-size: 16px; font-weight: 600; }
+#clientPage .pt-install-section p { margin: 0 0 10px; font-size: 13px; line-height: 1.65; color: #63716d; }
+#clientPage .pt-install-button {
+  display: block; width: 100%; padding: 12px;
+  border: 0; border-radius: 10px; background: #102d46;
+  color: white; font: inherit; cursor: pointer;
+}
+#clientPage .pt-forget-button {
+  margin-top: 8px; padding: 10px 0;
+  border: 0; background: transparent; color: #80622e; font: inherit; font-size: 12px; cursor: pointer;
+}
+#clientPage .pt-install-section [hidden] { display: none !important; }
+#clientPage .pt-install-section #ptInstallStatus { margin: 12px 0 0; font-size: 12px; }
+#clientPage .pt-install-section button:focus-visible { outline: 3px solid #b28a48; outline-offset: 3px; }
