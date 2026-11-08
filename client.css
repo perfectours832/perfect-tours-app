@@ -169,5 +169,6 @@
 }
 
 #clientPage .pt-document-group + .pt-document-group { border-top: 1px solid #e7e1d4; padding-top: 13px; margin-top: 6px; }
+#clientPage .pt-hotel-name { margin: 0 0 10px; font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
 #clientPage .pt-document-group h3 { margin: 12px 3px 0; font-size: 11px; line-height: 1.5; color: #80682f; font-weight: 500; }
 body:has(#clientPage:not(.hidden)) > .toast { bottom: calc(90px + env(safe-area-inset-bottom)); }

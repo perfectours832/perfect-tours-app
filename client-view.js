@@ -402,6 +402,8 @@
       if (field) field.parentElement.hidden = !value;
     }
     text('hotelText', trip.hotel_name || '');
+    const hotelName = document.getElementById('hotelText');
+    if (hotelName) hotelName.hidden = !trip.hotel_name;
     setLink('hotelLink', trip.hotel_map);
     const normalizePhone = value => {
       const source = String(value || '').trim();

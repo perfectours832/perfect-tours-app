@@ -155,12 +155,13 @@ test('the client starts on home and switches explicitly between four accessible 
   await screenshot(page, 'client-activity-android.png');
   await chooseTab(page, 'documents');
   await assertActivePanel(page, 'documents');
-  assert.equal(await page.locator('#client-documents #hotelText').innerText(), navigationTrip().hotel_name);
   assert.equal(await page.locator('#flightDetails').getAttribute('open'), null);
   assert.equal(await page.locator('#hotelSection').getAttribute('open'), null);
   await screenshot(page, 'client-documents-android.png');
   await openDetailsAncestors(page.locator('#outbound'));
   await openDetailsAncestors(page.locator('#hotelLink'));
+  assert.equal(await page.locator('#client-documents #hotelText').innerText(), navigationTrip().hotel_name);
+  assert.equal(await page.locator('#hotelText').isVisible(), true, 'The expanded hotel card contains its hotel name');
   assert.match(await page.locator('#outbound').innerText(), /TEST 101/);
   assert.equal(await page.locator('#hotelLink').isVisible(), true);
   await screenshot(page, 'client-trip-details-android.png');
