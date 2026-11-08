@@ -1,0 +1,3 @@
+# Perfect Tours app is intended for direct customer links, not search-engine discovery.
+User-agent: *
+Disallow: /
