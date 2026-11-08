@@ -409,8 +409,9 @@ test('stored IDs are prepared explicitly by the agent before activity/day report
   await page.locator('[data-action="prepare-feedback-ids"]').click();
   assert.equal(await page.evaluate(() => window.__testWrites.length), 0, 'Preparing IDs stays local until the trip is saved');
   await page.locator('#saveBtn').click();
-  await page.waitForFunction(() => window.__testWrites.length === 1);
-  const rows = await page.evaluate(() => window.__testWrites[0].payload.itinerary);
+  await page.waitForFunction(() => window.__testRpcWrites.some(write => write.rpc === 'pt_trip_publish_draft'));
+  await page.waitForFunction(() => !document.getElementById('adminPage').inert);
+  const rows = await page.evaluate(() => window.__testRpcWrites.find(write => write.rpc === 'pt_trip_save_draft').args.p_data.itinerary);
   assert.equal(rows.length, trip.itinerary.length);
   assert.ok(rows.every(row => row.activity_id && row.day_id));
   assert.equal(new Set(rows.map(row => row.activity_id)).size, 3);
@@ -463,23 +464,25 @@ test('saving a stale main-editor draft cannot overwrite an itinerary changed in 
   assert.equal(await page.evaluate(() => window.__testTrips[0].updated_at), newerRevision);
   assert.equal(await page.evaluate(() => window.__testTrips[0].client_name), feedbackTrip().client_name);
   assert.equal(await page.evaluate(() => window.__testWrites.length), 0, 'No row was updated after the revision mismatch');
-  const attempted = await page.evaluate(() => window.__testCalls.find(call => call.table === 'trips' && call.operation === 'update'));
-  assert.deepEqual(attempted.filter, ['id', structuredTrip.id]);
-  assert.ok(attempted.filters.some(filter => filter.field === 'updated_at' && filter.value === structuredTrip.updated_at));
-  assert.equal(attempted.returning, true);
+  const attempted = await page.evaluate(() => window.__testCalls.find(call => call.rpc === 'pt_trip_save_draft'));
+  assert.equal(attempted.args.p_trip_id, structuredTrip.id);
+  assert.equal(attempted.args.p_expected_updated_at, structuredTrip.updated_at);
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.some(write => write.rpc === 'pt_trip_publish_draft')), false);
 });
 
-test('an existing null revision uses an IS NULL guard and accepts exactly one confirmed update', async t => {
+test('an existing null revision is preserved in the guarded publication contract', async t => {
   const trip = { ...feedbackTrip(), updated_at: null };
   const page = await openFixture(t, { trips: [trip], pathname: '/' });
   await page.locator('[data-tab="tripListCard"]').click();
   await page.locator('#tripList [data-action="edit-trip"]').first().click();
   await page.locator('#clientName').fill('לקוח עם גרסה ישנה TEST ONLY');
   await page.locator('#saveBtn').click();
-  await page.waitForFunction(() => window.__testWrites.length === 1);
-  const write = await page.evaluate(() => window.__testWrites[0]);
-  assert.ok(write.filters.some(filter => filter.field === 'updated_at' && filter.value === null && filter.operator === 'is'));
-  assert.equal(write.returning, true);
+  await page.waitForFunction(() => window.__testRpcWrites.some(write => write.rpc === 'pt_trip_publish_draft'));
+  await page.waitForFunction(() => !document.getElementById('adminPage').inert);
+  const write = await page.evaluate(() => window.__testRpcWrites.find(write => write.rpc === 'pt_trip_save_draft'));
+  assert.equal(write.args.p_expected_updated_at, null);
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.filter(write => write.rpc === 'pt_trip_publish_draft').length), 1);
+  assert.equal(await page.evaluate(() => window.__testWrites.length), 0);
   assert.equal(await page.evaluate(() => window.__testTrips[0].client_name), 'לקוח עם גרסה ישנה TEST ONLY');
   assert.ok(await page.evaluate(() => window.__testTrips[0].updated_at));
   assert.equal(await page.locator('#saveError').isVisible(), false);

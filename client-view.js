@@ -5,6 +5,7 @@
   const M = window.ItineraryModel;
   const navigationStates = new WeakMap();
   const timelineStates = new WeakMap();
+  let timelineSequence = 0;
   const panels = ['home', 'itinerary', 'documents', 'contact'];
   const esc = value => M.escapeHtml(value);
   const text = (id, value) => {
@@ -18,17 +19,19 @@
     legacyUnavailable: 'Your itinerary will be added here. Contact your agent for details.',
     booked: 'Ticket purchased', recommended: 'Suggested time', entry: 'Required entry time', duration: 'Duration',
     minutes: 'minutes', address: 'Address', reservation: 'Booking status', directions: 'Directions', ticket: 'Ticket / document',
-    contact: 'Contact your agent on WhatsApp', skip: 'A ticket has been purchased. You can choose to skip this activity. You may lose the cost of the ticket. Skipping does not cancel the booking and does not automatically entitle you to a refund.',
+    skip: 'A ticket has been purchased. You can choose to skip this activity. You may lose the cost of the ticket. Skipping does not cancel the booking and does not automatically entitle you to a refund.',
     late: 'Entry is scheduled for a fixed time. Arriving late may affect admission.',
     noDocs: 'Your travel documents will appear here.', invalidDoc: 'Link unavailable — contact your agent',
     unknown: 'To be arranged', none: 'No booking', pending: 'Pending', confirmed: 'Confirmed', cancelled: 'Cancelled',
     planned: 'Planned', not_booked: 'Not booked', requested: 'Requested',
-    count: count => `${count} activities`, greeting: names => `${names}’s personal getaway`,
-    help: 'Hello, I need help with my trip', activityHelp: (title, day, time) => `Hello, I would like to discuss ${title} (${day}${time ? `, ${time}` : ''}).`,
+    count: count => `${count} activities`,
+    help: 'Hello, I need help with my trip',
     durationValue: value => `${value} minutes`,
     flights: 'Flights & boarding passes', hotel: 'Hotel & accommodation', tickets: 'Attraction tickets', other: 'Other documents',
     noContact: 'Your agent’s contact details will appear here.',
-    today: 'Today', switchLanguage: 'החלפה לעברית'
+    today: 'Today', switchLanguage: 'החלפה לעברית',
+    timezone: zone => `Itinerary times use local time at your destination · ${zone}`,
+    emptyDetails: 'Your trip details will appear here when your agent adds them.'
   } : {
     itinerary: 'המסלול שלכם', days: 'ימי החופשה', day: 'יום', activities: 'פעילויות',
     empty: 'המסלול שלכם יופיע כאן בהמשך.', emptyDay: 'יום בקצב שלכם. עדיין לא נוספו פעילויות.',
@@ -36,17 +39,19 @@
     legacyUnavailable: 'המסלול יתווסף בהמשך; ניתן לפנות לסוכן לפרטים.',
     booked: 'כרטיס נרכש', recommended: 'שעה מומלצת', entry: 'שעת כניסה מחייבת', duration: 'משך הפעילות',
     minutes: 'דקות', address: 'כתובת', reservation: 'סטטוס הזמנה', directions: 'ניווט למקום', ticket: 'כרטיס / מסמך',
-    contact: 'פנייה לסוכן ב־WhatsApp', skip: 'לפעילות נרכש כרטיס מראש. אפשר לבחור לדלג עליה, וייתכן אובדן של עלות הכרטיס. דילוג אינו מבטל את ההזמנה ואינו מקנה החזר אוטומטי.',
+    skip: 'לפעילות נרכש כרטיס מראש. אפשר לבחור לדלג עליה, וייתכן אובדן של עלות הכרטיס. דילוג אינו מבטל את ההזמנה ואינו מקנה החזר אוטומטי.',
     late: 'לפעילות נקבעה שעת כניסה מחייבת. איחור עלול לפגוע באפשרות הכניסה.',
     noDocs: 'מסמכי הנסיעה שלכם יופיעו כאן.', invalidDoc: 'הקישור אינו זמין — פנו לסוכן',
     unknown: 'טרם נקבע', none: 'ללא הזמנה', pending: 'ממתינה לאישור', confirmed: 'מאושרת', cancelled: 'מבוטלת',
     planned: 'מתוכננת', not_booked: 'לא הוזמן', requested: 'התבקשה הזמנה',
-    count: count => `${count} פעילויות`, greeting: names => `החופשה האישית של ${names}`,
-    help: 'שלום, אשמח לעזרה בקשר לחופשה שלי', activityHelp: (title, day, time) => `שלום, אשמח לשוחח על הפעילות ${title} (${day}${time ? `, ${time}` : ''}).`,
+    count: count => `${count} פעילויות`,
+    help: 'שלום, אשמח לעזרה בקשר לחופשה שלי',
     durationValue: value => `${value} דקות`,
     flights: 'טיסות ובורדינג פס', hotel: 'מלון ולינה', tickets: 'כרטיסים לאטרקציות', other: 'מסמכים נוספים',
     noContact: 'פרטי ההתקשרות עם הסוכן יופיעו כאן.',
-    today: 'היום', switchLanguage: 'Switch to English'
+    today: 'היום', switchLanguage: 'Switch to English',
+    timezone: zone => `שעות המסלול לפי הזמן המקומי ביעד · ${zone}`,
+    emptyDetails: 'פרטי החופשה יופיעו כאן לאחר שהסוכן יוסיף אותם.'
   };
 
   function dateFormat(value, lang, short = false) {
@@ -79,20 +84,20 @@
 
   function currentPanel() {
     const hash = location.hash.slice(1);
-    const aliases = {schedule: 'itinerary', docs: 'documents', documentsSection: 'documents', top: 'home'};
+    const aliases = {schedule: 'itinerary', docs: 'documents', documentsSection: 'documents', 'trip-details': 'documents', top: 'home'};
     return panels.includes(hash) ? hash : (Object.hasOwn(aliases, hash) ? aliases[hash] : 'home');
   }
 
   // Navigation keeps the existing panels mounted: drafts, saved feedback and
   // expanded activity cards survive a visit to documents or contact.
-  function renderNavigation(page, tripKey) {
+  function renderNavigation(page, tripKey, options = {}) {
     let state = navigationStates.get(page);
     if (!state) {
-      state = {tripKey, active: null, scroll: new Map(), epoch: 0};
+      state = {tripKey, active: null, scroll: new Map(), epoch: 0, preview: Boolean(options.preview)};
       navigationStates.set(page, state);
       // The browser otherwise restores the outgoing panel's document offset
       // after popstate, overriding the offset saved for the newly shown panel.
-      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      if (!options.preview && 'scrollRestoration' in history) history.scrollRestoration = 'manual';
       state.show = (key, {historyEntry = false, focus = false, initial = false} = {}) => {
         if (!panels.includes(key) || (!initial && state.active === key)) return;
         if (state.active) state.scroll.set(state.active, window.scrollY);
@@ -103,7 +108,7 @@
           if (button.dataset.clientTab === key) button.setAttribute('aria-current', 'page');
           else button.removeAttribute('aria-current');
         });
-        if (historyEntry) {
+        if (historyEntry && !state.preview) {
           const url = new URL(location.href);
           url.hash = key;
           history.pushState(null, '', url);
@@ -121,26 +126,39 @@
         state.show(button.dataset.clientTab, {historyEntry: true, focus: true});
       });
       const restore = () => {
-        if (!page.classList.contains('hidden')) state.show(currentPanel(), {focus: true});
+        if (!state.preview && !page.classList.contains('hidden')) state.show(currentPanel(), {focus: true});
       };
       window.addEventListener('popstate', restore);
       window.addEventListener('hashchange', restore);
     }
-    if (state.tripKey !== tripKey) {
+    if (state.tripKey !== tripKey || options.resetNavigation || state.preview !== Boolean(options.preview)) {
       state.tripKey = tripKey;
       state.active = null;
       state.scroll.clear();
     }
+    state.preview = Boolean(options.preview);
     if (state.active) state.scroll.set(state.active, window.scrollY);
-    state.show(state.active || currentPanel(), {initial: true});
+    state.show(state.active || (state.preview ? 'home' : currentPanel()), {initial: true});
   }
 
-  function localToday() {
+  function validTimezone(value) {
+    if (typeof value !== 'string' || !value.trim() || value.length > 128) return '';
+    const zone = value.trim();
+    try { new Intl.DateTimeFormat('en', {timeZone: zone}).format(); return zone; }
+    catch (_) { return ''; }
+  }
+
+  function localToday(timezone) {
     const date = new Date();
+    const zone = validTimezone(timezone);
+    if (zone) {
+      const parts = new Intl.DateTimeFormat('en-CA', {timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit'}).formatToParts(date);
+      return ['year', 'month', 'day'].map(key => parts.find(part => part.type === key).value).join('-');
+    }
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
   }
 
-  function renderActivity(activity, day, index, lang, phone) {
+  function renderActivity(activity, day, index, lang, groupName) {
     const w = words(lang);
     const ticket = M.paid(activity.ticket_purchased);
     const photo = M.safeUrl(activity.image_url);
@@ -149,11 +167,9 @@
       activity.entry_time && [w.entry, activity.entry_time, 'pt-fixed-entry'],
       activity.duration_minutes !== '' && Number(activity.duration_minutes) > 0 && [w.duration, w.durationValue(activity.duration_minutes), ''],
       activity.address && [w.address, activity.address, 'pt-address'],
-      activity.reservation_status && [w.reservation, w[activity.reservation_status] || activity.reservation_status, '']
+      activity.reservation_status && [w.reservation, Object.hasOwn(w, activity.reservation_status) && typeof w[activity.reservation_status] === 'string' ? w[activity.reservation_status] : activity.reservation_status, '']
     ].filter(Boolean);
-    const message = w.activityHelp(activity.title, day.label, activity.time);
-    const whatsapp = phone ? externalLink(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, w.contact, 'pt-contact') : '';
-    return `<details class="pt-activity" data-activity-id="${esc(activity.activity_id || `activity-${index}`)}">
+    return `<details class="pt-activity" name="${esc(groupName)}" data-activity-id="${esc(activity.activity_id || `activity-${index}`)}">
       <summary>
         <span class="pt-time" dir="ltr">${esc(activity.time || '—')}</span>
         <span class="pt-title">${esc(activity.title)}</span>
@@ -166,7 +182,7 @@
         ${fields.length ? `<dl class="pt-facts">${fields.map(([label, value, cls]) => `<div class="${cls}"><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>` : ''}
         ${activity.entry_time ? `<p class="pt-entry-note"><span aria-hidden="true">◷</span>${esc(w.late)}</p>` : ''}
         ${ticket ? `<p class="pt-ticket-note">${esc(w.skip)}</p>` : ''}
-        <div class="pt-activity-actions">${externalLink(activity.map_url, w.directions, 'pt-map')}${externalLink(activity.document_url, w.ticket, 'pt-document')}${whatsapp}</div>
+        <div class="pt-activity-actions">${externalLink(activity.map_url, w.directions, 'pt-map')}${externalLink(activity.document_url, w.ticket, 'pt-document')}</div>
       </div>
     </details>`;
   }
@@ -185,13 +201,55 @@
     }).filter(value => value.trim()).join('\n');
   }
 
+  function bindActivityAccordion(content, state) {
+    let scrollEpoch = 0;
+    const keepHeadingVisible = (summary, preferredTop) => {
+      if (!summary.isConnected || !summary.getClientRects().length) return;
+      const page = summary.closest('#clientPage');
+      const header = page?.querySelector('.client-header');
+      const days = content.closest('#timeline')?.querySelector('.pt-day-nav');
+      const navigation = page?.querySelector('#clientNav');
+      const minimum = Math.max(header?.getBoundingClientRect().bottom || 0, days?.getBoundingClientRect().bottom || 0) + 8;
+      const maximum = (navigation?.getBoundingClientRect().top || window.innerHeight) - summary.getBoundingClientRect().height - 8;
+      const target = Math.max(minimum, Math.min(preferredTop, Math.max(minimum, maximum)));
+      const delta = summary.getBoundingClientRect().top - target;
+      if (Math.abs(delta) > 1) window.scrollBy({top: delta, behavior: 'instant'});
+    };
+    content.addEventListener('click', event => {
+      const summary = event.target.closest('.pt-activity > summary');
+      if (!summary || !content.contains(summary) || event.defaultPrevented) return;
+      const card = summary.parentElement;
+      const wasOpen = card.open;
+      const preferredTop = summary.getBoundingClientRect().top;
+      // Native summaries provide keyboard activation and accessibility state.
+      // Explicit toggling also keeps exclusive expansion on older browsers
+      // which do not yet implement details[name]. Nested report disclosures
+      // never match this listener and remain independent.
+      event.preventDefault();
+      content.querySelectorAll('.pt-activity[open]').forEach(other => { if (other !== card) other.open = false; });
+      card.open = !wasOpen;
+      state.capture?.();
+      const epoch = ++scrollEpoch;
+      keepHeadingVisible(summary, preferredTop);
+      requestAnimationFrame(() => {
+        if (epoch === scrollEpoch && card.isConnected && card.open) keepHeadingVisible(summary, preferredTop);
+      });
+    });
+    content.addEventListener('toggle', event => {
+      const card = event.target;
+      if (!card.matches('.pt-activity') || !card.open) return;
+      content.querySelectorAll('.pt-activity[open]').forEach(other => { if (other !== card) other.open = false; });
+      state.capture?.();
+    }, true);
+  }
+
   function renderTimeline(host, input, lang = 'he', options = {}) {
     if (!host) return;
     const w = words(lang);
     let state = timelineStates.get(host);
     state?.capture?.();
     if (!state) {
-      state = {openByDay: new Map()};
+      state = {openByDay: new Map(), groupName: `pt-timeline-${++timelineSequence}`};
       timelineStates.set(host, state);
     }
     const decoded = M.decode(input);
@@ -208,7 +266,7 @@
       return;
     }
     const savedDay = host.dataset.selectedDay;
-    const today = localToday();
+    const today = localToday(options.timezone);
     const previousIndex = days.findIndex(day => day.id === savedDay);
     const validDate = value => /^\d{4}-\d{2}-\d{2}$/.test(value || '');
     const withinTrip = (!validDate(options.startDate) || today >= options.startDate) && (!validDate(options.endDate) || today <= options.endDate);
@@ -216,9 +274,13 @@
     let activeIndex = previousIndex >= 0 ? previousIndex : Math.max(0, todayIndex);
     host.innerHTML = `<nav class="pt-day-nav" aria-label="${esc(w.days)}">${days.map((day, index) => `<button type="button" class="pt-day-button" data-day-index="${index}" aria-pressed="${index === activeIndex}"${day.date === today ? ' aria-current="date"' : ''}><span>${esc(day.label || `${w.day} ${index + 1}`)}</span>${day.date ? `<small>${esc(day.date === today ? `${w.today} · ` : '')}${esc(dateFormat(day.date, lang, true))}</small>` : ''}</button>`).join('')}</nav><div class="pt-day-content" aria-live="polite"></div>`;
     const content = host.querySelector('.pt-day-content');
+    bindActivityAccordion(content, state);
     let shownDay = null;
     state.capture = () => {
-      if (shownDay) state.openByDay.set(shownDay, new Set([...content.querySelectorAll('.pt-activity[open]')].map(card => card.dataset.activityId)));
+      if (shownDay) {
+        const open = [...content.querySelectorAll('.pt-activity[open]')].at(-1);
+        state.openByDay.set(shownDay, new Set(open ? [open.dataset.activityId] : []));
+      }
     };
     const show = index => {
       state.capture();
@@ -228,7 +290,7 @@
       host.dataset.selectedDay = day.id;
       host.querySelectorAll('.pt-day-button').forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
       const activities = M.orderedActivities(day.activities);
-      content.innerHTML = `<div class="pt-day-heading"><h3>${esc(day.label || `${w.day} ${index + 1}`)}</h3><span>${esc(w.count(activities.length))}</span></div>${activities.length ? activities.map((activity, i) => renderActivity(activity, day, i, lang, options.phone)).join('') : `<p class="pt-empty">${esc(w.emptyDay)}</p>`}`;
+      content.innerHTML = `<div class="pt-day-heading"><h3>${esc(day.label || `${w.day} ${index + 1}`)}</h3><span>${esc(w.count(activities.length))}</span></div>${activities.length ? activities.map((activity, i) => renderActivity(activity, day, i, lang, state.groupName)).join('') : `<p class="pt-empty">${esc(w.emptyDay)}</p>`}`;
       content.querySelectorAll('.pt-activity').forEach(card => { card.open = state.openByDay.get(day.id)?.has(card.dataset.activityId) || false; });
       content.querySelectorAll('img').forEach(image => image.addEventListener('error', () => { image.hidden = true; }, {once: true}));
       if (options.feedback) {
@@ -243,10 +305,10 @@
   }
 
   function documentCategory(doc) {
-    const explicit = String(doc.category || doc.type || '').toLowerCase();
+    const explicit = (typeof doc.category === 'string' ? doc.category : typeof doc.type === 'string' ? doc.type : '').toLowerCase();
     const aliases = {flight: 'flights', flights: 'flights', boarding_pass: 'flights', check_in: 'flights', hotel: 'hotel', accommodation: 'hotel', ticket: 'tickets', tickets: 'tickets', attraction: 'tickets', other: 'other'};
     if (Object.hasOwn(aliases, explicit)) return aliases[explicit];
-    const name = String(doc.name || '');
+    const name = typeof doc.name === 'string' ? doc.name : '';
     if (/מלון|לינה|hotel|accommodation/iu.test(name)) return 'hotel';
     if (/טיס|בורדינג|כרטיס עלי[יה]|boarding|flight|check[ -]?in|צ.?ק[ -]?אין/iu.test(name)) return 'flights';
     if (/אטרקצי|כניסה|כרטיס|ticket|attraction|admission/iu.test(name)) return 'tickets';
@@ -254,16 +316,23 @@
   }
 
   function renderDocuments(host, documents, lang) {
-    if (!host) return;
+    const counts = {flights: 0, hotel: 0, other: 0, total: 0};
+    if (!host) return counts;
     const w = words(lang);
+    const flightHost = document.getElementById('flightDocs');
+    const hotelHost = document.getElementById('hotelDocs');
+    flightHost?.replaceChildren();
+    hotelHost?.replaceChildren();
     if (typeof documents === 'string') {
-      host.innerHTML = `<p class="pt-legacy-text">${esc(documents)}</p>`;
-      return;
+      counts.other = documents.trim() ? 1 : 0;
+      counts.total = counts.other;
+      host.innerHTML = counts.other ? `<p class="pt-legacy-text">${esc(documents)}</p>` : '';
+      return counts;
     }
     const list = Array.isArray(documents) ? documents : [];
     if (!list.length) {
-      host.innerHTML = `<p class="pt-empty">${esc(w.noDocs)}</p>`;
-      return;
+      host.replaceChildren();
+      return counts;
     }
     const groups = {flights: [], hotel: [], tickets: [], other: []};
     list.forEach(doc => {
@@ -272,7 +341,17 @@
       const item = (record && externalLink(doc.url, label, 'doc')) || `<div class="pt-document-unavailable"><strong>${esc(label)}</strong><small>${esc(w.invalidDoc)}</small></div>`;
       groups[record ? documentCategory(doc) : 'other'].push(item);
     });
-    host.innerHTML = Object.entries(groups).filter(([, items]) => items.length).map(([category, items]) => `<section class="pt-document-group" data-document-category="${category}"><h3>${esc(w[category])}</h3>${items.join('')}</section>`).join('');
+    const markup = entries => entries.filter(([, items]) => items.length).map(([category, items]) => `<section class="pt-document-group" data-document-category="${category}"><h3>${esc(w[category])}</h3>${items.join('')}</section>`).join('');
+    counts.flights = groups.flights.length;
+    counts.hotel = groups.hotel.length;
+    counts.other = groups.tickets.length + groups.other.length;
+    counts.total = list.length;
+    if (flightHost && hotelHost) {
+      flightHost.innerHTML = markup([['flights', groups.flights]]);
+      hotelHost.innerHTML = markup([['hotel', groups.hotel]]);
+      host.innerHTML = markup([['tickets', groups.tickets], ['other', groups.other]]);
+    } else host.innerHTML = markup(Object.entries(groups));
+    return counts;
   }
 
   function render(trip, settings = {}, lang = 'he', options = {}) {
@@ -280,18 +359,18 @@
     const page = document.getElementById('clientPage');
     if (!page) return;
     const tripKey = trip.public_id || trip.id || '';
-    if (navigationStates.has(page) && navigationStates.get(page).tripKey !== tripKey) {
+    if (options.resetNavigation || (navigationStates.has(page) && navigationStates.get(page).tripKey !== tripKey)) {
       const timeline = document.getElementById('timeline');
       if (timeline) {
         delete timeline.dataset.selectedDay;
         timelineStates.delete(timeline);
       }
+      page.querySelectorAll('.pt-trip-detail[open]').forEach(card => { card.open = false; });
     }
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl';
     page.querySelectorAll('[data-he][data-en]').forEach(element => { element.textContent = element.dataset[lang === 'en' ? 'en' : 'he']; });
     page.querySelectorAll('[data-he-label][data-en-label]').forEach(element => { element.setAttribute('aria-label', element.dataset[lang === 'en' ? 'enLabel' : 'heLabel']); });
-    const names = [trip.client_name, trip.partner_name].filter(Boolean).join(lang === 'en' ? ' & ' : ' ו');
     text('clientBusinessName', settings.business_name || 'Perfect Tours');
     text('contactBusinessName', settings.business_name || 'Perfect Tours');
     const logo = document.getElementById('clientLogo');
@@ -308,7 +387,6 @@
       } else logo.removeAttribute('src');
     }
     text('heroTitle', trip.destination || (lang === 'en' ? 'Your getaway' : 'החופשה שלכם'));
-    text('heroGreeting', names ? w.greeting(names) : '');
     const tripDates = [dateFormat(trip.start_date, lang), dateFormat(trip.end_date, lang)].filter(Boolean).join(' — ');
     text('heroDates', tripDates);
     const datesRow = page.querySelector('.hero-dates-row');
@@ -323,18 +401,14 @@
       const field = document.getElementById(id);
       if (field) field.parentElement.hidden = !value;
     }
-    const tripDetails = page.querySelector('.trip-details-card');
-    if (tripDetails) tripDetails.hidden = !trip.booking_number && !trip.outbound_flight && !trip.return_flight;
     text('hotelText', trip.hotel_name || '');
     setLink('hotelLink', trip.hotel_map);
-    const hotelSection = document.getElementById('hotelSection');
-    if (hotelSection) hotelSection.hidden = !trip.hotel_name && !M.safeUrl(trip.hotel_map);
     const normalizePhone = value => {
       const source = String(value || '').trim();
       const digits = source.replace(/\D/g, '');
       return /^[+\d\s().-]+$/.test(source) && digits.length >= 7 && digits.length <= 15 ? digits : '';
     };
-    const phone = normalizePhone(settings.whatsapp_phone || settings.contact_phone);
+    const phone = normalizePhone(settings.whatsapp_phone) || normalizePhone(settings.contact_phone);
     const callPhone = normalizePhone(settings.contact_phone);
     const whatsapp = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(w.help)}` : '';
     setLink('contactWa', whatsapp);
@@ -346,8 +420,44 @@
     setLink('contactWebsite', website);
     const contactEmpty = document.getElementById('contactEmpty');
     if (contactEmpty) { contactEmpty.hidden = Boolean(phone || callPhone || safeEmail || website); contactEmpty.textContent = w.noContact; }
-    renderTimeline(document.getElementById('timeline'), trip.itinerary, lang, {phone, feedback: options.feedback, startDate: trip.start_date, endDate: trip.end_date});
-    renderDocuments(document.getElementById('docs'), trip.documents, lang);
+    const timezone = validTimezone(trip.destination_timezone);
+    const timezoneHint = document.getElementById('itineraryTimezone');
+    if (timezoneHint) {
+      timezoneHint.hidden = !timezone;
+      let zoneName = timezone;
+      if (timezone) {
+        // A generic name remains accurate for future trips and vacations which
+        // cross a daylight-saving change. Older engines retain the long-name
+        // fallback rather than losing the destination time zone hint.
+        try {
+          zoneName = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'he-IL', {timeZone: timezone, timeZoneName: 'longGeneric', hour: 'numeric'}).formatToParts(new Date()).find(part => part.type === 'timeZoneName')?.value || timezone;
+        } catch (_) {
+          zoneName = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'he-IL', {timeZone: timezone, timeZoneName: 'long', hour: 'numeric'}).formatToParts(new Date()).find(part => part.type === 'timeZoneName')?.value || timezone;
+        }
+      }
+      timezoneHint.textContent = timezone ? w.timezone(zoneName) : '';
+    }
+    renderTimeline(document.getElementById('timeline'), trip.itinerary, lang, {feedback: options.feedback, startDate: trip.start_date, endDate: trip.end_date, timezone});
+    const documents = renderDocuments(document.getElementById('docs'), trip.documents, lang);
+    const sections = {
+      flightDetails: Boolean(trip.outbound_flight || trip.return_flight || documents.flights),
+      hotelSection: Boolean(trip.hotel_name || M.safeUrl(trip.hotel_map) || documents.hotel),
+      documentsSection: Boolean(documents.other),
+      tripExtraDetails: Boolean(trip.booking_number || welcome?.textContent)
+    };
+    Object.entries(sections).forEach(([id, hasContent]) => {
+      const section = document.getElementById(id);
+      if (section) section.hidden = !hasContent;
+    });
+    let emptyDetails = document.getElementById('tripDetailsEmpty');
+    if (!emptyDetails) {
+      emptyDetails = document.createElement('p');
+      emptyDetails.id = 'tripDetailsEmpty';
+      emptyDetails.className = 'pt-empty';
+      document.querySelector('#client-documents .client-panel-content')?.append(emptyDetails);
+    }
+    emptyDetails.hidden = Object.values(sections).some(Boolean);
+    emptyDetails.textContent = w.emptyDetails;
     const tripFeedback = document.getElementById('tripFeedback');
     if (tripFeedback) {
       tripFeedback.replaceChildren();
@@ -358,7 +468,11 @@
     if (hero) {
       let image = hero.querySelector('.hero-photo');
       const decoded = M.decode(trip.itinerary);
-      const photo = decoded.kind === 'structured' ? decoded.days.flatMap(day => day.activities).map(activity => M.safeUrl(activity.image_url)).find(Boolean) : '';
+      const cover = window.TripPresentation?.cover?.(trip) || {
+        url: M.safeUrl(trip.cover_image_url) || (decoded.kind === 'structured' ? decoded.days.flatMap(day => day.activities).map(activity => M.safeUrl(activity.image_url)).find(Boolean) : ''),
+        x: 50, y: 50
+      };
+      const photo = cover.url;
       if (photo) {
         if (!image) {
           image = document.createElement('img');
@@ -368,15 +482,16 @@
           hero.prepend(image);
         }
         image.hidden = false;
-        image.src = photo;
+        image.style.objectPosition = `${cover.x}% ${cover.y}%`;
         image.onerror = () => { image.hidden = true; hero.classList.remove('has-photo'); };
         hero.classList.add('has-photo');
+        image.src = photo;
       } else {
         image?.remove();
         hero.classList.remove('has-photo');
       }
     }
-    renderNavigation(page, tripKey);
+    renderNavigation(page, tripKey, options);
   }
 
   window.ClientView = Object.freeze({render, renderTimeline});

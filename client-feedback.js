@@ -270,18 +270,19 @@
       const reportKey = `report:${reportIdentity}`;
       const requestKey = `request:${id}`;
       node.dataset.cfActivity = id;
-      node.innerHTML = `<details class="cf-details cf-report-details" data-cf-disclosure="report"><summary id="${prefix}-report-heading" aria-controls="${prefix}-report-content">${esc(w.report)}</summary><div class="cf-disclosure-body" id="${prefix}-report-content"><p class="cf-status-line">${esc(w.current)}<span class="cf-current-status cf-state-badge" data-status="unreported">${esc(w.unreported)}</span></p>
+      const reportMarkup = `<details class="cf-details cf-report-details" data-cf-disclosure="report"><summary id="${prefix}-report-heading" aria-controls="${prefix}-report-content">${esc(w.report)}</summary><div class="cf-disclosure-body" id="${prefix}-report-content"><p class="cf-status-line">${esc(w.current)}<span class="cf-current-status cf-state-badge" data-status="unreported">${esc(w.unreported)}</span></p>
         <form class="cf-form cf-activity-form" aria-labelledby="${prefix}-report-heading" novalidate data-operation="${esc(reportKey)}" data-submit="saveReport" data-success="saved" data-pending="saving">
           <fieldset class="cf-choice-group"><legend>${esc(w.status)}</legend><div class="cf-status-options">${statuses.map(status => `<label class="cf-status-option"><input type="radio" name="status" value="${status}" ${draft.status === status ? 'checked' : ''}><span>${esc(w[status])}</span></label>`).join('')}</div></fieldset><p class="cf-hint">${esc(w.reportNote)}</p>
           <div class="cf-reason">${this._field('reason', w.reason, draft.reason, prefix, {hint: w.reasonHint, max: 2000})}</div>
           <div class="cf-grid">${this._field('delay_minutes', w.delay, draft.delay_minutes, prefix, {number: true, full: true, hint: w.delayHint})}${this._rating('rating', w.activityRating, draft.rating, prefix)}${this._field('comment', w.comment, draft.comment, prefix, {full: true})}</div>
           ${this._messages()}<div class="cf-actions"><button class="cf-button" type="submit">${esc(w.saveReport)}</button></div>
-        </form><p class="cf-private-note">${esc(w.private)}</p></div></details>
-        <details class="cf-details cf-request-details" data-cf-disclosure="request"><summary id="${prefix}-request-heading" aria-controls="${prefix}-request-content">${esc(w.request)}</summary><div class="cf-disclosure-body" id="${prefix}-request-content"><p class="cf-hint">${esc(w.requestNote)}</p>
+        </form><p class="cf-private-note">${esc(w.private)}</p></div></details>`;
+      const requestMarkup = `<details class="cf-details cf-request-details" data-cf-disclosure="request"><summary id="${prefix}-request-heading" aria-controls="${prefix}-request-content">${esc(w.request)}</summary><div class="cf-disclosure-body" id="${prefix}-request-content"><p class="cf-hint">${esc(w.requestNote)}</p>
           <form class="cf-form cf-request-form" aria-labelledby="${prefix}-request-heading" novalidate data-operation="${esc(requestKey)}" data-submit="sendRequest" data-success="requestSaved" data-pending="sending">
             ${this._field('message', w.requestText, request.message, `${prefix}-request`, {max: 4000, rows: 3})}${this._messages()}<div class="cf-actions"><button class="cf-button cf-secondary" type="submit">${esc(w.sendRequest)}</button></div>
           </form><div class="cf-request-list" aria-live="polite"></div></div>
         </details>`;
+      node.innerHTML = requestMarkup + reportMarkup;
       const reportForm = node.querySelector('.cf-activity-form');
       const requestForm = node.querySelector('.cf-request-form');
       const sync = () => {

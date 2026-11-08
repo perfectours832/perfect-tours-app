@@ -129,7 +129,8 @@ test('the client starts on home and switches explicitly between four accessible 
   await assertActivePanel(page, 'home');
   assert.equal(await page.locator('#heroTitle').innerText(), navigationTrip().destination);
   assert.match(await page.locator('#heroDates').innerText(), /2026/);
-  assert.equal(await page.locator('#hotelText').innerText(), navigationTrip().hotel_name);
+  assert.equal(await page.locator('#client-home #hotelText, #client-home #outbound, #client-home #booking, #client-home #welcome, #client-home #heroGreeting').count(), 0, 'Home contains only the destination cover and dates');
+  assert.match(await tab(page, 'documents').innerText(), /פרטי החופשה/);
   await page.waitForFunction(() => document.querySelector('#client-home .hero-photo')?.naturalWidth > 0);
   assert.equal(await page.locator('#client-home .hero-photo').isVisible(), true);
   assert.equal(await page.locator('#clientNav [data-client-tab]').count(), 4);
@@ -141,14 +142,28 @@ test('the client starts on home and switches explicitly between four accessible 
   assert.equal(await page.locator('#timeline details.pt-activity[open]').count(), 0);
   assert.equal(await page.locator('#timeline summary a, #timeline summary button').count(), 0);
   await screenshot(page, 'client-itinerary-android.png');
+  const previous = page.locator('details[data-activity-id="test-breakfast"]');
+  await previous.locator(':scope > summary').click();
   const card = page.locator('details[data-activity-id="test-museum"]');
   await card.locator(':scope > summary').click();
+  assert.equal(await previous.getAttribute('open'), null, 'Opening the next activity closes the previous activity');
+  assert.equal(await page.locator('#timeline .pt-activity[open]').count(), 1);
   assert.equal(await card.locator('.pt-description').isVisible(), true);
   assert.equal(await card.locator('.cf-activity-form').isVisible(), false, 'Reporting remains collapsed inside the open activity');
+  assert.deepEqual(await card.locator('.cf-activity > details').evaluateAll(elements => elements.map(element => element.classList.contains('cf-request-details') ? 'request' : 'report')), ['request', 'report']);
+  assert.equal(await card.locator('a[href^="https://wa.me/"]').count(), 0, 'Generic contact belongs to the persistent contact tab');
   await screenshot(page, 'client-activity-android.png');
   await chooseTab(page, 'documents');
   await assertActivePanel(page, 'documents');
+  assert.equal(await page.locator('#client-documents #hotelText').innerText(), navigationTrip().hotel_name);
+  assert.equal(await page.locator('#flightDetails').getAttribute('open'), null);
+  assert.equal(await page.locator('#hotelSection').getAttribute('open'), null);
   await screenshot(page, 'client-documents-android.png');
+  await openDetailsAncestors(page.locator('#outbound'));
+  await openDetailsAncestors(page.locator('#hotelLink'));
+  assert.match(await page.locator('#outbound').innerText(), /TEST 101/);
+  assert.equal(await page.locator('#hotelLink').isVisible(), true);
+  await screenshot(page, 'client-trip-details-android.png');
   await chooseTab(page, 'contact');
   await assertActivePanel(page, 'contact');
   await screenshot(page, 'client-contact-android.png');
@@ -157,6 +172,14 @@ test('the client starts on home and switches explicitly between four accessible 
     for (const key of panels) {
       await chooseTab(page, key);
       await assertNoOverflow(page);
+      if (key === 'home') {
+        const hero = await page.locator('#client-home .hero').boundingBox();
+        const header = await page.locator('.client-header').boundingBox();
+        const navigation = await page.locator('#clientNav').boundingBox();
+        assert.ok(hero && header && navigation);
+        assert.ok(hero.height >= (navigation.y - header.y - header.height) * .85, 'The cover fills almost all space between header and navigation');
+        assert.ok(hero.y + hero.height <= navigation.y - 2 && hero.y + hero.height >= navigation.y - 32, 'The cover ends just above the bottom navigation');
+      }
     }
     const boxes = await page.locator('#clientNav [data-client-tab]').evaluateAll(elements => elements.map(element => {
       const rect = element.getBoundingClientRect();
@@ -195,16 +218,17 @@ test('hash links and Back restore the selected panel without rebuilding itinerar
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   const itineraryScroll = await page.evaluate(() => window.scrollY);
   assert.ok(itineraryScroll > 50, 'Itinerary is scrollable for the restoration check');
-  await chooseTab(page, 'home');
+  await chooseTab(page, 'documents');
+  await openDetailsAncestors(page.locator('#welcome'));
   await page.evaluate(() => window.scrollTo({ top: 300, behavior: 'instant' }));
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-  const homeScroll = await page.evaluate(() => window.scrollY);
-  assert.ok(homeScroll > 50);
+  const detailsScroll = await page.evaluate(() => window.scrollY);
+  assert.ok(detailsScroll > 50);
   await chooseTab(page, 'contact');
   await page.goBack();
-  await panel(page, 'home').waitFor({ state: 'visible' });
-  await assertActivePanel(page, 'home');
-  await page.waitForFunction(expected => Math.abs(window.scrollY - expected) < 3, homeScroll, { timeout: 3000 });
+  await panel(page, 'documents').waitFor({ state: 'visible' });
+  await assertActivePanel(page, 'documents');
+  await page.waitForFunction(expected => Math.abs(window.scrollY - expected) < 3, detailsScroll, { timeout: 3000 });
   await page.goBack();
   await panel(page, 'itinerary').waitFor({ state: 'visible' });
   await assertActivePanel(page, 'itinerary');
@@ -254,6 +278,7 @@ test('documents use populated categories, conservative filename inference and sa
   trip.documents.push(
     { name: 'flight-ticket-TEST.pdf', url: 'https://documents.example.test/boarding.pdf' },
     { name: 'קובץ לא מזוהה TEST ONLY', url: 'https://documents.example.test/unknown.pdf', category: 'constructor' },
+    { name: 'סוג מסמך ישן TEST ONLY', url: 'https://documents.example.test/legacy-category.pdf', category: {toString: 'legacy'} },
     { name: 'קישור לא תקין TEST ONLY', url: 'javascript:alert(1)', category: 'other' },
   );
   const page = await openFixture(t, { trips: [trip] });
@@ -263,6 +288,7 @@ test('documents use populated categories, conservative filename inference and sa
   for (const category of ['flights', 'hotel', 'tickets', 'other']) assert.equal(await page.locator(`.pt-document-group[data-document-category="${category}"]`).count(), 1);
   assert.equal(await page.locator('[data-document-category="flights"] a[href="https://documents.example.test/boarding.pdf"]').count(), 1);
   assert.equal(await page.locator('[data-document-category="other"] a[href="https://documents.example.test/unknown.pdf"]').count(), 1);
+  assert.equal(await page.locator('[data-document-category="other"] a[href="https://documents.example.test/legacy-category.pdf"]').count(), 1);
   assert.equal(await page.locator('#client-documents a[href^="javascript:"]').count(), 0);
   const onlyFlights = navigationTrip();
   onlyFlights.documents = [onlyFlights.documents[0]];
@@ -355,4 +381,71 @@ test('a pending report survives panel changes, hidden panels stay out of focus a
     assert.ok(button && navigation && button.y + button.height <= navigation.y - 3, `The last form action clears fixed navigation at ${width}px`);
     await assertNoOverflow(page);
   }
+});
+
+test('activity expansion is exclusive, preserves optional feedback drafts and keeps the new heading reachable', async t => {
+  const page = await openFixture(t);
+  await chooseTab(page, 'itinerary');
+  const breakfast = page.locator('.pt-activity[data-activity-id="test-breakfast"]');
+  const museum = page.locator('.pt-activity[data-activity-id="test-museum"]');
+  await breakfast.locator(':scope > summary').click();
+  const breakfastReport = breakfast.locator('.cf-report-details');
+  await breakfastReport.locator(':scope > summary').click();
+  await breakfastReport.locator('[name="comment"]').fill('טיוטה נשמרת כשפותחים אטרקציה אחרת TEST ONLY');
+  await museum.locator(':scope > summary').click();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  assert.equal(await breakfast.getAttribute('open'), null);
+  assert.equal(await museum.getAttribute('open'), '');
+  assert.equal(await page.locator('.pt-activity[open]').count(), 1);
+  const heading = await museum.locator(':scope > summary').boundingBox();
+  const header = await page.locator('.client-header').boundingBox();
+  const nav = await page.locator('#clientNav').boundingBox();
+  assert.ok(heading && header && nav && heading.y >= header.y + header.height - 2 && heading.y + heading.height <= nav.y, 'The opened heading remains visible between the header and bottom navigation');
+  await museum.locator('.cf-request-details > summary').click();
+  await museum.locator('.cf-report-details > summary').click();
+  assert.equal(await museum.getAttribute('open'), '', 'Nested optional actions do not close their parent activity');
+  assert.equal(await page.locator('.pt-activity[open]').count(), 1);
+  await breakfast.locator(':scope > summary').focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await museum.getAttribute('open'), null);
+  assert.equal(await breakfast.getAttribute('open'), '');
+  assert.equal(await breakfastReport.locator('[name="comment"]').inputValue(), 'טיוטה נשמרת כשפותחים אטרקציה אחרת TEST ONLY');
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.length), 0);
+});
+
+test('a dedicated cover and crop take precedence over activity photos while unsafe cover data falls back', async t => {
+  const trip = navigationTrip();
+  trip.cover_image_url = 'https://images.example.test/destination-cover.jpg';
+  trip.cover_focus_x = 22;
+  trip.cover_focus_y = 81;
+  const page = await openFixture(t, { trips: [trip] });
+  await page.waitForFunction(() => document.querySelector('.hero-photo')?.naturalWidth > 0);
+  assert.equal(await page.locator('.hero-photo').getAttribute('src'), trip.cover_image_url);
+  assert.equal(await page.locator('.hero-photo').evaluate(element => getComputedStyle(element).objectPosition), '22% 81%');
+  await page.reload();
+  await page.locator('#clientNav').waitFor();
+  assert.equal(await page.locator('.hero-photo').getAttribute('src'), trip.cover_image_url);
+  for (const invalid of ['javascript:alert(1)', 'data:image/svg+xml;base64,PHN2Zy8+', 'data:text/html;base64,PHNjcmlwdD4=']) {
+    const unsafeTrip = { ...navigationTrip(), cover_image_url: invalid, cover_focus_x: -4, cover_focus_y: 101 };
+    const unsafe = await openFixture(t, { trips: [unsafeTrip] });
+    await unsafe.locator('.hero-photo').waitFor();
+    assert.equal(await unsafe.locator('.hero-photo').getAttribute('src'), unsafeTrip.itinerary[0].image_url);
+    assert.equal(await unsafe.locator('#clientPage img[src^="javascript:"], #clientPage img[src^="data:image/svg"], #clientPage img[src^="data:text/html"]').count(), 0);
+  }
+});
+
+test('the configured destination timezone selects the destination day rather than the device day', async t => {
+  const trip = navigationTrip();
+  trip.destination_timezone = 'America/New_York';
+  const page = await openFixture(t, { trips: [trip], fixedTime: '2026-11-10T22:30:00Z', timezoneId: 'Asia/Jerusalem' });
+  await chooseTab(page, 'itinerary');
+  assert.equal(await page.locator('.pt-day-button').nth(0).getAttribute('aria-pressed'), 'true', 'New York is still November 10 while the device is November 11');
+  assert.equal(await page.locator('#itineraryTimezone').isVisible(), true);
+  assert.match(await page.locator('#itineraryTimezone').innerText(), /שעות המסלול לפי הזמן המקומי ביעד/);
+  assert.doesNotMatch(await page.locator('#itineraryTimezone').innerText(), /America\/New_York|Asia\/Jerusalem/);
+  await page.locator('#langBtn').click();
+  assert.equal(await page.locator('.pt-day-button').nth(0).getAttribute('aria-pressed'), 'true');
+  const invalid = await openFixture(t, { trips: [{ ...trip, destination_timezone: 'Invalid/Timezone' }], fixedTime: '2026-11-10T22:30:00Z' });
+  await chooseTab(invalid, 'itinerary');
+  assert.equal(await invalid.locator('.pt-day-button').nth(1).getAttribute('aria-pressed'), 'true', 'Unconfigured legacy timezone falls back to the device without inventing a destination zone');
 });

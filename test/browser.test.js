@@ -74,6 +74,23 @@ async function editTrip(page) {
   await page.locator('[data-tab="tripListCard"]').click();
   await page.locator('#tripList [data-action="edit-trip"]').first().click();
   await page.locator('#itineraryEditor').waitFor({ state: 'visible' });
+  await page.waitForFunction(() => !document.getElementById('adminPage').inert && !document.getElementById('tripForm').inert);
+}
+
+async function waitPublication(page, count = 1) {
+  await page.waitForFunction(count => window.__testRpcWrites.filter(write => write.rpc === 'pt_trip_publish_draft').length === count, count);
+  await page.waitForFunction(() => !document.getElementById('adminPage').inert && !document.getElementById('tripForm').inert);
+}
+
+const draftPayload = (page, index = 0) => page.evaluate(index => window.__testRpcWrites.filter(write => write.rpc === 'pt_trip_save_draft')[index].args.p_data, index);
+
+async function openLegacyDocuments(page) {
+  const field = page.locator('#documents');
+  const ancestors = field.locator('xpath=ancestor::details');
+  for (let i = 0; i < await ancestors.count(); i++) {
+    const details = ancestors.nth(i);
+    if (await details.getAttribute('open') === null) await details.locator(':scope > summary').click();
+  }
 }
 
 async function openClientItinerary(page) {
@@ -173,13 +190,13 @@ test('unrelated trip edits preserve legacy data and document metadata verbatim',
   await editTrip(page);
   await page.locator('#clientName').fill('שם בדיקה מעודכן TEST ONLY');
   await page.locator('#saveBtn').click();
-  await page.waitForFunction(() => window.__testWrites.length === 1);
-  const write = await page.evaluate(() => window.__testWrites[0]);
-  assert.equal(write.operation, 'update');
-  assert.deepEqual(write.filter, ['id', legacyTrip.id]);
-  assert.equal(write.payload.client_name, 'שם בדיקה מעודכן TEST ONLY');
-  assert.deepEqual(write.payload.itinerary, legacyTrip.itinerary);
-  assert.deepEqual(write.payload.documents, legacyTrip.documents);
+  await waitPublication(page);
+  const payload = await draftPayload(page);
+  assert.equal(await page.evaluate(() => window.__testWrites.length), 0, 'Published edits use guarded draft RPCs, not direct table updates');
+  assert.equal(payload.client_name, 'שם בדיקה מעודכן TEST ONLY');
+  assert.deepEqual(payload.itinerary, legacyTrip.itinerary);
+  assert.deepEqual(payload.documents, legacyTrip.documents);
+  assert.deepEqual(await page.evaluate(() => window.__testTrips[0].itinerary), legacyTrip.itinerary);
 });
 
 test('structured editing preserves multiline text, unknown metadata and order through save and reload', async t => {
@@ -204,8 +221,8 @@ test('structured editing preserves multiline text, unknown metadata and order th
   // during this capture so it cannot appear halfway down the tall editor image.
   await page.locator('#itineraryEditor').screenshot({ path: path.join(root, 'artifacts', 'editor-days-android.png'), style: '.top { position: static !important; }' });
   await page.locator('#saveBtn').click();
-  await page.waitForFunction(() => window.__testWrites.length === 1);
-  const payload = await page.evaluate(() => window.__testWrites[0].payload);
+  await waitPublication(page);
+  const payload = await draftPayload(page);
   assert.deepEqual(payload.itinerary.map(item => item.activity_id), ['test-breakfast', 'test-museum', 'test-gardens']);
   const museum = payload.itinerary.find(item => item.activity_id === 'test-museum');
   assert.equal(museum.title, 'מוזיאון מעודכן · נתוני בדיקה');
@@ -243,15 +260,19 @@ test('a new draft trip saves an empty day and a moved activity, then reloads bot
   await page.locator('[data-move-to][data-day-index="0"][data-activity-index="0"]').selectOption('1');
   assert.equal(await page.locator('[data-day-panel="0"] .editor-activity').count(), 0);
   assert.equal(await page.locator('[data-day-panel="1"] .editor-activity').count(), 1);
-  await page.locator('#saveBtn').click();
-  await page.waitForFunction(() => window.__testWrites.length === 1);
+  await page.locator('#saveDraftBtn').click();
+  await page.waitForFunction(() => window.__testRpcWrites.some(write => write.rpc === 'pt_trip_save_draft'));
+  await page.waitForFunction(() => !document.getElementById('adminPage').inert && !document.getElementById('tripForm').inert);
   const write = await page.evaluate(() => window.__testWrites[0]);
   assert.equal(write.operation, 'insert');
   assert.equal(write.payload.status, 'draft');
   assert.match(write.payload.public_id, /^[a-f0-9]{32}$/);
-  assert.equal(write.payload.itinerary.length, 2);
-  const emptyDay = write.payload.itinerary[0];
-  const activity = write.payload.itinerary[1];
+  const savedDraft = await draftPayload(page);
+  assert.equal(savedDraft.itinerary.length, 2);
+  const emptyDay = savedDraft.itinerary[0];
+  const activity = savedDraft.itinerary[1];
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.some(write => write.rpc === 'pt_trip_publish_draft')), false);
+  assert.equal(await page.evaluate(() => window.__testTrips[0].status), 'draft');
   assert.equal(emptyDay.kind, 'day');
   assert.equal(emptyDay.day, 'יום מנוחה');
   assert.equal(emptyDay.day_date, '2026-11-10');
@@ -271,8 +292,9 @@ test('a new draft trip saves an empty day and a moved activity, then reloads bot
   assert.equal(await page.locator('[data-day-index="1"][data-activity-index="0"][data-field="description"]').inputValue(), activity.description);
   await page.locator('#clientName').fill('לקוח חדש אחרי טעינה TEST ONLY');
   await page.locator('#saveBtn').click();
-  await page.waitForFunction(() => window.__testWrites.length === 2);
-  assert.deepEqual(await page.evaluate(() => window.__testWrites[1].payload.itinerary), write.payload.itinerary);
+  await waitPublication(page);
+  assert.deepEqual((await draftPayload(page, 1)).itinerary, savedDraft.itinerary);
+  assert.deepEqual(await page.evaluate(() => window.__testTrips[0].itinerary), savedDraft.itinerary);
 });
 
 test('legacy import requires a valid preview and explicit apply, and leaves the source available', async t => {
@@ -293,8 +315,8 @@ test('legacy import requires a valid preview and explicit apply, and leaves the 
   assert.equal(await page.locator('[data-action="download-original"]').count(), 1);
   assert.equal(await page.evaluate(() => window.__testWrites.length), 0, 'Apply is still local until the trip is saved');
   await page.locator('#saveBtn').click();
-  await page.waitForFunction(() => window.__testWrites.length === 1);
-  const payload = await page.evaluate(() => window.__testWrites[0].payload);
+  await waitPublication(page);
+  const payload = await draftPayload(page);
   assert.equal(payload.itinerary.length, 1);
   assert.equal(payload.itinerary[0].title, 'סיור בדיקה');
 });
@@ -305,13 +327,15 @@ test('a failed save keeps unsaved editor changes available for retry', async t =
   await page.locator('#clientName').fill('שינוי ממתין לשמירה TEST ONLY');
   await page.evaluate(() => { window.__testFailure = 'Synthetic save failure'; });
   await page.locator('#saveBtn').click();
-  await page.waitForFunction(() => document.getElementById('saveError').textContent.includes('Synthetic save failure'));
+  await page.locator('#saveError').waitFor({state: 'visible'});
+  assert.match(await page.locator('#saveError').innerText(), /לא התקבל אישור שמירה/);
   assert.equal(await page.locator('#clientName').inputValue(), 'שינוי ממתין לשמירה TEST ONLY');
   assert.equal(await page.locator('#itineraryEditor').isVisible(), true);
   assert.equal(await page.evaluate(() => window.__testWrites.length), 0);
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.filter(write => write.rpc === 'pt_trip_publish_draft').length), 0);
   await page.evaluate(() => { window.__testFailure = null; });
   await page.locator('#saveBtn').click();
-  await page.waitForFunction(() => window.__testWrites.length === 1);
+  await waitPublication(page);
 });
 
 test('unknown public trip token shows a useful error without loading admin data', async t => {
@@ -378,23 +402,25 @@ test('document reordering, deletion and renaming preserve metadata on the correc
   ];
   const page = await openFixture(t, { trips: [trip], authenticated: true, pathname: '/' });
   await editTrip(page);
+  await openLegacyDocuments(page);
   await page.locator('#documents').fill([
     'סיור לבדיקה | https://documents.example.test/c.pdf',
     'טיסה לבדיקה | https://documents.example.test/a.pdf',
     'מלון לבדיקה | https://documents.example.test/b.pdf',
   ].join('\n'));
   await page.locator('#saveBtn').click();
-  await page.waitForFunction(() => window.__testWrites.length === 1);
-  assert.deepEqual(await page.evaluate(() => window.__testWrites[0].payload.documents), [trip.documents[2], trip.documents[0], trip.documents[1]]);
+  await waitPublication(page);
+  assert.deepEqual((await draftPayload(page)).documents, [trip.documents[2], trip.documents[0], trip.documents[1]]);
   await editTrip(page);
+  await openLegacyDocuments(page);
   await page.locator('#documents').fill([
     'מלון בשם חדש לבדיקה | https://documents.example.test/b.pdf',
     'סיור לבדיקה | https://documents.example.test/c-updated.pdf',
     'מסמך חדש לבדיקה | https://documents.example.test/new.pdf',
   ].join('\n'));
   await page.locator('#saveBtn').click();
-  await page.waitForFunction(() => window.__testWrites.length === 2);
-  const documents = await page.evaluate(() => window.__testWrites[1].payload.documents);
+  await waitPublication(page, 2);
+  const documents = (await draftPayload(page, 1)).documents;
   assert.deepEqual(documents, [
     { ...trip.documents[1], name: 'מלון בשם חדש לבדיקה' },
     { ...trip.documents[2], url: 'https://documents.example.test/c-updated.pdf' },
@@ -430,9 +456,9 @@ test('an in-flight save locks administrative controls until the response complet
   const page = await openFixture(t, { authenticated: true, pathname: '/' });
   await editTrip(page);
   await page.locator('#clientName').fill('שם בזמן שמירה TEST ONLY');
-  await page.evaluate(() => { window.__testDelay['trips:update'] = true; });
+  await page.evaluate(() => { window.__testDelay.pt_trip_save_draft = true; });
   await page.locator('#saveBtn').click();
-  await page.waitForFunction(() => window.__testPending.some(item => item.key === 'trips:update'));
+  await page.waitForFunction(() => window.__testPending.some(item => item.key === 'pt_trip_save_draft'));
   assert.equal(await page.locator('#adminPage').evaluate(element => element.inert), true);
   assert.equal(await page.locator('#tripForm').getAttribute('aria-busy'), 'true');
   assert.equal(await page.locator('#saveBtn').isDisabled(), true);
@@ -441,13 +467,14 @@ test('an in-flight save locks administrative controls until the response complet
   await assert.rejects(page.locator('[data-new-trip]').first().click({ timeout: 250 }), /Timeout/);
   assert.equal(await page.locator('#editId').inputValue(), structuredTrip.id);
   assert.equal(await page.locator('#clientName').inputValue(), 'שם בזמן שמירה TEST ONLY');
-  await page.evaluate(() => { window.__testRelease('trips:update'); });
-  await page.waitForFunction(() => !document.getElementById('adminPage').inert);
+  await page.evaluate(() => { window.__testRelease('pt_trip_save_draft'); });
+  await page.waitForFunction(() => !document.getElementById('adminPage').inert && !document.getElementById('tripForm').inert);
   assert.equal(await page.locator('#tripForm').getAttribute('aria-busy'), null);
   assert.equal(await page.locator('#saveBtn').isDisabled(), false);
   assert.equal(await page.locator('#tripListCard').isVisible(), true);
   assert.equal(await page.locator('#editId').inputValue(), '');
-  assert.equal(await page.evaluate(() => window.__testWrites.length), 1);
+  assert.equal(await page.evaluate(() => window.__testWrites.length), 0);
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.filter(write => write.rpc === 'pt_trip_publish_draft').length), 1);
 });
 
 test('late responses from the previous session cannot restore customer data after logout', async t => {
@@ -456,7 +483,7 @@ test('late responses from the previous session cannot restore customer data afte
   await page.evaluate(() => {
     window.__testDelay['trips:select'] = true;
     window.__testDelay['business_settings:select'] = true;
-    window.__testAuthEvent({ user: { id: 'test-previous-owner', email: 'previous@example.test' } });
+    window.__testAuthEvent({ user: { id: 'test-owner-only', email: 'previous@example.test' } });
   });
   await page.waitForFunction(() => window.__testPending.length === 2);
   await page.locator('#logoutBtn').click();
@@ -481,4 +508,296 @@ test('a draft returned by the RPC remains hidden in the client presentation', as
   assert.equal(await page.locator('#timeline details').count(), 0);
   assert.equal(await page.locator('#adminPage').isVisible(), false);
   assert.equal(await page.evaluate(() => window.__testWrites.length), 0);
+});
+
+test('an agent can save a private working draft, preview it without writes, reload it and publish explicitly', async t => {
+  const page = await openFixture(t, { authenticated: true, pathname: '/' });
+  await editTrip(page);
+  await page.locator('#destination').fill('יעד חדש שנשמר בטיוטה TEST ONLY');
+  await page.locator('#coverImageLink').fill('https://images.example.test/dedicated-cover.jpg');
+  await page.locator('#destinationTimezoneChoice').selectOption('Europe/Rome');
+  await page.locator('#coverFocusX').evaluate(element => { element.value = '24'; element.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.locator('#coverFocusY').evaluate(element => { element.value = '71'; element.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.locator('#saveDraftBtn').click();
+  await page.waitForFunction(() => window.__testRpcWrites.some(write => write.rpc === 'pt_trip_save_draft'));
+  await page.waitForFunction(() => !document.getElementById('adminPage').inert);
+  assert.equal(await page.evaluate(() => window.__testTrips[0].destination), structuredTrip.destination);
+  assert.equal(await page.evaluate(() => window.__testTrips[0].updated_at), structuredTrip.updated_at);
+  assert.equal(await page.evaluate(() => window.__testDrafts['test-trip-1'].data.destination), 'יעד חדש שנשמר בטיוטה TEST ONLY');
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.some(write => write.rpc === 'pt_trip_publish_draft')), false);
+  await page.reload();
+  await editTrip(page);
+  assert.equal(await page.locator('#destination').inputValue(), 'יעד חדש שנשמר בטיוטה TEST ONLY');
+  assert.equal(await page.locator('#coverImageLink').inputValue(), 'https://images.example.test/dedicated-cover.jpg');
+  assert.equal(await page.locator('#coverFocusX').inputValue(), '24');
+  assert.equal(await page.locator('#coverFocusY').inputValue(), '71');
+  const originalUrl = page.url();
+  const callsBeforePreview = await page.evaluate(() => window.__testRpcWrites.length);
+  await page.locator('#destination').fill('תצוגה מקדימה של שינוי שלא נשמר TEST ONLY');
+  await page.locator('#previewBtn').click();
+  await page.locator('#agentPreviewToolbar').waitFor({ state: 'visible' });
+  assert.equal(await page.locator('#client-home').isVisible(), true);
+  assert.equal(await page.locator('#heroTitle').innerText(), 'תצוגה מקדימה של שינוי שלא נשמר TEST ONLY');
+  assert.equal(await page.locator('.hero-photo').getAttribute('src'), 'https://images.example.test/dedicated-cover.jpg');
+  assert.equal(await page.locator('.cf-activity-form, .cf-request-form, .cf-trip-form').count(), 0, 'Preview never exposes pretend feedback saves');
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.length), callsBeforePreview);
+  assert.equal(await page.evaluate(() => window.__testWrites.length), 0);
+  await page.locator('#clientNav [data-client-tab="documents"]').click();
+  await fs.mkdir(path.join(root, 'artifacts'), { recursive: true });
+  await page.screenshot({ path: path.join(root, 'artifacts', 'admin-client-preview-android.png'), fullPage: false });
+  await page.locator('#closePreviewBtn').click();
+  assert.equal(await page.locator('#adminPage').isVisible(), true);
+  assert.equal(await page.locator('#clientPage').isVisible(), false);
+  assert.equal(await page.locator('#destination').inputValue(), 'תצוגה מקדימה של שינוי שלא נשמר TEST ONLY');
+  assert.equal(page.url(), originalUrl);
+  assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
+  await page.locator('#saveBtn').click();
+  await waitPublication(page);
+  assert.equal(await page.evaluate(() => window.__testTrips[0].destination), 'תצוגה מקדימה של שינוי שלא נשמר TEST ONLY');
+  assert.equal(await page.evaluate(() => window.__testTrips[0].cover_image_url), 'https://images.example.test/dedicated-cover.jpg');
+  assert.equal(await page.evaluate(() => window.__testTrips[0].cover_focus_x), 24);
+  assert.equal(await page.evaluate(() => window.__testTrips[0].cover_focus_y), 71);
+  assert.equal(await page.evaluate(() => window.__testTrips[0].destination_timezone), 'Europe/Rome');
+  assert.equal(await page.evaluate(() => window.__testDrafts['test-trip-1'] || null), null);
+  assert.equal(await page.evaluate(() => window.__testWrites.length), 0);
+});
+
+test('a concurrent working draft cannot be overwritten by an editor loaded before it was saved', async t => {
+  const page = await openFixture(t, { authenticated: true, pathname: '/' });
+  await editTrip(page);
+  await page.locator('#clientName').fill('טיוטה מקומית לפני התנגשות TEST ONLY');
+  await page.evaluate(() => {
+    window.__testDrafts['test-trip-1'] = { data: { client_name: 'טיוטה שנשמרה בחלון אחר TEST ONLY' }, published_updated_at: window.__testTrips[0].updated_at, updated_at: '2026-11-07T15:00:00.000Z' };
+  });
+  await page.locator('#saveDraftBtn').click();
+  await page.locator('#saveError').waitFor({ state: 'visible' });
+  assert.equal(await page.locator('#clientName').inputValue(), 'טיוטה מקומית לפני התנגשות TEST ONLY');
+  assert.equal(await page.evaluate(() => window.__testDrafts['test-trip-1'].data.client_name), 'טיוטה שנשמרה בחלון אחר TEST ONLY');
+  assert.equal(await page.evaluate(() => window.__testTrips[0].client_name), structuredTrip.client_name);
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.length), 0);
+});
+
+test('a failed publication leaves a real saved private draft and allows retry without reporting public success', async t => {
+  const page = await openFixture(t, { authenticated: true, pathname: '/' });
+  await editTrip(page);
+  await page.locator('#hotelName').fill('מלון חדש שממתין לפרסום TEST ONLY');
+  await page.evaluate(() => { window.__testRpcFailures.pt_trip_publish_draft = { code: 'TEST_FAILURE', message: 'Synthetic publish failure' }; });
+  await page.locator('#saveBtn').click();
+  await page.locator('#saveError').waitFor({ state: 'visible' });
+  assert.equal(await page.evaluate(() => window.__testTrips[0].hotel_name), structuredTrip.hotel_name);
+  assert.equal(await page.evaluate(() => window.__testDrafts['test-trip-1'].data.hotel_name), 'מלון חדש שממתין לפרסום TEST ONLY');
+  assert.equal(await page.locator('#hotelName').inputValue(), 'מלון חדש שממתין לפרסום TEST ONLY');
+  assert.equal(await page.locator('#tripListCard').isVisible(), false);
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.filter(write => write.rpc === 'pt_trip_publish_draft').length), 0);
+  await page.evaluate(() => { delete window.__testRpcFailures.pt_trip_publish_draft; });
+  await page.locator('#saveBtn').click();
+  await waitPublication(page);
+  assert.equal(await page.evaluate(() => window.__testTrips[0].hotel_name), 'מלון חדש שממתין לפרסום TEST ONLY');
+  assert.equal(await page.evaluate(() => window.__testDrafts['test-trip-1'] || null), null);
+});
+
+test('a late private-draft read cannot restore a previous account after logout', async t => {
+  const page = await openFixture(t, { authenticated: true, pathname: '/', delays: { pt_trip_get_draft: true }, drafts: { 'test-trip-1': { data: { client_name: 'טיוטה פרטית מהחשבון הקודם TEST ONLY' }, published_updated_at: structuredTrip.updated_at, updated_at: '2026-11-07T10:00:00.000Z' } } });
+  await page.locator('[data-tab="tripListCard"]').click();
+  await page.locator('#tripList [data-action="edit-trip"]').first().click();
+  await page.waitForFunction(() => window.__testPending.some(item => item.key === 'pt_trip_get_draft'));
+  await page.locator('#logoutBtn').click();
+  await page.locator('#loginCard').waitFor({ state: 'visible' });
+  await page.evaluate(async () => { window.__testRelease('pt_trip_get_draft'); await new Promise(resolve => requestAnimationFrame(resolve)); });
+  assert.equal(await page.locator('#dashboard').isVisible(), false);
+  assert.equal(await page.locator('#clientName').inputValue(), '');
+  assert.equal(await page.locator('#tripList .trip').count(), 0);
+  assert.equal(await page.locator('#clientPage').isVisible(), false);
+  assert.equal(await page.evaluate(() => window.__testWrites.length + window.__testRpcWrites.length), 0);
+});
+
+test('the agent can choose a raster cover from the phone and retain the crop in a private draft', async t => {
+  const page = await openFixture(t, { authenticated: true, pathname: '/' });
+  await editTrip(page);
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64');
+  await page.locator('#coverImageFile').setInputFiles({ name: 'TEST-ONLY-cover.png', mimeType: 'image/png', buffer: png });
+  await page.waitForFunction(() => document.getElementById('coverImageUrl').value.startsWith('data:image/jpeg;base64,'));
+  const source = await page.locator('#coverImageUrl').inputValue();
+  assert.ok(source.length < 750000);
+  await page.locator('#coverFocusY').evaluate(element => { element.value = '64'; element.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.locator('#coverPreviewImage').waitFor({ state: 'visible' });
+  await page.locator('#coverPreviewImage').screenshot({ path: path.join(root, 'artifacts', 'admin-cover-crop-android.png') });
+  await page.locator('#saveDraftBtn').click();
+  await page.waitForFunction(() => window.__testRpcWrites.some(write => write.rpc === 'pt_trip_save_draft'));
+  await page.waitForFunction(() => !document.getElementById('adminPage').inert);
+  assert.equal(await page.evaluate(() => window.__testDrafts['test-trip-1'].data.cover_image_url), source);
+  assert.equal(await page.evaluate(() => window.__testDrafts['test-trip-1'].data.cover_focus_y), 64);
+  assert.equal(await page.evaluate(() => window.__testTrips[0].cover_image_url || null), null);
+  await page.locator('#previewBtn').click();
+  await page.locator('#clientPage').waitFor({ state: 'visible' });
+  assert.equal(await page.locator('.hero-photo').getAttribute('src'), source);
+  assert.equal(await page.locator('.hero-photo').evaluate(element => getComputedStyle(element).objectPosition), '50% 64%');
+  await page.locator('#closePreviewBtn').click();
+  await assertNoOverflow(page);
+});
+
+test('unavailable working-draft RPCs never fall back to publishing a direct table update', async t => {
+  const page = await openFixture(t, { authenticated: true, pathname: '/', draftEnabled: false });
+  await editTrip(page);
+  await page.locator('#clientName').fill('עריכה בלי שירות טיוטות TEST ONLY');
+  await page.locator('#saveDraftBtn').click();
+  await page.locator('#saveError').waitFor({ state: 'visible' });
+  assert.equal(await page.locator('#clientName').inputValue(), 'עריכה בלי שירות טיוטות TEST ONLY');
+  assert.equal(await page.evaluate(() => window.__testTrips[0].client_name), structuredTrip.client_name);
+  assert.equal(await page.evaluate(() => window.__testWrites.length + window.__testRpcWrites.length), 0);
+  assert.equal(await page.locator('#retryDraftBtn').isVisible(), true);
+});
+
+test('switching accounts closes an unsaved customer preview and removes the previous account draft', async t => {
+  const page = await openFixture(t, { authenticated: true, pathname: '/' });
+  await editTrip(page);
+  await page.locator('#destination').fill('תצוגה פרטית מהחשבון הקודם TEST ONLY');
+  await page.locator('#previewBtn').click();
+  await page.locator('#agentPreviewToolbar').waitFor({ state: 'visible' });
+  await page.evaluate(() => window.__testAuthEvent({ user: { id: 'different-synthetic-owner', email: 'different@example.test' } }));
+  await page.waitForFunction(() => document.getElementById('agentPreviewToolbar').hidden && document.getElementById('clientPage').classList.contains('hidden'));
+  assert.equal(await page.locator('#adminPage').isVisible(), true);
+  assert.equal(await page.locator('#destination').inputValue(), '');
+  assert.equal(await page.locator('#tripList .trip').count(), 0);
+  assert.doesNotMatch(await page.locator('#clientPage').textContent(), /תצוגה פרטית מהחשבון הקודם TEST ONLY/, 'Account switching scrubs private preview content even from hidden DOM');
+  assert.equal(await page.evaluate(() => window.__testWrites.length + window.__testRpcWrites.length), 0);
+});
+
+test('structured document editing preserves metadata and groups the edited documents in the unsaved preview', async t => {
+  const trip = structuredClone(structuredTrip);
+  trip.documents = [{ id: 'TEST-DOC-ID', name: 'שובר מקורי TEST ONLY', url: 'https://documents.example.test/original.pdf', category: 'other', private_metadata: { retain: 'TEST-ONLY-METADATA' } }];
+  const page = await openFixture(t, { authenticated: true, pathname: '/', trips: [trip] });
+  await editTrip(page);
+  const first = page.locator('[data-document-row="0"]');
+  await first.locator('[data-document-field="name"]').fill('שובר המלון המעודכן TEST ONLY');
+  await first.locator('[data-document-field="category"]').selectOption('hotel');
+  await first.locator('[data-document-field="url"]').fill('https://documents.example.test/hotel-updated.pdf');
+  await page.locator('[data-document-action="add"]').click();
+  const added = page.locator('[data-document-row="1"]');
+  await added.locator('[data-document-field="name"]').fill('כרטיס טיסת הלוך TEST ONLY');
+  await added.locator('[data-document-field="category"]').selectOption('flights');
+  await added.locator('[data-document-field="url"]').fill('https://documents.example.test/outbound.pdf');
+  await page.locator('#previewBtn').click();
+  await page.locator('#agentPreviewToolbar').waitFor({ state: 'visible' });
+  await page.locator('#clientNav [data-client-tab="documents"]').click();
+  assert.equal(await page.locator('#hotelDocs a[href="https://documents.example.test/hotel-updated.pdf"]').count(), 1);
+  assert.equal(await page.locator('#flightDocs a[href="https://documents.example.test/outbound.pdf"]').count(), 1);
+  assert.doesNotMatch(await page.locator('#clientPage').innerText(), /TEST-ONLY-METADATA/);
+  assert.equal(await page.evaluate(() => window.__testWrites.length + window.__testRpcWrites.length), 0);
+  await page.locator('#closePreviewBtn').click();
+  await page.locator('#saveBtn').click();
+  await waitPublication(page);
+  const documents = await page.evaluate(() => window.__testTrips[0].documents);
+  assert.deepEqual(documents[0], { ...trip.documents[0], name: 'שובר המלון המעודכן TEST ONLY', category: 'hotel', url: 'https://documents.example.test/hotel-updated.pdf' });
+  assert.equal(documents[1].category, 'flights');
+  assert.equal(documents[1].name, 'כרטיס טיסת הלוך TEST ONLY');
+});
+
+test('a same-account token refresh cannot unlock a pending private-draft save', async t => {
+  const page = await openFixture(t, { authenticated: true, pathname: '/', delays: { pt_trip_save_draft: true } });
+  await editTrip(page);
+  await page.locator('#clientName').fill('שמירה בזמן חידוש התחברות TEST ONLY');
+  await page.locator('#saveDraftBtn').click();
+  await page.waitForFunction(() => window.__testPending.some(item => item.key === 'pt_trip_save_draft'));
+  await page.evaluate(async () => {
+    window.__testAuthEvent({ user: { id: 'test-owner-only', email: 'test@example.test' } }, 'TOKEN_REFRESHED');
+    await new Promise(resolve => setTimeout(resolve, 0));
+  });
+  assert.equal(await page.locator('#adminPage').evaluate(element => element.inert), true, 'Refreshing the existing session does not end an in-flight operation');
+  assert.equal(await page.locator('#saveDraftBtn').isDisabled(), true);
+  assert.equal(await page.locator('#saveBtn').isDisabled(), true);
+  assert.equal(await page.locator('#clientName').inputValue(), 'שמירה בזמן חידוש התחברות TEST ONLY');
+  await page.evaluate(() => window.__testRelease('pt_trip_save_draft'));
+  await page.waitForFunction(() => !document.getElementById('adminPage').inert);
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.filter(write => write.rpc === 'pt_trip_save_draft').length), 1);
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.filter(write => write.rpc === 'pt_trip_publish_draft').length), 0);
+  assert.equal(await page.evaluate(() => window.__testTrips[0].client_name), structuredTrip.client_name);
+  assert.equal(await page.evaluate(() => window.__testDrafts['test-trip-1'].data.client_name), 'שמירה בזמן חידוש התחברות TEST ONLY');
+});
+
+test('working-draft staleness retains PostgreSQL microseconds instead of accepting a millisecond match', async t => {
+  const trip = structuredClone(structuredTrip);
+  trip.updated_at = '2026-11-01T00:00:00.000002+00:00';
+  const page = await openFixture(t, {
+    authenticated: true, pathname: '/', trips: [trip],
+    drafts: { 'test-trip-1': { data: { destination: 'יעד מתוך טיוטה ישנה TEST ONLY' }, published_updated_at: '2026-11-01T00:00:00.000001Z', updated_at: '2026-11-07T12:00:00.000001Z' } },
+  });
+  await editTrip(page);
+  assert.equal(await page.locator('#discardDraftBtn').isVisible(), true);
+  assert.match(await page.locator('#draftState').innerText(), /טיוטה|עדכון/);
+  assert.equal(await page.locator('#destination').inputValue(), trip.destination, 'An older working draft is not overlaid on the latest published itinerary');
+  await page.locator('#saveDraftBtn').click();
+  await page.locator('#saveError').waitFor({ state: 'visible' });
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.length), 0, 'Stale data is never submitted for publication');
+  assert.equal(await page.evaluate(() => window.__testDrafts['test-trip-1'].data.destination), 'יעד מתוך טיוטה ישנה TEST ONLY', 'The prior draft remains available until explicitly discarded');
+});
+
+test('a delayed working-draft read cannot overwrite a different trip selected afterward', async t => {
+  const other = { ...structuredClone(structuredTrip), id: 'test-other-trip', public_id: 'synthetic-other-trip', client_name: 'לקוח שני TEST ONLY', destination: 'יעד שני TEST ONLY' };
+  const page = await openFixture(t, {
+    authenticated: true, pathname: '/', trips: [structuredClone(structuredTrip), other], delays: { pt_trip_get_draft: true },
+    drafts: {
+      'test-trip-1': { data: { client_name: 'טיוטת הלקוח הראשון TEST ONLY' }, published_updated_at: structuredTrip.updated_at, updated_at: '2026-11-07T12:00:00.000Z' },
+      'test-other-trip': { data: { client_name: 'טיוטת הלקוח השני TEST ONLY' }, published_updated_at: other.updated_at, updated_at: '2026-11-07T13:00:00.000Z' },
+    },
+  });
+  await page.locator('[data-tab="tripListCard"]').click();
+  await page.locator('#tripList [data-action="edit-trip"][data-id="test-trip-1"]').click();
+  await page.waitForFunction(() => window.__testPending.filter(item => item.key === 'pt_trip_get_draft').length === 1);
+  await page.locator('[data-tab="tripListCard"]').click();
+  await page.locator('#tripList [data-action="edit-trip"][data-id="test-other-trip"]').click();
+  await page.waitForFunction(() => window.__testPending.filter(item => item.key === 'pt_trip_get_draft').length === 2);
+  await page.evaluate(() => window.__testRelease('pt_trip_get_draft'));
+  await page.waitForFunction(() => !document.getElementById('tripForm').inert);
+  assert.equal(await page.locator('#editId').inputValue(), other.id);
+  assert.equal(await page.locator('#clientName').inputValue(), 'טיוטת הלקוח השני TEST ONLY');
+  assert.equal(await page.locator('#destination').inputValue(), other.destination);
+  assert.equal(await page.evaluate(() => window.__testWrites.length + window.__testRpcWrites.length), 0);
+});
+
+test('a save response that omits the submitted draft cannot report success or discard unsaved changes', async t => {
+  const page = await openFixture(t, { authenticated: true, pathname: '/' });
+  await editTrip(page);
+  await page.locator('#destination').fill('שינוי שטיוטתו טרם אושרה TEST ONLY');
+  await page.evaluate(() => {
+    window.__testRpcResponseOverrides.pt_trip_save_draft = { version: 1, draft: { data: {}, published_updated_at: window.__testTrips[0].updated_at, updated_at: '2026-11-07T18:00:00.000Z' } };
+  });
+  await page.locator('#saveDraftBtn').click();
+  await page.locator('#saveError').waitFor({ state: 'visible' });
+  assert.equal(await page.locator('#destination').inputValue(), 'שינוי שטיוטתו טרם אושרה TEST ONLY');
+  assert.equal(await page.evaluate(() => window.__testTrips[0].destination), structuredTrip.destination);
+  assert.notEqual(await page.locator('#draftState').getAttribute('data-state'), 'saved');
+  let confirmationShown = false;
+  page.once('dialog', async dialog => { confirmationShown = true; await dialog.dismiss(); });
+  await page.locator('#cancelBtn').click();
+  assert.equal(confirmationShown, true, 'Unconfirmed draft changes still require confirmation before discarding');
+  assert.equal(await page.locator('#editId').inputValue(), structuredTrip.id, 'An unconfirmed save does not clear the unsaved-change warning');
+});
+
+test('an invalid publication timestamp leaves the editor intact without showing public success', async t => {
+  const page = await openFixture(t, { authenticated: true, pathname: '/' });
+  await editTrip(page);
+  await page.locator('#destination').fill('פרסום שלא התקבל עבורו אישור תקין TEST ONLY');
+  await page.evaluate(() => {
+    window.__testRpcResponseOverrides.pt_trip_publish_draft = { version: 1, trip: { id: 'test-trip-1', public_id: 'synthetic-test-token', updated_at: 'invalid-revision', status: 'active' }, draft: null };
+  });
+  await page.locator('#saveBtn').click();
+  await page.locator('#saveError').waitFor({ state: 'visible' });
+  assert.equal(await page.locator('#destination').inputValue(), 'פרסום שלא התקבל עבורו אישור תקין TEST ONLY');
+  assert.equal(await page.locator('#tripEditor').isVisible(), true);
+  assert.equal(await page.locator('#tripListCard').isVisible(), false);
+  assert.doesNotMatch(await page.locator('#toast').textContent(), /החופשה פורסמה/);
+});
+
+test('discarding a stale draft requires confirmation that the server draft is actually absent', async t => {
+  const draft = { data: { destination: 'טיוטה ישנה שמיועדת להסרה TEST ONLY' }, published_updated_at: '2026-10-31T00:00:00.000Z', updated_at: '2026-11-07T12:00:00.000Z' };
+  const page = await openFixture(t, { authenticated: true, pathname: '/', drafts: { 'test-trip-1': draft }, rpcResponseOverrides: { pt_trip_discard_draft: { version: 1, draft } } });
+  await editTrip(page);
+  assert.equal(await page.locator('#discardDraftBtn').isVisible(), true);
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#discardDraftBtn').click();
+  await page.waitForFunction(() => document.getElementById('draftState').dataset.state === 'error');
+  assert.equal(await page.locator('#discardDraftBtn').isVisible(), true, 'A contradictory response does not claim that the stale draft was removed');
+  assert.equal(await page.locator('#destination').inputValue(), structuredTrip.destination);
+  assert.doesNotMatch(await page.locator('#draftState').innerText(), /הטיוטה הישנה הוסרה/);
 });

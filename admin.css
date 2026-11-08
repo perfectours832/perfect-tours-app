@@ -388,3 +388,63 @@ fieldset {
     max-width: 100%;
   }
 }
+
+/* Agent tools: cover composition, document rows and distinct draft actions. */
+#adminPage [hidden], .agent-preview-toolbar[hidden] { display: none !important; }
+#adminPage .cover-settings { margin: 4px 0 8px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: #fbfdfe; }
+#adminPage .cover-settings legend { padding-inline: 6px; color: var(--p); font-size: 15px; font-weight: 700; }
+#adminPage .cover-settings-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(105px, 28%); gap: 16px; align-items: start; }
+#adminPage .cover-edit-controls { display: grid; gap: 12px; min-width: 0; }
+#adminPage .cover-edit-controls label { min-width: 0; font-size: 13px; font-weight: 600; }
+#adminPage .cover-edit-controls input { font-size: 13px; border-radius: 9px; padding: 10px; }
+#adminPage .cover-edit-controls input[type=file] { padding: 9px 7px; overflow: hidden; }
+#adminPage .cover-edit-controls input[type=range] { display: block; width: 100%; min-height: 44px; margin-top: 2px; padding: 0; accent-color: var(--p); border: 0; background: transparent; }
+#adminPage .cover-edit-controls output { float: inline-end; color: #526975; font-size: 12px; font-weight: 400; }
+#adminPage .cover-edit-controls .btn { justify-self: start; min-height: 44px; font-size: 12px; }
+#adminPage .cover-edit-controls .hint { margin: 0; color: #526975; font-size: 12px; line-height: 1.7; }
+#adminPage .cover-preview-frame { position: sticky; top: 100px; display: grid; place-items: center; width: 100%; max-width: 210px; aspect-ratio: 9 / 16; overflow: hidden; border: 1px solid #d4e0e5; border-radius: 13px; background: linear-gradient(150deg, #eaf0f2, #d8e3e7); color: #526975; text-align: center; }
+#adminPage .cover-preview-frame img { display: block; width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+#adminPage .cover-preview-frame > span { padding: 12px; font-size: 12px; line-height: 1.7; }
+#adminPage .documents-editor { padding-block: 8px; }
+#adminPage .document-editor-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+#adminPage .document-editor-heading h3 { margin: 0; font-size: 16px; color: var(--p); }
+#adminPage .document-editor-heading .btn { min-height: 44px; font-size: 12px; }
+#adminPage .document-editor-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(145px, .5fr) auto; align-items: end; gap: 10px 12px; margin-bottom: 12px; padding: 13px; border: 1px solid var(--line); border-radius: 11px; background: #fbfdfe; }
+#adminPage .document-editor-row label { min-width: 0; font-size: 12px; font-weight: 600; }
+#adminPage .document-editor-row input, #adminPage .document-editor-row select { font-size: 14px; border-radius: 8px; min-height: 44px; }
+#adminPage .document-editor-row .document-editor-url { grid-column: 1 / -1; }
+#adminPage .document-editor-row > button { grid-column: 3; grid-row: 1; min-height: 44px; font-size: 12px; }
+#adminPage .documents-editor > .hint, #adminPage .documents-legacy .hint { color: #526975; font-size: 12px; line-height: 1.7; }
+#adminPage .documents-legacy { padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px; color: #526975; }
+#adminPage .documents-legacy > summary { min-height: 30px; cursor: pointer; font-size: 12px; }
+#adminPage .documents-legacy label { margin-top: 10px; font-size: 12px; font-weight: 500; }
+#adminPage .draft-state { padding: 12px 14px; border: 1px solid #d8e3e8; border-radius: 11px; background: #f5f9fb; }
+#adminPage .draft-state p { margin: 0; color: #425e6b; font-size: 13px; line-height: 1.7; }
+#adminPage .draft-state [data-state=conflict], #adminPage .draft-state [data-state=error] { color: #8c4139; }
+#adminPage .draft-state [data-state=saved] { color: #326442; }
+#adminPage .draft-state button { max-width: 100%; min-height: 44px; margin-top: 9px; font-size: 12px; white-space: normal; }
+#adminPage .trip-save-actions { gap: 8px; padding-top: 3px; }
+#adminPage .trip-save-actions button { min-height: 44px; font-size: 13px; }
+.agent-preview-toolbar { position: fixed; top: 0; inset-inline: 0; z-index: 80; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: calc(64px + env(safe-area-inset-top)); padding: calc(10px + env(safe-area-inset-top)) 16px 10px; background: #17394d; border-bottom: 1px solid #ffffff25; color: #fff; font-family: 'Heebo', Arial, sans-serif; }
+.agent-preview-toolbar > span { font-size: 13px; font-weight: 500; }
+.agent-preview-toolbar button { min-height: 44px; padding: 9px 13px; border: 1px solid #ffffff50; border-radius: 8px; background: #fffefa; color: #17394d; font-size: 13px; font-weight: 500; }
+body.agent-preview { --agent-preview-height: 64px; padding-top: calc(var(--agent-preview-height) + env(safe-area-inset-top)); }
+body.agent-preview #clientPage { min-height: calc(100vh - var(--agent-preview-height) - env(safe-area-inset-top)); min-height: calc(100dvh - var(--agent-preview-height) - env(safe-area-inset-top)); }
+body.agent-preview #clientPage .client-header { top: calc(var(--agent-preview-height) + env(safe-area-inset-top)); padding-top: 0; }
+body.agent-preview #clientPage .hero { height: calc(100vh - var(--agent-preview-height) - var(--client-header-height) - var(--client-nav-height) - 2 * var(--home-gap) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); height: calc(100svh - var(--agent-preview-height) - var(--client-header-height) - var(--client-nav-height) - 2 * var(--home-gap) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+body.agent-preview #clientPage .pt-day-nav { top: calc(var(--agent-preview-height) + 62px + env(safe-area-inset-top)); }
+@media (max-width: 520px) {
+  #adminPage .cover-settings { padding: 12px; }
+  #adminPage .cover-settings-grid { grid-template-columns: minmax(0, 1fr) minmax(90px, 31%); gap: 11px; }
+  #adminPage .cover-edit-controls { gap: 10px; }
+  #adminPage .cover-edit-controls input { font-size: 12px; padding-inline: 8px; }
+  #adminPage .document-editor-row { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 12px; }
+  #adminPage .document-editor-row .document-editor-url, #adminPage .document-editor-row > button { grid-column: 1; grid-row: auto; }
+  #adminPage .document-editor-row > button { justify-self: start; }
+  #adminPage .trip-save-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #adminPage .trip-save-actions button { width: 100%; margin: 0; padding-inline: 8px; }
+  .agent-preview-toolbar { padding-inline: 12px; }
+}
+@media (min-width: 700px) {
+  body.agent-preview #clientPage .pt-day-nav { top: calc(var(--agent-preview-height) + 68px + env(safe-area-inset-top)); }
+}

@@ -1,60 +1,35 @@
-הלקוח קיבל עמוד ארוך שבו פרטי הנסיעה, המסלול וטפסי המשוב הוצגו יחד. העדכון מסדר את החופשה לארבעה אזורים נפרדים עם ניווט תחתון קבוע ושווה בגודלו: בית, מסלול, מסמכים ויצירת קשר. הסוכן ממשיך לערוך את המסלול הרשמי, לקבל דיווחים ובקשות ולהשיב ללקוח דרך מנגנון השמירה שהופעל.
+מסך הבית הציג גם כרטיסיות מידע, ועריכת חופשה פעילה נשמרה ישירות למסלול הרשמי. העדכון הופך את הבית לשער חזותי עם תמונת יעד גבוהה, מרכז את המידע בלשונית **פרטי החופשה**, ומפריד בין טיוטת עבודה פרטית, תצוגה מקדימה ופרסום ללקוח.
 
-**מצב ההפעלה:** ב־6 בנובמבר 2026, לאחר אישור מפורש של בעל הפרויקט, הותקנה מיגרציית המשוב ב־Supabase הפעיל. השירות מחובר לתצוגה המקדימה של ה־PR הקיים. סבב שמירה וטעינה דרך ה־API האמיתי עבר בחופשת `TEST ONLY` חדשה ומסומנת אחת. כל החופשות המקוריות והגדרות העסק נותרו ללא שינוי. לא בוצע מיזוג ל־main.
+- ארבע לשוניות שוות וקבועות: בית, מסלול, פרטי החופשה ויצירת קשר. מידע הטיסות, המלון, המסמכים וההזמנה מוצג בכרטיסיות נפתחות בפרטי החופשה.
+- תמונת שער ייעודית מנוהלת בדשבורד באמצעות קישור או בחירת תמונה מהמכשיר, עם כיוון מוקד חיתוך אופקי ואנכי. חופשות ישנות ממשיכות לתמוך בתמונת פעילות קיימת וברקע מותג כאשר תמונה חסרה.
+- במסלול פתוחה פעילות אחת לכל היותר בכל יום. פתיחת פעילות אחרת סוגרת את הקודמת ושומרת על נראות הכותרת. בשורה הסגורה נשארים שעה, שם וסימון כרטיס שנרכש.
+- בתוך פעילות מופיעים ניווט וכרטיס כניסה, ולאחריהם בקשת שינוי מעל דיווח ודירוג. שני אזורי המשוב סגורים לבחירה; יצירת קשר כללית נשארת בלשונית הייעודית.
+- אזור זמן של היעד ניתן להגדרה, עם בחירת יום לפי התאריך המקומי המתאים והבהרה בתצוגה. בחופשה ישנה ללא אזור זמן נשמרת התנהגות המכשיר.
+- בדשבורד יש עריכת מסמכים לפי שם, סוג וקישור, תמונת שער ותצוגת לקוח של התוכן הנוכחי בעורך. תצוגה מקדימה אינה שומרת ואינה מפעילה פקדי משוב של לקוח.
+- טיוטת עבודה של חופשה פעילה נשמרת בטבלה נפרדת ומוגנת לפי בעל החופשה. פרסום בודק את גרסאות החופשה והטיוטה ומעדכן את החופשה הרשמית ומוחק את הטיוטה באותה פעולה; התנגשות אינה דורסת שינוי מקביל.
+- ארבע עמודות שער ואזור זמן נוספות כ־nullable, ללא מילוי אוטומטי של נתונים קיימים. קורא החופשה הציבורי שומר רשימת שדות מפורשת; הקורא הישן שומר את צורת התוצאה ומסתיר טיוטות.
+- מנגנון ההתחברות הקיים, מסלולים ישנים ומטאדאטה של מסמכים נשמרים. טקסט ישן מומר רק אחרי תצוגה מקדימה והחלה מפורשת.
 
-- דף בית המתמקד בתמונת פעילות קיימת, יעד ותאריכים, מלון וניווט ופרטי טיסות. המעבר למסלול ולמסמכים נשאר בתפריט התחתון, ללא כפתורים כפולים בדף הבית. שדות חסרים אינם מוצגים כנתוני דוגמה.
-- ארבע לשוניות נפרדות בגודל שווה, שמירת מקום הגלילה בכל אזור ותמיכה בחזרה וקדימה. מסכים לא פעילים מוסתרים, וטיוטות נשמרות במעבר בין האזורים והשפות.
-- מסלול עם בחירת ימים וכרטיסיות נפתחות; היום המתאים לתאריך המכשיר נבחר כשקיים תאריך מפורש בתוך טווח החופשה. אחרת מוצג היום הראשון. שינוי ידני נשמר במהלך השימוש בדף.
-- פרטי פעילות מופרדים מטפסי דיווח ובקשת שינוי שנפתחים רק לפי בחירה. גם סיכום היום נפתח לפי בחירה. בתצוגה הסגורה נשארים שעה, שם פעילות וסימון כרטיס שנרכש.
-- מסמכים מסודרים לפי סוג קיים או שם המסמך, בלי שינוי הנתונים השמורים. אזור קשר מציג רק אמצעי קשר תקינים וזמינים.
-- עורך ימים ופעילויות ושימור טקסט ישן ללא המרה אוטומטית.
-- דיווחי בוצע, דילגנו ונדחה מבחינתנו, עם סיבה, עיכוב, הערה ודירוג לאחר ביצוע. ללא דיווח מוצג ״לא דווח״.
-- דירוגי יום, חופשה ושירות; סיכום יום והעדפות למחר.
-- בקשת שינוי נשמרת בנפרד מהמסלול. הסוכן יכול להציע חלופה, לדחות עם הסבר או לערוך ולאשר שינוי בפעולה אטומית ששומרת גם את המסלול הרשמי.
-- דוחות משויכים לפעילות וליום: העברת פעילות למחר אינה מעבירה את הדיווח של היום, וגם סיכומי ימים שהוסרו נשארים זמינים.
-- שמירה מעורך מיושן אינה דורסת שינוי שאושר בינתיים; טיוטות נשמרות במסך אחרי התנגשות או כשל שמירה.
-- מזהי פעילות ויום יציבים נוצרים רק בשמירה יזומה או בהפעלת דיווחים מפורשת. אין שינוי נתונים בעת ביקור לקוח.
-- ארבע טבלאות משוב עם RLS וחסימת גישה ישירה. RPC לקוח מוגבלים לקישור החופשה ולפעילות שלה; פעולות סוכן מוגבלות לבעלות מאומתת.
-- קורא חופשה חדש עם רשימת שדות מפורשת, שפה וסטטוס, וחסימת טיוטות. מנגנון האימות ומסך הסיסמה נשמרו; ספריית Supabase קובעה לגרסה 2.119.0.
+יכולות המשוב מהשלב הקודם נשמרות: דיווחי פעילות, דירוגי יום וחופשה, בקשות שינוי ותשובות סוכן, שמירה אטומית של שינוי מאושר והיסטוריה המשויכת לפעילות וליום. חלוף שעה אינו מסמן פעילות כבוצעה, ודילוג אינו מבטל הזמנה או יוצר החזר.
 
-**בדיקות ממשק ארבע הלשוניות — 7 בנובמבר 2026:** כל 81 בדיקות JavaScript ודפדפן עברו: 15 מודל, 21 שירות, 17 דפדפן בסיסיות, 18 לתהליך המשוב ו־10 לניווט ולחוויית הלקוח. נבדקו ארבע לשוניות שוות ברוחבי 360 ו־393, חזרה וקדימה, שימור גלילה/טיוטות/כרטיסיות, בחירת יום לפי התאריך המקומי, טפסי דיווח סגורים כברירת מחדל, מסמכים וקישורי קשר תקינים. כל הבדיקות משתמשות בנתונים סינתטיים ומונעות גישה ללקוחות אמיתיים. בדיקות התחביר ו־git diff --check עברו.
+**מצב הגרסה:** העבודה בענף `codex/structured-itinerary-client`; ה־PR נשאר טיוטה וללא מיזוג ל־`main`. מיגרציית השער וטיוטות העבודה הותקנה ואומתה בפרויקט הפעיל ב־8 בנובמבר 2026, בגרסה `20261108015359` ובשם `vacation_presentation_drafts`. נתוני החופשות המקוריות והגדרות העסק נשארו ללא שינוי. טרם תועדה כאן פריסה ובדיקת דפדפן של תצוגת ה־PR החדשה; התקנת שירות השמירה אינה פרסום האתר הראשי.
 
-לאחר הסרת הכפתורים הכפולים מגוף הבית הורצו שוב כל 10 בדיקות הניווט והן עברו, לצד בדיקות תחביר ו־git diff --check. הרצת 81 הבדיקות המלאה קדמה לניקוי זה.
+**בדיקות העדכון הנוכחי:** כל 98 בדיקות JavaScript ודפדפן עברו. PostgreSQL 17 מבודד עבר 128 assertions — 76 לשירות המשוב ו־52 לשער ולטיוטות — וכן תרחיש פרסום מתחרה בשני חיבורי SQL וארבע בדיקות כשל מקדים אטומי. בדיקות הקוד משתמשות בנתונים סינתטיים ומונעות גישה ללקוחות אמיתיים.
 
-**ראיות קודמות למסד ללא שינוי בקוד השרת בעדכון זה:** PostgreSQL 17 מקומי ומבודד עבר 76 בדיקות אבטחה ושמירה ושני תרחישי כשל מקדים אטומי.
+**אימות בפרויקט הפעיל:** ארבע העמודות החדשות נמצאו nullable וללא ברירת מחדל; טבלת הטיוטות נמצאה עם RLS וללא גישה ישירה לתפקידי הלקוח; תשע הפונקציות החדשות או המעודכנות נמצאו עם `search_path` ריק וללא הרשאות `PUBLIC`. סבב SQL על חופשת `TEST ONLY` חדשה בלבד אימת שמירה פרטית ללא שינוי התוכן הציבורי, דחיית גרסאות ישנות וגורם שאינו הבעלים, ופרסום מפורש שצורך את הטיוטה. הקורא הציבורי מחזיר רשימת 20 שדות ללא בעלות, טלפון פרטי או טיוטה. זהו אימות בתפקיד `authenticated` ובהקשר הבעלות, ולא בדיקת כניסת Auth חדשה בדפדפן. [פירוט האימות ומגבלותיו](https://github.com/perfectours832/perfect-tours-app/blob/codex/structured-itinerary-client/docs/VALIDATION.md).
 
-השינוי הנוכחי בתצוגה ובניווט אינו מוסיף מיגרציה או משנה את הגדרות Supabase. לבדיקת התצוגה המקדימה עודכנו בחופשת `TEST ONLY` הקיימת בלבד תמונת פעילות לדוגמת רומא ציבורית מ־Unsplash ופרטי מלון וטיסות המסומנים כדוגמה ללא הזמנות אמיתיות; טביעות המידע של הלקוחות המקוריים נשארו ללא שינוי. [התנהגות הממשק ומגבלותיו](https://github.com/perfectours832/perfect-tours-app/blob/codex/structured-itinerary-client/docs/CLIENT-EXPERIENCE.md) מתועדות בנפרד.
+**ראיות קודמות, לפני העדכון הנוכחי:** 81 בדיקות JavaScript ודפדפן עברו בממשק ארבע הלשוניות הקודם, ולאחר ניקוי הכפתורים הכפולים עברו שוב 10 בדיקות ניווט. PostgreSQL 17 מבודד עבר 76 בדיקות שמירה ואבטחה ושני תרחישי כשל מקדים עבור מיגרציית המשוב. אלה אינן תוצאות בדיקות של מיגרציית טיוטות העבודה או של הממשק החדש.
 
-**אימות ההפעלה:** ארבע טבלאות המשוב נמצאו עם RLS וללא גישה ישירה לתפקידים הציבוריים; 16 הפונקציות נמצאו עם הרשאות מדויקות וללא הרשאות PUBLIC. קורא החופשה מחזיר רשימת 16 שדות מפורשת. שמונה בקשות HTTP אמיתיות עם קישורים לא תקינים או ללא הרשאת סוכן נחסמו בקוד `42501`.
+**הפעלה קודמת:** מיגרציית המשוב הותקנה ב־6 בנובמבר 2026 לאחר אישור מפורש, ואומתה מול חופשת בדיקה מסומנת ובמטאדאטה של הרשאות/RLS. פרטי ההפעלה הקודמת ב־[ACTIVATION.md](https://github.com/perfectours832/perfect-tours-app/blob/codex/structured-itinerary-client/docs/ACTIVATION.md). חופשה שהמשתמש החל לערוך לשימושו אינה משמשת שוב לבדיקות או לצילומים.
 
-**סבב אמיתי בחופשת הבדיקה:** קריאות HTTP אימתו דיווח פעילות, דירוג ועיכוב, סיכום יום והעדפות למחר, משוב חופשה ושירות ושלוש בקשות שינוי עם ניסיון חוזר ללא כפילות. פעולות סוכן אומתו בשרת בתפקיד `authenticated` ובהקשר הבעלות של חופשת הבדיקה: קריאה, חלופה, דחייה, אישור אטומי ושינוי מסלול, דחיית גרסה ישנה ודחיית גורם שאינו הבעלים. קריאת הלקוח לאחר מכן אישרה את התשובות, המצבים והשינוי הרשמי. פעולות הלקוח לא שינו בעצמן את המסלול הרשמי. נשארה בקשת בדיקה ממתינה להתנסות בעל הפרויקט.
+**גבולות:** בחירת קובץ מהמכשיר פועלת לתמונת השער בלבד. מסמכי לקוח מנוהלים בקישורי HTTP/HTTPS; אין עדיין העלאת מסמכים פרטית או חתימת קישורי אחסון. שכפול ימים ופעילויות, הערות פנימיות והיסטוריית גרסאות מלאה נשארו הצעות להמשך. Push, SMS, תזכורות אוטומטיות, מנויים, ריבוי סוכנויות וחנויות אפליקציות אינם חלק מהעדכון. בדיקה פיזית באנדרואיד ואישור בעל הפרויקט נדרשים לפני פרסום האתר הראשי.
 
-[תוצאות מפורטות](https://github.com/perfectours832/perfect-tours-app/blob/codex/structured-itinerary-client/docs/VALIDATION.md) · [תיעוד ההפעלה](https://github.com/perfectours832/perfect-tours-app/blob/codex/structured-itinerary-client/docs/ACTIVATION.md) · [שירות המשוב](https://github.com/perfectours832/perfect-tours-app/blob/codex/structured-itinerary-client/docs/FEEDBACK-SETUP.md) · [בדיקות לפני פרסום](https://github.com/perfectours832/perfect-tours-app/blob/codex/structured-itinerary-client/docs/RELEASE-CHECKLIST.md)
+[התנהגות הממשק](https://github.com/perfectours832/perfect-tours-app/blob/codex/structured-itinerary-client/docs/CLIENT-EXPERIENCE.md) · [חוזה השער והטיוטות](https://github.com/perfectours832/perfect-tours-app/blob/codex/structured-itinerary-client/docs/VACATION-DRAFTS.md) · [בדיקות לפני פרסום](https://github.com/perfectours832/perfect-tours-app/blob/codex/structured-itinerary-client/docs/RELEASE-CHECKLIST.md)
 
-**עדיין לא פעיל:** Push, SMS, תזכורות ושליחה אוטומטית; צבירה לפי ספק, מנויים, ריבוי סוכנויות וחנויות אפליקציות. טרם הושלמו בדיקה פיזית באנדרואיד ואישור השימוש של בעל הפרויקט. בדיקות מסמכים ואיפוס סיסמה אמיתי נשארו מחוץ לסבב המשוב.
+**צילומי מסך**
 
-תמונת הבית נלקחת מתמונת הפעילות הראשונה בעלת קישור HTTP/HTTPS תקין. עדיין אין שדה או בורר נפרד לתמונת שער. כאשר אין תמונה זמינה מוצג רקע מותג.
+הצילומים עודכנו מהבדיקות הנוכחיות ומשתמשים בנתונים סינתטיים בלבד. הם מתעדים את הממשק המקומי ואינם טענה לבדיקת דפדפן שכבר הושלמה מול פריסת ה־PR החדשה.
 
-**אימות התצוגה המחוברת:** ארבע הלשוניות, תמונת הבית, פרטי המלון והטיסות המסומנים ודיווח שנשמר קודם נטענו מול ה־API האמיתי בחופשת הבדיקה בלבד. ברוחבי 360 ו־393 לא נמצאו גלילה אופקית, שגיאות דפדפן או כתיבות אוטומטיות. `main` והאתר הראשי נשארו בגרסה המקורית.
+[בית](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/client-home-android.png) · [מסלול](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/client-itinerary-android.png) · [פעילות](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/client-activity-android.png) · [פרטי החופשה](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/client-documents-android.png) · [יצירת קשר](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/client-contact-android.png)
 
-**תמונות מבדיקות — נתונים סינתטיים בלבד**
-
-[בית בתצוגה המחוברת לפני הסרת הכפתורים](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/client-home-live-android.png) · [מסלול בתצוגה המחוברת](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/client-itinerary-live-android.png)
-
-[בית](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/client-home-android.png) · [מסלול](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/client-itinerary-android.png) · [פעילות](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/client-activity-android.png) · [מסמכים](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/client-documents-android.png) · [יצירת קשר](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/client-contact-android.png)
-
-[דיווח ודירוג פעילות](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/feedback-activity-android.png) · [דוח הסוכן ובקשות שינוי](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/feedback-agent-android.png) · [ממשק הלקוח המלא](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/feedback-client-android.png)
-
-<details>
-<summary>צילום דיווח ודירוג פעילות</summary>
-
-![דיווח פעילות עם נתוני בדיקה](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/feedback-activity-android.png)
-
-</details>
-
-<details>
-<summary>צילום דוח סוכן</summary>
-
-![דוח סוכן עם נתוני בדיקה](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/feedback-agent-android.png)
-
-</details>
+[הגדרות תמונת השער בדשבורד](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/admin-cover-settings-android.png) · [תצוגת לקוח מתוך הדשבורד](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/admin-client-preview-android.png) · [כרטיסיות פרטי החופשה](https://raw.githubusercontent.com/perfectours832/perfect-tours-app/codex/structured-itinerary-client/docs/screenshots/client-trip-details-android.png)

@@ -74,7 +74,7 @@ function installMock(config) {
   const clone = value => JSON.parse(JSON.stringify(value));
   const fixture = clone(config);
   let savedFeedback = null;
-  if (fixture.feedbackEnabled) {
+  if (fixture.feedbackEnabled || fixture.draftEnabled) {
     try { savedFeedback = JSON.parse(sessionStorage.getItem('pt-feedback-synthetic-db')); } catch (_) {}
   }
   window.__testWrites = [];
@@ -84,17 +84,20 @@ function installMock(config) {
   window.__testTrips = savedFeedback?.trips || fixture.trips;
   window.__testTrips.forEach(trip => {
     if (!Object.hasOwn(trip, 'updated_at')) trip.updated_at = trip.created_at || null;
+    if (!Object.hasOwn(trip, 'owner_id')) trip.owner_id = 'test-owner-only';
   });
   window.__testFeedback = savedFeedback?.feedback || clone(fixture.feedback || {});
+  window.__testDrafts = savedFeedback?.drafts || clone(fixture.drafts || {});
   window.__testRpcFailures = clone(fixture.rpcFailures || {});
   window.__testRpcResponseFailures = clone(fixture.rpcResponseFailures || {});
+  window.__testRpcResponseOverrides = clone(fixture.rpcResponseOverrides || {});
   window.__testDelay = clone(fixture.delays || {});
   window.__testPending = [];
   let session = fixture.authenticated ? { user: { id: 'test-owner-only', email: 'test@example.test' } } : null;
   let authCallback = null;
-  let revision = 0;
+  let revision = savedFeedback?.revision || 0;
   const persistFeedback = () => {
-    if (fixture.feedbackEnabled) sessionStorage.setItem('pt-feedback-synthetic-db', JSON.stringify({ trips: window.__testTrips, feedback: window.__testFeedback }));
+    if (fixture.feedbackEnabled || fixture.draftEnabled) sessionStorage.setItem('pt-feedback-synthetic-db', JSON.stringify({ trips: window.__testTrips, feedback: window.__testFeedback, drafts: window.__testDrafts, revision }));
   };
   const feedbackState = tripId => {
     if (!window.__testFeedback[tripId]) window.__testFeedback[tripId] = { version: 1, reports: [], day_summaries: [], trip_review: null, requests: [] };
@@ -107,14 +110,18 @@ function installMock(config) {
   const deliver = (key, result) => window.__testDelay[key]
     ? new Promise(resolve => window.__testPending.push({ key, respond: () => resolve(result) }))
     : Promise.resolve(result);
+  const draftResult = (name, data) => deliver(name, {
+    data: Object.hasOwn(window.__testRpcResponseOverrides, name) ? clone(window.__testRpcResponseOverrides[name]) : data,
+    error: null,
+  });
   window.__testRelease = key => {
     const responses = window.__testPending.filter(item => !key || item.key === key);
     window.__testPending = window.__testPending.filter(item => key && item.key !== key);
     responses.forEach(item => item.respond());
   };
-  window.__testAuthEvent = nextSession => {
+  window.__testAuthEvent = (nextSession, eventName = null) => {
     session = nextSession ? clone(nextSession) : null;
-    if (authCallback) authCallback(session ? 'SIGNED_IN' : 'SIGNED_OUT', session);
+    if (authCallback) authCallback(eventName || (session ? 'SIGNED_IN' : 'SIGNED_OUT'), session);
   };
 
   function tableQuery(table) {
@@ -137,7 +144,7 @@ function installMock(config) {
         try {
           window.__testCalls.push(clone(state));
           if (state.operation === 'select') {
-            let data = table === 'business_settings' ? [fixture.settings] : window.__testTrips;
+            let data = table === 'business_settings' ? [fixture.settings] : window.__testTrips.filter(row => session && row.owner_id === session.user.id);
             data = data.filter(matches);
             return deliver(`${table}:select`, { data: clone(state.single ? data[0] || null : data), error: null }).then(resolve, reject);
           }
@@ -154,7 +161,8 @@ function installMock(config) {
                 return updated;
               });
             } else if (state.operation === 'insert') {
-              const inserted = { id: 'test-created-trip', ...clone(state.payload) };
+              const createdCount = window.__testTrips.filter(item => item.id.startsWith('test-created-trip')).length;
+              const inserted = { id: createdCount ? `test-created-trip-${createdCount + 1}` : 'test-created-trip', owner_id: session?.user.id || null, created_at: stamp(), updated_at: stamp(), ...clone(state.payload) };
               window.__testTrips.push(inserted);
               affected.push(inserted);
             } else if (state.operation === 'delete') {
@@ -195,6 +203,52 @@ function installMock(config) {
             return { data: trip ? [clone(trip)] : [], error: null };
           }
           const missing = { data: null, error: { code: 'PGRST202', message: `Could not find the function public.${name} in the schema cache` } };
+          if (name.startsWith('pt_trip_')) {
+            if (!fixture.draftEnabled) return missing;
+            const failure = window.__testRpcFailures[name] || (name !== 'pt_trip_get_draft' && window.__testFailure);
+            if (failure) return deliver(name, { data: null, error: typeof failure === 'string' ? { code: 'TEST_FAILURE', message: failure } : clone(failure) });
+            const trip = window.__testTrips.find(item => item.id === args.p_trip_id);
+            const rejectDraft = (message, code = '22023') => deliver(name, { data: null, error: { code, message } });
+            if (!session || !trip || trip.owner_id !== session.user.id) return rejectDraft('The synthetic owner is not authorized', '42501');
+            const draftEnvelope = () => ({ version: 1, draft: window.__testDrafts[trip.id] ? clone(window.__testDrafts[trip.id]) : null });
+            if (name === 'pt_trip_get_draft') return draftResult(name, draftEnvelope());
+            const existing = window.__testDrafts[trip.id] || null;
+            if (name === 'pt_trip_discard_draft') {
+              if ((args.p_expected_draft_updated_at ?? null) !== (existing?.updated_at ?? null)) return rejectDraft('revision_conflict: the working draft changed', '40001');
+              delete window.__testDrafts[trip.id];
+              window.__testRpcWrites.push({ rpc: name, args: clone(args) });
+              persistFeedback();
+              return draftResult(name, draftEnvelope());
+            }
+            if ((args.p_expected_updated_at ?? null) !== (trip.updated_at ?? null)) return rejectDraft('revision_conflict: the official trip changed', '40001');
+            if ((args.p_expected_draft_updated_at ?? null) !== (existing?.updated_at ?? null)) return rejectDraft('revision_conflict: the working draft changed', '40001');
+            if (existing && (existing.published_updated_at ?? null) !== (trip.updated_at ?? null)) return rejectDraft('revision_conflict: the working draft is stale', '40001');
+            const editable = new Set(['client_name', 'partner_name', 'destination', 'booking_number', 'start_date', 'end_date', 'client_phone', 'hotel_name', 'hotel_map', 'outbound_flight', 'return_flight', 'welcome_message', 'language', 'status', 'itinerary', 'documents', 'cover_image_url', 'cover_focus_x', 'cover_focus_y', 'destination_timezone']);
+            if (name === 'pt_trip_save_draft') {
+              const data = args.p_data;
+              if (!data || typeof data !== 'object' || Array.isArray(data) || Object.keys(data).some(key => !editable.has(key))) return rejectDraft('Invalid editable draft payload');
+              for (const key of ['cover_focus_x', 'cover_focus_y']) {
+                if (data[key] != null && (!Number.isInteger(data[key]) || data[key] < 0 || data[key] > 100)) return rejectDraft('Invalid cover focus');
+              }
+              if (data.destination_timezone) {
+                try { new Intl.DateTimeFormat('en', { timeZone: data.destination_timezone }).format(); }
+                catch { return rejectDraft('Invalid destination timezone'); }
+              }
+              window.__testDrafts[trip.id] = { data: clone(data), published_updated_at: trip.updated_at ?? null, updated_at: stamp() };
+            } else if (name === 'pt_trip_publish_draft') {
+              if (!existing) return rejectDraft('A saved working draft is required');
+              if ((existing.published_updated_at ?? null) !== (trip.updated_at ?? null)) return rejectDraft('revision_conflict: the working draft is stale', '40001');
+              Object.assign(trip, clone(existing.data));
+              if (trip.status === 'draft') trip.status = 'active';
+              trip.updated_at = stamp();
+              delete window.__testDrafts[trip.id];
+            } else return missing;
+            window.__testRpcWrites.push({ rpc: name, args: clone(args) });
+            persistFeedback();
+            const responseFailure = window.__testRpcResponseFailures[name];
+            if (responseFailure) return deliver(name, { data: null, error: typeof responseFailure === 'string' ? { code: 'TEST_FAILURE', message: responseFailure } : clone(responseFailure) });
+            return draftResult(name, name === 'pt_trip_publish_draft' ? { version: 1, trip: { id: trip.id, public_id: trip.public_id, updated_at: trip.updated_at, status: trip.status }, draft: null } : draftEnvelope());
+          }
           if (!name.startsWith('pt_feedback_') || !fixture.feedbackEnabled) return missing;
           const failure = window.__testRpcFailures[name];
           if (failure) return deliver(name, { data: null, error: typeof failure === 'string' ? { code: 'TEST_FAILURE', message: failure } : clone(failure) });
@@ -207,7 +261,7 @@ function installMock(config) {
           if ((name === 'pt_feedback_agent' || name === 'pt_feedback_resolve_request') && !session) return deliver(name, { data: null, error: { code: '42501', message: 'Authentication required' } });
           if (trip.status === 'draft' && name !== 'pt_feedback_agent' && name !== 'pt_feedback_resolve_request') return deliver(name, { data: null, error: { code: '42501', message: 'Trip is not published' } });
           if (name === 'pt_feedback_public_trip') {
-            const publicFields = ['public_id', 'client_name', 'partner_name', 'destination', 'booking_number', 'start_date', 'end_date', 'language', 'status', 'hotel_name', 'hotel_map', 'outbound_flight', 'return_flight', 'welcome_message', 'itinerary', 'documents', 'updated_at'];
+            const publicFields = ['public_id', 'client_name', 'partner_name', 'destination', 'booking_number', 'start_date', 'end_date', 'language', 'status', 'hotel_name', 'hotel_map', 'outbound_flight', 'return_flight', 'welcome_message', 'itinerary', 'documents', 'updated_at', 'cover_image_url', 'cover_focus_x', 'cover_focus_y', 'destination_timezone'];
             return deliver(name, { data: clone(Object.fromEntries(publicFields.filter(key => Object.hasOwn(trip, key)).map(key => [key, trip[key]]))), error: null });
           }
           const state = feedbackState(trip.id);
@@ -275,7 +329,7 @@ function installMock(config) {
 }
 
 function mockScript(options = {}) {
-  const config = { trips: [structuredTrip], settings, authenticated: false, ...options };
+  const config = { trips: [structuredTrip], settings, authenticated: false, draftEnabled: true, ...options };
   return `(${installMock.toString()})(${JSON.stringify(config)});`;
 }
 
