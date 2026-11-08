@@ -116,6 +116,7 @@
     const guides = {
       code, names, nativeName:native, flag:emoji(code),
       aliases:[...(specialAliases[code] || [])],
+      excludedAliases: code === 'US' ? ['Georgia','גיאורגיה','גאורגיה','ג׳ורג׳יה'] : [],
       population: null,
       capital: {names:{he:capitalName, en:capital},mapQuery:capital + ', ' + english,sourceId:'country-reference'},
       languages:firstLanguage ? [{code:firstLanguage, locale:firstLanguage+'-'+code,
