@@ -1,0 +1,13 @@
+# Deny direct access to repository-only documents and old archives on Netlify.
+# 404! is intentional: force rule even when an old file exists in the publish directory.
+# This is not a substitute for a private GitHub repository or a minimal build output.
+/README.txt /404.html 404!
+/package.json /404.html 404!
+/package-lock.json /404.html 404!
+/.gitignore /404.html 404!
+/PerfectTours-password-6-clean.zip /404.html 404!
+/perfect-tours-password-fix-6-SAME.zip /404.html 404!
+/docs/* /404.html 404!
+/test/* /404.html 404!
+/scripts/* /404.html 404!
+/supabase/* /404.html 404!
