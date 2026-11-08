@@ -24,7 +24,7 @@
     // Hebrew destinations are often written as "טיול לגאורגיה". A single
     // preposition may be attached to an otherwise exact Hebrew country/city.
     return /^[\u05d0-\u05ea]+$/.test(needle) && destination.split(' ')
-      .some(word => /^[בלמ]/.test(word) && word.slice(1) === needle);
+      .some(word => /^[בלמו]/.test(word) && word.slice(1) === needle);
   }
 
   function entries() {
