@@ -626,7 +626,6 @@
         // a zone automatically when the field is currently empty.
         if (!$('destinationTimezone').value.trim()) {
           setTimezoneControl(choice.timezone);
-          $('destinationTimezoneChoice').dispatchEvent(new Event('change', {bubbles: true}));
         }
       }
     }) || null;
