@@ -148,6 +148,16 @@
     const languageName = local(primaryLanguage?.names, lang);
     const targetLanguage = /^[a-z]{2,3}(?:-[a-z\d]+)?$/i.test(str(primaryLanguage?.code)) ? primaryLanguage.code : '';
     const translateUrl = targetLanguage ? `https://translate.google.com/?sl=he&tl=${encodeURIComponent(targetLanguage)}&op=translate` : '';
+    const fallbackPhraseLinks = Boolean(guide?.generic && !phrases.length && targetLanguage) ? [
+      ['שלום', 'Hello'], ['בוקר טוב', 'Good morning'], ['ערב טוב', 'Good evening'],
+      ['תודה', 'Thank you'], ['בבקשה', 'Please'], ['סליחה', 'Excuse me'],
+      ['להתראות', 'Goodbye'], ['כן', 'Yes'], ['לא', 'No']
+    ].map(([he, en]) => {
+      const source = lang === 'he' ? he : en;
+      const href = 'https://translate.google.com/?sl=' + lang + '&tl=' + encodeURIComponent(targetLanguage) +
+        '&text=' + encodeURIComponent(source) + '&op=translate';
+      return external(href, esc(source) + icon('arrow'), 'dg-phrase-translate');
+    }).join('') : '';
     const currency = /^[A-Z]{3}$/.test(str(guide?.currency?.code)) ? guide.currency.code : '';
     const currencyUrl = currency ? `https://www.google.com/search?q=${encodeURIComponent(`1 ${currency} to ILS`)}&hl=${lang}` : '';
     const capitalName = local(guide?.capital?.names, lang);
@@ -203,7 +213,7 @@
       }).join('');
       host.innerHTML = `<header class="dg-header"><div class="dg-hero${image ? ' dg-has-photo' : ''}">${image ? `<img class="dg-hero-photo" src="${esc(image)}" alt="${esc(local(guide.image?.alt, lang) || name)}" referrerpolicy="no-referrer">` : ''}<div class="dg-hero-content"><span class="dg-eyebrow">${esc(w.guide)}</span><h2 id="${prefix}-title" tabindex="-1"><span class="dg-country-flag" aria-hidden="true">${esc(str(guide.flag))}</span>${esc(name)}</h2></div></div>${credit || license ? `<div class="dg-photo-credits">${credit}${credit && license ? '<span aria-hidden="true"> · </span>' : ''}${license}</div>` : ''}</header>
         <div class="dg-card-grid" aria-label="${esc(w.guide)}">
-          ${card('people', w.population, esc(populationValue), asOf ? `${w.asOf}${asOf}` : '')}
+          ${card('people', w.population, esc(populationValue), asOf ? `${w.asOf}${asOf}` : '', guide.generic ? `https://data.worldbank.org/indicator/SP.POP.TOTL?locations=${encodeURIComponent(guide.code)}` : '')}
           ${card('pin', w.capital, esc(capitalName), mapsUrl ? w.maps : '', mapsUrl)}
           ${card('language', w.language, esc(languageName), translateUrl ? w.translate : '', translateUrl)}
           ${card('currency', w.currency, `${esc(local(guide.currency?.names, lang))}${currency ? `<span class="dg-currency-pair" dir="ltr">${esc(currency)} → ILS</span>` : ''}`, currencyUrl ? w.converter : '', currencyUrl)}
@@ -211,6 +221,7 @@
           ${card('weather', w.weather, esc(cityName), weatherUrl ? w.forecast : '', weatherUrl)}
         </div>
         ${emergency || services || transport || customs ? `<details class="dg-disclosure dg-travel"><summary>${icon('globe')}<span><strong>${esc(w.travel)}</strong></span></summary><div class="dg-disclosure-body">${emergency ? `<section class="dg-emergency"><h4>${esc(w.emergency)}</h4><ul>${emergency}</ul></section>` : ''}${services}${transport ? `<section class="dg-service-group"><h4>${esc(w.transport)}</h4><ul class="dg-text-list">${transport}</ul></section>` : ''}${customs ? `<section class="dg-service-group"><h4>${esc(w.customs)}</h4><ul class="dg-text-list">${customs}</ul></section>` : ''}</div></details>` : ''}
+        ${fallbackPhraseLinks ? `<details class="dg-disclosure dg-dictionary"><summary>${icon('language')}<span><strong>${esc(w.dictionary)}</strong><small>${esc(lang === 'he' ? 'מילון תרגום' : 'Quick translations')}</small></span></summary><div class="dg-disclosure-body"><p class="dg-phonetic-note">${esc(lang === 'he' ? 'פתחו את הביטוי ב־Google Translate כדי לראות תרגום ולהאזין להגייה. התרגום נוצר בשירות חיצוני.' : 'Open a phrase in Google Translate to see and listen to its translation. Results are provided by an external service.')}</p><ul class="dg-phrases">${fallbackPhraseLinks.split('</a>').filter(Boolean).map(item => '<li class="dg-phrase">' + item + '</a></li>').join('')}</ul></div></details>` : ''}
         ${phrases.length ? `<details class="dg-disclosure dg-dictionary"><summary>${icon('language')}<span><strong>${esc(w.dictionary)}</strong><small>${phrases.length} ${esc(w.phrases)}</small></span></summary><div class="dg-disclosure-body"><p class="dg-phonetic-note">${esc(w.phonetic)}</p><p class="dg-speech-status" role="status" aria-live="polite"></p><ul class="dg-phrases">${phrases.map((phrase, index) => `<li class="dg-phrase" data-dg-phrase="${index}" data-guide-phrase="${esc(str(phrase.id))}"><div class="dg-phrase-heading"><strong lang="${lang}" dir="${lang === 'he' ? 'rtl' : 'ltr'}">${esc(lang === 'he' ? phrase.he : str(phrase.en) || phrase.he)}</strong><button type="button" class="dg-speak" data-dg-speak="${index}" data-guide-speak="${esc(str(phrase.id))}" aria-label="${esc(w.speak(lang === 'he' ? phrase.he : str(phrase.en) || phrase.he))}" aria-pressed="false" hidden>${icon('speaker')}</button></div><p class="dg-phrase-native" lang="${esc(targetLanguage)}" dir="auto">${esc(phrase.native)}</p><p class="dg-phrase-phonetic" lang="he" dir="rtl">${esc(str(phrase.pronunciationHe))}</p>${lang === 'en' && str(phrase.pronunciationEn) ? `<p class="dg-phrase-latin" lang="en" dir="ltr">${esc(phrase.pronunciationEn)}</p>` : ''}</li>`).join('')}</ul></div></details>` : ''}
         ${(local(guide.summary, lang) || facts || tips || sourcesMarkup) ? `<details class="dg-disclosure dg-about"><summary>${icon('globe')}<span><strong>${esc(w.more)}</strong></span></summary><div class="dg-disclosure-body">${local(guide.summary, lang) ? `<p class="dg-about-summary">${esc(local(guide.summary, lang))}</p>` : ''}${facts ? `<section class="dg-section dg-facts"><h3>${esc(w.facts)}</h3><ol>${facts}</ol></section>` : ''}${tips ? `<section class="dg-section dg-tips"><h3>${esc(w.tips)}</h3><ul class="dg-text-list">${tips}</ul></section>` : ''}${sourcesMarkup ? `<details class="dg-disclosure dg-sources dg-nested-sources"><summary><span><strong>${esc(w.sources)}</strong></span></summary><div class="dg-disclosure-body"><ul>${sourcesMarkup}</ul></div></details>` : ''}</div></details>` : ''}
 `;
@@ -218,6 +229,37 @@
         event.target.hidden = true;
         host.querySelector('.dg-hero')?.classList.remove('dg-has-photo');
       }, {once: true});
+    }
+
+    // Population is optional live public data. Never invent a figure or date.
+    // No customer details are sent; only the ISO country code is requested.
+    let populationController = null;
+    if (guide?.generic && /^[A-Z]{2}$/.test(str(guide.code)) && root.fetch) {
+      const code = guide.code;
+      populationController = typeof AbortController === 'function' ? new AbortController() : null;
+      const url = 'https://api.worldbank.org/v2/country/' + encodeURIComponent(code) +
+        '/indicator/SP.POP.TOTL?format=json&per_page=10';
+      Promise.resolve().then(() => root.fetch(url, populationController ? {signal: populationController.signal} : {}))
+        .then(response => response.ok ? response.json() : null)
+        .then(payload => {
+          if (destroyed || !Array.isArray(payload) || !Array.isArray(payload[1])) return;
+          const point = payload[1].find(item => Number.isFinite(Number(item?.value))
+            && Number(item.value) > 0 && /^\d{4}$/.test(str(item.date)));
+          if (!point) return;
+          const card = host.querySelector('[data-guide-card="population"]');
+          if (!card) return;
+          const number = new Intl.NumberFormat(lang === 'en' ? 'en-GB' : 'he-IL').format(Number(point.value));
+          const value = card.querySelector('.dg-card-value');
+          if (value) value.textContent = number;
+          let hint = card.querySelector('.dg-card-hint');
+          if (!hint) {
+            hint = doc.createElement('span');
+            hint.className = 'dg-card-hint';
+            card.appendChild(hint);
+          }
+          hint.textContent = (lang === 'he' ? 'לפי הבנק העולמי, ' : 'World Bank, ') + point.date;
+        })
+        .catch(() => { /* An unavailable API never blocks the travel guide. */ });
     }
 
     function updateClock() {
@@ -307,6 +349,7 @@
       destroy() {
         if (destroyed) return;
         destroyed = true;
+        populationController?.abort();
         ++speechRun;
         if (timer !== null) root.clearInterval(timer);
         timer = null;

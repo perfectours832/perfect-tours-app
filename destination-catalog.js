@@ -1,7 +1,11 @@
 /* Country guides are shared content, resolved without changing any trip data. */
 (function (root, factory) {
   'use strict';
-  const catalog = factory(() => root?.DestinationGuideData?.guides || []);
+  const catalog = factory(() => {
+    const editorial = root?.DestinationGuideData?.guides || [];
+    const generated = root?.DestinationCountryReference?.guides?.(editorial) || [];
+    return [...editorial, ...generated];
+  });
   if (typeof module === 'object' && module.exports) module.exports = catalog;
   if (root) root.DestinationCatalog = catalog;
 })(typeof globalThis === 'object' ? globalThis : this, function catalogFactory(readGuides) {
@@ -20,7 +24,8 @@
     // Hebrew destinations are often written as "טיול לגאורגיה". A single
     // preposition may be attached to an otherwise exact Hebrew country/city.
     return /^[\u05d0-\u05ea]+$/.test(needle) && destination.split(' ')
-      .some(word => /^[בלמ]/.test(word) && word.slice(1) === needle);
+      .some(word => (/^[בלמו]/.test(word) && word.slice(1) === needle) ||
+        (/^ו[בלמ]/.test(word) && word.slice(2) === needle));
   }
 
   function entries() {

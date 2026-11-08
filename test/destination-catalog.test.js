@@ -13,6 +13,7 @@ function browserCatalog() {
   // repository-owned guides, with no API calls or customer trip data.
   const context = vm.createContext({});
   vm.runInContext(fs.readFileSync(path.join(root, 'destination-guides-data.js'), 'utf8'), context);
+  vm.runInContext(fs.readFileSync(path.join(root, 'destination-country-reference.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(root, 'destination-catalog.js'), 'utf8'), context);
   return {catalog: context.DestinationCatalog, data: context.DestinationGuideData};
 }
@@ -88,7 +89,7 @@ test('the shipped country guide resolves Hebrew, English and native country name
   const {catalog: real, data} = browserCatalog();
   assert.ok(Array.isArray(data.guides) && data.guides.length > 0, 'Actual guide data is loaded before the resolver');
   const before = JSON.stringify(data);
-  for (const guide of real.list()) {
+  for (const guide of data.guides) {
     assert.equal(real.resolve(guide.names.he)?.code, guide.code);
     assert.equal(real.resolve(guide.names.en)?.code, guide.code);
     if (guide.nativeName) assert.equal(real.resolve(guide.nativeName)?.code, guide.code);
@@ -99,8 +100,8 @@ test('the shipped country guide resolves Hebrew, English and native country name
 });
 
 test('the shipped country guide resolves its actual Hebrew and English city aliases', () => {
-  const {catalog: real} = browserCatalog();
-  for (const guide of real.list()) {
+  const {catalog: real, data} = browserCatalog();
+  for (const guide of data.guides) {
     for (const city of guide.cities || []) {
       for (const alias of [city.names?.he, city.names?.en, ...(city.aliases || [])].filter(Boolean)) {
         assert.equal(real.resolve(alias)?.code, guide.code, alias);
@@ -110,10 +111,45 @@ test('the shipped country guide resolves its actual Hebrew and English city alia
   }
 });
 
-test('the actual guide does not assign Georgia in the United States or an unrelated Rome trip', () => {
+test('Georgia the country is never assigned to Georgia the US state', () => {
   const {catalog: real} = browserCatalog();
   const excluded = real.get('GE').excludedAliases.map(alias => `Georgia ${alias}`);
-  for (const destination of ['Rome', 'רומא', 'Georgia, USA', 'Georgia United States', 'Georgia Atlanta', 'ג׳ורג׳יה ארצות הברית', ...excluded]) {
+  for (const destination of ['Georgia, USA', 'Georgia United States', 'Georgia Atlanta', 'ג׳ורג׳יה ארצות הברית', ...excluded]) {
     assert.equal(real.resolve({destination, destination_timezone: 'Asia/Tbilisi'}), null, destination);
   }
+  assert.equal(real.resolve('Rome').code, 'IT');
+  assert.equal(real.resolve('רומא').code, 'IT');
 });
+
+test('universal guides cover Greece, Italy, Thailand and other destinations without editing customer trips', () => {
+  const {catalog: real} = browserCatalog();
+  assert.ok(real.list().length >= 240);
+  for (const [destination, country, city] of [
+    ['יוון', 'GR', 'Athens'], ['Greece', 'GR', 'Athens'],
+    ['אתונה', 'GR', 'Athens'], ['סנטוריני', 'GR', 'Santorini'],
+    ['רודוס', 'GR', 'Rhodes'], ['איטליה', 'IT', 'Rome'],
+    ['רומא', 'IT', 'Rome'], ['פריז', 'FR', 'Paris'],
+    ['פוקט', 'TH', 'Phuket'], ['גיאורגיה', 'GE', 'Tbilisi']
+  ]) {
+    const originalTrip = Object.freeze({destination});
+    const guide = real.resolve(originalTrip);
+    assert.equal(guide?.code, country, destination);
+    assert.equal(real.city(guide, originalTrip)?.names.en, city, destination);
+    assert.equal(originalTrip.destination, destination);
+  }
+  const greece = real.get('GR');
+  assert.equal(greece.generic, true);
+  assert.equal(greece.currency.code, 'EUR');
+  assert.equal(greece.timezone, 'Europe/Athens');
+  assert.ok(greece.phrases.length >= 8);
+  assert.equal(greece.population, null, 'Never ship stale invented population');
+  assert.equal(real.get('GE').generic, undefined, 'Keep the richer editorial Georgia guide');
+});
+
+test('mixed-country itineraries and unknown locations never silently select a country', () => {
+  const {catalog: real} = browserCatalog();
+  for (const destination of ['יוון ואיטליה', 'טיול ליוון ולאיטליה', 'Greece and Italy', 'Banana']) {
+    assert.equal(real.resolve(destination), null, destination);
+  }
+});
+
