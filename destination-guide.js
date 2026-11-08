@@ -198,7 +198,6 @@
       const population = typeof guide.population?.value === 'number' ? guide.population.value : NaN;
       const populationValue = Number.isFinite(population) && population > 0 ? new Intl.NumberFormat(lang === 'en' ? 'en-GB' : 'he-IL').format(population) : '';
       const asOf = dateLabel(guide.population?.asOf, lang);
-      const needsPopulation = Boolean(guide.generic && !Number.isFinite(population));
       const facts = textList(guide.facts);
       const tips = textList(guide.tips), transport = textList(guide.transport), customs = textList(guide.customs);
       const emergency = list(guide.emergency).map(item => {
@@ -214,7 +213,7 @@
       }).join('');
       host.innerHTML = `<header class="dg-header"><div class="dg-hero${image ? ' dg-has-photo' : ''}">${image ? `<img class="dg-hero-photo" src="${esc(image)}" alt="${esc(local(guide.image?.alt, lang) || name)}" referrerpolicy="no-referrer">` : ''}<div class="dg-hero-content"><span class="dg-eyebrow">${esc(w.guide)}</span><h2 id="${prefix}-title" tabindex="-1"><span class="dg-country-flag" aria-hidden="true">${esc(str(guide.flag))}</span>${esc(name)}</h2></div></div>${credit || license ? `<div class="dg-photo-credits">${credit}${credit && license ? '<span aria-hidden="true"> · </span>' : ''}${license}</div>` : ''}</header>
         <div class="dg-card-grid" aria-label="${esc(w.guide)}">
-          ${card('people', w.population, esc(populationValue), asOf ? `${w.asOf}${asOf}` : '')}
+          ${card('people', w.population, esc(populationValue), asOf ? `${w.asOf}${asOf}` : '', guide.generic ? `https://data.worldbank.org/indicator/SP.POP.TOTL?locations=${encodeURIComponent(guide.code)}` : '')}
           ${card('pin', w.capital, esc(capitalName), mapsUrl ? w.maps : '', mapsUrl)}
           ${card('language', w.language, esc(languageName), translateUrl ? w.translate : '', translateUrl)}
           ${card('currency', w.currency, `${esc(local(guide.currency?.names, lang))}${currency ? `<span class="dg-currency-pair" dir="ltr">${esc(currency)} → ILS</span>` : ''}`, currencyUrl ? w.converter : '', currencyUrl)}
