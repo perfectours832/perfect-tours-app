@@ -148,16 +148,37 @@
     const languageName = local(primaryLanguage?.names, lang);
     const targetLanguage = /^[a-z]{2,3}(?:-[a-z\d]+)?$/i.test(str(primaryLanguage?.code)) ? primaryLanguage.code : '';
     const translateUrl = targetLanguage ? `https://translate.google.com/?sl=he&tl=${encodeURIComponent(targetLanguage)}&op=translate` : '';
-    const fallbackPhraseLinks = Boolean(guide?.generic && !phrases.length && targetLanguage) ? [
-      ['שלום', 'Hello'], ['בוקר טוב', 'Good morning'], ['ערב טוב', 'Good evening'],
-      ['תודה', 'Thank you'], ['בבקשה', 'Please'], ['סליחה', 'Excuse me'],
-      ['להתראות', 'Goodbye'], ['כן', 'Yes'], ['לא', 'No']
-    ].map(([he, en]) => {
-      const source = lang === 'he' ? he : en;
-      const href = 'https://translate.google.com/?sl=' + lang + '&tl=' + encodeURIComponent(targetLanguage) +
-        '&text=' + encodeURIComponent(source) + '&op=translate';
-      return external(href, esc(source) + icon('arrow'), 'dg-phrase-translate');
-    }).join('') : '';
+    const dictionaryLanguages = list(guide?.languages).filter(item => /^[a-z]{2,3}(?:-[a-z\d]+)?$/i.test(str(item.code)));
+    const fallbackPhrases = [
+      {he: 'שלום', en: 'Hello'}, {he: 'בוקר טוב', en: 'Good morning'},
+      {he: 'ערב טוב', en: 'Good evening'}, {he: 'לילה טוב', en: 'Good night'},
+      {he: 'תודה', en: 'Thank you'}, {he: 'תודה רבה', en: 'Thank you very much'},
+      {he: 'בבקשה', en: 'Please'}, {he: 'סליחה', en: 'Excuse me'},
+      {he: 'להתראות', en: 'Goodbye'}, {he: 'כן', en: 'Yes'}, {he: 'לא', en: 'No'},
+      {he: 'כמה זה עולה?', en: 'How much does this cost?'},
+      {he: 'איפה השירותים?', en: 'Where is the bathroom?'}
+    ];
+    const translationLink = (source, target) => 'https://translate.google.com/?sl=' + lang +
+      '&tl=' + encodeURIComponent(target) + '&text=' + encodeURIComponent(source) + '&op=translate';
+    const fallbackLanguage = dictionaryLanguages[0]?.code || '';
+    const fallbackDictionary = Boolean(guide?.generic && !phrases.length);
+    const fallbackPhraseMarkup = fallbackPhrases.map((phrase, index) => {
+      const source = lang === 'he' ? phrase.he : phrase.en;
+      const href = translationLink(source, fallbackLanguage || 'auto');
+      return '<li class="dg-phrase dg-phrase-external" data-dg-fallback-phrase="' + index + '">' +
+        '<div class="dg-phrase-heading"><strong>' + esc(source) + '</strong>' +
+        external(href, esc(lang === 'he' ? 'תרגום והשמעה' : 'Translate & listen') + icon('arrow'),
+          'dg-phrase-translate', 'data-dg-translate="' + index + '"') + '</div></li>';
+    }).join('');
+    const fallbackLanguageControl = dictionaryLanguages.length > 1
+      ? '<label class="dg-language-label" for="' + prefix + '-lang">' +
+        esc(lang === 'he' ? 'שפת התרגום' : 'Translation language') + '</label>' +
+        '<select class="dg-language-select" id="' + prefix + '-lang" data-dg-language>' +
+        dictionaryLanguages.map(item => '<option value="' + esc(item.code) + '">' +
+          esc(local(item.names, lang) || item.code) + '</option>').join('') + '</select>'
+      : '<p class="dg-language-single">' +
+          esc(dictionaryLanguages.length ? local(dictionaryLanguages[0].names, lang)
+            : (lang === 'he' ? 'בחירת שפה אוטומטית' : 'Automatic language selection')) + '</p>';
     const currency = /^[A-Z]{3}$/.test(str(guide?.currency?.code)) ? guide.currency.code : '';
     const currencyUrl = currency ? `https://www.google.com/search?q=${encodeURIComponent(`1 ${currency} to ILS`)}&hl=${lang}` : '';
     const capitalName = local(guide?.capital?.names, lang);
@@ -221,7 +242,7 @@
           ${card('weather', w.weather, esc(cityName), weatherUrl ? w.forecast : '', weatherUrl)}
         </div>
         ${emergency || services || transport || customs ? `<details class="dg-disclosure dg-travel"><summary>${icon('globe')}<span><strong>${esc(w.travel)}</strong></span></summary><div class="dg-disclosure-body">${emergency ? `<section class="dg-emergency"><h4>${esc(w.emergency)}</h4><ul>${emergency}</ul></section>` : ''}${services}${transport ? `<section class="dg-service-group"><h4>${esc(w.transport)}</h4><ul class="dg-text-list">${transport}</ul></section>` : ''}${customs ? `<section class="dg-service-group"><h4>${esc(w.customs)}</h4><ul class="dg-text-list">${customs}</ul></section>` : ''}</div></details>` : ''}
-        ${fallbackPhraseLinks ? `<details class="dg-disclosure dg-dictionary"><summary>${icon('language')}<span><strong>${esc(w.dictionary)}</strong><small>${esc(lang === 'he' ? 'מילון תרגום' : 'Quick translations')}</small></span></summary><div class="dg-disclosure-body"><p class="dg-phonetic-note">${esc(lang === 'he' ? 'פתחו את הביטוי ב־Google Translate כדי לראות תרגום ולהאזין להגייה. התרגום נוצר בשירות חיצוני.' : 'Open a phrase in Google Translate to see and listen to its translation. Results are provided by an external service.')}</p><ul class="dg-phrases">${fallbackPhraseLinks.split('</a>').filter(Boolean).map(item => '<li class="dg-phrase">' + item + '</a></li>').join('')}</ul></div></details>` : ''}
+        ${fallbackDictionary ? `<details class="dg-disclosure dg-dictionary"><summary>${icon('language')}<span><strong>${esc(w.dictionary)}</strong><small>${fallbackPhrases.length} ${esc(w.phrases)}</small></span></summary><div class="dg-disclosure-body"><p class="dg-phonetic-note">${esc(lang === 'he' ? 'בחרו ביטוי לפתיחת התרגום וההשמעה ב־Google Translate. זהו שירות חיצוני, לא מילון מקומי מאומת.' : 'Choose a phrase to open its translation and pronunciation in Google Translate. This is an external service, not a verified phrasebook.')}</p><div class="dg-language-control">${fallbackLanguageControl}</div><ul class="dg-phrases">${fallbackPhraseMarkup}</ul></div></details>` : ''}
         ${phrases.length ? `<details class="dg-disclosure dg-dictionary"><summary>${icon('language')}<span><strong>${esc(w.dictionary)}</strong><small>${phrases.length} ${esc(w.phrases)}</small></span></summary><div class="dg-disclosure-body"><p class="dg-phonetic-note">${esc(w.phonetic)}</p><p class="dg-speech-status" role="status" aria-live="polite"></p><ul class="dg-phrases">${phrases.map((phrase, index) => `<li class="dg-phrase" data-dg-phrase="${index}" data-guide-phrase="${esc(str(phrase.id))}"><div class="dg-phrase-heading"><strong lang="${lang}" dir="${lang === 'he' ? 'rtl' : 'ltr'}">${esc(lang === 'he' ? phrase.he : str(phrase.en) || phrase.he)}</strong><button type="button" class="dg-speak" data-dg-speak="${index}" data-guide-speak="${esc(str(phrase.id))}" aria-label="${esc(w.speak(lang === 'he' ? phrase.he : str(phrase.en) || phrase.he))}" aria-pressed="false" hidden>${icon('speaker')}</button></div><p class="dg-phrase-native" lang="${esc(targetLanguage)}" dir="auto">${esc(phrase.native)}</p><p class="dg-phrase-phonetic" lang="he" dir="rtl">${esc(str(phrase.pronunciationHe))}</p>${lang === 'en' && str(phrase.pronunciationEn) ? `<p class="dg-phrase-latin" lang="en" dir="ltr">${esc(phrase.pronunciationEn)}</p>` : ''}</li>`).join('')}</ul></div></details>` : ''}
         ${(local(guide.summary, lang) || facts || tips || sourcesMarkup) ? `<details class="dg-disclosure dg-about"><summary>${icon('globe')}<span><strong>${esc(w.more)}</strong></span></summary><div class="dg-disclosure-body">${local(guide.summary, lang) ? `<p class="dg-about-summary">${esc(local(guide.summary, lang))}</p>` : ''}${facts ? `<section class="dg-section dg-facts"><h3>${esc(w.facts)}</h3><ol>${facts}</ol></section>` : ''}${tips ? `<section class="dg-section dg-tips"><h3>${esc(w.tips)}</h3><ul class="dg-text-list">${tips}</ul></section>` : ''}${sourcesMarkup ? `<details class="dg-disclosure dg-sources dg-nested-sources"><summary><span><strong>${esc(w.sources)}</strong></span></summary><div class="dg-disclosure-body"><ul>${sourcesMarkup}</ul></div></details>` : ''}</div></details>` : ''}
 `;
@@ -318,6 +339,18 @@
         if (!destroyed && run === speechRun) { currentPhrase = null; syncSpeech({phase: 'error'}); }
       }
     };
+    const onDictionaryLanguageChange = event => {
+      if (!event.target.matches?.('[data-dg-language]')) return;
+      const target = event.target.value;
+      if (!dictionaryLanguages.some(language => language.code === target)) return;
+      host.querySelectorAll('[data-dg-translate]').forEach(link => {
+        const index = Number(link.dataset.dgTranslate);
+        const phrase = fallbackPhrases[index];
+        if (!phrase) return;
+        link.href = translationLink(lang === 'he' ? phrase.he : phrase.en, target);
+      });
+    };
+    host.addEventListener('change', onDictionaryLanguageChange);
     host.addEventListener('click', onClick);
 
     function refreshActivity() {
@@ -354,6 +387,7 @@
         if (timer !== null) root.clearInterval(timer);
         timer = null;
         speech?.destroy?.();
+        host.removeEventListener('change', onDictionaryLanguageChange);
         host.removeEventListener('click', onClick);
         doc.removeEventListener('visibilitychange', refreshActivity);
         if (mounts.get(host) === controller) mounts.delete(host);
