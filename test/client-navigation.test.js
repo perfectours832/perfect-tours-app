@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
 const { structuredTrip, settings, mockScript } = require('./fixtures');
 
 const root = path.resolve(__dirname, '..');
-const panels = ['home', 'itinerary', 'documents', 'destination', 'contact'];
+const panels = ['home', 'destination', 'itinerary', 'documents', 'contact'];
 const mimeTypes = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg' };
 let server, browser, baseURL;
 
@@ -137,6 +137,10 @@ test('the client starts on home and switches explicitly between five accessible 
   await page.waitForFunction(() => document.querySelector('#client-home .hero-photo')?.naturalWidth > 0);
   assert.equal(await page.locator('#client-home .hero-photo').isVisible(), true);
   assert.equal(await page.locator('#clientNav [data-client-tab]').count(), 5);
+  const hebrewNavigation = await page.locator('#clientNav [data-client-tab]').evaluateAll(elements => elements.map(element => ({key: element.dataset.clientTab, label: element.textContent.trim(), x: element.getBoundingClientRect().x})));
+  assert.deepEqual(hebrewNavigation.map(item => item.key), panels, 'Keyboard and screen-reader navigation follows the agreed menu order');
+  assert.deepEqual(hebrewNavigation.map(item => item.label), ['בית', 'היעד', 'מסלולים', 'מסמכים', 'צור קשר']);
+  assert.ok(hebrewNavigation.every((item, index) => index === 0 || hebrewNavigation[index - 1].x > item.x), 'The Hebrew menu presents the agreed sequence from right to left');
   assert.equal(await page.locator('#client-itinerary details.pt-activity[open]').count(), 0);
   await screenshot(page, 'client-home-android.png');
   await chooseTab(page, 'itinerary');
@@ -202,6 +206,13 @@ test('the client starts on home and switches explicitly between five accessible 
   assert.equal(await tab(page, 'documents').evaluate(element => document.activeElement === element), true);
   await page.keyboard.press('Enter');
   await assertActivePanel(page, 'documents');
+  await page.locator('#langBtn').click();
+  assert.equal(await page.locator('html').getAttribute('dir'), 'ltr');
+  const englishNavigation = await page.locator('#clientNav [data-client-tab]').evaluateAll(elements => elements.map(element => ({key: element.dataset.clientTab, label: element.textContent.trim(), x: element.getBoundingClientRect().x})));
+  assert.deepEqual(englishNavigation.map(item => item.key), panels, 'Switching languages retains the semantic menu order');
+  assert.deepEqual(englishNavigation.map(item => item.label), ['Home', 'Destination', 'Itinerary', 'Documents', 'Contact']);
+  assert.ok(englishNavigation.every((item, index) => index === 0 || englishNavigation[index - 1].x < item.x), 'The English menu presents the agreed sequence from left to right');
+  await assertNoOverflow(page);
   const unknownHash = await openFixture(t, { hash: '#constructor' });
   await assertActivePanel(unknownHash, 'home');
 });
@@ -476,9 +487,11 @@ test('the destination guide resolves the country, preserves Documents and provid
   const translation = new URL(await translate.getAttribute('href'));
   assert.equal(translation.searchParams.get('sl'), 'he');
   assert.equal(translation.searchParams.get('tl'), 'ka');
-  const currency = new URL(await guide.locator('a[href^="https://www.xe.com/"]').getAttribute('href'));
-  assert.equal(currency.searchParams.get('From'), 'ILS');
-  assert.equal(currency.searchParams.get('To'), 'GEL');
+  const currency = new URL(await guide.locator('[data-guide-card="currency"]').getAttribute('href'));
+  assert.equal(currency.origin, 'https://www.google.com');
+  assert.equal(currency.pathname, '/search');
+  assert.equal(currency.searchParams.get('q'), '1 GEL to ILS');
+  assert.equal(currency.searchParams.get('hl'), 'he');
   assert.match(await guide.innerText(), /ILS/);
   assert.match(await guide.innerText(), /GEL/);
   assert.doesNotMatch(await guide.innerText(), /שער יציג/);
@@ -493,6 +506,11 @@ test('the destination guide resolves the country, preserves Documents and provid
   assert.equal(await page.locator('html').getAttribute('dir'), 'ltr');
   assert.match(await guide.innerText(), /Georgia/);
   assert.equal(await guide.locator('[data-guide-phrase]').count(), 12);
+  const englishCurrency = new URL(await guide.locator('[data-guide-card="currency"]').getAttribute('href'));
+  assert.equal(englishCurrency.origin, 'https://www.google.com');
+  assert.equal(englishCurrency.pathname, '/search');
+  assert.equal(englishCurrency.searchParams.get('q'), '1 GEL to ILS');
+  assert.equal(englishCurrency.searchParams.get('hl'), 'en');
   await screenshot(page, 'destination-guide-android-en.png');
   await chooseTab(page, 'documents');
   assert.equal(await page.locator('#docs a').count(), 4);
@@ -641,6 +659,11 @@ test('the same destination renderer accepts another country from the catalog wit
   await assertActivePanel(page, 'destination');
   assert.match(await page.locator('#destinationGuide').innerText(), /Zedland TEST ONLY/);
   assert.match(await page.locator('[data-guide-card="currency"]').innerText(), /ZZZ/);
+  const currency = new URL(await page.locator('[data-guide-card="currency"]').getAttribute('href'));
+  assert.equal(currency.origin, 'https://www.google.com');
+  assert.equal(currency.pathname, '/search');
+  assert.equal(currency.searchParams.get('q'), '1 ZZZ to ILS', 'Currency conversion uses the selected country rather than a hardcoded Georgian currency');
+  assert.equal(currency.searchParams.get('hl'), 'en');
   assert.match(await page.locator('[data-guide-card="capital"]').innerText(), /ZedCity TEST ONLY/);
   assert.doesNotMatch(await page.locator('#destinationGuide').innerText(), /Georgia|GEL|גיאורגיה/);
   assert.equal(await page.evaluate(() => window.__testWrites.length + window.__testRpcWrites.length), 0);

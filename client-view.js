@@ -7,7 +7,7 @@
   const timelineStates = new WeakMap();
   const destinationGuides = new WeakMap();
   let timelineSequence = 0;
-  const panels = ['home', 'itinerary', 'documents', 'destination', 'contact'];
+  const panels = ['home', 'destination', 'itinerary', 'documents', 'contact'];
   const esc = value => M.escapeHtml(value);
   const text = (id, value) => {
     const element = document.getElementById(id);

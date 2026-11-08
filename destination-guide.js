@@ -17,7 +17,7 @@
     he: {
       guide: 'להכיר את היעד', population: 'אוכלוסייה', capital: 'עיר הבירה', language: 'שפה רשמית', currency: 'המטבע המקומי',
       localTime: 'השעה המקומית', weather: 'מזג האוויר', forecast: 'לפתיחת תחזית עדכנית', maps: 'פתיחה ב־Google Maps',
-      translate: 'עברית לשפה המקומית', converter: 'לפתיחת ממיר מטבע עדכני', facts: 'שלושה דברים שכדאי להכיר',
+      translate: 'עברית לשפה המקומית', converter: 'לפתיחת המרת מטבע בגוגל', facts: 'שלושה דברים שכדאי להכיר',
       tips: 'טיפים לדרך', dictionary: 'מדברים מקומית', phrases: 'ביטויים שימושיים', phonetic: 'תעתיק הגייה מקורב',
       speak: phrase => `השמעת ${phrase}`, stop: 'עצירת ההשמעה', speaking: 'משמיע את הביטוי…', preparing: 'מכין את ההשמעה…',
       unsupported: 'השמעה בשפה המקומית אינה זמינה במכשיר הזה כרגע. אפשר להיעזר בתעתיק או לפתוח את Google Translate.',
@@ -32,7 +32,7 @@
     en: {
       guide: 'Meet your destination', population: 'Population', capital: 'Capital city', language: 'Official language', currency: 'Local currency',
       localTime: 'Local time', weather: 'Weather', forecast: 'Open the latest forecast', maps: 'Open in Google Maps',
-      translate: 'Hebrew to the local language', converter: 'Open a current currency converter', facts: 'Three things to discover',
+      translate: 'Hebrew to the local language', converter: 'Open Google currency conversion', facts: 'Three things to discover',
       tips: 'Tips for your trip', dictionary: 'Speak like a local', phrases: 'useful phrases', phonetic: 'Approximate pronunciation in Hebrew',
       speak: phrase => `Listen to ${phrase}`, stop: 'Stop playback', speaking: 'Playing the phrase…', preparing: 'Preparing playback…',
       unsupported: 'Speech in the local language is not available on this device right now. You can use the pronunciation guide or open Google Translate.',
@@ -149,7 +149,7 @@
     const targetLanguage = /^[a-z]{2,3}(?:-[a-z\d]+)?$/i.test(str(primaryLanguage?.code)) ? primaryLanguage.code : '';
     const translateUrl = targetLanguage ? `https://translate.google.com/?sl=he&tl=${encodeURIComponent(targetLanguage)}&op=translate` : '';
     const currency = /^[A-Z]{3}$/.test(str(guide?.currency?.code)) ? guide.currency.code : '';
-    const currencyUrl = currency ? `https://www.xe.com/currencyconverter/convert/?Amount=1&From=ILS&To=${encodeURIComponent(currency)}` : '';
+    const currencyUrl = currency ? `https://www.google.com/search?q=${encodeURIComponent(`1 ${currency} to ILS`)}&hl=${lang}` : '';
     const capitalName = local(guide?.capital?.names, lang);
     const capitalQuery = str(guide?.capital?.mapQuery) || [local(guide?.capital?.names, 'en'), local(guide?.names, 'en')].filter(Boolean).join(', ');
     const mapsUrl = capitalName && capitalQuery ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(capitalQuery)}` : '';
@@ -206,7 +206,7 @@
           ${card('people', w.population, esc(populationValue), asOf ? `${w.asOf}${asOf}` : '')}
           ${card('pin', w.capital, esc(capitalName), mapsUrl ? w.maps : '', mapsUrl)}
           ${card('language', w.language, esc(languageName), translateUrl ? w.translate : '', translateUrl)}
-          ${card('currency', w.currency, `${esc(local(guide.currency?.names, lang))}${currency ? `<span class="dg-currency-pair" dir="ltr">ILS ⇄ ${esc(currency)}</span>` : ''}`, currencyUrl ? w.converter : '', currencyUrl)}
+          ${card('currency', w.currency, `${esc(local(guide.currency?.names, lang))}${currency ? `<span class="dg-currency-pair" dir="ltr">${esc(currency)} → ILS</span>` : ''}`, currencyUrl ? w.converter : '', currencyUrl)}
           <article class="dg-card dg-card-clock" data-guide-card="clock">${icon('clock')}<span class="dg-card-label">${esc(w.localTime)}</span><time class="dg-card-value dg-clock-value" data-dg-time data-guide-clock dir="ltr">—</time><span class="dg-card-hint" data-dg-date></span><span class="dg-clock-difference" data-dg-difference data-guide-local-difference></span>${cityName ? `<small class="dg-clock-city">${esc(w.localCity)}${esc(cityName)}</small>` : ''}</article>
           ${card('weather', w.weather, esc(cityName), weatherUrl ? w.forecast : '', weatherUrl)}
         </div>
