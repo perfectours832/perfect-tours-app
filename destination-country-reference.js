@@ -109,8 +109,6 @@
     const currencyCode = currencies.find(value => /^[A-Z]{3}$/.test(value)) || '';
     const languageCodes = languages.filter(value => /^[a-z]{2,3}$/.test(value)).slice(0, 4);
     const firstLanguage = languageCodes[0] || '';
-    const langEn = languageCodes.map(value => localeName(value, 'language', 'en', value)).join(', ');
-    const langHe = languageCodes.map(value => localeName(value, 'language', 'he', value)).join('، ');
     const cityEntries = (knownCities[code] || []).map(([he, en, zone, aliases]) => ({
       names: {he, en}, aliases, timezone: zone, weatherQuery: en + ', ' + english + ' weather'
     }));
@@ -134,8 +132,12 @@
       excludedAliases: code === 'US' ? ['Georgia','גיאורגיה','גאורגיה','ג׳ורג׳יה'] : [],
       population: null,
       capital: {names:{he:capitalName, en:capital},mapQuery:capital + ', ' + english,sourceId:'country-reference'},
-      languages:firstLanguage ? [{code:firstLanguage, locale:firstLanguage+'-'+code,
-        names:{he:langHe || firstLanguage, en:langEn || firstLanguage},sourceId:'country-reference'}] : [],
+      languages:languageCodes.map(languageCode => ({
+        code:languageCode, locale:languageCode+'-'+code,
+        names:{he:localeName(languageCode,'language','he',languageCode),
+          en:localeName(languageCode,'language','en',languageCode)},
+        sourceId:'country-reference'
+      })),
       currency:currencyCode ? {code:currencyCode,
         names:{he:localeName(currencyCode,'currency','he',currencyCode),
           en:localeName(currencyCode,'currency','en',currencyCode)},sourceId:'country-reference'} : {},
