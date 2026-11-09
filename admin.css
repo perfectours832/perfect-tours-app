@@ -448,3 +448,7 @@ body.agent-preview #clientPage .pt-day-nav { top: calc(var(--agent-preview-heigh
 @media (min-width: 700px) {
   body.agent-preview #clientPage .pt-day-nav { top: calc(var(--agent-preview-height) + 68px + env(safe-area-inset-top)); }
 }
+
+/* Agent-facing release marker for diagnosing stale Netlify deployments. */
+#adminPage .admin-release-footer { display: flex; justify-content: center; gap: 12px; align-items: center; flex-wrap: wrap; padding: 2px 12px 26px; color: #59707d; font-size: 12px; }
+#adminPage .admin-release-footer a { color: #174b68; text-decoration: underline; text-underline-offset: 3px; }
