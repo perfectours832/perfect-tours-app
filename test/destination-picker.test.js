@@ -50,3 +50,34 @@ test('no fuzzy guessed destination is chosen as exact match', () => {
   assert.ok(candidates.length > 1,'Typing a prefix yields multiple possible matches');
   assert.equal(picker.suggest(choices,'הגיה')[0],undefined);
 });
+
+
+test('every shipped destination option resolves to its exact country and city', () => {
+  const cat = catalog(), choices = picker.optionsFrom(cat);
+  assert.ok(choices.length >= 526);
+  for (const choice of choices) {
+    const resolved = cat.resolve(choice.value);
+    assert.equal(resolved?.code, choice.countryCode,
+      'The displayed picker choice must resolve to the country chosen: ' + choice.value);
+    if (choice.kind === 'city') {
+      const city = cat.city(resolved, choice.value);
+      assert.ok(city, 'City must be found: ' + choice.value);
+      assert.equal(city.timezone || '', choice.timezone || '',
+        'Time zone must agree with the exact selected city: ' + choice.value);
+    }
+  }
+});
+
+test('exact names override partial country matches without hiding ambiguous itineraries', () => {
+  const cat = catalog();
+  for (const [value, expected] of [
+    ['גיאנה הצרפתית', 'GF'], ['גיאנה', 'GY'],
+    ['סמואה האמריקנית', 'AS'], ['גינאה המשוונית', 'GQ'],
+    ['דרום סודן', 'SS'], ['פפואה גינאה החדשה', 'PG'],
+    ['הונג קונג', 'HK']
+  ]) assert.equal(cat.resolve(value)?.code, expected, value);
+  for (const value of ['Georgia, USA', 'Georgia Atlanta', 'יוון ואיטליה',
+    'טיול ליוון ולאיטליה', 'Greece and Italy']) {
+    assert.equal(cat.resolve(value), null, value);
+  }
+});
