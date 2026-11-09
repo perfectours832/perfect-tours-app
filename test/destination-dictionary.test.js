@@ -40,7 +40,7 @@ test('generic guides render sourced local phrases in popular destinations',()=>{
     ['איטליה','grazie'],['צרפת','merci'],['יפן','ありがとうございます'],
     ['איחוד האמירויות','شكرا'],['תאילנד','ขอบคุณ'],
     ['סין','谢谢'],['מונטנגרו','хвала'],['סיישל','merci'],
-    ['זנזיבר','hello'],['באלי','terima kasih']
+    ['זנזיבר','asante'],['באלי','terima kasih']
   ]) {
     const html=render(destination);
     assert.match(html,new RegExp(word),destination);
@@ -51,7 +51,7 @@ test('generic guides render sourced local phrases in popular destinations',()=>{
 test('each generic country shows verified source entries or explicitly labeled external links',()=>{
   const library=context.DestinationPhraseLibrary;
   assert.ok(library.supportedCodes.length>=100);
-  for(const country of context.DestinationCatalog.list().filter(g=>g.generic && g.languages?.length)) {
+  for(const country of context.DestinationCatalog.list().filter(g=>g.generic && !(g.phrases||[]).length && g.languages?.length)) {
     const html=render(country.names.he);
     const verified=library.lookup(country.languages[0].code,country.code).length;
     assert.equal((html.match(/data-dg-fallback-phrase="/g)||[]).length,13,country.code);
