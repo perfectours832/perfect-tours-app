@@ -142,13 +142,15 @@
       const whatsapp = document.createElement('a');
       whatsapp.textContent = 'WhatsApp'; whatsapp.target = '_blank'; whatsapp.rel = 'noopener noreferrer';
       whatsapp.href = 'https://wa.me/?text=' + encodeURIComponent(`שלום ${trip.client_name || ''}, האפליקציה האישית לחופשה שלכם: ${url.href}`);
+      const rotate = actionButton('החלף קישור', 'rotate-trip-link', trip.id);
+      rotate.addEventListener('click', () => rotateTripLink(trip));
       const edit = actionButton('עריכה', 'edit-trip', trip.id);
       edit.addEventListener('click', () => editTrip(trip.id));
       const remove = actionButton('מחיקה', 'delete-trip', trip.id);
       remove.className = 'danger';
       remove.addEventListener('click', () => removeTrip(trip));
       if (trip.status === 'draft') actions.append(edit, remove);
-      else actions.append(open, copy, whatsapp, edit, remove);
+      else actions.append(open, copy, whatsapp, rotate, edit, remove);
       card.append(info, actions);
       $('tripList').append(card);
     }
@@ -462,6 +464,43 @@
     }
   }
 
+  async function rotateTripLink(trip) {
+    if (saving || !activeUserId || !window.TripLinkService) return;
+    const generation = sessionGeneration;
+    const ownerId = activeUserId;
+    if (!confirm(
+      'להחליף את קישור החופשה של ' + (trip.client_name || 'הלקוח') +
+      '?\\n\\nהקישור הישן יפסיק לטעון את החופשה מרגע העדכון. ' +
+      'יהיה צורך לשלוח ללקוח את הקישור החדש. התוכן והטיוטות לא יימחקו. ' +
+      'תוכן שכבר פתוח במכשיר אחר עשוי להישאר מוצג עד לרענון.'
+    )) return;
+    saving = true;
+    $('adminPage').inert = true;
+    try {
+      const result = await window.TripLinkService.rotate(db, trip, ownerId, crypto);
+      if (generation !== sessionGeneration || activeUserId !== ownerId) return;
+      const local = trips.find(item => item.id === trip.id);
+      if (local) local.public_id = result.public_id;
+      if (editingPublicId === result.previous_public_id) editingPublicId = result.public_id;
+      // Refresh all share buttons from the confirmed new token even if a
+      // follow-up list request fails after the successful token rotation.
+      renderTrips();
+      try { await loadTrips(generation); }
+      catch (_) { /* The local copy already has the confirmed new token. */ }
+      if (generation === sessionGeneration && activeUserId === ownerId) {
+        toast('הקישור הוחלף. הקישור הישן בוטל; יש לשלוח ללקוח את החדש.');
+      }
+    } catch (error) {
+      if (generation === sessionGeneration && activeUserId === ownerId)
+        toast(error.message || 'לא ניתן להחליף את הקישור כרגע.');
+    } finally {
+      if (generation === sessionGeneration && activeUserId === ownerId) {
+        saving = false;
+        $('adminPage').inert = false;
+      }
+    }
+  }
+
   async function removeTrip(trip) {
     if (saving) return;
     const generation = sessionGeneration;
@@ -716,7 +755,7 @@
 
   async function start() {
     try {
-      if (!window.supabase || !model || !window.TripEditor || !window.ClientView || !window.DestinationPicker ||
+      if (!window.supabase || !model || !window.TripLinkService || !window.TripEditor || !window.ClientView || !window.DestinationPicker ||
           !window.FeedbackService || !window.ClientFeedback || !window.AgentFeedback || !presentation || !window.TripDocumentsEditor) throw new Error('לא ניתן לטעון את רכיבי המערכת. בדקו את חיבור האינטרנט ורעננו.');
       db = window.supabase.createClient('https://pcwosixpckdiodixmvhq.supabase.co', 'sb_publishable_fz6-acfY-axDH35LNKrwvA_3lC5iOKT');
       editor = new window.TripEditor($('itineraryEditor'));
