@@ -53,6 +53,8 @@
     GB:[['לונדון','London','Europe/London',[]]],
     AE:[['דובאי','Dubai','Asia/Dubai',[]],['אבו דאבי','Abu Dhabi','Asia/Dubai',[]]],
     TH:[['בנגקוק','Bangkok','Asia/Bangkok',[]],['פוקט','Phuket','Asia/Bangkok',[]]],
+    TZ:[['זנזיבר','Zanzibar','Africa/Dar_es_Salaam',['Zanzibar City']]],
+    ID:[['באלי','Bali','Asia/Makassar',[]]],
     JP:[['טוקיו','Tokyo','Asia/Tokyo',[]],['אוסקה','Osaka','Asia/Tokyo',[]]],
     RU:[['מוסקבה','Moscow','Europe/Moscow',[]],['סנקט פטרבורג','Saint Petersburg','Europe/Moscow',['סנט פטרסבורג','St Petersburg']],['סוצ׳י','Sochi','Europe/Moscow',['סוצי']],['קאזאן','Kazan','Europe/Moscow',[]],['ולדיווסטוק','Vladivostok','Asia/Vladivostok',[]]],
     US:[['ניו יורק','New York','America/New_York',['NYC']],['לוס אנג׳לס','Los Angeles','America/Los_Angeles',[]]],
@@ -62,7 +64,7 @@
     GR:['Hellas','יוון','יָוָן'],NL:['הולנד'],GB:['בריטניה','הממלכה המאוחדת','אנגליה','UK','United Kingdom'],
     US:['ארצות הברית','ארהב','ארה״ב','USA','United States'],AE:['איחוד האמירויות','איחוד האמירויות הערביות','Emirates'],
     CZ:['צ׳כיה',"צ'כיה"],TH:['תאילנד'],ME:['מונטנגרו'],GE:['גאורגיה','גיאורגיה'],
-    TR:['טורקיה','תורכיה'],KR:['דרום קוריאה'],MA:['מרוקו']
+    TR:['טורקיה','תורכיה'],KR:['דרום קוריאה'],MA:['מרוקו'],SC:['סיישל']
   };
   const greekPhrases = [
     ['hello','שלום','Hello','Γεια σας','יָא סַאס','yah sas'],
