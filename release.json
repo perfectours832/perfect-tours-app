@@ -1,0 +1,10 @@
+{
+  "release": "2026.11.09.1",
+  "date": "2026-11-09",
+  "changes": [
+    "Fix all country and city autocomplete selections",
+    "Improve exact country versus partial-name disambiguation",
+    "Add release label to agent dashboard"
+  ],
+  "deploy_note": "This describes repository code, not proof of a completed Netlify deployment."
+}
