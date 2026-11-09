@@ -46,25 +46,85 @@
     return entries().find(guide => guide.code.toUpperCase() === key) || null;
   }
 
+  // Keep the exact country identity when a selection from the picker has
+  // been saved as "City, Country". Never infer a country from a prefix alone.
+  function countryAliases(guide) {
+    return [guide.names?.he, guide.names?.en, guide.nativeName,
+      ...(Array.isArray(guide.aliases) ? guide.aliases : [])]
+      .filter(value => typeof value === 'string' && value.trim());
+  }
+
+  function cityAliases(city) {
+    return [city?.names?.he, city?.names?.en,
+      ...(Array.isArray(city?.aliases) ? city.aliases : [])]
+      .filter(value => typeof value === 'string' && value.trim());
+  }
+
+  function exact(items, destination) {
+    return items.some(value => normalize(value) === destination);
+  }
+
+  function exactCountry(entriesList, destination) {
+    const found = entriesList.filter(guide => exact(countryAliases(guide), destination));
+    return found.length === 1 ? found[0] : null;
+  }
+
   function resolve(trip) {
-    const destination = normalize(typeof trip === 'string' ? trip : trip?.destination);
+    const raw = typeof trip === 'string' ? trip : trip?.destination;
+    const destination = normalize(raw);
     if (!destination) return null;
-    const found = entries().filter(guide => {
+    const all = entries();
+
+    // Entire country names must win over partial matches. For example,
+    // "French Guiana" contains "Guiana" and "France" must not hijack it.
+    const directCountry = exactCountry(all, destination);
+    if (directCountry) return directCountry;
+
+    // The editor writes cities as "City, Country". Resolve both exact parts
+    // before the legacy fuzzy lookup. This fixes homonymous city names
+    // (Kingston, Georgetown, etc.) without changing any saved trip records.
+    const separator = typeof raw === 'string' ? raw.lastIndexOf(',') : -1;
+    if (separator > 0 && separator < raw.length - 1) {
+      const cityPart = normalize(raw.slice(0, separator));
+      const countryPart = normalize(raw.slice(separator + 1));
+      const country = exactCountry(all, countryPart);
+      if (country && Array.isArray(country.cities) &&
+          country.cities.some(item => exact(cityAliases(item), cityPart))) return country;
+    }
+
+    // Single exact city aliases remain supported; ambiguous names still
+    // require the country component to prevent showing the wrong guide.
+    const exactCities = all.filter(guide =>
+      Array.isArray(guide.cities) &&
+      guide.cities.some(item => exact(cityAliases(item), destination)));
+    if (exactCities.length === 1) return exactCities[0];
+    if (exactCities.length > 1) return null;
+
+    // Backward-compatible support for previously saved free-form trip titles.
+    const found = all.filter(guide => {
       const excluded = Array.isArray(guide.excludedAliases) ? guide.excludedAliases : [];
       return !excluded.some(alias => matches(destination, alias)) && aliases(guide).some(alias => matches(destination, alias));
     });
-    // A guide is never inferred from an unrelated timezone or used as a default.
-    // With more countries in the catalog, ambiguous multi-country titles remain
-    // unassigned instead of silently choosing the first guide in the array.
     return found.length === 1 ? found[0] : null;
   }
 
   function city(guide, trip) {
     if (!guide || typeof guide !== 'object') return null;
-    const destination = normalize(typeof trip === 'string' ? trip : trip?.destination);
+    const raw = typeof trip === 'string' ? trip : trip?.destination;
+    const destination = normalize(raw);
     const cities = Array.isArray(guide.cities) ? guide.cities.filter(value => value && typeof value === 'object') : [];
-    const found = cities.find(value => [value.names?.he, value.names?.en,
-      ...(Array.isArray(value.aliases) ? value.aliases : [])].some(alias => matches(destination, alias)));
+    const separator = typeof raw === 'string' ? raw.lastIndexOf(',') : -1;
+    if (separator > 0 && separator < raw.length - 1) {
+      const cityPart = normalize(raw.slice(0, separator));
+      const countryPart = normalize(raw.slice(separator + 1));
+      if (exact(countryAliases(guide), countryPart)) {
+        const exactCity = cities.find(item => exact(cityAliases(item), cityPart));
+        if (exactCity) return exactCity;
+      }
+    }
+    const precise = cities.find(item => exact(cityAliases(item), destination));
+    if (precise) return precise;
+    const found = cities.find(value => cityAliases(value).some(alias => matches(destination, alias)));
     if (found) return found;
     const capital = cities.find(value => normalize(value.names?.en) === normalize(guide.capital?.names?.en));
     return capital || cities[0] || (guide.capital?.names ? {
