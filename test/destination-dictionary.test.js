@@ -94,3 +94,25 @@ test('unverified languages and destinations without known language are not inven
   assert.match(bhutan,/לתרגום חיצוני/);
   assert.doesNotMatch(render('אנטארקטיקה'),/class="dg-disclosure dg-dictionary"/);
 });
+
+test('switching language replaces the displayed native phrases and translation targets',()=>{
+  const phraseList={innerHTML:''};
+  let change;
+  const doc={hidden:false,addEventListener(){},removeEventListener(){}};
+  const host={
+    innerHTML:'',dataset:{},ownerDocument:doc,
+    classList:{add(){},remove(){}},setAttribute(){},removeAttribute(){},
+    querySelector(selector){return selector==='[data-dg-phrase-list]'?phraseList:null;},
+    querySelectorAll(){return [];},
+    addEventListener(type,handler){if(type==='change')change=handler;},
+    removeEventListener(){}
+  };
+  const controller=context.DestinationGuide.mount(host,{trip:{destination:'בלגיה'},language:'he'});
+  assert.match(host.innerHTML,/dank je/);
+  change({target:{matches(selector){return selector==='[data-dg-language]';},value:'fr'}});
+  assert.match(phraseList.innerHTML,/merci/);
+  assert.doesNotMatch(phraseList.innerHTML,/dank je/);
+  assert.match(phraseList.innerHTML,/tl=fr/);
+  assert.equal((phraseList.innerHTML.match(/data-dg-fallback-phrase="/g)||[]).length,13);
+  controller.destroy();
+});
