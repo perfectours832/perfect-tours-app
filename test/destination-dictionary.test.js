@@ -4,10 +4,11 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
+const root=path.resolve(__dirname,'..');
 const context = vm.createContext({URL, AbortController, setInterval, clearInterval});
 for (const file of ['destination-guides-data.js','destination-country-reference.js',
-  'destination-catalog.js','destination-guide.js']) {
-  vm.runInContext(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),context);
+  'destination-catalog.js','destination-phrase-library.js','destination-guide.js']) {
+  vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context);
 }
 function render(destination, language='he') {
   const doc={hidden:false,addEventListener(){},removeEventListener(){},
@@ -22,41 +23,74 @@ function render(destination, language='he') {
   controller.destroy();
   return html;
 }
-test('every available guide shows at most one consistent expandable dictionary',()=>{
-  for(const dest of ['גיאורגיה','יוון','רוסיה','איטליה','בלגיה','יפן','ארצות הברית']) {
-    const html=render(dest);
-    assert.equal((html.match(/class="dg-disclosure dg-dictionary"/g)||[]).length,1,dest);
-    assert.match(html,/class="dg-phrases"/,dest);
+test('all countries with a recorded language have exactly one consistent phrasebook panel',()=>{
+  const guides=context.DestinationCatalog.list();
+  assert.equal(guides.length,252);
+  for(const guide of guides) {
+    const html=render(guide.names.he);
+    const count=(html.match(/class="dg-disclosure dg-dictionary"/g)||[]).length;
+    if(guide.languages?.length) {
+      assert.equal(count,1,guide.code);
+      assert.match(html,/class="dg-phrases"/,guide.code);
+    } else assert.equal(count,0,guide.code);
   }
 });
-test('generic countries provide 13 clearly identified external translation actions',()=>{
-  for (const dest of ['איטליה','בלגיה','יפן']) {
-    const html=render(dest);
-    assert.equal((html.match(/data-dg-translate="/g)||[]).length,13,dest);
-    assert.match(html,/Google Translate/);
-    assert.match(html,/תרגום והשמעה/);
-    assert.doesNotMatch(html,/dg-phrase-native/, 'Do not invent local phrase translations');
+test('generic guides render sourced local phrases in popular destinations',()=>{
+  for(const [destination, word] of [
+    ['איטליה','grazie'],['צרפת','merci'],['יפן','ありがとうございます'],
+    ['איחוד האמירויות','شكرا'],['תאילנד','ขอบคุณ'],
+    ['סין','谢谢'],['מונטנגרו','хвала'],['סיישל','merci'],
+    ['זנזיבר','hello'],['באלי','terima kasih']
+  ]) {
+    const html=render(destination);
+    assert.match(html,new RegExp(word),destination);
+    assert.equal((html.match(/data-dg-fallback-phrase="/g)||[]).length,13,destination);
+    assert.match(html,/מקור וייחוס/,destination);
   }
 });
-test('multilingual destinations get separate selectable language options',()=>{
+test('each generic country shows verified source entries or explicitly labeled external links',()=>{
+  const library=context.DestinationPhraseLibrary;
+  assert.ok(library.supportedCodes.length>=100);
+  for(const country of context.DestinationCatalog.list().filter(g=>g.generic && g.languages?.length)) {
+    const html=render(country.names.he);
+    const verified=library.lookup(country.languages[0].code,country.code).length;
+    assert.equal((html.match(/data-dg-fallback-phrase="/g)||[]).length,13,country.code);
+    assert.equal((html.match(/data-dg-translate="/g)||[]).length,13,country.code);
+    assert.equal((html.match(/class="dg-phrase-native"/g)||[]).length,verified,country.code);
+    if(!verified) assert.match(html,/לתרגום חיצוני/,country.code);
+  }
+});
+test('multilingual destinations provide language selectors with all published languages',()=>{
   const html=render('בלגיה');
   assert.match(html,/data-dg-language/);
-  for (const code of ['nl','fr','de']) assert.match(html,new RegExp('value="'+code+'"'));
+  for(const code of ['nl','fr','de']) assert.match(html,new RegExp('value="'+code+'"'));
+  const hongkong=render('הונג קונג');
+  assert.match(hongkong,/謝謝/);
+  assert.doesNotMatch(hongkong,/谢谢/);
+  const mainland=render('סין');
+  assert.match(mainland,/谢谢/);
 });
-test('curated phrasebooks retain native text instead of external placeholder links',()=>{
-  const georgia=render('גיאורגיה');
-  assert.match(georgia,/გამარჯობა/);
-  assert.doesNotMatch(georgia,/data-dg-translate/);
-  const greece=render('יוון');
-  assert.match(greece,/Ευχαριστώ/);
-  assert.doesNotMatch(greece,/data-dg-translate/);
+test('curated Georgian, Greek, Russian and Spanish phrasebooks remain unchanged',()=>{
+  for(const [name,original] of [
+    ['גיאורגיה','გამარჯობა'],['יוון','Ευχαριστώ'],
+    ['רוסיה','Спасибо'],['ספרד','Hola']
+  ]) {
+    const html=render(name);
+    assert.match(html,new RegExp(original),name);
+    assert.equal((html.match(/class="dg-disclosure dg-dictionary"/g)||[]).length,1,name);
+    assert.doesNotMatch(html,/data-dg-fallback-phrase=/,name);
+  }
 });
-test('generic dictionaries also work when the client language is English',()=>{
+test('English client language displays sourced phrases and external translation links',()=>{
   const html=render('איטליה','en');
+  assert.match(html,/Grazie|grazie/);
   assert.match(html,/Translate & listen/);
   assert.match(html,/sl=en/);
   assert.match(html,/tl=it/);
 });
-test('no invented translations if destination has no known language',()=>{
-  assert.doesNotMatch(render('אנטארקטיקה'),/data-dg-translate/);
+test('unverified languages and destinations without known language are not invented',()=>{
+  const bhutan=render('בהוטן');
+  assert.equal((bhutan.match(/class="dg-phrase-native"/g)||[]).length,0);
+  assert.match(bhutan,/לתרגום חיצוני/);
+  assert.doesNotMatch(render('אנטארקטיקה'),/class="dg-disclosure dg-dictionary"/);
 });
