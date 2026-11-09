@@ -84,7 +84,7 @@ test('curated Georgian, Greek, Russian and Spanish phrasebooks remain unchanged'
 test('English client language displays sourced phrases and external translation links',()=>{
   const html=render('איטליה','en');
   assert.match(html,/Grazie|grazie/);
-  assert.match(html,/Translate & listen/);
+  assert.match(html,/Translate &amp; listen/);
   assert.match(html,/sl=en/);
   assert.match(html,/tl=it/);
 });
