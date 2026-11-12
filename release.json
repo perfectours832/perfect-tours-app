@@ -1,10 +1,10 @@
 {
-  "release": "2026.11.09.1",
-  "date": "2026-11-09",
+  "release": "2026.11.12.1",
+  "date": "2026-11-12",
   "changes": [
-    "Fix all country and city autocomplete selections",
-    "Improve exact country versus partial-name disambiguation",
-    "Add release label to agent dashboard"
+    "Install the personal holiday app from the website with its existing icons",
+    "Preserve the personal holiday link when opening the installed app",
+    "Deter routine copying in client content while preserving forms and agent tools"
   ],
   "deploy_note": "This describes repository code, not proof of a completed Netlify deployment."
 }

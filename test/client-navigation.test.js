@@ -530,7 +530,8 @@ test('destination clocks use the actual timezone and adapt the difference from I
 });
 
 test('unknown destinations show an honest empty guide while all existing trip screens remain available', async t => {
-  const page = await openFixture(t, {hash: '#destination'});
+  const trip = {...navigationTrip(), destination: 'יעד בדיקה לא מוכר TEST ONLY'};
+  const page = await openFixture(t, {trips: [trip], hash: '#destination'});
   assert.match(await page.locator('#destinationGuide').innerText(), /עדיין|בהמשך|בקרוב/);
   assert.equal(await page.locator('#destinationGuide [data-guide-phrase], #destinationGuide [data-guide-card]').count(), 0);
   assert.doesNotMatch(await page.locator('#destinationGuide').innerText(), /GEL|גיאורגיה|גאורגיה/);
@@ -631,13 +632,13 @@ test('a device without speech APIs keeps the phrasebook and translation link usa
   assert.equal(await page.locator('[data-guide-card="language"]').getAttribute('target'), '_blank');
 });
 
-test('the configured business number is shown in the requested format with working call and WhatsApp links', async t => {
+test('the configured business number keeps working call and WhatsApp links without displaying the number', async t => {
   const page = await openFixture(t, {settings: {...settings, contact_phone: '+972583283262', whatsapp_phone: '+972583283262'}});
   await chooseTab(page, 'contact');
-  assert.equal(await page.locator('#contactPhoneDisplay').innerText(), '05-832-832-62');
+  assert.equal(await page.locator('#contactPhoneDisplay').count(), 0);
   assert.equal(await page.locator('#callBtn').getAttribute('href'), 'tel:+972583283262');
   assert.match(await page.locator('#contactWa').getAttribute('href'), /^https:\/\/wa.me\/972583283262\?/);
-  assert.equal(await page.locator('#contactPhoneDisplay').getAttribute('dir'), 'ltr');
+  assert.doesNotMatch(await page.locator('#client-contact').innerText(), /05-832-832-62|0583283262|\+972583283262/);
 });
 
 test('the same destination renderer accepts another country from the catalog without changing its code', async t => {

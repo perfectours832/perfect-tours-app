@@ -1,0 +1,4 @@
+# Keep the current static-site build settings; bundle only the install manifest handler.
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
