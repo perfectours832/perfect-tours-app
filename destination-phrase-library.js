@@ -21,6 +21,10 @@
     es:Object.freeze({excuse_me:'perdón',where_is_the_toilet:'¿dónde está el baño?'}),
     nl:Object.freeze({how_much:'hoeveel kost het?'}),
     de:Object.freeze({how_much:'wie viel kostet das?'}),
+    "ja":Object.freeze({"good_evening":"こんばんは","excuse_me":"すみません","how_much":"これはいくらですか？"}),
+    "ko":Object.freeze({"hello":"안녕하세요","please":"부탁합니다","excuse_me":"실례합니다"}),
+    "id":Object.freeze({"thank_you_very_much":"terima kasih banyak","please":"tolong","excuse_me":"permisi","how_much":"berapa harganya?"}),
+    "th":Object.freeze({"please":"กรุณา","where_is_the_toilet":"ห้องน้ำอยู่ที่ไหน"}),
     pl:Object.freeze({how_much:'ile to kosztuje?'}),
     tr:Object.freeze({how_much:'bu ne kadar?'})
   });
@@ -35,7 +39,7 @@
       const native=travelOverrides[lang]?.[id]||original?.[0];
       if(!native)return null;
       return Object.freeze({
-        id,native,romanization:original?.[1]||'',
+        id,native,romanization:travelOverrides[lang]?.[id] ? '' : (original?.[1]||''),
         pronunciationHe:root?.DestinationHebrewPronunciation?.get?.(lang,id,native)||''
       });
     }).filter(Boolean);
