@@ -54,7 +54,7 @@ test('existing supported pronunciations continue working',()=>{
   }
 });
 
-test('wave 2 upgrades shared multilingual coverage without claiming curated Russian is complete',()=>{
+test('wave 2 improves global coverage including curated Greece, Russia and Georgia',()=>{
   const guides=context.DestinationCatalog.list();
   assert.equal(guides.length,252);
   let primary=0,full=0;
@@ -69,8 +69,11 @@ test('wave 2 upgrades shared multilingual coverage without claiming curated Russ
     if(ready[0])primary++;
     if(ready.length&&ready.every(Boolean))full++;
   }
-  assert.equal(primary,178,'complete primary languages');
-  assert.equal(full,141,'complete all-language destinations');
-  const russia=context.DestinationCatalog.get('RU');
-  assert.equal(russia.phrases.length,11,'curated Russia still needs two phrases');
+  assert.equal(primary,181,'complete primary languages');
+  assert.equal(full,144,'complete all-language destinations');
+  for(const code of ['GE','GR','RU']){
+    const curated=context.DestinationCatalog.get(code);
+    assert.equal(curated.phrases.length,13,code+' keeps curated phrases and gains missing ones');
+    assert.equal(curated.phrases.filter(x=>x.native&&x.pronunciationHe).length,13,code);
+  }
 });
