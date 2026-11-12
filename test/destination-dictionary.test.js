@@ -45,19 +45,20 @@ test('generic guides render sourced local phrases in popular destinations',()=>{
     const html=render(destination);
     assert.match(html,new RegExp(word),destination);
     assert.equal((html.match(/data-dg-fallback-phrase="/g)||[]).length,13,destination);
-    assert.match(html,/מקור וייחוס/,destination);
+    assert.match(html,/מקור הביטויים ורישיון השימוש/,destination);
   }
 });
-test('each generic country shows verified source entries or explicitly labeled external links',()=>{
+test('each generic country shows inline native phrases and no external translation actions',()=>{
   const library=context.DestinationPhraseLibrary;
   assert.ok(library.supportedCodes.length>=100);
   for(const country of context.DestinationCatalog.list().filter(g=>g.generic && !(g.phrases||[]).length && g.languages?.length)) {
     const html=render(country.names.he);
     const verified=library.lookup(country.languages[0].code,country.code).length;
     assert.equal((html.match(/data-dg-fallback-phrase="/g)||[]).length,13,country.code);
-    assert.equal((html.match(/data-dg-translate="/g)||[]).length,13,country.code);
+    assert.doesNotMatch(html,/data-dg-translate|translate\\.google\\.com/,country.code);
     assert.equal((html.match(/class="dg-phrase-native"/g)||[]).length,verified,country.code);
-    if(!verified) assert.match(html,/לתרגום חיצוני/,country.code);
+    if(!verified) assert.match(html,/הביטוי בשפה הזו עדיין אינו זמין/,country.code);
+    if(verified) assert.equal((html.match(/data-dg-speak="/g)||[]).length,verified,country.code);
   }
 });
 test('multilingual destinations provide language selectors with all published languages',()=>{
@@ -81,21 +82,20 @@ test('curated Georgian, Greek, Russian and Spanish phrasebooks remain unchanged'
     assert.doesNotMatch(html,/data-dg-fallback-phrase=/,name);
   }
 });
-test('English client language displays sourced phrases and external translation links',()=>{
+test('English client language keeps all phrase content inside the app',()=>{
   const html=render('איטליה','en');
   assert.match(html,/Grazie|grazie/);
-  assert.match(html,/Translate &amp; listen/);
-  assert.match(html,/sl=en/);
-  assert.match(html,/tl=it/);
+  assert.match(html,/data-dg-speak=/);
+  assert.doesNotMatch(html,/translate\\.google\\.com|data-dg-translate/);
 });
 test('unverified languages and destinations without known language are not invented',()=>{
   const bhutan=render('בהוטן');
   assert.equal((bhutan.match(/class="dg-phrase-native"/g)||[]).length,0);
-  assert.match(bhutan,/לתרגום חיצוני/);
+  assert.match(bhutan,/הביטוי בשפה הזו עדיין אינו זמין/);
   assert.doesNotMatch(render('אנטארקטיקה'),/class="dg-disclosure dg-dictionary"/);
 });
 
-test('switching language replaces the displayed native phrases and translation targets',()=>{
+test('switching language replaces native phrases and their audio language without outside translation',()=>{
   const phraseList={innerHTML:''};
   let change;
   const doc={hidden:false,addEventListener(){},removeEventListener(){}};
@@ -112,7 +112,15 @@ test('switching language replaces the displayed native phrases and translation t
   change({target:{matches(selector){return selector==='[data-dg-language]';},value:'fr'}});
   assert.match(phraseList.innerHTML,/merci/);
   assert.doesNotMatch(phraseList.innerHTML,/dank je/);
-  assert.match(phraseList.innerHTML,/tl=fr/);
+  assert.match(phraseList.innerHTML,/lang="fr-BE"/);
+  assert.doesNotMatch(phraseList.innerHTML,/translate\\.google\\.com/);
   assert.equal((phraseList.innerHTML.match(/data-dg-fallback-phrase="/g)||[]).length,13);
   controller.destroy();
+});
+
+test('unavailable phrases never pretend audio is available and cannot link externally',()=>{
+  const html=render('בהוטן');
+  assert.equal((html.match(/data-dg-fallback-phrase="/g)||[]).length,13);
+  assert.equal((html.match(/data-dg-speak="/g)||[]).length,0);
+  assert.doesNotMatch(html,/translate\\.google\\.com|data-dg-translate/);
 });
