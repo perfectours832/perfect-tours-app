@@ -42,7 +42,7 @@ test('no phonetics may silently attach to a different word or language',()=>{
   assert.equal(phonetics.get('pl','how_much','ile'),'');
   assert.equal(phonetics.get('tr','how_much','ne kadar?'),'');
   assert.equal(phonetics.get('ru','hello','привет'),'');
-  assert.equal(phonetics.get('ja','hello','こんにちは'),'');
+  assert.equal(phonetics.get('ja','hello','not a Japanese greeting'),'');
 });
 
 test('existing supported pronunciations continue working',()=>{
