@@ -124,3 +124,39 @@ test('unavailable phrases never pretend audio is available and cannot link exter
   assert.equal((html.match(/data-dg-speak="/g)||[]).length,0);
   assert.doesNotMatch(html,/data-dg-translate|dg-phrase-translate/);
 });
+
+test('the inline speaker plays its selected native phrase without opening external pages',async()=>{
+  const spoken=[];
+  const previous=context.DestinationSpeech;
+  context.DestinationSpeech={create(options){
+    return {
+      busy:false, supports:phrase=>Boolean(phrase?.native && phrase.languageCode===options.languageCode),
+      async speak(phrase){spoken.push({text:phrase.native,lang:phrase.languageCode});return {ok:true};},
+      stop(){},destroy(){}
+    };
+  }};
+  try {
+    const listeners={};
+    const button={dataset:{dgSpeak:'4'},hidden:true,setAttribute(){}};
+    const status={textContent:'',hidden:true};
+    const doc={hidden:false,addEventListener(){},removeEventListener(){}};
+    const host={
+      innerHTML:'',dataset:{},ownerDocument:doc,
+      classList:{add(){},remove(){}},setAttribute(){},removeAttribute(){},
+      querySelector(selector){return selector==='.dg-speech-status'?status:null;},
+      querySelectorAll(selector){return selector==='[data-dg-speak]'?[button]:[];},
+      contains(value){return value===button;},
+      addEventListener(type,handler){listeners[type]=handler;},
+      removeEventListener(){}
+    };
+    const controller=context.DestinationGuide.mount(host,{trip:{destination:'איטליה'},language:'he'});
+    controller.setActive(true);
+    assert.equal(button.hidden,false,'Matching local voice shows the native audio button');
+    await listeners.click({target:{closest(){return button;}}});
+    assert.deepEqual(spoken,[{text:'grazie',lang:'it'}]);
+    assert.doesNotMatch(host.innerHTML,/data-dg-translate|dg-phrase-translate/);
+    controller.destroy();
+  } finally {
+    context.DestinationSpeech=previous;
+  }
+});
