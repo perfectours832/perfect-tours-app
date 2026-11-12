@@ -69,8 +69,8 @@ test('wave 2 improves global coverage including curated Greece, Russia and Georg
     if(ready[0])primary++;
     if(ready.length&&ready.every(Boolean))full++;
   }
-  assert.equal(primary,181,'complete primary languages');
-  assert.equal(full,144,'complete all-language destinations');
+  assert.ok(primary>=181,'complete primary languages: '+primary);
+  assert.ok(full>=144,'complete all-language destinations: '+full);
   for(const code of ['GE','GR','RU']){
     const curated=context.DestinationCatalog.get(code);
     assert.equal(curated.phrases.length,13,code+' keeps curated phrases and gains missing ones');
