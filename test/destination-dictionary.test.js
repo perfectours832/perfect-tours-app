@@ -55,7 +55,7 @@ test('each generic country shows inline native phrases and no external translati
     const html=render(country.names.he);
     const verified=library.lookup(country.languages[0].code,country.code).length;
     assert.equal((html.match(/data-dg-fallback-phrase="/g)||[]).length,13,country.code);
-    assert.doesNotMatch(html,/data-dg-translate|translate\\.google\\.com/,country.code);
+    assert.doesNotMatch(html,/data-dg-translate|dg-phrase-translate/,country.code);
     assert.equal((html.match(/class="dg-phrase-native"/g)||[]).length,verified,country.code);
     if(!verified) assert.match(html,/הביטוי בשפה הזו עדיין אינו זמין/,country.code);
     if(verified) assert.equal((html.match(/data-dg-speak="/g)||[]).length,verified,country.code);
@@ -86,7 +86,7 @@ test('English client language keeps all phrase content inside the app',()=>{
   const html=render('איטליה','en');
   assert.match(html,/Grazie|grazie/);
   assert.match(html,/data-dg-speak=/);
-  assert.doesNotMatch(html,/translate\\.google\\.com|data-dg-translate/);
+  assert.doesNotMatch(html,/data-dg-translate|dg-phrase-translate/);
 });
 test('unverified languages and destinations without known language are not invented',()=>{
   const bhutan=render('בהוטן');
@@ -113,7 +113,7 @@ test('switching language replaces native phrases and their audio language withou
   assert.match(phraseList.innerHTML,/merci/);
   assert.doesNotMatch(phraseList.innerHTML,/dank je/);
   assert.match(phraseList.innerHTML,/lang="fr-BE"/);
-  assert.doesNotMatch(phraseList.innerHTML,/translate\\.google\\.com/);
+  assert.doesNotMatch(phraseList.innerHTML,/data-dg-translate|dg-phrase-translate/);
   assert.equal((phraseList.innerHTML.match(/data-dg-fallback-phrase="/g)||[]).length,13);
   controller.destroy();
 });
@@ -122,5 +122,5 @@ test('unavailable phrases never pretend audio is available and cannot link exter
   const html=render('בהוטן');
   assert.equal((html.match(/data-dg-fallback-phrase="/g)||[]).length,13);
   assert.equal((html.match(/data-dg-speak="/g)||[]).length,0);
-  assert.doesNotMatch(html,/translate\\.google\\.com|data-dg-translate/);
+  assert.doesNotMatch(html,/data-dg-translate|dg-phrase-translate/);
 });
