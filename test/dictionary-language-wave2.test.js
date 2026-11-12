@@ -7,7 +7,9 @@ const vm=require('node:vm');
 
 const root=path.resolve(__dirname,'..');
 const context=vm.createContext({});
-for(const name of ['destination-hebrew-pronunciation.js','destination-phrase-library.js']){
+for(const name of ['destination-guides-data.js','destination-content-engine.js',
+  'destination-country-reference.js','destination-catalog.js',
+  'destination-hebrew-pronunciation.js','destination-phrase-library.js']){
   vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),context,{filename:name});
 }
 const phraseLibrary=context.DestinationPhraseLibrary;
@@ -50,4 +52,25 @@ test('existing supported pronunciations continue working',()=>{
     assert.equal(rows.filter(row=>row.pronunciationHe).length,13,
       code+' keeps prior Hebrew pronunciations');
   }
+});
+
+test('wave 2 upgrades shared multilingual coverage without claiming curated Russian is complete',()=>{
+  const guides=context.DestinationCatalog.list();
+  assert.equal(guides.length,252);
+  let primary=0,full=0;
+  for(const country of guides){
+    const languages=country.languages||[];
+    const curated=Boolean(country.phrases?.length);
+    const ready=languages.map((language,i)=>{
+      const words=curated?(i===0?country.phrases:[]):phraseLibrary.lookup(language.code,country.code);
+      return words.filter(x=>x.native).length===13&&
+        words.filter(x=>x.native&&x.pronunciationHe).length===13;
+    });
+    if(ready[0])primary++;
+    if(ready.length&&ready.every(Boolean))full++;
+  }
+  assert.equal(primary,178,'complete primary languages');
+  assert.equal(full,141,'complete all-language destinations');
+  const russia=context.DestinationCatalog.get('RU');
+  assert.equal(russia.phrases.length,11,'curated Russia still needs two phrases');
 });
