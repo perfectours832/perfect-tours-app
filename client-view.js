@@ -491,6 +491,8 @@
       destinationGuides.set(page, window.DestinationGuide.mount(guideHost, {trip, language: lang, active: false}));
     }
     renderNavigation(page, tripKey, options);
+    window.ClientContentGuard?.setEnabled(page, !options.preview);
+    window.PerfectToursInstall?.render({trip, language: lang, preview: Boolean(options.preview)});
   }
 
   function deactivate() {

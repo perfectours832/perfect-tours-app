@@ -77,6 +77,13 @@ async function editTrip(page) {
   await page.waitForFunction(() => !document.getElementById('adminPage').inert && !document.getElementById('tripForm').inert);
 }
 
+async function chooseCountry(page, name) {
+  // New destinations must come from the catalog; legacy text may only stay unchanged.
+  await page.locator('#destination').fill(name);
+  await page.locator('#destinationOptions').getByRole('option')
+    .filter({has: page.getByText(name, {exact: true})}).click();
+}
+
 async function waitPublication(page, count = 1) {
   await page.waitForFunction(count => window.__testRpcWrites.filter(write => write.rpc === 'pt_trip_publish_draft').length === count, count);
   await page.waitForFunction(() => !document.getElementById('adminPage').inert && !document.getElementById('tripForm').inert);
@@ -242,7 +249,7 @@ test('a new draft trip saves an empty day and a moved activity, then reloads bot
   const page = await openFixture(t, { trips: [], authenticated: true, pathname: '/' });
   await page.locator('[data-new-trip]').first().click();
   await page.locator('#clientName').fill('לקוח חדש לבדיקה TEST ONLY');
-  await page.locator('#destination').fill('יעד בדיקה חדש');
+  await chooseCountry(page, 'גיאורגיה');
   await page.locator('#startDate').fill('2026-11-10');
   await page.locator('#endDate').fill('2026-11-12');
   assert.equal(await page.locator('#tripStatus').inputValue(), 'draft');
@@ -513,7 +520,7 @@ test('a draft returned by the RPC remains hidden in the client presentation', as
 test('an agent can save a private working draft, preview it without writes, reload it and publish explicitly', async t => {
   const page = await openFixture(t, { authenticated: true, pathname: '/' });
   await editTrip(page);
-  await page.locator('#destination').fill('יעד חדש שנשמר בטיוטה TEST ONLY');
+  await chooseCountry(page, 'יוון');
   await page.locator('#coverImageLink').fill('https://images.example.test/dedicated-cover.jpg');
   await page.locator('#destinationTimezoneChoice').selectOption('Europe/Rome');
   await page.locator('#coverFocusX').evaluate(element => { element.value = '24'; element.dispatchEvent(new Event('input', { bubbles: true })); });
@@ -523,21 +530,21 @@ test('an agent can save a private working draft, preview it without writes, relo
   await page.waitForFunction(() => !document.getElementById('adminPage').inert);
   assert.equal(await page.evaluate(() => window.__testTrips[0].destination), structuredTrip.destination);
   assert.equal(await page.evaluate(() => window.__testTrips[0].updated_at), structuredTrip.updated_at);
-  assert.equal(await page.evaluate(() => window.__testDrafts['test-trip-1'].data.destination), 'יעד חדש שנשמר בטיוטה TEST ONLY');
+  assert.equal(await page.evaluate(() => window.__testDrafts['test-trip-1'].data.destination), 'יוון');
   assert.equal(await page.evaluate(() => window.__testRpcWrites.some(write => write.rpc === 'pt_trip_publish_draft')), false);
   await page.reload();
   await editTrip(page);
-  assert.equal(await page.locator('#destination').inputValue(), 'יעד חדש שנשמר בטיוטה TEST ONLY');
+  assert.equal(await page.locator('#destination').inputValue(), 'יוון');
   assert.equal(await page.locator('#coverImageLink').inputValue(), 'https://images.example.test/dedicated-cover.jpg');
   assert.equal(await page.locator('#coverFocusX').inputValue(), '24');
   assert.equal(await page.locator('#coverFocusY').inputValue(), '71');
   const originalUrl = page.url();
   const callsBeforePreview = await page.evaluate(() => window.__testRpcWrites.length);
-  await page.locator('#destination').fill('תצוגה מקדימה של שינוי שלא נשמר TEST ONLY');
+  await chooseCountry(page, 'גיאורגיה');
   await page.locator('#previewBtn').click();
   await page.locator('#agentPreviewToolbar').waitFor({ state: 'visible' });
   assert.equal(await page.locator('#client-home').isVisible(), true);
-  assert.equal(await page.locator('#heroTitle').innerText(), 'תצוגה מקדימה של שינוי שלא נשמר TEST ONLY');
+  assert.equal(await page.locator('#heroTitle').innerText(), 'גיאורגיה');
   assert.equal(await page.locator('.hero-photo').getAttribute('src'), 'https://images.example.test/dedicated-cover.jpg');
   assert.equal(await page.locator('.cf-activity-form, .cf-request-form, .cf-trip-form').count(), 0, 'Preview never exposes pretend feedback saves');
   assert.equal(await page.evaluate(() => window.__testRpcWrites.length), callsBeforePreview);
@@ -548,12 +555,12 @@ test('an agent can save a private working draft, preview it without writes, relo
   await page.locator('#closePreviewBtn').click();
   assert.equal(await page.locator('#adminPage').isVisible(), true);
   assert.equal(await page.locator('#clientPage').isVisible(), false);
-  assert.equal(await page.locator('#destination').inputValue(), 'תצוגה מקדימה של שינוי שלא נשמר TEST ONLY');
+  assert.equal(await page.locator('#destination').inputValue(), 'גיאורגיה');
   assert.equal(page.url(), originalUrl);
   assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
   await page.locator('#saveBtn').click();
   await waitPublication(page);
-  assert.equal(await page.evaluate(() => window.__testTrips[0].destination), 'תצוגה מקדימה של שינוי שלא נשמר TEST ONLY');
+  assert.equal(await page.evaluate(() => window.__testTrips[0].destination), 'גיאורגיה');
   assert.equal(await page.evaluate(() => window.__testTrips[0].cover_image_url), 'https://images.example.test/dedicated-cover.jpg');
   assert.equal(await page.evaluate(() => window.__testTrips[0].cover_focus_x), 24);
   assert.equal(await page.evaluate(() => window.__testTrips[0].cover_focus_y), 71);
@@ -651,9 +658,11 @@ test('unavailable working-draft RPCs never fall back to publishing a direct tabl
 test('switching accounts closes an unsaved customer preview and removes the previous account draft', async t => {
   const page = await openFixture(t, { authenticated: true, pathname: '/' });
   await editTrip(page);
-  await page.locator('#destination').fill('תצוגה פרטית מהחשבון הקודם TEST ONLY');
+  await chooseCountry(page, 'גיאורגיה');
+  await page.locator('#welcomeMessage').fill('תצוגה פרטית מהחשבון הקודם TEST ONLY');
   await page.locator('#previewBtn').click();
   await page.locator('#agentPreviewToolbar').waitFor({ state: 'visible' });
+  assert.match(await page.locator('#clientPage').textContent(), /תצוגה פרטית מהחשבון הקודם TEST ONLY/, 'The preview contains the private marker before the account changes');
   await page.evaluate(() => window.__testAuthEvent({ user: { id: 'different-synthetic-owner', email: 'different@example.test' } }));
   await page.waitForFunction(() => document.getElementById('agentPreviewToolbar').hidden && document.getElementById('clientPage').classList.contains('hidden'));
   assert.equal(await page.locator('#adminPage').isVisible(), true);
@@ -758,14 +767,14 @@ test('a delayed working-draft read cannot overwrite a different trip selected af
 test('a save response that omits the submitted draft cannot report success or discard unsaved changes', async t => {
   const page = await openFixture(t, { authenticated: true, pathname: '/' });
   await editTrip(page);
-  await page.locator('#destination').fill('שינוי שטיוטתו טרם אושרה TEST ONLY');
+  await page.locator('#clientName').fill('שינוי שטיוטתו טרם אושרה TEST ONLY');
   await page.evaluate(() => {
     window.__testRpcResponseOverrides.pt_trip_save_draft = { version: 1, draft: { data: {}, published_updated_at: window.__testTrips[0].updated_at, updated_at: '2026-11-07T18:00:00.000Z' } };
   });
   await page.locator('#saveDraftBtn').click();
   await page.locator('#saveError').waitFor({ state: 'visible' });
-  assert.equal(await page.locator('#destination').inputValue(), 'שינוי שטיוטתו טרם אושרה TEST ONLY');
-  assert.equal(await page.evaluate(() => window.__testTrips[0].destination), structuredTrip.destination);
+  assert.equal(await page.locator('#clientName').inputValue(), 'שינוי שטיוטתו טרם אושרה TEST ONLY');
+  assert.equal(await page.evaluate(() => window.__testTrips[0].client_name), structuredTrip.client_name);
   assert.notEqual(await page.locator('#draftState').getAttribute('data-state'), 'saved');
   let confirmationShown = false;
   page.once('dialog', async dialog => { confirmationShown = true; await dialog.dismiss(); });
@@ -777,13 +786,13 @@ test('a save response that omits the submitted draft cannot report success or di
 test('an invalid publication timestamp leaves the editor intact without showing public success', async t => {
   const page = await openFixture(t, { authenticated: true, pathname: '/' });
   await editTrip(page);
-  await page.locator('#destination').fill('פרסום שלא התקבל עבורו אישור תקין TEST ONLY');
+  await page.locator('#clientName').fill('פרסום שלא התקבל עבורו אישור תקין TEST ONLY');
   await page.evaluate(() => {
     window.__testRpcResponseOverrides.pt_trip_publish_draft = { version: 1, trip: { id: 'test-trip-1', public_id: 'synthetic-test-token', updated_at: 'invalid-revision', status: 'active' }, draft: null };
   });
   await page.locator('#saveBtn').click();
   await page.locator('#saveError').waitFor({ state: 'visible' });
-  assert.equal(await page.locator('#destination').inputValue(), 'פרסום שלא התקבל עבורו אישור תקין TEST ONLY');
+  assert.equal(await page.locator('#clientName').inputValue(), 'פרסום שלא התקבל עבורו אישור תקין TEST ONLY');
   assert.equal(await page.locator('#tripEditor').isVisible(), true);
   assert.equal(await page.locator('#tripListCard').isVisible(), false);
   assert.doesNotMatch(await page.locator('#toast').textContent(), /החופשה פורסמה/);

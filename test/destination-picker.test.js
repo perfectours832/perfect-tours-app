@@ -74,7 +74,7 @@ test('exact names override partial country matches without hiding ambiguous itin
     ['גיאנה הצרפתית', 'GF'], ['גיאנה', 'GY'],
     ['סמואה האמריקנית', 'AS'], ['גינאה המשוונית', 'GQ'],
     ['דרום סודן', 'SS'], ['פפואה גינאה החדשה', 'PG'],
-    ['הונג קונג', 'HK']
+    ['הונג קונג', 'HK'], ['Hong Kong', 'HK']
   ]) assert.equal(cat.resolve(value)?.code, expected, value);
   for (const value of ['Georgia, USA', 'Georgia Atlanta', 'יוון ואיטליה',
     'טיול ליוון ולאיטליה', 'Greece and Italy']) {

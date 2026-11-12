@@ -53,7 +53,7 @@ test('curated phrasebooks retain native text instead of external placeholder lin
 });
 test('generic dictionaries also work when the client language is English',()=>{
   const html=render('איטליה','en');
-  assert.match(html,/Translate & listen/);
+  assert.match(html,/Translate &amp; listen/);
   assert.match(html,/sl=en/);
   assert.match(html,/tl=it/);
 });

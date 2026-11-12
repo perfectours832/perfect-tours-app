@@ -1,0 +1,37 @@
+/* Discourage routine client copying without changing forms or agency controls. */
+body:not(.agent-preview) #clientPage[data-content-protected="true"],
+body:not(.agent-preview) #clientPage[data-content-protected="true"] * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+body:not(.agent-preview) #clientPage[data-content-protected="true"] img {
+  -webkit-user-drag: none;
+}
+body:not(.agent-preview) #clientPage[data-content-protected="true"] :is(input, textarea, select, [contenteditable="true"], [contenteditable=""], [contenteditable="plaintext-only"]),
+body:not(.agent-preview) #clientPage[data-content-protected="true"] :is([contenteditable="true"], [contenteditable=""], [contenteditable="plaintext-only"]) * {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+.pt-content-print-notice { display: none !important; }
+
+@media print {
+  body:not(.agent-preview) #clientPage[data-content-protected="true"]:not(.hidden):not([hidden]) > * {
+    display: none !important;
+  }
+  body:not(.agent-preview) #clientPage[data-content-protected="true"]:not(.hidden):not([hidden]) > .pt-content-print-notice {
+    display: block !important;
+    margin: 24px;
+    color: #17374a;
+    background: #fff;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    text-align: center;
+  }
+  body:not(.agent-preview) #clientPage[data-content-protected="true"]:not(.hidden):not([hidden]) {
+    min-height: 0;
+    padding: 0;
+    background: #fff;
+  }
+}

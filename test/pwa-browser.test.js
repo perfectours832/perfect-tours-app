@@ -1,0 +1,252 @@
+'use strict';
+
+const {test, before, after} = require('node:test');
+const assert = require('node:assert/strict');
+const http = require('node:http');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const {existsSync} = require('node:fs');
+const {chromium} = require('playwright');
+const {structuredTrip, mockScript} = require('./fixtures');
+
+const root = path.resolve(__dirname, '..');
+const token = structuredTrip.public_id;
+const mime = {'.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.json': 'application/json'};
+let server, browser, baseURL;
+
+before(async () => {
+  server = http.createServer(async (req, res) => {
+    const url = new URL(req.url, 'http://localhost');
+    if (url.pathname === '/.netlify/functions/app-manifest') {
+      try {
+        const {handler} = require('../netlify/functions/app-manifest');
+        const result = await handler({httpMethod: req.method, queryStringParameters: Object.fromEntries(url.searchParams)});
+        res.writeHead(result.statusCode, result.headers).end(result.body);
+      } catch (error) { res.writeHead(500).end(error.message); }
+      return;
+    }
+    const file = path.resolve(root, `.${url.pathname === '/' ? '/index.html' : decodeURIComponent(url.pathname)}`);
+    if (!file.startsWith(`${root}${path.sep}`)) { res.writeHead(403).end(); return; }
+    try {
+      const content = await fs.readFile(file);
+      res.writeHead(200, {'Content-Type': mime[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store'}).end(content);
+    } catch (_) { res.writeHead(404).end('Synthetic server: file not found'); }
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  baseURL = `http://127.0.0.1:${server.address().port}`;
+  const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined);
+  browser = await chromium.launch({executablePath, headless: true, args: ['--no-sandbox']});
+});
+
+after(async () => {
+  await browser?.close();
+  if (server) await new Promise(resolve => server.close(resolve));
+});
+
+async function openFixture(t, {viewport = {width: 393, height: 851}, language = 'he', initScript, serviceWorkers = 'block', authenticated = false, pathname, ...options} = {}) {
+  const context = await browser.newContext({viewport, isMobile: viewport.width < 700, hasTouch: viewport.width < 700, deviceScaleFactor: 1, serviceWorkers});
+  if (initScript) await context.addInitScript(initScript);
+  const trip = {...structuredClone(structuredTrip), language};
+  const errors = [], forbidden = [];
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === baseURL) return route.continue();
+    if (url.hostname === 'cdn.jsdelivr.net' && /^\/npm\/@supabase\/supabase-js@2(?:\.\d+\.\d+)?$/.test(url.pathname)) {
+      return route.fulfill({status: 200, contentType: 'application/javascript', body: mockScript({trips: [trip], authenticated, ...options})});
+    }
+    if (url.hostname.endsWith('.supabase.co')) forbidden.push(url.href);
+    if (url.hostname === 'images.example.test') return route.fulfill({status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600"><rect width="900" height="600" fill="#314e5c"/></svg>'});
+    return route.abort();
+  });
+  const page = await context.newPage();
+  page.on('pageerror', error => errors.push(error.message));
+  t.after(async () => {
+    try {
+      assert.deepEqual(errors, [], 'The PWA UI has no unhandled browser exceptions');
+      assert.deepEqual(forbidden, [], 'Tests never send a request to a real customer API');
+    } finally { await context.close(); }
+  });
+  await page.goto(`${baseURL}${pathname || (authenticated ? '/' : `/?trip=${token}#contact`)}`);
+  await page.locator(authenticated ? '#adminPage' : '#clientNav').waitFor({state: 'visible'});
+  if (!authenticated && pathname === undefined) await page.locator('#client-contact').waitFor({state: 'visible'});
+  return {page, context};
+}
+
+const installButton = page => page.locator('#installAppBtn');
+const status = page => page.locator('#clientInstall [data-pwa-status]');
+const instructions = page => page.locator('#clientInstall [data-pwa-instructions]');
+const manifestURL = async page => new URL(await page.locator('#appManifest').getAttribute('href'), page.url());
+
+async function syntheticPrompt(page, outcome = 'accepted', failure = false) {
+  return page.evaluate(({outcome, failure}) => {
+    const event = new Event('beforeinstallprompt', {cancelable: true});
+    const record = {promptCalls: 0, outcome, prevented: false};
+    window.__pwaPrompt = record;
+    Object.defineProperty(event, 'prompt', {value: () => {
+      record.promptCalls++;
+      if (failure) return Promise.reject(new Error('Synthetic install refusal'));
+      return Promise.resolve({outcome});
+    }});
+    Object.defineProperty(event, 'userChoice', {value: Promise.resolve({outcome, platform: 'web'})});
+    window.dispatchEvent(event);
+    record.prevented = event.defaultPrevented;
+    return record;
+  }, {outcome, failure});
+}
+
+function standaloneDevice() {
+  const original = window.matchMedia.bind(window);
+  window.matchMedia = query => query === '(display-mode: standalone)' ? {
+    matches: true, media: query, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent() { return true; }
+  } : original(query);
+}
+
+test('the HTTP manifest preserves the personal trip on icon launch and Chrome parses the real manifest and icons', async t => {
+  const {page} = await openFixture(t);
+  const url = await manifestURL(page);
+  assert.equal(url.origin, baseURL);
+  assert.equal(url.pathname, '/.netlify/functions/app-manifest');
+  assert.equal(url.searchParams.get('trip'), token);
+  assert.equal(url.searchParams.get('lang'), 'he');
+  const response = await page.request.get(url.href);
+  assert.equal(response.status(), 200);
+  assert.match(response.headers()['content-type'], /application\/manifest\+json/);
+  assert.match(response.headers()['cache-control'], /no-store/);
+  const manifest = await response.json();
+  assert.equal(manifest.id, `/?trip=${token}`);
+  assert.equal(manifest.start_url, `/?trip=${token}#home`);
+  assert.equal(manifest.display, 'standalone');
+  assert.equal(manifest.scope, '/');
+  for (const icon of manifest.icons) {
+    const image = await page.request.get(new URL(icon.src, baseURL).href);
+    assert.equal(image.status(), 200);
+    assert.match(image.headers()['content-type'], /image\/png/);
+  }
+  const session = await page.context().newCDPSession(page);
+  const chrome = await session.send('Page.getAppManifest');
+  assert.equal(new URL(chrome.url).href, url.href);
+  assert.deepEqual(chrome.errors.filter(item => item.critical), []);
+  assert.equal(JSON.parse(chrome.data).start_url, manifest.start_url);
+  await session.detach();
+  await page.goto(new URL(manifest.start_url, baseURL).href);
+  await page.locator('#client-home').waitFor({state: 'visible'});
+  assert.equal(await page.locator('#heroTitle').innerText(), structuredTrip.destination);
+  assert.equal(await page.locator('#adminPage').isVisible(), false, 'An icon launch opens the same trip instead of the agent login');
+  const storage = await page.evaluate(() => ({local: Object.keys(localStorage), session: Object.keys(sessionStorage)}));
+  assert.equal(storage.local.some(key => /trip|install|pwa/i.test(key)), false, 'The install flow does not persist a bearer token in localStorage');
+  assert.equal(storage.session.some(key => /install|pwa/i.test(key)), false);
+});
+
+test('install instructions remain usable without a native prompt in Hebrew and English at phone and desktop widths', async t => {
+  for (const width of [320, 393, 1280]) {
+    const {page} = await openFixture(t, {viewport: {width, height: 851}});
+    assert.equal(await installButton(page).isVisible(), true);
+    assert.equal(await instructions(page).isVisible(), false);
+    await installButton(page).click();
+    assert.equal(await instructions(page).isVisible(), true);
+    assert.match(await instructions(page).innerText(), /תפריט|מסך הבית|Chrome|Safari/);
+    assert.equal(await page.locator('#client-home #installAppBtn').count(), 0, 'The home cover has no added install banner');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true);
+    await page.locator('#langBtn').click();
+    assert.equal(await page.locator('html').getAttribute('dir'), 'ltr');
+    const url = await manifestURL(page);
+    assert.equal(url.searchParams.get('lang'), 'en');
+    assert.equal(url.searchParams.get('trip'), token);
+    await installButton(page).click();
+    assert.match(await instructions(page).innerText(), /menu|home screen|Chrome|Safari/i);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true);
+    const box = await installButton(page).boundingBox();
+    assert.ok(box && box.width >= 44 && box.height >= 44);
+  }
+});
+
+test('a native install prompt waits for a click, survives a language change and claims success only after appinstalled', async t => {
+  const {page} = await openFixture(t);
+  const dispatched = await syntheticPrompt(page);
+  assert.equal(dispatched.prevented, true);
+  assert.equal(dispatched.promptCalls, 0, 'No automatic install prompt is shown');
+  await page.locator('#langBtn').click();
+  assert.equal(await page.evaluate(() => window.__pwaPrompt.promptCalls), 0);
+  await installButton(page).click();
+  await page.waitForFunction(() => window.__pwaPrompt.promptCalls === 1);
+  assert.equal(await page.locator('#clientInstall').isVisible(), true, 'Accepting the browser prompt is not reported as a completed OS install');
+  assert.doesNotMatch(await status(page).innerText(), /installed successfully|הותקנה בהצלחה/i);
+  await page.evaluate(() => window.dispatchEvent(new Event('appinstalled')));
+  assert.equal(await page.locator('#clientInstall').isVisible(), false);
+});
+
+test('dismissed and failed prompts allow an honest later retry without an unhandled rejection', async t => {
+  const {page} = await openFixture(t);
+  await syntheticPrompt(page, 'dismissed');
+  await installButton(page).click();
+  await page.waitForFunction(() => window.__pwaPrompt.promptCalls === 1);
+  assert.equal(await installButton(page).isVisible(), true);
+  assert.equal(await instructions(page).isVisible(), true, 'Dismissing the native event offers manual instructions immediately');
+  await installButton(page).click();
+  assert.equal(await instructions(page).isVisible(), false);
+  await installButton(page).click();
+  assert.equal(await instructions(page).isVisible(), true, 'A consumed native event falls back to manual instructions');
+  assert.equal(await page.evaluate(() => window.__pwaPrompt.promptCalls), 1, 'A consumed native event is never reused');
+  await syntheticPrompt(page, 'accepted', true);
+  await installButton(page).click();
+  await page.waitForFunction(() => window.__pwaPrompt.promptCalls === 1);
+  assert.equal(await installButton(page).isEnabled(), true);
+  assert.equal(await status(page).isVisible(), true);
+  assert.doesNotMatch(await status(page).innerText(), /הותקנה בהצלחה|installed successfully/i);
+  await syntheticPrompt(page);
+  await installButton(page).click();
+  await page.waitForFunction(() => window.__pwaPrompt.promptCalls === 1);
+});
+
+test('standalone launches hide installation controls and the agent preview never installs a customer trip', async t => {
+  const standalone = await openFixture(t, {initScript: standaloneDevice});
+  assert.equal(await standalone.page.locator('#clientInstall').isVisible(), false);
+  const {page} = await openFixture(t, {authenticated: true});
+  await page.locator('[data-tab="tripListCard"]').click();
+  await page.locator('#tripList [data-action="edit-trip"]').first().click();
+  await page.locator('#previewBtn').click();
+  await page.locator('#agentPreviewToolbar').waitFor({state: 'visible'});
+  await page.locator('[data-client-tab="contact"]').click();
+  assert.equal(await page.locator('#clientInstall').isVisible(), false);
+  assert.equal((await manifestURL(page)).pathname, '/app.webmanifest');
+  const record = await syntheticPrompt(page);
+  assert.equal(record.prevented, false, 'An agent preview does not capture a client installation prompt');
+});
+
+test('the real service worker stores only the public offline page and fails private-trip navigation safely offline', async t => {
+  const {page, context} = await openFixture(t, {serviceWorkers: 'allow'});
+  const registration = await page.evaluate(async () => {
+    const reg = await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) await new Promise(resolve => navigator.serviceWorker.addEventListener('controllerchange', resolve, {once: true}));
+    return {scope: reg.scope, scriptURL: reg.active?.scriptURL};
+  });
+  assert.equal(registration.scope, `${baseURL}/`);
+  assert.equal(registration.scriptURL, `${baseURL}/sw.js`);
+  const session = await context.newCDPSession(page);
+  const installability = await session.send('Page.getInstallabilityErrors');
+  // Playwright's isolated contexts are incognito, where the browser disables
+  // installation. Manifest/icon/worker errors must still fail this check.
+  assert.deepEqual(installability.installabilityErrors.filter(item => item.errorId !== 'in-incognito'), [], 'Chrome reports no structural installability errors');
+  await session.detach();
+  const cached = await page.evaluate(async () => {
+    const entries = [];
+    for (const name of await caches.keys()) {
+      const cache = await caches.open(name);
+      for (const req of await cache.keys()) entries.push({name, url: req.url});
+    }
+    return entries;
+  });
+  assert.equal(cached.length, 1);
+  assert.equal(new URL(cached[0].url).pathname, '/offline.html');
+  assert.equal(new URL(cached[0].url).search, '');
+  assert.doesNotMatch(JSON.stringify(cached), /synthetic-test-token|supabase|rest\/v1|pdf/i);
+  await context.setOffline(true);
+  await page.goto(`${baseURL}/?trip=${token}&offline-test=1#home`, {waitUntil: 'domcontentloaded'});
+  assert.equal(await page.locator('#clientPage').count(), 0, 'No cached customer trip is shown offline');
+  assert.match(await page.locator('body').innerText(), /אינטרנט|connection|offline/i);
+  assert.doesNotMatch(await page.locator('body').innerText(), /TEST ONLY|מוזיאון הוותיקן/);
+  await context.setOffline(false);
+  await page.reload();
+  await page.locator('#clientNav').waitFor({state: 'visible'});
+  assert.equal(await page.locator('#heroTitle').innerText(), structuredTrip.destination);
+});
