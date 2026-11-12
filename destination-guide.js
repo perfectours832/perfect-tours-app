@@ -163,6 +163,43 @@
       '&tl=' + encodeURIComponent(target) + '&text=' + encodeURIComponent(source) + '&op=translate';
     const fallbackLanguage = dictionaryLanguages[0]?.code || '';
     const fallbackDictionary = Boolean(guide?.generic && !phrases.length && dictionaryLanguages.length);
+
+    // Same two-column row for curated and generated dictionaries.
+    // RTL fixes the Hebrew meaning on the right and the local phrase on the left,
+    // independent of the destination language's writing direction.
+    function phraseRowMarkup({index, source, spoken, native, pronunciation, languageTag, id, isFallback}) {
+      const label = str(source);
+      const phonetic = str(pronunciation);
+      const local = str(native);
+      const attr = isFallback
+        ? ' data-dg-fallback-phrase="' + index + '"'
+        : ' data-dg-phrase="' + index + '" data-guide-phrase="' + esc(str(id)) + '"';
+      const audio = spoken
+        ? '<button type="button" class="dg-speak" data-dg-speak="' + index +
+          '" data-guide-speak="' + esc(str(id)) + '" aria-label="' + esc(w.speak(label)) +
+          '" aria-pressed="false" hidden>' + icon('speaker') + '</button>' : '';
+      return '<li class="dg-phrase"' + attr + '>' +
+        '<div class="dg-phrase-layout" dir="rtl">' +
+          '<div class="dg-phrase-meaning">' +
+            '<strong lang="' + lang + '" dir="' + (lang === 'he' ? 'rtl' : 'ltr') +
+              '">' + esc(label) + '</strong>' +
+            '<p class="dg-phrase-phonetic' + (phonetic ? '' : ' dg-phrase-phonetic-missing') +
+              '" lang="' + (phonetic ? 'he' : lang) + '" dir="' +
+              (phonetic || lang === 'he' ? 'rtl' : 'ltr') + '">' +
+              esc(phonetic || (lang === 'he' ? 'תעתיק עברי טרם זמין' :
+                'Hebrew pronunciation not available')) + '</p>' +
+          '</div>' +
+          '<div class="dg-phrase-local">' +
+            '<div class="dg-phrase-audio">' + audio + '</div>' +
+            (local
+              ? '<p class="dg-phrase-native" lang="' + esc(str(languageTag)) +
+                '" dir="auto">' + esc(local) + '</p>'
+              : '<p class="dg-phrase-unavailable">' +
+                esc(lang === 'he' ? 'הביטוי בשפה הזו עדיין אינו זמין' :
+                  'This phrase is not available in the selected language') + '</p>') +
+          '</div>' +
+        '</div></li>';
+    }
     function fallbackPhraseMarkup(target) {
       const library = root.DestinationPhraseLibrary;
       const translations = library?.lookup?.(target, guide?.code) || [];
@@ -180,31 +217,17 @@
       return fallbackPhrases.map((phrase, index) => {
         const source = lang === 'he' ? phrase.he : phrase.en;
         const spoken = speechPhrases[index];
-        const native = str(spoken?.native);
-        const hebrewPronunciation = str(spoken?.pronunciationHe);
-        const latin = str(spoken?.pronunciationEn);
-        return '<li class="dg-phrase" data-dg-fallback-phrase="' + index + '">' +
-          '<div class="dg-phrase-heading"><strong lang="' + lang + '" dir="' +
-          (lang === 'he' ? 'rtl' : 'ltr') + '">' + esc(source) + '</strong>' +
-          (spoken ? '<button type="button" class="dg-speak" data-dg-speak="' + index +
-            '" data-guide-speak="' + esc(str(spoken.id)) +
-            '" aria-label="' + esc(w.speak(source)) + '" aria-pressed="false" hidden>' +
-            icon('speaker') + '</button>' : '') + '</div>' +
-          (spoken ? '<p class="dg-phrase-native" lang="' + esc(str(language?.locale) || target) +
-            '" dir="auto">' + esc(native) + '</p>' +
-            (hebrewPronunciation ? '<p class="dg-phrase-phonetic" lang="he" dir="rtl">' +
-              esc(hebrewPronunciation) + '</p>' : '') +
-            (latin && !hebrewPronunciation ? '<p class="dg-phrase-latin" lang="en" dir="ltr">' +
-              esc(latin) + '</p>' : '')
-            : '<p class="dg-phrase-unavailable">' +
-              esc(lang === 'he' ? 'הביטוי בשפה הזו עדיין אינו זמין' :
-                'This phrase is not available in the selected language') + '</p>') +
-          '</li>';
+        return phraseRowMarkup({
+          index, source, spoken, native: spoken?.native,
+          pronunciation: spoken?.pronunciationHe,
+          languageTag: str(language?.locale) || target,
+          id: spoken?.id, isFallback: true
+        });
       }).join('');
     }
     const externalPhrasebookNote = lang === 'he'
-      ? 'הביטויים מופיעים כאן בשפה המקומית. אפשר לשמוע אותם במכשירים עם קול מתאים. תעתיק לטיני מוצג כשהוא קיים; איננו תעתיק עברי.'
-      : 'Phrases appear in the local language. Playback works when a matching device voice is installed. Romanization is shown where available.';
+      ? 'הביטויים מופיעים בשפה המקומית. התעתיק העברי מוצג מתחת למילה בעברית, אם הוא זמין. ההשמעה פועלת רק כשקיים קול מתאים במכשיר.'
+      : 'Local phrases appear on the left, with available Hebrew pronunciation under the meaning. Playback requires a matching device voice.';
     const fallbackLanguageControl = dictionaryLanguages.length > 1
       ? '<label class="dg-language-label" for="' + prefix + '-lang">' +
         esc(lang === 'he' ? 'שפת המילון' : 'Phrasebook language') + '</label>' +
@@ -278,7 +301,7 @@
         </div>
         ${emergency || services || transport || customs ? `<details class="dg-disclosure dg-travel"><summary>${icon('globe')}<span><strong>${esc(w.travel)}</strong></span></summary><div class="dg-disclosure-body">${emergency ? `<section class="dg-emergency"><h4>${esc(w.emergency)}</h4><ul>${emergency}</ul></section>` : ''}${services}${transport ? `<section class="dg-service-group"><h4>${esc(w.transport)}</h4><ul class="dg-text-list">${transport}</ul></section>` : ''}${customs ? `<section class="dg-service-group"><h4>${esc(w.customs)}</h4><ul class="dg-text-list">${customs}</ul></section>` : ''}</div></details>` : ''}
         ${fallbackDictionary ? `<details class="dg-disclosure dg-dictionary"><summary>${icon('language')}<span><strong>${esc(w.dictionary)}</strong><small>${fallbackPhrases.length} ${esc(w.phrases)}</small></span></summary><div class="dg-disclosure-body"><p class="dg-phonetic-note">${esc(externalPhrasebookNote)}</p><p class="dg-speech-status" role="status" aria-live="polite"></p><div class="dg-language-control">${fallbackLanguageControl}</div><ul class="dg-phrases" data-dg-phrase-list>${fallbackPhraseMarkup(fallbackLanguage)}</ul><p class="dg-phrase-credit"><a href="https://github.com/MethodoxTech/Multilingualism" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${esc(lang === 'he' ? 'מקור הביטויים ורישיון השימוש' : 'Phrase source and licence')}</a></p></div></details>` : ''}
-        ${phrases.length ? `<details class="dg-disclosure dg-dictionary"><summary>${icon('language')}<span><strong>${esc(w.dictionary)}</strong><small>${phrases.length} ${esc(w.phrases)}</small></span></summary><div class="dg-disclosure-body"><p class="dg-phonetic-note">${esc(w.phonetic)}</p><p class="dg-speech-status" role="status" aria-live="polite"></p><ul class="dg-phrases">${phrases.map((phrase, index) => `<li class="dg-phrase" data-dg-phrase="${index}" data-guide-phrase="${esc(str(phrase.id))}"><div class="dg-phrase-heading"><strong lang="${lang}" dir="${lang === 'he' ? 'rtl' : 'ltr'}">${esc(lang === 'he' ? phrase.he : str(phrase.en) || phrase.he)}</strong><button type="button" class="dg-speak" data-dg-speak="${index}" data-guide-speak="${esc(str(phrase.id))}" aria-label="${esc(w.speak(lang === 'he' ? phrase.he : str(phrase.en) || phrase.he))}" aria-pressed="false" hidden>${icon('speaker')}</button></div><p class="dg-phrase-native" lang="${esc(targetLanguage)}" dir="auto">${esc(phrase.native)}</p><p class="dg-phrase-phonetic" lang="he" dir="rtl">${esc(str(phrase.pronunciationHe))}</p>${lang === 'en' && str(phrase.pronunciationEn) ? `<p class="dg-phrase-latin" lang="en" dir="ltr">${esc(phrase.pronunciationEn)}</p>` : ''}</li>`).join('')}</ul></div></details>` : ''}
+        ${phrases.length ? `<details class="dg-disclosure dg-dictionary"><summary>${icon('language')}<span><strong>${esc(w.dictionary)}</strong><small>${phrases.length} ${esc(w.phrases)}</small></span></summary><div class="dg-disclosure-body"><p class="dg-phonetic-note">${esc(w.phonetic)}</p><p class="dg-speech-status" role="status" aria-live="polite"></p><ul class="dg-phrases">${phrases.map((phrase, index) => phraseRowMarkup({index, source: lang === 'he' ? phrase.he : str(phrase.en) || phrase.he, spoken: phrase, native: phrase.native, pronunciation: phrase.pronunciationHe, languageTag: targetLanguage, id: phrase.id, isFallback: false})).join('')}</ul></div></details>` : ''}
         ${(local(guide.summary, lang) || facts || tips || sourcesMarkup) ? `<details class="dg-disclosure dg-about"><summary>${icon('globe')}<span><strong>${esc(w.more)}</strong></span></summary><div class="dg-disclosure-body">${local(guide.summary, lang) ? `<p class="dg-about-summary">${esc(local(guide.summary, lang))}</p>` : ''}${facts ? `<section class="dg-section dg-facts"><h3>${esc(w.facts)}</h3><ol>${facts}</ol></section>` : ''}${tips ? `<section class="dg-section dg-tips"><h3>${esc(w.tips)}</h3><ul class="dg-text-list">${tips}</ul></section>` : ''}${sourcesMarkup ? `<details class="dg-disclosure dg-sources dg-nested-sources"><summary><span><strong>${esc(w.sources)}</strong></span></summary><div class="dg-disclosure-body"><ul>${sourcesMarkup}</ul></div></details>` : ''}</div></details>` : ''}
 `;
       host.querySelector('.dg-hero-photo')?.addEventListener('error', event => {
