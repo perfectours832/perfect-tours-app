@@ -20,7 +20,9 @@
   const travelOverrides=Object.freeze({
     es:Object.freeze({excuse_me:'perdón',where_is_the_toilet:'¿dónde está el baño?'}),
     nl:Object.freeze({how_much:'hoeveel kost het?'}),
-    de:Object.freeze({how_much:'wie viel kostet das?'})
+    de:Object.freeze({how_much:'wie viel kostet das?'}),
+    pl:Object.freeze({how_much:'ile to kosztuje?'}),
+    tr:Object.freeze({how_much:'bu ne kadar?'})
   });
   const aliases={zh:'zh-Hans',nb:'no',nn:'no'};
   function lookup(code,countryCode){
