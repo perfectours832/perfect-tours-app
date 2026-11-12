@@ -1,10 +1,13 @@
 {
-  "release": "2026.11.12.1",
-  "date": "2026-11-12",
+  "release": "2026.11.13.1",
+  "date": "2026-11-13",
   "changes": [
     "Install the personal holiday app from the website with its existing icons",
     "Preserve the personal holiday link when opening the installed app",
-    "Deter routine copying in client content while preserving forms and agent tools"
+    "Deter routine copying in client content while preserving forms and agent tools",
+    "Show native phrasebooks inside the app and play phrases with matching device voices",
+    "Preserve Codex PWA features while reconciling parallel AI branches",
+    "Document Codex coordination in AGENTS.md and run regression checks in PRs"
   ],
   "deploy_note": "This describes repository code, not proof of a completed Netlify deployment."
 }

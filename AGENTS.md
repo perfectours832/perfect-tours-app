@@ -1,0 +1,43 @@
+# Perfect Tours — instructions for Codex and other coding agents
+
+These instructions apply to the **whole repository**. This project is edited by more than one AI coding assistant and by the owner. The primary goal is **never to erase another contributor's work**.
+
+## Source of truth and branch discipline
+
+1. The canonical source of truth is the latest remote `origin/main`, **not** a prior chat, preview, stale branch, or locally cached copy.
+2. Before modifying anything, run `git fetch origin`, inspect `git status`, the current branch and the latest `origin/main`. If the worktree contains unrelated changes, preserve them; never reset, clean, or overwrite them.
+3. Start changes on a **new, task-specific branch from fresh `origin/main`**. Avoid pushing directly to `main`. One task = one PR unless a deliberate integration PR is required.
+4. Before merging a branch, fetch `origin/main` again and merge/rebase it into the task branch. Inspect each conflict in context and preserve **both** sets of behavior. Never resolve conflicts by blindly taking `--ours`, `--theirs`, `git checkout -- <file>`, or by copying an older entire file over the newer one.
+5. Look for other **open PRs that modify the same paths** before beginning and immediately before merging; explain the overlap in the PR and coordinate via an integration branch where necessary. An open draft PR must not be mistaken for already-published code.
+6. A PR merge does **not** prove that Netlify's **Production** deployment succeeded. Preview URLs are not production URLs. Do not trigger an extra production deployment or change the Netlify plan/billing without explicit owner approval; deployment credits have been a constraint.
+
+## Preserve these existing behaviors
+
+- **Installable PWA:** Preserve the personal-trip manifest selection (`pwa-entry.js`, `pwa-manifest.js`), PWA install UX, service worker and client copy-deterrence feature. Do not overwrite their `index.html` tags, `client-view.js` wiring, or relevant configuration. The service worker must not cache private trip data, documents or bearer tokens.
+- **Destination search:** Preserve the country/city autocomplete and exact-country disambiguation. Selected destinations must map to the correct country (including ambiguous names and cities).
+- **“מדברים מקומית” phrasebooks:** The dictionary is **inline**, matching the Greek guide: localized meaning, native phrase, approximate pronunciation **only if sourced**, and a round **in-app speaker** if a matching device voice exists. **Never replace a dictionary row with an external Google Translate link.** If a translation or voice is not available, indicate that honestly; never fabricate pronunciation or play speech in the wrong language. Respect multilingual destinations. A separate general language/translation shortcut elsewhere in the destination guide is not part of the dictionary and may remain.
+- **Customer/agent boundaries:** Only the owning agent edits a trip. Preserve public link behavior, client feedback and RLS boundaries. Never modify actual customer trips, credentials or the production Supabase schema just to test a PR.
+- **i18n/mobile:** Both Hebrew RTL and English must keep working on small Android screens; do not break the bottom navigation or client/agent separation.
+- **Licensing:** Retain attribution and CC BY-SA notices for the sourced multilingual dictionary in `docs/dictionary-attribution.md`.
+
+## Files commonly modified by several assistants
+
+- `index.html`: shared entry point for PWA, dictionary, editor, scripts and release marker. **Merge additions; do not overwrite the full document with a stale version.**
+- `destination-country-reference.js`: preserve aliases and city data added by any PR.
+- `destination-guide.js`, `destination-guide.css`, `destination-phrase-library.js`: inline dictionary, speaker and source data.
+- `test/destination-dictionary.test.js`: include both prior and new cases. Do not replace checks with weaker assertions.
+- `app.js`: agent UI/auth/client-link operations, all protected by existing owner permissions.
+
+## Tests and evidence before merging
+
+1. Run `npm test` (requires Node and project dependencies). When browser tests cannot run locally, say so; do not claim they passed.
+2. In addition, check the destination dictionary tests, city/country picker tests, Spanish phrasebook tests, PWA install/manifest/service-worker tests, and feedback tests when related code changes.
+3. Validate `index.html` references actual files, the release version in `index.html` matches `release.json`, and the PWA entry/install scripts remain present.
+4. Use synthetic customer trips and device/browser mocks; test the full client experience before updating production.
+5. In PR descriptions report: base commit, other open PRs reviewed, overlapping files, results of tests **actually run**, deployment/preview status, risks and any unverified behavior.
+
+## Release coordination
+
+Batch related changes into reviewed PRs and only deploy production when the owner requests it and the Netlify deployment budget allows. Never promise a live deployment based only on a GitHub merge. If a concurrent PR lands while you work, **recheck `origin/main` and reconcile again before merging**.
+
+When instructions and implementation disagree, investigate the live code and ask the owner about product behavior instead of discarding a newer feature. Keep changes small, additive, and reviewable.

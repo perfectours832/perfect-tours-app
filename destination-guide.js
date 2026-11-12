@@ -20,8 +20,8 @@
       translate: 'עברית לשפה המקומית', converter: 'לפתיחת המרת מטבע בגוגל', facts: 'שלושה דברים שכדאי להכיר',
       tips: 'טיפים לדרך', dictionary: 'מדברים מקומית', phrases: 'ביטויים שימושיים', phonetic: 'תעתיק הגייה מקורב',
       speak: phrase => `השמעת ${phrase}`, stop: 'עצירת ההשמעה', speaking: 'משמיע את הביטוי…', preparing: 'מכין את ההשמעה…',
-      unsupported: 'השמעה בשפה המקומית אינה זמינה במכשיר הזה כרגע. אפשר להיעזר בתעתיק או לפתוח את Google Translate.',
-      speechError: 'לא הצלחנו להשמיע את הביטוי. אפשר להיעזר בתעתיק או לפתוח את Google Translate.',
+      unsupported: 'השמעה בשפה המקומית אינה זמינה במכשיר הזה. אפשר להיעזר בביטוי המוצג ובתעתיק, אם קיים.',
+      speechError: 'לא הצלחנו להשמיע את הביטוי. אפשר להיעזר בביטוי המוצג ובתעתיק, אם קיים.',
       travel: 'מידע שימושי למטייל', more: 'טיפים ועובדות', emergency: 'מספרי חירום', embassy: 'שגרירות ישראל', chabad: 'בתי חב״ד', kosher: 'אוכל כשר',
       transport: 'להתנייד ביעד', customs: 'מנהגים שכדאי להכיר', details: 'פרטים עדכניים', source: 'מקור',
       sources: 'מקורות ועדכניות המידע', checked: 'נבדק בתאריך', photo: 'מקור התמונה', unavailable: 'מידע אינו זמין כרגע',
@@ -35,8 +35,8 @@
       translate: 'Hebrew to the local language', converter: 'Open Google currency conversion', facts: 'Three things to discover',
       tips: 'Tips for your trip', dictionary: 'Speak like a local', phrases: 'useful phrases', phonetic: 'Approximate pronunciation in Hebrew',
       speak: phrase => `Listen to ${phrase}`, stop: 'Stop playback', speaking: 'Playing the phrase…', preparing: 'Preparing playback…',
-      unsupported: 'Speech in the local language is not available on this device right now. You can use the pronunciation guide or open Google Translate.',
-      speechError: 'The phrase could not be played. You can use the pronunciation guide or open Google Translate.',
+      unsupported: 'Speech in this language is not available on this device. You can use the native phrase and pronunciation guide, when available.',
+      speechError: 'The phrase could not be played. You can use the native phrase and pronunciation guide, when available.',
       travel: 'Useful travel information', more: 'Tips & facts', emergency: 'Emergency numbers', embassy: 'Embassy of Israel', chabad: 'Chabad centres', kosher: 'Kosher food',
       transport: 'Getting around', customs: 'Local customs', details: 'Current details', source: 'Source',
       sources: 'Sources and information dates', checked: 'Checked on', photo: 'Photo source', unavailable: 'Information is not available yet',
@@ -145,6 +145,7 @@
     const timezone = str(city?.timezone) || str(guide?.timezone);
     const primaryLanguage = list(guide?.languages)[0] || null;
     const phrases = list(guide?.phrases).filter(phrase => str(phrase.native) && str(phrase.he));
+    let speechPhrases = phrases;
     const languageName = local(primaryLanguage?.names, lang);
     const targetLanguage = /^[a-z]{2,3}(?:-[a-z\d]+)?$/i.test(str(primaryLanguage?.code)) ? primaryLanguage.code : '';
     const translateUrl = targetLanguage ? `https://translate.google.com/?sl=he&tl=${encodeURIComponent(targetLanguage)}&op=translate` : '';
@@ -155,24 +156,58 @@
       {he: 'תודה', en: 'Thank you'}, {he: 'תודה רבה', en: 'Thank you very much'},
       {he: 'בבקשה', en: 'Please'}, {he: 'סליחה', en: 'Excuse me'},
       {he: 'להתראות', en: 'Goodbye'}, {he: 'כן', en: 'Yes'}, {he: 'לא', en: 'No'},
-      {he: 'כמה זה עולה?', en: 'How much does this cost?'},
-      {he: 'איפה השירותים?', en: 'Where is the bathroom?'}
+      {he: 'כמה זה עולה?', en: 'How much does it cost?'},
+      {he: 'איפה השירותים?', en: 'Where is the toilet?'}
     ];
     const translationLink = (source, target) => 'https://translate.google.com/?sl=' + lang +
       '&tl=' + encodeURIComponent(target) + '&text=' + encodeURIComponent(source) + '&op=translate';
     const fallbackLanguage = dictionaryLanguages[0]?.code || '';
     const fallbackDictionary = Boolean(guide?.generic && !phrases.length && dictionaryLanguages.length);
-    const fallbackPhraseMarkup = fallbackPhrases.map((phrase, index) => {
-      const source = lang === 'he' ? phrase.he : phrase.en;
-      const href = translationLink(source, fallbackLanguage || 'auto');
-      return '<li class="dg-phrase dg-phrase-external" data-dg-fallback-phrase="' + index + '">' +
-        '<div class="dg-phrase-heading"><strong>' + esc(source) + '</strong>' +
-        external(href, esc(lang === 'he' ? 'תרגום והשמעה' : 'Translate & listen') + icon('arrow'),
-          'dg-phrase-translate', 'data-dg-translate="' + index + '"') + '</div></li>';
-    }).join('');
+    function fallbackPhraseMarkup(target) {
+      const library = root.DestinationPhraseLibrary;
+      const translations = library?.lookup?.(target, guide?.code) || [];
+      const matched = new Map(translations.map(item => [item.id, item]));
+      const ids = library?.ids || [];
+      const language = dictionaryLanguages.find(item => item.code === target);
+      speechPhrases = fallbackPhrases.map((phrase, index) => {
+        const translation = matched.get(ids[index]);
+        return str(translation?.native)
+          ? {id: ids[index], he: phrase.he, en: phrase.en, native: translation.native,
+             languageCode: target, pronunciationEn: str(translation.romanization),
+             pronunciationHe: str(translation.pronunciationHe)}
+          : null;
+      });
+      return fallbackPhrases.map((phrase, index) => {
+        const source = lang === 'he' ? phrase.he : phrase.en;
+        const spoken = speechPhrases[index];
+        const native = str(spoken?.native);
+        const hebrewPronunciation = str(spoken?.pronunciationHe);
+        const latin = str(spoken?.pronunciationEn);
+        return '<li class="dg-phrase" data-dg-fallback-phrase="' + index + '">' +
+          '<div class="dg-phrase-heading"><strong lang="' + lang + '" dir="' +
+          (lang === 'he' ? 'rtl' : 'ltr') + '">' + esc(source) + '</strong>' +
+          (spoken ? '<button type="button" class="dg-speak" data-dg-speak="' + index +
+            '" data-guide-speak="' + esc(str(spoken.id)) +
+            '" aria-label="' + esc(w.speak(source)) + '" aria-pressed="false" hidden>' +
+            icon('speaker') + '</button>' : '') + '</div>' +
+          (spoken ? '<p class="dg-phrase-native" lang="' + esc(str(language?.locale) || target) +
+            '" dir="auto">' + esc(native) + '</p>' +
+            (hebrewPronunciation ? '<p class="dg-phrase-phonetic" lang="he" dir="rtl">' +
+              esc(hebrewPronunciation) + '</p>' : '') +
+            (latin && !hebrewPronunciation ? '<p class="dg-phrase-latin" lang="en" dir="ltr">' +
+              esc(latin) + '</p>' : '')
+            : '<p class="dg-phrase-unavailable">' +
+              esc(lang === 'he' ? 'הביטוי בשפה הזו עדיין אינו זמין' :
+                'This phrase is not available in the selected language') + '</p>') +
+          '</li>';
+      }).join('');
+    }
+    const externalPhrasebookNote = lang === 'he'
+      ? 'הביטויים מופיעים כאן בשפה המקומית. אפשר לשמוע אותם במכשירים עם קול מתאים. תעתיק לטיני מוצג כשהוא קיים; איננו תעתיק עברי.'
+      : 'Phrases appear in the local language. Playback works when a matching device voice is installed. Romanization is shown where available.';
     const fallbackLanguageControl = dictionaryLanguages.length > 1
       ? '<label class="dg-language-label" for="' + prefix + '-lang">' +
-        esc(lang === 'he' ? 'שפת התרגום' : 'Translation language') + '</label>' +
+        esc(lang === 'he' ? 'שפת המילון' : 'Phrasebook language') + '</label>' +
         '<select class="dg-language-select" id="' + prefix + '-lang" data-dg-language>' +
         dictionaryLanguages.map(item => '<option value="' + esc(item.code) + '">' +
           esc(local(item.names, lang) || item.code) + '</option>').join('') + '</select>'
@@ -242,7 +277,7 @@
           ${card('weather', w.weather, esc(cityName), weatherUrl ? w.forecast : '', weatherUrl)}
         </div>
         ${emergency || services || transport || customs ? `<details class="dg-disclosure dg-travel"><summary>${icon('globe')}<span><strong>${esc(w.travel)}</strong></span></summary><div class="dg-disclosure-body">${emergency ? `<section class="dg-emergency"><h4>${esc(w.emergency)}</h4><ul>${emergency}</ul></section>` : ''}${services}${transport ? `<section class="dg-service-group"><h4>${esc(w.transport)}</h4><ul class="dg-text-list">${transport}</ul></section>` : ''}${customs ? `<section class="dg-service-group"><h4>${esc(w.customs)}</h4><ul class="dg-text-list">${customs}</ul></section>` : ''}</div></details>` : ''}
-        ${fallbackDictionary ? `<details class="dg-disclosure dg-dictionary"><summary>${icon('language')}<span><strong>${esc(w.dictionary)}</strong><small>${fallbackPhrases.length} ${esc(w.phrases)}</small></span></summary><div class="dg-disclosure-body"><p class="dg-phonetic-note">${esc(lang === 'he' ? 'בחרו ביטוי לפתיחת התרגום וההשמעה ב־Google Translate. זהו שירות חיצוני, לא מילון מקומי מאומת.' : 'Choose a phrase to open its translation and pronunciation in Google Translate. This is an external service, not a verified phrasebook.')}</p><div class="dg-language-control">${fallbackLanguageControl}</div><ul class="dg-phrases">${fallbackPhraseMarkup}</ul></div></details>` : ''}
+        ${fallbackDictionary ? `<details class="dg-disclosure dg-dictionary"><summary>${icon('language')}<span><strong>${esc(w.dictionary)}</strong><small>${fallbackPhrases.length} ${esc(w.phrases)}</small></span></summary><div class="dg-disclosure-body"><p class="dg-phonetic-note">${esc(externalPhrasebookNote)}</p><p class="dg-speech-status" role="status" aria-live="polite"></p><div class="dg-language-control">${fallbackLanguageControl}</div><ul class="dg-phrases" data-dg-phrase-list>${fallbackPhraseMarkup(fallbackLanguage)}</ul><p class="dg-phrase-credit"><a href="https://github.com/MethodoxTech/Multilingualism" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${esc(lang === 'he' ? 'מקור הביטויים ורישיון השימוש' : 'Phrase source and licence')}</a></p></div></details>` : ''}
         ${phrases.length ? `<details class="dg-disclosure dg-dictionary"><summary>${icon('language')}<span><strong>${esc(w.dictionary)}</strong><small>${phrases.length} ${esc(w.phrases)}</small></span></summary><div class="dg-disclosure-body"><p class="dg-phonetic-note">${esc(w.phonetic)}</p><p class="dg-speech-status" role="status" aria-live="polite"></p><ul class="dg-phrases">${phrases.map((phrase, index) => `<li class="dg-phrase" data-dg-phrase="${index}" data-guide-phrase="${esc(str(phrase.id))}"><div class="dg-phrase-heading"><strong lang="${lang}" dir="${lang === 'he' ? 'rtl' : 'ltr'}">${esc(lang === 'he' ? phrase.he : str(phrase.en) || phrase.he)}</strong><button type="button" class="dg-speak" data-dg-speak="${index}" data-guide-speak="${esc(str(phrase.id))}" aria-label="${esc(w.speak(lang === 'he' ? phrase.he : str(phrase.en) || phrase.he))}" aria-pressed="false" hidden>${icon('speaker')}</button></div><p class="dg-phrase-native" lang="${esc(targetLanguage)}" dir="auto">${esc(phrase.native)}</p><p class="dg-phrase-phonetic" lang="he" dir="rtl">${esc(str(phrase.pronunciationHe))}</p>${lang === 'en' && str(phrase.pronunciationEn) ? `<p class="dg-phrase-latin" lang="en" dir="ltr">${esc(phrase.pronunciationEn)}</p>` : ''}</li>`).join('')}</ul></div></details>` : ''}
         ${(local(guide.summary, lang) || facts || tips || sourcesMarkup) ? `<details class="dg-disclosure dg-about"><summary>${icon('globe')}<span><strong>${esc(w.more)}</strong></span></summary><div class="dg-disclosure-body">${local(guide.summary, lang) ? `<p class="dg-about-summary">${esc(local(guide.summary, lang))}</p>` : ''}${facts ? `<section class="dg-section dg-facts"><h3>${esc(w.facts)}</h3><ol>${facts}</ol></section>` : ''}${tips ? `<section class="dg-section dg-tips"><h3>${esc(w.tips)}</h3><ul class="dg-text-list">${tips}</ul></section>` : ''}${sourcesMarkup ? `<details class="dg-disclosure dg-sources dg-nested-sources"><summary><span><strong>${esc(w.sources)}</strong></span></summary><div class="dg-disclosure-body"><ul>${sourcesMarkup}</ul></div></details>` : ''}</div></details>` : ''}
 `;
@@ -300,7 +335,7 @@
       if (destroyed) return;
       let supported = false;
       host.querySelectorAll('[data-dg-speak]').forEach(button => {
-        const index = Number(button.dataset.dgSpeak), phrase = phrases[index];
+        const index = Number(button.dataset.dgSpeak), phrase = speechPhrases[index];
         const usable = Boolean(phrase && speech?.supports?.(phrase));
         supported ||= usable;
         button.hidden = !usable;
@@ -310,7 +345,7 @@
       });
       const status = host.querySelector('.dg-speech-status');
       if (!status) return;
-      const message = state.phase === 'error' ? w.speechError : speech?.busy ? state.phase === 'speaking' ? w.speaking : w.preparing : supported ? '' : w.unsupported;
+      const message = state.phase === 'error' ? w.speechError : speech?.busy ? state.phase === 'speaking' ? w.speaking : w.preparing : supported || !speechPhrases.some(Boolean) ? '' : w.unsupported;
       if (status.textContent !== message) status.textContent = message;
       status.hidden = !message;
     }
@@ -318,7 +353,7 @@
     const onClick = async event => {
       const button = event.target.closest('[data-dg-speak]');
       if (!button || !host.contains(button) || destroyed || !isActive || doc.hidden) return;
-      const index = Number(button.dataset.dgSpeak), phrase = phrases[index];
+      const index = Number(button.dataset.dgSpeak), phrase = speechPhrases[index];
       if (!phrase || !speech?.supports?.(phrase)) return syncSpeech();
       if (currentPhrase === index && speech.busy) {
         currentPhrase = null;
@@ -343,12 +378,21 @@
       if (!event.target.matches?.('[data-dg-language]')) return;
       const target = event.target.value;
       if (!dictionaryLanguages.some(language => language.code === target)) return;
-      host.querySelectorAll('[data-dg-translate]').forEach(link => {
-        const index = Number(link.dataset.dgTranslate);
-        const phrase = fallbackPhrases[index];
-        if (!phrase) return;
-        link.href = translationLink(lang === 'he' ? phrase.he : phrase.en, target);
-      });
+      ++speechRun;
+      currentPhrase = null;
+      speech?.destroy?.();
+      speech = null;
+      const phraseList = host.querySelector('[data-dg-phrase-list]');
+      if (phraseList) phraseList.innerHTML = fallbackPhraseMarkup(target);
+      const language = dictionaryLanguages.find(item => item.code === target);
+      if (speechPhrases.some(Boolean) && root.DestinationSpeech?.create) {
+        speech = root.DestinationSpeech.create({
+          languageCode: target,
+          locale: str(language?.locale),
+          onChange: syncSpeech
+        });
+      }
+      syncSpeech();
     };
     host.addEventListener('change', onDictionaryLanguageChange);
     host.addEventListener('click', onClick);
@@ -367,8 +411,12 @@
       }
     }
 
-    if (guide && phrases.length && targetLanguage && root.DestinationSpeech?.create) {
-      speech = root.DestinationSpeech.create({languageCode: targetLanguage, locale: str(primaryLanguage?.locale), onChange: syncSpeech});
+    if (guide && speechPhrases.some(Boolean) && root.DestinationSpeech?.create) {
+      const selected = fallbackDictionary ? fallbackLanguage : targetLanguage;
+      const language = dictionaryLanguages.find(item => item.code === selected);
+      if (selected) speech = root.DestinationSpeech.create({
+        languageCode: selected, locale: str(language?.locale), onChange: syncSpeech
+      });
     }
     syncSpeech();
     updateClock();
