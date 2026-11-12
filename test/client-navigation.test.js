@@ -478,7 +478,7 @@ test('the destination guide resolves the country, preserves Documents and provid
   const guide = page.locator('#destinationGuide');
   assert.match(await guide.innerText(), /גאורגיה|גיאורגיה/);
   assert.match(await guide.innerText(), /3,941,100|3.94|3,941.1/);
-  assert.equal(await guide.locator('[data-guide-phrase]').count(), 12);
+  assert.equal(await guide.locator('[data-guide-phrase]').count(), 13);
   const image = guide.locator('img').first();
   await image.waitFor();
   await page.waitForFunction(() => document.querySelector('#destinationGuide img')?.naturalWidth > 0);
@@ -505,7 +505,7 @@ test('the destination guide resolves the country, preserves Documents and provid
   await assertActivePanel(page, 'destination');
   assert.equal(await page.locator('html').getAttribute('dir'), 'ltr');
   assert.match(await guide.innerText(), /Georgia/);
-  assert.equal(await guide.locator('[data-guide-phrase]').count(), 12);
+  assert.equal(await guide.locator('[data-guide-phrase]').count(), 13);
   const englishCurrency = new URL(await guide.locator('[data-guide-card="currency"]').getAttribute('href'));
   assert.equal(englishCurrency.origin, 'https://www.google.com');
   assert.equal(englishCurrency.pathname, '/search');
@@ -596,7 +596,7 @@ test('phrase playback appears only for an installed matching voice, handles late
   assert.equal(await page.locator('[data-guide-speak]:visible').count(), 0, 'An English default voice is never used for Georgian');
   assert.match(await page.locator('.dg-speech-status').innerText(), /אינה זמינה/);
   await page.evaluate(() => window.__installGeorgianVoice());
-  await page.waitForFunction(() => [...document.querySelectorAll('[data-guide-speak]')].filter(item => !item.hidden).length === 12);
+  await page.waitForFunction(() => [...document.querySelectorAll('[data-guide-speak]')].filter(item => !item.hidden).length === 13);
   const first = page.locator('[data-guide-speak]').first();
   await first.click();
   await page.waitForFunction(() => window.__testSpeech.spoken.length === 1);
@@ -625,7 +625,7 @@ test('a device without speech APIs keeps the phrasebook and translation link usa
     Object.defineProperty(window, 'SpeechSynthesisUtterance', {configurable: true, value: undefined});
   }});
   await page.locator('.dg-dictionary > summary').click();
-  assert.equal(await page.locator('[data-guide-phrase]').count(), 12);
+  assert.equal(await page.locator('[data-guide-phrase]').count(), 13);
   assert.equal(await page.locator('[data-guide-speak]:visible').count(), 0);
   assert.match(await page.locator('.dg-speech-status').innerText(), /אינה זמינה/);
   assert.match(await page.locator('.dg-phrases').innerText(), /გამარჯობა/);

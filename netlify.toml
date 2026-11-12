@@ -1,3 +1,10 @@
+# DEVELOPMENT LOCK: automatically triggered Git deploys must NOT publish a new site.
+# Netlify: exit 0 skips builds. Do not remove until the owner explicitly authorizes publishing.
+# This covers production, deploy previews and branch deploys; it does NOT override
+# Netlify build hooks or manual/API deploys. Keep those disabled during development.
+[build]
+  ignore = "exit 0"
+
 # Keep the current static-site build settings; bundle only the install manifest handler.
 [functions]
   directory = "netlify/functions"
