@@ -231,7 +231,7 @@
         url:'https://en.wikivoyage.org/wiki/Russian_phrasebook'
       });
     }
-    return guides;
+    return root.DestinationContentEngine?.enrich?.(guides,{timezoneCount: zones.length}) || guides;
   }
   const all = Object.freeze(Object.entries(countryRows).map(([code, record])=>build(code,record)));
   const guides = editorial => {
