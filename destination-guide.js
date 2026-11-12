@@ -353,7 +353,7 @@
     const onClick = async event => {
       const button = event.target.closest('[data-dg-speak]');
       if (!button || !host.contains(button) || destroyed || !isActive || doc.hidden) return;
-      const index = Number(button.dataset.dgSpeak), phrase = phrases[index];
+      const index = Number(button.dataset.dgSpeak), phrase = speechPhrases[index];
       if (!phrase || !speech?.supports?.(phrase)) return syncSpeech();
       if (currentPhrase === index && speech.busy) {
         currentPhrase = null;
