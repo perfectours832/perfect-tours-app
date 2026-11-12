@@ -17,7 +17,7 @@
     he: {
       guide: 'להכיר את היעד', population: 'אוכלוסייה', capital: 'עיר הבירה', language: 'שפה רשמית', currency: 'המטבע המקומי',
       localTime: 'השעה המקומית', weather: 'מזג האוויר', forecast: 'לפתיחת תחזית עדכנית', maps: 'פתיחה ב־Google Maps',
-      translate: 'עברית לשפה המקומית', converter: 'לפתיחת המרת מטבע בגוגל', facts: 'שלושה דברים שכדאי להכיר',
+      translate: 'עברית לשפה המקומית', converter: 'לפתיחת המרת מטבע בגוגל', facts: 'עובדות שכדאי להכיר',
       tips: 'טיפים לדרך', dictionary: 'מדברים מקומית', phrases: 'ביטויים שימושיים', phonetic: 'תעתיק הגייה מקורב',
       speak: phrase => `השמעת ${phrase}`, stop: 'עצירת ההשמעה', speaking: 'משמיע את הביטוי…', preparing: 'מכין את ההשמעה…',
       unsupported: 'השמעה בשפה המקומית אינה זמינה במכשיר הזה. אפשר להיעזר בביטוי המוצג ובתעתיק, אם קיים.',
@@ -32,7 +32,7 @@
     en: {
       guide: 'Meet your destination', population: 'Population', capital: 'Capital city', language: 'Official language', currency: 'Local currency',
       localTime: 'Local time', weather: 'Weather', forecast: 'Open the latest forecast', maps: 'Open in Google Maps',
-      translate: 'Hebrew to the local language', converter: 'Open Google currency conversion', facts: 'Three things to discover',
+      translate: 'Hebrew to the local language', converter: 'Open Google currency conversion', facts: 'Things to know',
       tips: 'Tips for your trip', dictionary: 'Speak like a local', phrases: 'useful phrases', phonetic: 'Approximate pronunciation in Hebrew',
       speak: phrase => `Listen to ${phrase}`, stop: 'Stop playback', speaking: 'Playing the phrase…', preparing: 'Preparing playback…',
       unsupported: 'Speech in this language is not available on this device. You can use the native phrase and pronunciation guide, when available.',
