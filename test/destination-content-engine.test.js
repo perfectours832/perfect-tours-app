@@ -54,7 +54,7 @@ test('Hebrew pronunciation is bound to the exact native phrase and never silentl
     assert.equal(found?.pronunciationHe,hebrew,country);
     assert.equal(runtime.DestinationHebrewPronunciation.get(language,found.id,word+'!'),'');
   }
-  assert.equal(library.lookup('ja','JP').filter(item=>item.pronunciationHe).length,0);
+  assert.equal(library.lookup('ja','JP').filter(item=>item.pronunciationHe).length,13);
   for(const language of ['it','fr','ar']){
     assert.equal(library.lookup(language).filter(item=>item.pronunciationHe).length,13);
   }
