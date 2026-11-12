@@ -1,5 +1,5 @@
 {
-  "release": "2026.11.13.1",
+  "release": "2026.11.13.2",
   "date": "2026-11-13",
   "changes": [
     "Install the personal holiday app from the website with its existing icons",
@@ -7,7 +7,10 @@
     "Deter routine copying in client content while preserving forms and agent tools",
     "Show native phrasebooks inside the app and play phrases with matching device voices",
     "Preserve Codex PWA features while reconciling parallel AI branches",
-    "Document Codex coordination in AGENTS.md and run regression checks in PRs"
+    "Document Codex coordination in AGENTS.md and run regression checks in PRs",
+    "Add sourced automatic destination facts and practical travel tips",
+    "Add Hebrew phonetic reading aids for 13 phrases in Italian, French and Arabic",
+    "Add offline quality report to identify missing dictionaries and pronunciation coverage"
   ],
   "deploy_note": "This describes repository code, not proof of a completed Netlify deployment."
 }
