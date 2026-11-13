@@ -147,11 +147,11 @@ test('exact Hebrew transcription source alignment, honest missing entries and cl
       }
     }
   }
-  assert.equal(native,4191);
-  assert.equal(withHebrew,3991);
+  assert.equal(native,4203);
+  assert.equal(withHebrew,4017);
   assert.equal(hebrewNative,13);
-  assert.equal(missingTranslation,567);
-  assert.equal(missingHebrew,754);
+  assert.equal(missingTranslation,555);
+  assert.equal(missingHebrew,728);
 });
 
 test('363+ installed-language voice simulations never fall back to unrelated voice; missing phrase is never pronounced',()=>{
