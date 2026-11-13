@@ -8,7 +8,9 @@ const path=require('node:path');
 const vm=require('node:vm');
 
 const rootDir=path.resolve(__dirname,'..');
-const context=vm.createContext({URL,AbortController,setInterval,clearInterval});
+const context=vm.createContext({URL,AbortController,setInterval,clearInterval,
+  // Speech controllers use timers. No actual time should pass in these offline tests.
+  setTimeout:()=>0,clearTimeout:()=>{}});
 for(const file of [
   'destination-guides-data.js','destination-content-engine.js','destination-country-reference.js',
   'destination-catalog.js','destination-hebrew-pronunciation.js','destination-phrase-library.js',
