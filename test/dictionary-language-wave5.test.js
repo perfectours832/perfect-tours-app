@@ -77,7 +77,7 @@ test('common tourist phrases correct native typos and inappropriate context',()=
   assert.equal(record('az','where_is_the_toilet').native,'tualet haradadır?');
   assert.equal(record('fa','good_morning').native,'صبح بخیر');
   for(const lang of ['mk','el','hy','fa','vi']){
-    assert.equal(record(lang,lang==='vi'?'thank_you':'how_much').romanization,'',
+    assert.equal(record(lang,lang==='mk'?'good_night':lang==='vi'?'thank_you':'how_much').romanization,'',
       lang+' must not inherit the old word romanization after a correction');
   }
 });
