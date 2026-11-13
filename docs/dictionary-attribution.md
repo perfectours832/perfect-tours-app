@@ -43,3 +43,10 @@
 ## פרויקט השלמת מילונים מרוכז — 13.11.2026
 
 נוספו ביטויים ממדריכי שפה שונים, בהם Omniglot, Wikivoyage, מקורות תיירות רשמיים וגופי הוראת שפות. ליצירת מסלול בדיקת רישיונות וייחוס לפי קוד שפה, ראו [דוח השלמת העברית](DICTIONARY-HEBREW-COMPLETION-2026-11-13.md). אין להציג את הביטויים החדשים כאישור של דובר שפת אם. יש לבדוק את תנאי הרישוי לכל מקור (במיוחד נגזרות CC BY-SA) לפני הפצה מסחרית.
+
+## אימות נוסף למילות תודה מוגברת (13.11.2026)
+
+- צ׳מורו בגואם ובמריאנה: `Dångkulo na Si Yu'os Ma'åse'` מתועד [בהחלטת המחוקק בגואם משנת 2024](https://archives.guamlegislature.gov/37th_Guam_Legislature/COR_Res_37th/Res.%20No.%20471-37%20%28LS%29.pdf), ובלשכת התיירות של גואם [במסמך רשמי](https://archives.guamlegislature.gov/36th_Guam_Legislature/Committee_Reports_36th/Committee%20Report%20on%20Bill%20No.%20200-36%20%28COR%29%20As%20substituted%20by%20the%20Committee.pdf).
+- שונה בזימבבואה: `Ndatenda zvikuru` מופיע בקורפוס [Kasahorow](https://github.com/kasahorow/kwl/blob/master/data/english_shona_woaka.tsv) ובמדריך [Worldly](https://worldly.academy/words/shona).
+- נדבלה צפונית בזימבבואה: `Ngiyabonga kakhulu` מופיע במדריך [Bantu Plaza](https://bantuplaza.com/learn/ndebele/) ובמקור [משלים](https://howtosayguide.com/how-to-say-thank-you-in-ndebele/).
+- ארבעת עזרי הקריאה בעברית נכתבו בקירוב ומחייבים בדיקת דובר שפת אם; אין לאף אחד מהם אישור הקראת Android. מקור מצוטט אינו בהכרח רישיון לשימוש מסחרי בלתי מוגבל.
