@@ -205,9 +205,9 @@ test('Aruba/Curaçao/Dutch Caribbean cannot pretend that Punjabi is local Papiam
 test('published 252-country report and 364-language CSV match the audited source counts',()=>{
   const report=fs.readFileSync(path.join(dir,'docs/DICTIONARY-AUDIT-ALL-252-COUNTRIES-2026-11-13.md'),'utf8');
   const csv=fs.readFileSync(path.join(dir,'docs/DICTIONARY-AUDIT-ALL-252-LANGUAGES-2026-11-13.csv'),'utf8');
-  const entries=csv.trimEnd().split(/\\r?\\n/);
+  const entries=csv.trimEnd().split(/\r?\n/);
   assert.equal(entries.length,365,'CSV header + 364 language rows');
-  assert.equal((report.match(/^\\| [^|\\n]+ \\| [A-Z]{2} \\|/gm)||[]).length,252,'report lists every country exactly once');
+  assert.equal((report.match(/^\| [^|\n]+ \| [A-Z]{2} \|/gm)||[]).length,252,'report lists every country exactly once');
   const record=entries.slice(1).map(line=>line.replace(/^"|"$/g,'').split('","'));
   assert.equal(new Set(record.map(x=>x[0])).size,251,'Antarctica has no manufactured phrasebook');
   assert.equal(new Set(record.map(x=>x[0]+':'+x[2])).size,364,'all secondary languages represented separately');
