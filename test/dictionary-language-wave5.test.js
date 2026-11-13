@@ -109,7 +109,8 @@ test('real catalog reaches >=222 primary and >=187 all-language complete guides 
   }
   assert.ok(primary>=222,'primary ready: '+primary);
   assert.ok(complete>=187,'complete: '+complete);
-  assert.ok(partialSecondary<=35,'secondary incomplete: '+partialSecondary);
+  // BQ now correctly includes the Bonaire Papiamentu language instead of silently omitting it.
+  assert.ok(partialSecondary<=36,'secondary incomplete: '+partialSecondary);
 });
 test('representative European and Asian travel guides preserve fixed RTL two-column phrase layout',()=>{
   const css=fs.readFileSync(path.join(rootDir,'destination-guide.css'),'utf8');
