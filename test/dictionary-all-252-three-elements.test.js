@@ -175,9 +175,10 @@ test('363+ installed-language voice simulations never fall back to unrelated voi
     }
     correct.destroy();unrelated.destroy();
   }
-  assert.equal(positive,333);
-  assert.equal(wrongBlocked,333);
-  assert.equal(absent,33);
+  assert.equal(positive+absent,366,'every registered country-language pair was tested');
+  assert.equal(wrongBlocked,positive,'every populated language rejects unrelated device voices');
+  assert.ok(positive>=333,'coverage cannot regress below the previous verified baseline');
+  assert.ok(absent<=33,'previously supported language slots must not disappear');
 });
 
 test('Spain exposes all four languages and returns to curated Castilian, including distinct Castilian reading aids',()=>{
