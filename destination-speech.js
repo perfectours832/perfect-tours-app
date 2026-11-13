@@ -43,7 +43,14 @@
       let voices;
       try { voices = synthesis.getVoices(); } catch (_) { return null; }
       if (!Array.isArray(voices)) return null;
-      const candidates = voices.filter(voice => voice && primary(voice.lang) === language && !blockedVoices.has(voiceKey(voice)));
+      // Generic Norwegian (no) and Bokmål (nb) are interoperable for the
+      // Bokmål dictionary. Nynorsk (nn) must retain its own matching voice.
+      const voiceMatches = value => {
+        const spoken = primary(value);
+        return spoken === language || (language === 'no' && spoken === 'nb') ||
+          (language === 'nb' && spoken === 'no');
+      };
+      const candidates = voices.filter(voice => voice && voiceMatches(voice.lang) && !blockedVoices.has(voiceKey(voice)));
       const score = voice => (locale(voice.lang).toLowerCase() === requestedLocale.toLowerCase() ? 4 : 0) +
         (voice.localService === true ? 2 : 0) + (voice.default === true ? 1 : 0);
       return candidates.reduce((chosen, voice) => !chosen || score(voice) > score(chosen) ? voice : chosen, null);

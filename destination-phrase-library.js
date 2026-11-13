@@ -25,6 +25,15 @@
     "ko":Object.freeze({"hello":"안녕하세요","please":"부탁합니다","excuse_me":"실례합니다"}),
     "id":Object.freeze({"thank_you_very_much":"terima kasih banyak","please":"tolong","excuse_me":"permisi","how_much":"berapa harganya?"}),
     "th":Object.freeze({"please":"กรุณา","where_is_the_toilet":"ห้องน้ำอยู่ที่ไหน"}),
+    sr:Object.freeze({"thank_you_very_much":"хвала пуно","goodbye":"довиђења","how_much":"колико то кошта?"}),
+    bs:Object.freeze({"goodbye":"doviđenja","how_much":"koliko to košta?","where_is_the_toilet":"gdje je toalet?"}),
+    hr:Object.freeze({"hello":"dobar dan","good_evening":"dobra večer","please":"molim vas","excuse_me":"oprostite","goodbye":"doviđenja","how_much":"koliko to košta?","where_is_the_toilet":"gdje je toalet?"}),
+    sq:Object.freeze({"please":"ju lutem","goodbye":"mirupafshim","how_much":"sa kushton kjo?"}),
+    no:Object.freeze({"hello":"hei","thank_you_very_much":"tusen takk","goodbye":"ha det","how_much":"hvor mye koster det?"}),
+    nn:Object.freeze({"good_morning":"god morgon","please":"ver så snill","how_much":"kor mykje kostar det?","where_is_the_toilet":"kvar er toalettet?"}),
+    sv:Object.freeze({"hello":"hej","please":"snälla","goodbye":"hej då","how_much":"hur mycket kostar det?"}),
+    ms:Object.freeze({"hello":"hai","thank_you_very_much":"terima kasih banyak","please":"tolong","excuse_me":"tumpang tanya","goodbye":"jumpa lagi","how_much":"berapa harga ini?"}),
+    sw:Object.freeze({"excuse_me":"samahani","goodbye":"kwa heri","how_much":"hii ni bei gani?"}),
     pl:Object.freeze({how_much:'ile to kosztuje?'}),
     tr:Object.freeze({how_much:'bu ne kadar?'})
   });
@@ -36,11 +45,14 @@
     if(!rows)return [];
     return ids.map((id,i)=>{
       const original=rows[i];
-      const native=travelOverrides[lang]?.[id]||original?.[0];
+      // Retain the legacy Norwegian aliases, but let Nynorsk have its own
+      // spelling and exact-match phonetics instead of silently displaying Bokmål.
+      const overridden=travelOverrides[code]?.[id]||travelOverrides[lang]?.[id];
+      const native=overridden||original?.[0];
       if(!native)return null;
       return Object.freeze({
-        id,native,romanization:travelOverrides[lang]?.[id] ? '' : (original?.[1]||''),
-        pronunciationHe:root?.DestinationHebrewPronunciation?.get?.(lang,id,native)||''
+        id,native,romanization:overridden ? '' : (original?.[1]||''),
+        pronunciationHe:root?.DestinationHebrewPronunciation?.get?.(code==='nn'?'nn':lang,id,native)||''
       });
     }).filter(Boolean);
   }
