@@ -214,3 +214,39 @@ test('legacy voice event properties preserve other listeners and cannot mutate a
   assert.equal(previousCalls, 2);
   assert.equal(speech.available, false);
 });
+
+test('generic Norwegian uses an installed Bokmål voice instead of pretending audio is unavailable', async t => {
+  const bokmal = {name: 'Synthetic Norwegian Bokmål', lang: 'nb-NO', localService: true, voiceURI: 'test-nb'};
+  const runtime = device([english, bokmal]);
+  const speech = controller(t, runtime, {languageCode: 'no', locale: 'no-NO'});
+  const phrase = {native: 'Hvor mye koster det?', languageCode: 'no'};
+  assert.equal(speech.available, true);
+  assert.equal(speech.supports(phrase), true);
+  const playing = speech.speak(phrase);
+  assert.equal(runtime.sent.length, 1);
+  assert.equal(runtime.sent[0].voice, bokmal);
+  assert.equal(runtime.sent[0].lang, 'nb-NO');
+  runtime.sent[0].onstart();
+  runtime.sent[0].onend();
+  assert.deepEqual(await playing, {ok: true});
+});
+
+test('Nynorsk never substitutes Bokmål or English speech and only offers its own voice', async t => {
+  const bokmal = {name: 'Synthetic Norwegian Bokmål', lang: 'nb-NO', localService: true, voiceURI: 'test-nb'};
+  const nynorsk = {name: 'Synthetic Norwegian Nynorsk', lang: 'nn-NO', localService: true, voiceURI: 'test-nn'};
+  const runtime = device([english, bokmal]);
+  const speech = controller(t, runtime, {languageCode: 'nn', locale: 'nn-NO'});
+  const phrase = {native: 'Kor mykje kostar det?', languageCode: 'nn'};
+  assert.equal(speech.available, false);
+  assert.equal(speech.supports(phrase), false);
+  assert.deepEqual(await speech.speak(phrase), {ok: false, reason: 'unavailable'});
+  assert.equal(runtime.sent.length, 0);
+  runtime.setVoices([english, bokmal, nynorsk]);
+  assert.equal(speech.available, true);
+  const speaking = speech.speak(phrase);
+  assert.equal(runtime.sent[0].voice, nynorsk);
+  assert.equal(runtime.sent[0].lang, 'nn-NO');
+  runtime.sent[0].onstart();
+  runtime.sent[0].onend();
+  assert.deepEqual(await speaking, {ok: true});
+});
