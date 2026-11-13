@@ -50,6 +50,11 @@
     hy:Object.freeze({"please":"խնդրում եմ","how_much":"Որքա՞ն արժե սա"}),
     az:Object.freeze({"good_morning":"sabahınız xeyir!","good_evening":"axşamınız xeyir!","good_night":"gecəniz xeyrə qalsın","thank_you":"təşəkkür edirəm","thank_you_very_much":"çox sağ olun!","goodbye":"görüşərik!","where_is_the_toilet":"tualet haradadır?"}),
     fa:Object.freeze({"good_morning":"صبح بخیر","how_much":"این چنده؟"}),
+    ca:Object.freeze({"excuse_me":"perdoni","how_much":"quant costa això?","where_is_the_toilet":"on és el lavabo?"}),
+    lt:Object.freeze({"good_morning":"labas rytas","good_night":"labanakt","thank_you_very_much":"labai ačiū","excuse_me":"atsiprašau","how_much":"kiek tai kainuoja?"}),
+    mt:Object.freeze({"how_much":"kemm jiswa dan?","where_is_the_toilet":"fejn hu t-tojlit?"}),
+    kk:Object.freeze({"hello":"Сәлеметсіз бе?","thank_you":"Рақмет","thank_you_very_much":"Көп рақмет","please":"Өтінемін","goodbye":"Сау болыңыз","how_much":"Бұл қанша тұрады?","where_is_the_toilet":"Дәретхана қайда?"}),
+    uz:Object.freeze({"thank_you_very_much":"katta rahmat","please":"iltimos","excuse_me":"kechirasiz","how_much":"bu qancha turadi?","where_is_the_toilet":"hojatxona qayerda?"}),
     tr:Object.freeze({how_much:'bu ne kadar?'})
   });
   const aliases={zh:'zh-Hans',nb:'no',nn:'no'};
