@@ -35,6 +35,11 @@
     ms:Object.freeze({"hello":"hai","thank_you_very_much":"terima kasih banyak","please":"tolong","excuse_me":"tumpang tanya","goodbye":"jumpa lagi","how_much":"berapa harga ini?"}),
     sw:Object.freeze({"excuse_me":"samahani","goodbye":"kwa heri","how_much":"hii ni bei gani?"}),
     pl:Object.freeze({how_much:'ile to kosztuje?'}),
+    bg:Object.freeze({"how_much":"колко струва?"}),
+    cs:Object.freeze({"where_is_the_toilet":"kde je záchod?"}),
+    sk:Object.freeze({"goodbye":"dovidenia"}),
+    sl:Object.freeze({"hello":"živjo","thank_you":"hvala","goodbye":"adijo","yes":"da","no":"ne"}),
+    mk:Object.freeze({"good_night":"лека ноќ","goodbye":"довидување"}),
     tr:Object.freeze({how_much:'bu ne kadar?'})
   });
   const aliases={zh:'zh-Hans',nb:'no',nn:'no'};
