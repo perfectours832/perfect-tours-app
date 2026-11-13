@@ -33,3 +33,9 @@
 - **מדריך נסיעות משלים**: [Wikivoyage Faroese phrasebook](https://en.wikivoyage.org/wiki/Faroese_phrasebook) (תחת תנאי ייחוס/שיתוף CC BY-SA), המשמש לברכות הערב והלילה, ״בבקשה״, השירותים והמחיר.
 - **צורת תודה רבה** `Túsund takk`: [Faroese phrase reference](https://mylittlewordland.com/course/289713/useful-faroese-phrases) ומקורות מילוניים נוספים. יש להשלים אישור דוברי שפת אם לפני תיוג כאיכות סופית.
 - התעתיקים העבריים הותאמו באופן ידני מהדרכות היגוי לטיניות, ולכן **מקורבים ולא מאושרים בפי דובר שפת אם**; לא בוצעה בדיקת אודיו בטלפון, ו-Web Speech עשוי לא לכלול קול פארואזי. אין להשתמש בקול דני או בשפה אחרת כתחליף.
+
+## סבב 14 — סומלית בסומליה (13.11.2026)
+
+- מקורות: [Wikivoyage Somali phrasebook](https://en.wikivoyage.org/wiki/Somali_phrasebook), [Omniglot — Useful phrases in Somali](https://www.omniglot.com/language/phrases/somali.php), [LinguaCommons — Somali for English speakers](https://www.linguacommons.com/language-learning/guides/somali-from-english).
+- הכתיב המקומי עודכן לכתיב מקובל: `Salaam alaykum`, `Subax wanaagsan`, `Fiid wanaagsan`, `Habeen wanaagsan`, `Mahadsanid`, `Aad u mahadsanid`, `Fadlan`, `Iga raali ahow`, `Nabadgelyo`, `Haa`, `Maya`, `Meeqo waaye?`, `Musqusha aawey?`.
+- הכתיבים כוללים הבדלים קיימים בין מקורות וניבים; איות `Iga raali ahow` ו-`Musqusha aawey?` נלקח מ-Wikivoyage/Omniglot. התעתיקים העבריים מקורבים בלבד, במיוחד בתנועות ארוכות ובעיצורים `x` ו-`q` שאינם שקולים במדויק לעברית. **לא עברו בדיקת דובר שפת אם או הקראה אמיתית ב-Android**. דרוש ייחוס ל-Wikivoyage ורישוי לפני הפצה מסחרית.
