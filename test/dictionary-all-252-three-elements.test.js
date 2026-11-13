@@ -115,7 +115,7 @@ test('each country and ALL secondary languages render 13 distinct meaningful row
   assert.equal(withLanguages,251);
   assert.equal(checked,366);
   assert.equal(switched,115);
-  assert.equal(totalNative,4696,'speaker markup exists for every native phrase, none on missing text');
+  assert.equal(totalNative,4700,'speaker markup exists for every native phrase, none on missing text');
 });
 
 test('exact Hebrew transcription source alignment, honest missing entries and clean language labels for every country',()=>{
@@ -147,11 +147,11 @@ test('exact Hebrew transcription source alignment, honest missing entries and cl
       }
     }
   }
-  assert.equal(native,4696);
-  assert.equal(withHebrew,4683);
+  assert.equal(native,4700);
+  assert.equal(withHebrew,4687);
   assert.equal(hebrewNative,13);
-  assert.equal(missingTranslation,62);
-  assert.equal(missingHebrew,62);
+  assert.equal(missingTranslation,58);
+  assert.equal(missingHebrew,58);
 });
 
 test('363+ installed-language voice simulations never fall back to unrelated voice; missing phrase is never pronounced',()=>{
@@ -218,9 +218,9 @@ test('published 252-country report and 366-language CSV match the audited source
   const record=entries.slice(1).map(line=>line.replace(/^"|"$/g,'').split('","'));
   assert.equal(new Set(record.map(x=>x[0])).size,251,'Antarctica has no manufactured phrasebook');
   assert.equal(new Set(record.map(x=>x[0]+':'+x[2])).size,366,'all secondary languages represented separately');
-  assert.equal(record.reduce((n,x)=>n+Number(x[6]),0),4696,'native phrases audited in report');
-  assert.equal(record.reduce((n,x)=>n+Number(x[7]),0),4696,'reading aids include native Hebrew exception');
-  assert.equal(record.reduce((n,x)=>n+Number(x[8]),0),4696,'conditional speaker connections audited');
+  assert.equal(record.reduce((n,x)=>n+Number(x[6]),0),4700,'native phrases audited in report');
+  assert.equal(record.reduce((n,x)=>n+Number(x[7]),0),4700,'reading aids include native Hebrew exception');
+  assert.equal(record.reduce((n,x)=>n+Number(x[8]),0),4700,'conditional speaker connections audited');
   assert.match(report,/אנטארקטיקה/);
   assert.match(report,/NOT VERIFIED/,'lexical and real-device limitations must be stated');
 });

@@ -56,15 +56,15 @@ test('Unknown regional words remain missing rather than invented',()=>{
  assert.ok(lib.lookup('gn','PY').length<13,'Guarani pending phrases remain explicit');
  assert.ok(lib.lookup('ff','GN').length<13,'regional Fulfulde remains incomplete');
  assert.ok(lib.lookup('gv','IM').length<13,'Manx has no universal yes/no words');
- assert.ok(lib.lookup('ch','GU').length<13,'unverified superlative is not invented');
+ assert.equal(lib.lookup('ch','GU').length,13,'Guam Chamorro thanks uses a source-attested emphatic phrase');
 });
 test('All original countries, languages and Hebrew-first UI data shape remain intact',()=>{
  assert.equal(ctx.DestinationCatalog.list().length,252);
  assert.equal(records.length,366);
  const count=records.reduce((n,r)=>n+Number(r[6]),0);
  const readings=records.reduce((n,r)=>n+Number(r[7]),0);
- assert.equal(count,4696);
- assert.equal(readings,4696);
+ assert.equal(count,4700);
+ assert.equal(readings,4700);
  assert.equal(records.filter(r=>Number(r[6])===13&&Number(r[7])===13&&r[5]==='yes').length,251);
- assert.equal(records.filter(r=>Number(r[6])<13||Number(r[7])<13).length,17);
+ assert.equal(records.filter(r=>Number(r[6])<13||Number(r[7])<13).length,13);
 });

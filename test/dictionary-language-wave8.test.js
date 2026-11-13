@@ -141,8 +141,8 @@ test('251-guide primary audit excludes Antarctica and does not count Hebrew-nati
   assert.equal(primary,250);
   // Consolidated wave 15: Papiamento has separate supported island spellings;
   // historical assertions updated to the new technical snapshot.
-  assert.equal(all,235);
-  assert.equal(partial,15);
+  assert.equal(all,238);
+  assert.equal(partial,12);
   assert.equal(remaining.length,1);
   assert.ok(remaining.includes('IL'),'Israel remains an explicit Hebrew-native special case');
   assert.ok(!remaining.includes('AQ'),'Antarctica excluded by request');
