@@ -126,6 +126,9 @@
   });
   const text = (he, en, sourceId) => ({text: {he, en}, sourceId});
   const browse = q => 'https://www.google.com/search?q=' + encodeURIComponent(q);
+  // Intl.DisplayNames returns bare ISO tags for these languages on some
+  // runtimes. Never show "ff" or "fj" as the actual visitor-facing language.
+  const languageLabelFallback = Object.freeze({"ff":["פולאנית (פולפולדה)","Fula / Fulfulde"],"rn":["קירונדי","Kirundi"],"dz":["דזונגקה","Dzongkha"],"kg":["קיקונגו","Kikongo"],"sg":["סנגו","Sango"],"fj":["פיג׳ית","Fijian"],"kl":["גרינלנדית (קלאליסוט)","Greenlandic (Kalaallisut)"],"ch":["צ׳מורו","Chamorro"],"gv":["מאנית","Manx"],"mh":["מרשלית","Marshallese"],"na":["נאורואנית","Nauruan"],"ss":["סוואטי","Swati"],"bi":["ביסלמה","Bislama"],"nr":["נדבלה דרומית","Southern Ndebele"],"nd":["נדבלה צפונית","Northern Ndebele"]});
   function build(code, item) {
     const [english, native, capital, currencies, languages, zones, continent] = item;
     const names = localNames(code, english);
@@ -159,10 +162,10 @@
         code:languageCode, locale:languageCode+'-'+code,
         names:{he:languageCode === 'pap'
             ? (code === 'AW' ? 'פפיאמנטו' : 'פפיאמנטוּ')
-            : localeName(languageCode,'language','he',languageCode),
+            : languageLabelFallback[languageCode]?.[0] || localeName(languageCode,'language','he',languageCode),
           en:languageCode === 'pap'
             ? (code === 'AW' ? 'Papiamento' : 'Papiamentu')
-            : localeName(languageCode,'language','en',languageCode)},
+            : languageLabelFallback[languageCode]?.[1] || localeName(languageCode,'language','en',languageCode)},
         sourceId:'country-reference'
       })),
       currency:currencyCode ? {code:currencyCode,
