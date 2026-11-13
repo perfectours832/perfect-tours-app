@@ -123,6 +123,6 @@ test('representative new guides retain Hebrew on right and native language with 
 
 test('publishing stays locked for Git-triggered Netlify builds until explicitly authorized',()=>{
   const netlify=fs.readFileSync(path.join(rootDir,'netlify.toml'),'utf8');
-  assert.match(netlify,/\[build\][\s\S]*?\bignore\s*=\s*"exit 0"/);
+  assert.ok(netlify.includes("ignore = \"test \\\"$CONTEXT\\\" != \\\"deploy-preview\\\"\""), 'production must skip and Deploy Preview must proceed');
   assert.match(netlify,/DO NOT|do not|until the owner/i);
 });
