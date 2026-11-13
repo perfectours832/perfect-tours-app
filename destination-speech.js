@@ -53,7 +53,13 @@
       // Bokmål dictionary. Nynorsk (nn) must retain its own matching voice.
       const voiceMatches = value => {
         const spoken = primary(value);
-        const matchesLanguage = spoken === language || (language === 'no' && spoken === 'nb') ||
+        // Many engines label Cantonese in Hong Kong/Macao as zh-HK/zh-MO
+        // rather than yue. Accept ONLY these regional Chinese labels for a
+        // Cantonese phrase, never a generic Mandarin zh-CN/zh-TW voice.
+        const regionalCantonese = language === 'yue' && spoken === 'zh' &&
+          ['zh-hk','zh-mo'].includes(locale(value).toLowerCase());
+        const matchesLanguage = spoken === language || regionalCantonese ||
+          (language === 'no' && spoken === 'nb') ||
           (language === 'nb' && spoken === 'no');
         return matchesLanguage && (!permittedLocales || permittedLocales.has(locale(value).toLowerCase()));
       };

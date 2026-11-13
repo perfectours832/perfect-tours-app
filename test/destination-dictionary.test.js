@@ -66,8 +66,17 @@ test('multilingual destinations provide language selectors with all published la
   assert.match(html,/data-dg-language/);
   for(const code of ['nl','fr','de']) assert.match(html,new RegExp('value="'+code+'"'));
   const hongkong=render('הונג קונג');
-  assert.match(hongkong,/謝謝/);
-  assert.doesNotMatch(hongkong,/谢谢/);
+  // HK and Macao now show *spoken Cantonese* first, retaining Mandarin as
+  // an explicit additional option. Never confuse Cantonese 多謝 with Mandarin 謝謝.
+  assert.match(hongkong,/多謝/);
+  assert.match(hongkong,/קנטונזית מדוברת/);
+  for(const code of ['yue','zh','en'])
+    assert.match(hongkong,new RegExp('value="'+code+'"'));
+  assert.doesNotMatch(hongkong,/謝謝|谢谢/);
+  const macao=render('מקאו');
+  assert.match(macao,/多謝/);
+  for(const code of ['yue','zh','pt'])
+    assert.match(macao,new RegExp('value="'+code+'"'));
   const mainland=render('סין');
   assert.match(mainland,/谢谢/);
 });
