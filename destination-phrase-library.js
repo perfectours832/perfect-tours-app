@@ -35,6 +35,21 @@
     ms:Object.freeze({"hello":"hai","thank_you_very_much":"terima kasih banyak","please":"tolong","excuse_me":"tumpang tanya","goodbye":"jumpa lagi","how_much":"berapa harga ini?"}),
     sw:Object.freeze({"excuse_me":"samahani","goodbye":"kwa heri","how_much":"hii ni bei gani?"}),
     pl:Object.freeze({how_much:'ile to kosztuje?'}),
+    bg:Object.freeze({"how_much":"колко струва?"}),
+    cs:Object.freeze({"where_is_the_toilet":"kde je záchod?"}),
+    sk:Object.freeze({"goodbye":"dovidenia"}),
+    sl:Object.freeze({"hello":"živjo","thank_you":"hvala","goodbye":"adijo","yes":"da","no":"ne"}),
+    mk:Object.freeze({"good_night":"лека ноќ","goodbye":"довидување"}),
+    da:Object.freeze({"how_much":"hvor meget koster det?"}),
+    et:Object.freeze({"how_much":"kui palju see maksab?"}),
+    fi:Object.freeze({"thank_you_very_much":"kiitos paljon"}),
+    is:Object.freeze({"please":"vinsamlegast","how_much":"hvað kostar þetta?"}),
+    lv:Object.freeze({"how_much":"cik tas maksā?"}),
+    vi:Object.freeze({"thank_you":"cảm ơn","thank_you_very_much":"cảm ơn rất nhiều","please":"làm ơn","yes":"vâng"}),
+    el:Object.freeze({"how_much":"πόσο κάνει αυτό;","where_is_the_toilet":"πού είναι η τουαλέτα;"}),
+    hy:Object.freeze({"please":"խնդրում եմ","how_much":"Որքա՞ն արժե սա"}),
+    az:Object.freeze({"good_morning":"sabahınız xeyir!","good_evening":"axşamınız xeyir!","good_night":"gecəniz xeyrə qalsın","thank_you":"təşəkkür edirəm","thank_you_very_much":"çox sağ olun!","goodbye":"görüşərik!","where_is_the_toilet":"tualet haradadır?"}),
+    fa:Object.freeze({"good_morning":"صبح بخیر","how_much":"این چنده؟"}),
     tr:Object.freeze({how_much:'bu ne kadar?'})
   });
   const aliases={zh:'zh-Hans',nb:'no',nn:'no'};
