@@ -64,8 +64,23 @@
     af:Object.freeze({"good_morning":"goeiemôre","good_evening":"goeienaand","good_night":"goeienag","excuse_me":"verskoon my","how_much":"hoeveel kos dit?"}),
     km:Object.freeze({"good_morning":"អរុណសួស្តី","good_evening":"សាយ័ណ្ហសួស្តី","thank_you_very_much":"អរគុណច្រើន","how_much":"ថ្លៃប៉ុន្មាន?","where_is_the_toilet":"តើបង្គន់នៅឯណា?"}),
     lo:Object.freeze({"good_morning":"ສະບາຍດີຕອນເຊົ້າ","good_evening":"ສະບາຍດີຕອນແລງ","good_night":"ຝັນດີ","thank_you_very_much":"ຂອບໃຈຫຼາຍ","goodbye":"ລາກ່ອນ","how_much":"ລາຄາເທົ່າໃດ?","where_is_the_toilet":"ຫ້ອງນ້ຳຢູ່ໃສ?"}),
+    ka:Object.freeze({"good_night":"ღამე მშვიდობისა","thank_you":"მადლობა","excuse_me":"უკაცრავად","no":"არა","how_much":"რა ღირს?","where_is_the_toilet":"სად არის ტუალეტი?"}),
+    ar:Object.freeze({"excuse_me":"عفوًا","how_much":"بكم هذا؟","where_is_the_toilet":"أين الحمام؟"}),
     tr:Object.freeze({how_much:'bu ne kadar?'})
   });
+  // Spoken Arabic varies. Keep formal Arabic as the explicit fallback and
+  // override only source-checked visitor phrases in three spoken profiles.
+  const arabicRegionByCountry=Object.freeze({
+    EG:'ar-EG', MA:'ar-MA', IL:'ar-LEV', JO:'ar-LEV', LB:'ar-LEV',
+    PS:'ar-LEV', SY:'ar-LEV'
+  });
+  const spokenArabicOverrides=Object.freeze({
+    "ar-EG":Object.freeze({"please":"لو سمحت","yes":"أيوه","how_much":"بكام ده؟","where_is_the_toilet":"فين الحمام؟"}),
+    "ar-LEV":Object.freeze({"hello":"مرحبا","thank_you_very_much":"شكرا كتير","please":"لو سمحت","yes":"آه","how_much":"قديش هادا؟","where_is_the_toilet":"وين الحمام؟"}),
+    "ar-MA":Object.freeze({"hello":"سلام","thank_you_very_much":"شكرا بزاف","please":"عافاك","excuse_me":"سمح ليا","goodbye":"بسلامة","yes":"إيه","how_much":"بشحال هادا؟","where_is_the_toilet":"فين الحمام؟"})
+  });
+  const variant=(code,countryCode)=>code==='ar'
+    ? (arabicRegionByCountry[String(countryCode||'').toUpperCase()]||'ar') : '';
   const aliases={zh:'zh-Hans',nb:'no',nn:'no'};
   function lookup(code,countryCode){
     const lang=code==='zh' && ['HK','MO','TW'].includes(countryCode)
@@ -76,14 +91,19 @@
       const original=rows[i];
       // Retain the legacy Norwegian aliases, but let Nynorsk have its own
       // spelling and exact-match phonetics instead of silently displaying Bokmål.
-      const overridden=travelOverrides[code]?.[id]||travelOverrides[lang]?.[id];
+      const regionalLanguage=variant(code,countryCode);
+      const regionalNative=spokenArabicOverrides[regionalLanguage]?.[id];
+      const overridden=regionalNative||travelOverrides[code]?.[id]||travelOverrides[lang]?.[id];
       const native=overridden||original?.[0];
       if(!native)return null;
+      // A regional pronunciation must match exactly that variant's real words.
+      // Reusing a different dialect's sound guide would mislead travelers.
+      const phoneticCode=regionalNative?regionalLanguage:(code==='nn'?'nn':lang);
       return Object.freeze({
         id,native,romanization:overridden ? '' : (original?.[1]||''),
-        pronunciationHe:root?.DestinationHebrewPronunciation?.get?.(code==='nn'?'nn':lang,id,native)||''
+        pronunciationHe:root?.DestinationHebrewPronunciation?.get?.(phoneticCode,id,native)||''
       });
     }).filter(Boolean);
   }
-  return Object.freeze({ids:Object.freeze(ids),lookup,supportedCodes:Object.freeze(Object.keys(entries))});
+  return Object.freeze({ids:Object.freeze(ids),lookup,variant,supportedCodes:Object.freeze(Object.keys(entries))});
 });

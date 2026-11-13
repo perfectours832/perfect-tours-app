@@ -28,6 +28,12 @@
       typeof synthesis.speak === 'function' && typeof synthesis.cancel === 'function' && typeof Utterance === 'function');
     const schedule = typeof platform?.setTimeout === 'function' ? platform.setTimeout.bind(platform) : setTimeout;
     const unschedule = typeof platform?.clearTimeout === 'function' ? platform.clearTimeout.bind(platform) : clearTimeout;
+    // Dialectal phrasebooks need an appropriately tagged device voice.
+    // A generic Arabic voice must not read Egyptian, Levantine or Darija text
+    // while presenting itself as authentic native-dialect audio.
+    const permittedLocales = Array.isArray(options.allowedVoiceLocales)
+      ? new Set(options.allowedVoiceLocales.map(value => locale(value).toLowerCase()).filter(Boolean))
+      : null;
     const blockedVoices = new Set();
     let destroyed = false;
     let current = null;
@@ -47,8 +53,9 @@
       // Bokmål dictionary. Nynorsk (nn) must retain its own matching voice.
       const voiceMatches = value => {
         const spoken = primary(value);
-        return spoken === language || (language === 'no' && spoken === 'nb') ||
+        const matchesLanguage = spoken === language || (language === 'no' && spoken === 'nb') ||
           (language === 'nb' && spoken === 'no');
+        return matchesLanguage && (!permittedLocales || permittedLocales.has(locale(value).toLowerCase()));
       };
       const candidates = voices.filter(voice => voice && voiceMatches(voice.lang) && !blockedVoices.has(voiceKey(voice)));
       const score = voice => (locale(voice.lang).toLowerCase() === requestedLocale.toLowerCase() ? 4 : 0) +

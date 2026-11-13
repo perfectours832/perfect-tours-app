@@ -132,19 +132,19 @@
         en: 'The Hebrew pronunciation is approximate. Playback requires a suitable Georgian voice installed on the device.'
       },
       phrases: [
-        {id: 'hello', he: 'שלום', en: 'Hello', native: 'გამარჯობა', pronunciationHe: 'גַמַרְג׳וֹבָּה', pronunciationEn: 'gamarjoba', audioUrl: null, sourceId: 'georgian-phrases'},
-        {id: 'good-morning', he: 'בוקר טוב', en: 'Good morning', native: 'დილა მშვიდობისა', pronunciationHe: 'דִילָה מְשְׁוִידוֹבִּיסָה', pronunciationEn: 'dila mshvidobisa', audioUrl: null, sourceId: 'georgian-phrases'},
-        {id: 'good-evening', he: 'ערב טוב', en: 'Good evening', native: 'საღამო მშვიდობისა', pronunciationHe: 'סָעָ׳מוֹ מְשְׁוִידוֹבִּיסָה', pronunciationEn: 'saghamo mshvidobisa', audioUrl: null, sourceId: 'georgian-phrases'},
-        {id: 'good-night', he: 'לילה טוב', en: 'Good night', native: 'ძილი ნებისა', pronunciationHe: 'דְזִילִי נֶבִּיסָה', pronunciationEn: 'dzili nebisa', audioUrl: null, sourceId: 'georgian-phrases'},
-        {id: 'thank-you', he: 'תודה', en: 'Thank you', native: 'გმადლობთ', pronunciationHe: 'גְמַדְלוֹבְּת', pronunciationEn: 'gmadlobt', audioUrl: null, sourceId: 'georgian-phrases'},
-        {id: 'thank-you-very-much', he: 'תודה רבה', en: 'Thank you very much', native: 'დიდი მადლობა', pronunciationHe: 'דִידִי מַדְלוֹבָּה', pronunciationEn: 'didi madloba', audioUrl: null, sourceId: 'georgian-phrases'},
-        {id: 'please', he: 'בבקשה', en: 'Please', native: 'თუ შეიძლება', pronunciationHe: 'תוּ שֶׁאִידְזְלֶבָּה', pronunciationEn: 'tu sheidzleba', audioUrl: null, sourceId: 'georgian-phrasebook'},
-        {id: 'excuse-me', he: 'סליחה', en: 'Excuse me / Sorry', native: 'ბოდიში', pronunciationHe: 'בּוֹדִישִׁי', pronunciationEn: 'bodishi', audioUrl: null, sourceId: 'georgian-phrases'},
+        {id: 'hello', he: 'שלום', en: 'Hello', native: 'გამარჯობა', pronunciationHe: 'גַמַרְג׳וֹבַּה', pronunciationEn: 'gamarjoba', audioUrl: null, sourceId: 'georgian-phrases'},
+        {id: 'good-morning', he: 'בוקר טוב', en: 'Good morning', native: 'დილა მშვიდობისა', pronunciationHe: 'דִילַה מְשְוִידוֹבִיסַה', pronunciationEn: 'dila mshvidobisa', audioUrl: null, sourceId: 'georgian-phrases'},
+        {id: 'good-evening', he: 'ערב טוב', en: 'Good evening', native: 'საღამო მშვიდობისა', pronunciationHe: 'סַגַמוֹ מְשְוִידוֹבִיסַה', pronunciationEn: 'saghamo mshvidobisa', audioUrl: null, sourceId: 'georgian-phrases'},
+        {id: 'good-night', he: 'לילה טוב', en: 'Good night', native: 'ღამე მშვიდობისა', pronunciationHe: 'גַאמֶה מְשְוִידוֹבִיסַה', pronunciationEn: 'ghame mshvidobisa', audioUrl: null, sourceId: 'georgian-phrases'},
+        {id: 'thank-you', he: 'תודה', en: 'Thank you', native: 'მადლობა', pronunciationHe: 'מַדְלוֹבַה', pronunciationEn: 'madloba', audioUrl: null, sourceId: 'georgian-phrases'},
+        {id: 'thank-you-very-much', he: 'תודה רבה', en: 'Thank you very much', native: 'დიდი მადლობა', pronunciationHe: 'דִידִי מַדְלוֹבַה', pronunciationEn: 'didi madloba', audioUrl: null, sourceId: 'georgian-phrases'},
+        {id: 'please', he: 'בבקשה', en: 'Please', native: 'თუ შეიძლება', pronunciationHe: 'תוּ שֵידְזְלֶבַה', pronunciationEn: 'tu sheidzleba', audioUrl: null, sourceId: 'georgian-phrasebook'},
+        {id: 'excuse-me', he: 'סליחה', en: 'Excuse me / Sorry', native: 'უკაცრავად', pronunciationHe: 'אוּקַצְרַבַד', pronunciationEn: 'ukatsravad', audioUrl: null, sourceId: 'georgian-phrases'},
         {id: 'goodbye', he: 'להתראות', en: 'Goodbye', native: 'ნახვამდის', pronunciationHe: 'נַחְוַמְדִיס', pronunciationEn: 'nakhvamdis', audioUrl: null, sourceId: 'georgian-phrases'},
         {id: 'yes', he: 'כן', en: 'Yes', native: 'დიახ', pronunciationHe: 'דִיאַח', pronunciationEn: 'diakh', audioUrl: null, sourceId: 'georgian-phrases'},
-        {id: 'no', he: 'לא', en: 'No', native: 'არა', pronunciationHe: 'אָרָה', pronunciationEn: 'ara', audioUrl: null, sourceId: 'georgian-phrases'},
-        {id: 'how-much', he: 'כמה זה עולה?', en: 'How much is this?', native: 'რა ღირს?', pronunciationHe: 'רָה עִ׳ירְס?', pronunciationEn: 'ra ghirs?', audioUrl: null, sourceId: 'georgian-phrases'},
-        {id: 'toilet', he: 'איפה השירותים?', en: 'Where is the toilet?', native: 'ტუალეტი სად არის?', pronunciationHe: 'טוּאָלֶטִי סַד אָרִיס?', pronunciationEn: 'tualeti sad aris?', audioUrl: null, sourceId: 'georgian-phrases'}
+        {id: 'no', he: 'לא', en: 'No', native: 'არა', pronunciationHe: 'אַרַה', pronunciationEn: 'ara', audioUrl: null, sourceId: 'georgian-phrases'},
+        {id: 'how-much', he: 'כמה זה עולה?', en: 'How much is this?', native: 'რა ღირს?', pronunciationHe: 'רַה גִירְס', pronunciationEn: 'ra ghirs?', audioUrl: null, sourceId: 'georgian-phrases'},
+        {id: 'toilet', he: 'איפה השירותים?', en: 'Where is the toilet?', native: 'სად არის ტუალეტი?', pronunciationHe: 'סַד אַרִיס טוּאַלֶטִי', pronunciationEn: 'sad aris tualeti?', audioUrl: null, sourceId: 'georgian-phrases'}
       ],
       sources: [
         {id: 'geostat-population', title: 'Geostat — Population as of 1 January', url: 'https://www.geostat.ge/en/modules/categories/41/population', checkedAt},
