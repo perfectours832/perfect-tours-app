@@ -12,3 +12,7 @@
 - **נגישות:** המידע כלול בקובץ `destination-phrase-library.js` באופן שניתן להורדה ולשיתוף בהתאם לרישיון CC BY-SA 4.0; כל גרסה נגזרת של הנתונים כפופה לתנאי ShareAlike.
 
 הקוד שמפעיל את הממשק אינו מועבר לרישיון CC BY-SA רק בשל השימוש בנתונים אלה; חובות הרישוי נוגעות לנתוני הביטויים וליצירות נגזרות שלהם. נדרש לשמור על ייחוס וקישור לרישיון בעת הפצה של הנתונים.
+
+## אמהרית וסינהלה — סבב 10 (13.11.2026)
+מקורות ביטויים וכתיב: [Wikivoyage Amharic](https://en.wikivoyage.org/wiki/Amharic_phrasebook), [Wikivoyage Sinhala](https://en.wikivoyage.org/wiki/Sinhala_phrasebook), [EasyAmharic — מחיר](https://easyamharic.com/%E1%8B%A8%E1%8A%A0%E1%88%9B%E1%88%AD%E1%8A%9B-%E1%88%98%E1%8C%88%E1%89%A0%E1%8B%AB%E1%8B%AB-%E1%88%80%E1%88%A8%E1%8C%8E%E1%89%BD%E1%8D%A1-shopping-amharic-phrases/), [University of Sri Jayewardenepura — Sinhala guide](https://lib.sjp.ac.lk/englishforfun/wp-content/uploads/2022/12/Guide-book-Sinhala.pdf).
+הנתונים החדשים דורשים ייחוס ושמירה על תנאי הרישיון של Wikivoyage (CC BY-SA); לבדוק רישוי סופי לפני הפצה מסחרית. עזרי ההגייה בעברית הם **מקורבים, לא מאומתים בדובר שפת אם**; לא אומתה השמעה בטלפון אמיתי.

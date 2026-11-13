@@ -222,6 +222,11 @@
           ? 'מנדרינית (סינית תקנית) — אינה קנטונזית. ההשמעה תשתמש רק בקול מנדריני מזוהה.'
           : 'Mandarin Chinese, not Cantonese. Audio requires an explicitly tagged Mandarin voice.';
       }
+      if (guide?.code === 'ET' && code === 'am') {
+        return lang === 'he'
+          ? 'אמהרית: תעתיק עברי מקורב בלבד. ברכת הערב פונה לקבוצה; לילה טוב ולהתראות מנוסחים כאן בפנייה לגבר. אין אישור דובר שפת אם או הבטחת קול במכשיר.'
+          : 'Amharic: approximate Hebrew reading only. Evening greeting addresses a group; good night and goodbye address a man. Native and device audio not verified.';
+      }
       if (code !== 'ar') return '';
       const dialect=arabicVariant(code);
       if (lang === 'he') {
