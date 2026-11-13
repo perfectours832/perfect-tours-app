@@ -39,3 +39,7 @@
 - מקורות: [Wikivoyage Somali phrasebook](https://en.wikivoyage.org/wiki/Somali_phrasebook), [Omniglot — Useful phrases in Somali](https://www.omniglot.com/language/phrases/somali.php), [LinguaCommons — Somali for English speakers](https://www.linguacommons.com/language-learning/guides/somali-from-english).
 - הכתיב המקומי עודכן לכתיב מקובל: `Salaam alaykum`, `Subax wanaagsan`, `Fiid wanaagsan`, `Habeen wanaagsan`, `Mahadsanid`, `Aad u mahadsanid`, `Fadlan`, `Iga raali ahow`, `Nabadgelyo`, `Haa`, `Maya`, `Meeqo waaye?`, `Musqusha aawey?`.
 - הכתיבים כוללים הבדלים קיימים בין מקורות וניבים; איות `Iga raali ahow` ו-`Musqusha aawey?` נלקח מ-Wikivoyage/Omniglot. התעתיקים העבריים מקורבים בלבד, במיוחד בתנועות ארוכות ובעיצורים `x` ו-`q` שאינם שקולים במדויק לעברית. **לא עברו בדיקת דובר שפת אם או הקראה אמיתית ב-Android**. דרוש ייחוס ל-Wikivoyage ורישוי לפני הפצה מסחרית.
+
+## פרויקט השלמת מילונים מרוכז — 13.11.2026
+
+נוספו ביטויים ממדריכי שפה שונים, בהם Omniglot, Wikivoyage, מקורות תיירות רשמיים וגופי הוראת שפות. ליצירת מסלול בדיקת רישיונות וייחוס לפי קוד שפה, ראו [דוח השלמת העברית](DICTIONARY-HEBREW-COMPLETION-2026-11-13.md). אין להציג את הביטויים החדשים כאישור של דובר שפת אם. יש לבדוק את תנאי הרישוי לכל מקור (במיוחד נגזרות CC BY-SA) לפני הפצה מסחרית.

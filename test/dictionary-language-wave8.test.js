@@ -138,12 +138,12 @@ test('251-guide primary audit excludes Antarctica and does not count Hebrew-nati
     if(flags.length&&flags.every(Boolean))all++;
     if(flags[0]&&flags.some(x=>!x))partial++;
   }
-  assert.equal(primary,242);
-  // Papiamentu was newly documented for Bonaire/BES: absent native content is
-  // now reported honestly as incomplete. The 2026-11-13 wave-8 snapshot predates this fix.
-  assert.equal(all,206);
-  assert.equal(partial,36);
-  assert.equal(remaining.length,9);
+  assert.equal(primary,250);
+  // Consolidated wave 15: Papiamento has separate supported island spellings;
+  // historical assertions updated to the new technical snapshot.
+  assert.equal(all,235);
+  assert.equal(partial,15);
+  assert.equal(remaining.length,1);
   assert.ok(remaining.includes('IL'),'Israel remains an explicit Hebrew-native special case');
   assert.ok(!remaining.includes('AQ'),'Antarctica excluded by request');
   for(const code of ['IE','KH','LA','NA'])assert.ok(!remaining.includes(code),code+' newly complete');

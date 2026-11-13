@@ -97,10 +97,10 @@ test('English client language keeps all phrase content inside the app',()=>{
   assert.match(html,/data-dg-speak=/);
   assert.doesNotMatch(html,/data-dg-translate|dg-phrase-translate/);
 });
-test('unverified languages and destinations without known language are not invented',()=>{
+test('newly sourced Bhutan phrases render, while Antarctica has no invented language',()=>{
   const bhutan=render('בהוטן');
-  assert.equal((bhutan.match(/class="dg-phrase-native"/g)||[]).length,0);
-  assert.match(bhutan,/הביטוי בשפה הזו עדיין אינו זמין/);
+  assert.equal((bhutan.match(/class="dg-phrase-native"/g)||[]).length,13);
+  assert.match(bhutan,/བཀའ་དྲིན་ཆེ/);
   assert.doesNotMatch(render('אנטארקטיקה'),/class="dg-disclosure dg-dictionary"/);
 });
 
@@ -127,11 +127,26 @@ test('switching language replaces native phrases and their audio language withou
   controller.destroy();
 });
 
-test('unavailable phrases never pretend audio is available and cannot link externally',()=>{
-  const html=render('בהוטן');
-  assert.equal((html.match(/data-dg-fallback-phrase="/g)||[]).length,13);
-  assert.equal((html.match(/data-dg-speak="/g)||[]).length,0);
-  assert.doesNotMatch(html,/data-dg-translate|dg-phrase-translate/);
+test('unavailable Bolivian Quechua phrases show explicit gaps, no bogus audio or external links',()=>{
+  const phraseList={innerHTML:''};
+  let onChange;
+  const doc={hidden:false,addEventListener(){},removeEventListener(){},
+    createElement:()=>({className:'',textContent:''})};
+  const host={innerHTML:'',dataset:{},ownerDocument:doc,
+    classList:{add(){},remove(){}},setAttribute(){},removeAttribute(){},
+    querySelector(selector){return selector==='[data-dg-phrase-list]'?phraseList:null;},
+    querySelectorAll(){return [];},
+    addEventListener(type,fn){if(type==='change')onChange=fn;},removeEventListener(){}};
+  const controller=context.DestinationGuide.mount(host,{trip:{destination:'בוליביה'},language:'he'});
+  try {
+    assert.equal(typeof onChange,'function');
+    onChange({target:{matches(selector){return selector==='[data-dg-language]';},value:'qu'}});
+    const html=phraseList.innerHTML;
+    assert.equal((html.match(/data-dg-fallback-phrase="/g)||[]).length,13);
+    assert.equal((html.match(/data-dg-speak="/g)||[]).length,0);
+    assert.match(html,/הביטוי בשפה הזו עדיין אינו זמין/);
+    assert.doesNotMatch(html,/data-dg-translate|dg-phrase-translate/);
+  } finally {controller.destroy();}
 });
 
 test('the inline speaker plays its selected native phrase without opening external pages',async()=>{
