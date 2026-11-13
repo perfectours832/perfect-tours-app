@@ -92,6 +92,12 @@ test('Israel Hebrew phrases are explicitly self-readable rather than falsely mis
       'the Hebrew-native phrase must not be called a missing pronunciation');
   }
 });
+test('Irish and Khmer answer caveats are visible instead of silently misleading travelers',()=>{
+  assert.match(render('אירלנד'),/כן \(תלוי בשאלה\)/);
+  assert.match(render('אירלנד'),/לא \(תלוי בשאלה\)/);
+  assert.match(render('קמבודיה'),/כן \(צורה לנשים\)/);
+});
+
 test('new guides preserve exact Hebrew-right/native-left ordering with speaker above phrase',()=>{
   const css=fs.readFileSync(path.join(rootDir,'destination-guide.css'),'utf8');
   assert.match(css,/\.dg-phrase-layout \{ display: grid; grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\); direction: rtl;/);
