@@ -47,6 +47,9 @@
     lv:Object.freeze({"how_much":"cik tas maksā?"}),
     vi:Object.freeze({"thank_you":"cảm ơn","thank_you_very_much":"cảm ơn rất nhiều","please":"làm ơn","yes":"vâng"}),
     el:Object.freeze({"how_much":"πόσο κάνει αυτό;","where_is_the_toilet":"πού είναι η τουαλέτα;"}),
+    hy:Object.freeze({"please":"խնդրում եմ","how_much":"Որքա՞ն արժե սա"}),
+    az:Object.freeze({"good_morning":"sabahınız xeyir!","good_evening":"axşamınız xeyir!","good_night":"gecəniz xeyrə qalsın","thank_you":"təşəkkür edirəm","thank_you_very_much":"çox sağ olun!","goodbye":"görüşərik!","where_is_the_toilet":"tualet haradadır?"}),
+    fa:Object.freeze({"good_morning":"صبح بخیر","how_much":"این چنده؟"}),
     tr:Object.freeze({how_much:'bu ne kadar?'})
   });
   const aliases={zh:'zh-Hans',nb:'no',nn:'no'};
