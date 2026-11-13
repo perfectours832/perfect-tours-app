@@ -162,7 +162,10 @@
     const translationLink = (source, target) => 'https://translate.google.com/?sl=' + lang +
       '&tl=' + encodeURIComponent(target) + '&text=' + encodeURIComponent(source) + '&op=translate';
     const fallbackLanguage = dictionaryLanguages[0]?.code || '';
-    const fallbackDictionary = Boolean(guide?.generic && !phrases.length && dictionaryLanguages.length);
+    // A curated primary phrasebook must not hide a destination's other languages.
+    // Spain, for example, has Spanish PLUS Basque, Catalan and Galician.
+    const fallbackDictionary = Boolean(guide?.generic && dictionaryLanguages.length &&
+      (!phrases.length || dictionaryLanguages.length > 1));
 
     // Same two-column row for curated and generated dictionaries.
     // RTL fixes the Hebrew meaning on the right and the local phrase on the left,
@@ -236,6 +239,17 @@
     };
 
     function fallbackPhraseMarkup(target) {
+      // Preserve the country's edited primary dictionary, including its
+      // pronunciation variant and original source notes, when it is selected.
+      if (phrases.length && target === targetLanguage) {
+        speechPhrases = phrases;
+        return phrases.map((phrase, index) => phraseRowMarkup({
+          index, source: lang === 'he' ? phrase.he : str(phrase.en) || phrase.he,
+          spoken: phrase, native: phrase.native,
+          pronunciation: phrase.pronunciationHe,
+          languageTag: targetLanguage, id: phrase.id, isFallback: false
+        })).join('');
+      }
       const library = root.DestinationPhraseLibrary;
       const translations = library?.lookup?.(target, guide?.code) || [];
       const matched = new Map(translations.map(item => [item.id, item]));
@@ -349,7 +363,7 @@
         </div>
         ${emergency || services || transport || customs ? `<details class="dg-disclosure dg-travel"><summary>${icon('globe')}<span><strong>${esc(w.travel)}</strong></span></summary><div class="dg-disclosure-body">${emergency ? `<section class="dg-emergency"><h4>${esc(w.emergency)}</h4><ul>${emergency}</ul></section>` : ''}${services}${transport ? `<section class="dg-service-group"><h4>${esc(w.transport)}</h4><ul class="dg-text-list">${transport}</ul></section>` : ''}${customs ? `<section class="dg-service-group"><h4>${esc(w.customs)}</h4><ul class="dg-text-list">${customs}</ul></section>` : ''}</div></details>` : ''}
         ${fallbackDictionary ? `<details class="dg-disclosure dg-dictionary"><summary>${icon('language')}<span><strong>${esc(w.dictionary)}</strong><small>${fallbackPhrases.length} ${esc(w.phrases)}</small></span></summary><div class="dg-disclosure-body"><p class="dg-phonetic-note">${esc(externalPhrasebookNote)}</p><p class="dg-speech-status" role="status" aria-live="polite"></p><div class="dg-language-control">${fallbackLanguageControl}</div>${dictionaryLanguages.some(item => item.code === 'ar') ? `<p class="dg-phonetic-note" data-dg-arabic-note${fallbackLanguage === 'ar' ? '' : ' hidden'}>${esc(arabicDialectHint(fallbackLanguage))}</p>` : ''}<ul class="dg-phrases" data-dg-phrase-list>${fallbackPhraseMarkup(fallbackLanguage)}</ul><p class="dg-phrase-credit"><a href="https://github.com/MethodoxTech/Multilingualism" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${esc(lang === 'he' ? 'מקור הביטויים ורישיון השימוש' : 'Phrase source and licence')}</a></p></div></details>` : ''}
-        ${phrases.length ? `<details class="dg-disclosure dg-dictionary"><summary>${icon('language')}<span><strong>${esc(w.dictionary)}</strong><small>${phrases.length} ${esc(w.phrases)}</small></span></summary><div class="dg-disclosure-body"><p class="dg-phonetic-note">${esc(w.phonetic)}</p><p class="dg-speech-status" role="status" aria-live="polite"></p><ul class="dg-phrases">${phrases.map((phrase, index) => phraseRowMarkup({index, source: lang === 'he' ? phrase.he : str(phrase.en) || phrase.he, spoken: phrase, native: phrase.native, pronunciation: phrase.pronunciationHe, languageTag: targetLanguage, id: phrase.id, isFallback: false})).join('')}</ul></div></details>` : ''}
+        ${phrases.length && !fallbackDictionary ? `<details class="dg-disclosure dg-dictionary"><summary>${icon('language')}<span><strong>${esc(w.dictionary)}</strong><small>${phrases.length} ${esc(w.phrases)}</small></span></summary><div class="dg-disclosure-body"><p class="dg-phonetic-note">${esc(w.phonetic)}</p><p class="dg-speech-status" role="status" aria-live="polite"></p><ul class="dg-phrases">${phrases.map((phrase, index) => phraseRowMarkup({index, source: lang === 'he' ? phrase.he : str(phrase.en) || phrase.he, spoken: phrase, native: phrase.native, pronunciation: phrase.pronunciationHe, languageTag: targetLanguage, id: phrase.id, isFallback: false})).join('')}</ul></div></details>` : ''}
         ${(local(guide.summary, lang) || facts || tips || sourcesMarkup) ? `<details class="dg-disclosure dg-about"><summary>${icon('globe')}<span><strong>${esc(w.more)}</strong></span></summary><div class="dg-disclosure-body">${local(guide.summary, lang) ? `<p class="dg-about-summary">${esc(local(guide.summary, lang))}</p>` : ''}${facts ? `<section class="dg-section dg-facts"><h3>${esc(w.facts)}</h3><ol>${facts}</ol></section>` : ''}${tips ? `<section class="dg-section dg-tips"><h3>${esc(w.tips)}</h3><ul class="dg-text-list">${tips}</ul></section>` : ''}${sourcesMarkup ? `<details class="dg-disclosure dg-sources dg-nested-sources"><summary><span><strong>${esc(w.sources)}</strong></span></summary><div class="dg-disclosure-body"><ul>${sourcesMarkup}</ul></div></details>` : ''}</div></details>` : ''}
 `;
       host.querySelector('.dg-hero-photo')?.addEventListener('error', event => {
