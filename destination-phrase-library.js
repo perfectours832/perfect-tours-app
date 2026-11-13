@@ -40,6 +40,13 @@
     sk:Object.freeze({"goodbye":"dovidenia"}),
     sl:Object.freeze({"hello":"živjo","thank_you":"hvala","goodbye":"adijo","yes":"da","no":"ne"}),
     mk:Object.freeze({"good_night":"лека ноќ","goodbye":"довидување"}),
+    da:Object.freeze({"how_much":"hvor meget koster det?"}),
+    et:Object.freeze({"how_much":"kui palju see maksab?"}),
+    fi:Object.freeze({"thank_you_very_much":"kiitos paljon"}),
+    is:Object.freeze({"please":"vinsamlegast","how_much":"hvað kostar þetta?"}),
+    lv:Object.freeze({"how_much":"cik tas maksā?"}),
+    vi:Object.freeze({"thank_you":"cảm ơn","thank_you_very_much":"cảm ơn rất nhiều","please":"làm ơn","yes":"vâng"}),
+    el:Object.freeze({"how_much":"πόσο κάνει αυτό;","where_is_the_toilet":"πού είναι η τουαλέτα;"}),
     tr:Object.freeze({how_much:'bu ne kadar?'})
   });
   const aliases={zh:'zh-Hans',nb:'no',nn:'no'};
