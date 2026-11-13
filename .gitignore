@@ -1,4 +1,7 @@
 node_modules/
+dist/
+.perfect-tours-public-*/
+.perfect-tours-previous-*/
 artifacts/
 test-results/
 supabase/.temp/

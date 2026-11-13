@@ -3,9 +3,11 @@
 # This covers production, deploy previews and branch deploys; it does NOT override
 # Netlify build hooks or manual/API deploys. Keep those disabled during development.
 [build]
+  command = "npm run build"
+  publish = "dist"
   ignore = "exit 0"
 
-# Keep the current static-site build settings; bundle only the install manifest handler.
+# Bundle the manifest handler from private build source, outside the public output.
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"
