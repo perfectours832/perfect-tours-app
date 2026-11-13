@@ -112,7 +112,7 @@ test('Regional phonetics never leak into other countries or different native spe
 
 test('Travelers can see which dialect they received and restrictions on gender',()=>{
   const views=[
-    ['מצרים','ערבית מצרית מדוברת','בكام ده؟'],
+    ['מצרים','ערבית מצרית מדוברת','بكام ده؟'],
     ['מרוקו','ערבית מרוקאית מדוברת','عافاك'],
     ['ירדן','ערבית לבנטינית מדוברת','وين الحمام؟']
   ];
