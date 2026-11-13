@@ -202,6 +202,22 @@ test('Aruba/Curaçao/Dutch Caribbean cannot pretend that Punjabi is local Papiam
   }
 });
 
+test('published 252-country report and 364-language CSV match the audited source counts',()=>{
+  const report=fs.readFileSync(path.join(dir,'docs/DICTIONARY-AUDIT-ALL-252-COUNTRIES-2026-11-13.md'),'utf8');
+  const csv=fs.readFileSync(path.join(dir,'docs/DICTIONARY-AUDIT-ALL-252-LANGUAGES-2026-11-13.csv'),'utf8');
+  const entries=csv.trimEnd().split(/\\r?\\n/);
+  assert.equal(entries.length,365,'CSV header + 364 language rows');
+  assert.equal((report.match(/^\\| [^|\\n]+ \\| [A-Z]{2} \\|/gm)||[]).length,252,'report lists every country exactly once');
+  const record=entries.slice(1).map(line=>line.replace(/^"|"$/g,'').split('","'));
+  assert.equal(new Set(record.map(x=>x[0])).size,251,'Antarctica has no manufactured phrasebook');
+  assert.equal(new Set(record.map(x=>x[0]+':'+x[2])).size,364,'all secondary languages represented separately');
+  assert.equal(record.reduce((n,x)=>n+Number(x[6]),0),4165,'native phrases audited in report');
+  assert.equal(record.reduce((n,x)=>n+Number(x[7]),0),3978,'reading aids include native Hebrew exception');
+  assert.equal(record.reduce((n,x)=>n+Number(x[8]),0),4165,'conditional speaker connections audited');
+  assert.match(report,/אנטארקטיקה/);
+  assert.match(report,/NOT VERIFIED/,'lexical and real-device limitations must be stated');
+});
+
 test('Production deployments are still blocked; only free-deploy-credit Preview is enabled',()=>{
   const netlify=fs.readFileSync(path.join(dir,'netlify.toml'),'utf8');
   assert.ok(netlify.includes('ignore = "test \\"$CONTEXT\\" != \\"deploy-preview\\""'));
