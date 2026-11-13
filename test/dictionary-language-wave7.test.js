@@ -148,5 +148,5 @@ test('all older complete languages preserve native and exact Hebrew reading cove
   }
   assert.equal(library.lookup('nb').filter(item=>item.pronunciationHe).length,13);
   const netlify=fs.readFileSync(path.join(rootDir,'netlify.toml'),'utf8');
-  assert.match(netlify,/\[build\][\s\S]*?\bignore\s*=\s*"exit 0"/);
+  assert.ok(netlify.includes("ignore = \"test \\\"$CONTEXT\\\" != \\\"deploy-preview\\\"\""), 'production must skip and Deploy Preview must proceed');
 });
