@@ -205,6 +205,36 @@
           '</div>' +
         '</div></li>';
     }
+    // Local Arabic is not one spoken dialect. Label which variety the visitor
+    // is seeing and never attach generic Arabic TTS to a regional phrasebook.
+    const arabicVariant = code => root.DestinationPhraseLibrary?.variant?.(code,guide?.code) || '';
+    const arabicDialectHint = code => {
+      if (code !== 'ar') return '';
+      const dialect=arabicVariant(code);
+      if (lang === 'he') {
+        return ({
+          'ar-EG':'ערבית מצרית מדוברת',
+          'ar-LEV':'ערבית לבנטינית מדוברת (נוסח נפוץ; יש הבדלים מקומיים)',
+          'ar-MA':'ערבית מרוקאית מדוברת (דאריג׳ה)',
+          ar:'ערבית תקנית/ספרותית — לא בהכרח הניב המקומי'
+        })[dialect] + '. תעתיק עברי מקורב; השמעה רק בקול מכשיר שמתאים לניב.';
+      }
+      return ({
+        'ar-EG':'Spoken Egyptian Arabic',
+        'ar-LEV':'Spoken Levantine Arabic (regional usage varies)',
+        'ar-MA':'Spoken Moroccan Arabic (Darija)',
+        ar:'Modern Standard Arabic; not necessarily the local spoken dialect'
+      })[dialect] + '. Hebrew reading aids are approximate; audio requires an appropriate device voice.';
+    };
+    const dialectVoiceLocales = code => {
+      if (code !== 'ar') return undefined;
+      return ({
+        'ar-EG':['ar-EG'],
+        'ar-LEV':['ar-IL','ar-JO','ar-LB','ar-PS','ar-SY'],
+        'ar-MA':['ar-MA']
+      })[arabicVariant(code)];
+    };
+
     function fallbackPhraseMarkup(target) {
       const library = root.DestinationPhraseLibrary;
       const translations = library?.lookup?.(target, guide?.code) || [];
@@ -228,7 +258,11 @@
           ? (lang === 'he' ? ' (תלוי בשאלה)' : ' (depends on the question)')
           : target === 'km' && ids[index] === 'yes'
             ? (lang === 'he' ? ' (צורה לנשים)' : ' (female speaker form)')
-            : '';
+            : target === 'ar' && ids[index] === 'good_night'
+              ? (lang === 'he' ? ' (פנייה לגבר)' : ' (addressing a man)')
+              : target === 'ar' && ids[index] === 'please' && arabicVariant(target) !== 'ar-MA'
+                ? (lang === 'he' ? ' (פנייה לגבר)' : ' (addressing a man)')
+                : '';
         const source = meaning + answerNote;
         const spoken = speechPhrases[index];
         return phraseRowMarkup({
@@ -314,7 +348,7 @@
           ${card('weather', w.weather, esc(cityName), weatherUrl ? w.forecast : '', weatherUrl)}
         </div>
         ${emergency || services || transport || customs ? `<details class="dg-disclosure dg-travel"><summary>${icon('globe')}<span><strong>${esc(w.travel)}</strong></span></summary><div class="dg-disclosure-body">${emergency ? `<section class="dg-emergency"><h4>${esc(w.emergency)}</h4><ul>${emergency}</ul></section>` : ''}${services}${transport ? `<section class="dg-service-group"><h4>${esc(w.transport)}</h4><ul class="dg-text-list">${transport}</ul></section>` : ''}${customs ? `<section class="dg-service-group"><h4>${esc(w.customs)}</h4><ul class="dg-text-list">${customs}</ul></section>` : ''}</div></details>` : ''}
-        ${fallbackDictionary ? `<details class="dg-disclosure dg-dictionary"><summary>${icon('language')}<span><strong>${esc(w.dictionary)}</strong><small>${fallbackPhrases.length} ${esc(w.phrases)}</small></span></summary><div class="dg-disclosure-body"><p class="dg-phonetic-note">${esc(externalPhrasebookNote)}</p><p class="dg-speech-status" role="status" aria-live="polite"></p><div class="dg-language-control">${fallbackLanguageControl}</div><ul class="dg-phrases" data-dg-phrase-list>${fallbackPhraseMarkup(fallbackLanguage)}</ul><p class="dg-phrase-credit"><a href="https://github.com/MethodoxTech/Multilingualism" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${esc(lang === 'he' ? 'מקור הביטויים ורישיון השימוש' : 'Phrase source and licence')}</a></p></div></details>` : ''}
+        ${fallbackDictionary ? `<details class="dg-disclosure dg-dictionary"><summary>${icon('language')}<span><strong>${esc(w.dictionary)}</strong><small>${fallbackPhrases.length} ${esc(w.phrases)}</small></span></summary><div class="dg-disclosure-body"><p class="dg-phonetic-note">${esc(externalPhrasebookNote)}</p><p class="dg-speech-status" role="status" aria-live="polite"></p><div class="dg-language-control">${fallbackLanguageControl}</div>${dictionaryLanguages.some(item => item.code === 'ar') ? `<p class="dg-phonetic-note" data-dg-arabic-note${fallbackLanguage === 'ar' ? '' : ' hidden'}>${esc(arabicDialectHint(fallbackLanguage))}</p>` : ''}<ul class="dg-phrases" data-dg-phrase-list>${fallbackPhraseMarkup(fallbackLanguage)}</ul><p class="dg-phrase-credit"><a href="https://github.com/MethodoxTech/Multilingualism" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${esc(lang === 'he' ? 'מקור הביטויים ורישיון השימוש' : 'Phrase source and licence')}</a></p></div></details>` : ''}
         ${phrases.length ? `<details class="dg-disclosure dg-dictionary"><summary>${icon('language')}<span><strong>${esc(w.dictionary)}</strong><small>${phrases.length} ${esc(w.phrases)}</small></span></summary><div class="dg-disclosure-body"><p class="dg-phonetic-note">${esc(w.phonetic)}</p><p class="dg-speech-status" role="status" aria-live="polite"></p><ul class="dg-phrases">${phrases.map((phrase, index) => phraseRowMarkup({index, source: lang === 'he' ? phrase.he : str(phrase.en) || phrase.he, spoken: phrase, native: phrase.native, pronunciation: phrase.pronunciationHe, languageTag: targetLanguage, id: phrase.id, isFallback: false})).join('')}</ul></div></details>` : ''}
         ${(local(guide.summary, lang) || facts || tips || sourcesMarkup) ? `<details class="dg-disclosure dg-about"><summary>${icon('globe')}<span><strong>${esc(w.more)}</strong></span></summary><div class="dg-disclosure-body">${local(guide.summary, lang) ? `<p class="dg-about-summary">${esc(local(guide.summary, lang))}</p>` : ''}${facts ? `<section class="dg-section dg-facts"><h3>${esc(w.facts)}</h3><ol>${facts}</ol></section>` : ''}${tips ? `<section class="dg-section dg-tips"><h3>${esc(w.tips)}</h3><ul class="dg-text-list">${tips}</ul></section>` : ''}${sourcesMarkup ? `<details class="dg-disclosure dg-sources dg-nested-sources"><summary><span><strong>${esc(w.sources)}</strong></span></summary><div class="dg-disclosure-body"><ul>${sourcesMarkup}</ul></div></details>` : ''}</div></details>` : ''}
 `;
@@ -421,11 +455,18 @@
       speech = null;
       const phraseList = host.querySelector('[data-dg-phrase-list]');
       if (phraseList) phraseList.innerHTML = fallbackPhraseMarkup(target);
+      const dialectNote = host.querySelector('[data-dg-arabic-note]');
+      if (dialectNote) {
+        const message = arabicDialectHint(target);
+        dialectNote.textContent = message;
+        dialectNote.hidden = !message;
+      }
       const language = dictionaryLanguages.find(item => item.code === target);
       if (speechPhrases.some(Boolean) && root.DestinationSpeech?.create) {
         speech = root.DestinationSpeech.create({
           languageCode: target,
           locale: str(language?.locale),
+          allowedVoiceLocales: dialectVoiceLocales(target),
           onChange: syncSpeech
         });
       }
@@ -452,7 +493,8 @@
       const selected = fallbackDictionary ? fallbackLanguage : targetLanguage;
       const language = dictionaryLanguages.find(item => item.code === selected);
       if (selected) speech = root.DestinationSpeech.create({
-        languageCode: selected, locale: str(language?.locale), onChange: syncSpeech
+        languageCode: selected, locale: str(language?.locale),
+        allowedVoiceLocales: dialectVoiceLocales(selected), onChange: syncSpeech
       });
     }
     syncSpeech();
