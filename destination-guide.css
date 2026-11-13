@@ -60,18 +60,25 @@
 .destination-guide .dg-disclosure-body { padding: 14px; border-top: 1px solid #eee8dc; }
 .destination-guide .dg-phonetic-note { margin: 0 0 9px; font-size: 10px; line-height: 1.7; color: var(--dg-muted); }
 .destination-guide .dg-speech-status { padding: 9px 10px; margin: 0 0 12px; border-radius: 8px; background: #f5f1e7; color: #745e31; font-size: 11px; line-height: 1.8; }
-.destination-guide .dg-phrases { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
-.destination-guide .dg-phrase { min-width: 0; padding: 11px 0 13px; border-bottom: 1px solid #eae5d9; }
+.destination-guide .dg-phrases { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; max-width: 760px; margin: 0 auto; padding: 0; list-style: none; }
+.destination-guide .dg-phrase { min-width: 0; padding: 13px 0 15px; border-bottom: 1px solid #eae5d9; }
 .destination-guide .dg-phrase:first-child { padding-top: 0; }
 .destination-guide .dg-phrase:last-child { padding-bottom: 0; border-bottom: 0; }
-.destination-guide .dg-phrase-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 33px; }
-.destination-guide .dg-phrase-heading > strong { min-width: 0; font-size: 13px; line-height: 1.6; font-weight: 500; color: var(--dg-ink); overflow-wrap: anywhere; }
+/* Fixed RTL grid: Hebrew meaning and Hebrew phonetics on the right;
+   local-language translation and its audio control on the left. */
+.destination-guide .dg-phrase-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); direction: rtl; align-items: start; column-gap: 12px; }
+.destination-guide .dg-phrase-meaning { min-width: 0; grid-column: 1; text-align: right; padding-block-start: 10px; }
+.destination-guide .dg-phrase-meaning > strong { display: block; min-width: 0; font-size: 15px; line-height: 1.6; font-weight: 600; color: var(--dg-ink); overflow-wrap: anywhere; }
+.destination-guide .dg-phrase-local { min-width: 0; grid-column: 2; text-align: center; }
+.destination-guide .dg-phrase-audio { display: flex; justify-content: center; align-items: center; min-height: 44px; margin-bottom: 4px; }
 .destination-guide .dg-speak { display: flex; align-items: center; justify-content: center; flex: 0 0 44px; width: 44px; height: 44px; min-height: 44px; margin: 0; padding: 10px; border: 1px solid #ddd3bc; border-radius: 50%; background: #faf7ef; color: #80622e; cursor: pointer; }
+.destination-guide .dg-speak[hidden] { display: none; }
 .destination-guide .dg-speak .dg-icon { width: 20px; height: 20px; }
 .destination-guide .dg-speak[aria-pressed=true] { background: #102d42; border-color: #102d42; color: #fff; }
-.destination-guide .dg-phrase-native { margin: 4px 0 3px; font-size: 18px; line-height: 1.7; font-weight: 400; color: #214c60; overflow-wrap: anywhere; }
-.destination-guide .dg-phrase-phonetic { margin: 2px 0 0; font-size: 13px; line-height: 1.85; color: #80622e; overflow-wrap: anywhere; }
-.destination-guide .dg-phrase-latin { margin: 2px 0 0; font-size: 11px; line-height: 1.7; color: var(--dg-muted); overflow-wrap: anywhere; }
+.destination-guide .dg-phrase-native { margin: 0; font-size: 17px; line-height: 1.75; font-weight: 500; color: #214c60; overflow-wrap: anywhere; unicode-bidi: plaintext; }
+.destination-guide .dg-phrase-phonetic { margin: 5px 0 0; font-size: 13px; line-height: 1.75; color: #80622e; overflow-wrap: anywhere; }
+.destination-guide .dg-phrase-phonetic-missing { color: var(--dg-muted); font-size: 11px; }
+.destination-guide .dg-phrase-latin { display: none; }
 .destination-guide .dg-tips { padding: 0 2px; }
 .destination-guide .dg-about-summary { margin: 0 0 16px; color: #526771; font-size: 12px; line-height: 1.8; }
 .destination-guide .dg-about .dg-facts { padding: 0; border: 0; border-radius: 0; background: transparent; }
@@ -126,9 +133,9 @@
   .destination-guide .dg-hero-content { padding: 27px; }
   .destination-guide .dg-card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
   .destination-guide .dg-card { min-height: 155px; padding: 17px 15px; }
-  .destination-guide .dg-phrases { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; }
-  .destination-guide .dg-phrase:first-child { padding-top: 11px; }
-  .destination-guide .dg-phrase:last-child { padding-bottom: 13px; border-bottom: 1px solid #eae5d9; }
+  .destination-guide .dg-phrases { grid-template-columns: minmax(0, 1fr); }
+  .destination-guide .dg-phrase:first-child { padding-top: 0; }
+  .destination-guide .dg-phrase:last-child { padding-bottom: 0; border-bottom: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .destination-guide *, .destination-guide *::before, .destination-guide *::after { scroll-behavior: auto; transition: none; }
@@ -148,3 +155,10 @@
 .destination-guide .dg-phrase-credit a { color: var(--dg-muted); text-underline-offset: 3px; }
 .destination-guide .dg-language-select:focus-visible,
 .destination-guide .dg-phrase-credit a:focus-visible { outline: 2px solid #a67b2c; outline-offset: 2px; }
+
+@media (max-width: 380px) {
+  .destination-guide .dg-phrase-layout { column-gap: 8px; }
+  .destination-guide .dg-phrase-native { font-size: 15px; }
+  .destination-guide .dg-phrase-meaning > strong { font-size: 14px; }
+  .destination-guide .dg-phrase-phonetic { font-size: 12px; }
+}

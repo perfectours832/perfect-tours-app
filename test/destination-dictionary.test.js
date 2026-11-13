@@ -160,3 +160,28 @@ test('the inline speaker plays its selected native phrase without opening extern
     context.DestinationSpeech=previous;
   }
 });
+
+test('all dictionaries use right-side Hebrew and phonetics with left-side speaker and native word',()=>{
+  const css=fs.readFileSync(path.join(root,'destination-guide.css'),'utf8');
+  assert.ok(css.includes('.dg-phrase-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); direction: rtl;'));
+  assert.ok(css.includes('.dg-phrase-audio { display: flex;'));
+  for(const destination of ['יוון','ספרד','איטליה','צרפת','איחוד האמירויות','יפן','בלגיה','בהוטן']){
+    const html=render(destination);
+    const rows=html.match(/<li class="dg-phrase"[^>]*>[\s\S]*?<\/li>/g)||[];
+    assert.ok(rows.length>=11,destination);
+    for(const [index,row] of rows.entries()){
+      const right=row.indexOf('class="dg-phrase-meaning"');
+      const left=row.indexOf('class="dg-phrase-local"');
+      const audio=row.indexOf('class="dg-phrase-audio"');
+      const phonetic=row.indexOf('class="dg-phrase-phonetic');
+      assert.ok(row.includes('class="dg-phrase-layout" dir="rtl"'),destination+' row '+index);
+      assert.ok(right>=0&&right<left,destination+' meaning on right');
+      assert.ok(phonetic>right&&phonetic<left,destination+' Hebrew phonetics directly under meaning');
+      assert.ok(audio>left,destination+' audio in local-language column');
+      const native=row.indexOf('class="dg-phrase-native"');
+      const missing=row.indexOf('class="dg-phrase-unavailable"');
+      assert.ok((native>audio)||(missing>audio),destination+' native below speaker');
+      assert.ok(!row.includes('dg-phrase-latin'),destination+' should not substitute Latin for Hebrew');
+    }
+  }
+});

@@ -135,6 +135,7 @@
         {id: 'hello', he: 'שלום', en: 'Hello', native: 'გამარჯობა', pronunciationHe: 'גַמַרְג׳וֹבָּה', pronunciationEn: 'gamarjoba', audioUrl: null, sourceId: 'georgian-phrases'},
         {id: 'good-morning', he: 'בוקר טוב', en: 'Good morning', native: 'დილა მშვიდობისა', pronunciationHe: 'דִילָה מְשְׁוִידוֹבִּיסָה', pronunciationEn: 'dila mshvidobisa', audioUrl: null, sourceId: 'georgian-phrases'},
         {id: 'good-evening', he: 'ערב טוב', en: 'Good evening', native: 'საღამო მშვიდობისა', pronunciationHe: 'סָעָ׳מוֹ מְשְׁוִידוֹבִּיסָה', pronunciationEn: 'saghamo mshvidobisa', audioUrl: null, sourceId: 'georgian-phrases'},
+        {id: 'good-night', he: 'לילה טוב', en: 'Good night', native: 'ძილი ნებისა', pronunciationHe: 'דְזִילִי נֶבִּיסָה', pronunciationEn: 'dzili nebisa', audioUrl: null, sourceId: 'georgian-phrases'},
         {id: 'thank-you', he: 'תודה', en: 'Thank you', native: 'გმადლობთ', pronunciationHe: 'גְמַדְלוֹבְּת', pronunciationEn: 'gmadlobt', audioUrl: null, sourceId: 'georgian-phrases'},
         {id: 'thank-you-very-much', he: 'תודה רבה', en: 'Thank you very much', native: 'დიდი მადლობა', pronunciationHe: 'דִידִי מַדְלוֹבָּה', pronunciationEn: 'didi madloba', audioUrl: null, sourceId: 'georgian-phrases'},
         {id: 'please', he: 'בבקשה', en: 'Please', native: 'თუ შეიძლება', pronunciationHe: 'תוּ שֶׁאִידְזְלֶבָּה', pronunciationEn: 'tu sheidzleba', audioUrl: null, sourceId: 'georgian-phrasebook'},
