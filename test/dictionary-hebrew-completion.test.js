@@ -24,7 +24,7 @@ test('Every changed country-language combination exactly matches its audit row',
   assert.equal(rows.length,count,country+'/'+language+' lookup excludes honestly missing entries');
   assert.equal(rows.filter(x=>x.native&&x.pronunciationHe).length,hebrew);
   for(const x of rows){
-   assert.equal(x.pronunciationHe,phon.get(language,x.id,x.native)||'',
+   assert.equal(x.pronunciationHe,phon.get(language,x.id,x.native)||phon.get(lib.variant(language,country),x.id,x.native)||'',
      country+'/'+language+':'+x.id+' aligned phonetics');
    // Country-specific island spellings must have their own reading aids.
    if(language==='pap' && ['AW','BQ'].includes(country)) {
