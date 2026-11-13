@@ -27,3 +27,9 @@
 - [רשות התיירות של סמואה — מילים והגייה](https://www.samoa.travel/discover/our-culture/language/), [Omniglot — ביטויים בשפה הסמואית](https://omniglot.com/language/phrases/samoan.php), [Te Papa Museum — ביטויים יומיומיים](https://www.tepapa.govt.nz/assets/76067/1707880598-samoan_language_week_education_resource_0.pdf).
 - אושרו ביטויים שימושיים בהצלבה של מקורות כתובים, כולל ערב טוב, ״תודה רבה״, ״סליחה״, מחיר ושירותים. כתיב עם תווי אורך (macron) וגלוטל סטופ נבחר במידת האפשר לפי מקור כתוב.
 - התעתיקים העבריים **מקורבים ואינם בדיקת דובר שפת אם**; אין בדיקת קול אמיתי באנדרואיד. לשמור על ייחוס ותנאי המקורות לפני פרסום למנויים.
+
+## פארואזית באיי פארו — סבב 13 (13.11.2026)
+- **מקור רשמי**: [Visit Faroe Islands — Faroese language](https://visitfaroeislands.com/en/about-vfi/people-society/faroese-language), המשמש לאימות הברכות, ״תודה״, ״כן/לא״, ״סליחה״ ו״להתראות״.
+- **מדריך נסיעות משלים**: [Wikivoyage Faroese phrasebook](https://en.wikivoyage.org/wiki/Faroese_phrasebook) (תחת תנאי ייחוס/שיתוף CC BY-SA), המשמש לברכות הערב והלילה, ״בבקשה״, השירותים והמחיר.
+- **צורת תודה רבה** `Túsund takk`: [Faroese phrase reference](https://mylittlewordland.com/course/289713/useful-faroese-phrases) ומקורות מילוניים נוספים. יש להשלים אישור דוברי שפת אם לפני תיוג כאיכות סופית.
+- התעתיקים העבריים הותאמו באופן ידני מהדרכות היגוי לטיניות, ולכן **מקורבים ולא מאושרים בפי דובר שפת אם**; לא בוצעה בדיקת אודיו בטלפון, ו-Web Speech עשוי לא לכלול קול פארואזי. אין להשתמש בקול דני או בשפה אחרת כתחליף.
