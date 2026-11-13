@@ -220,7 +220,16 @@
           : null;
       });
       return fallbackPhrases.map((phrase, index) => {
-        const source = lang === 'he' ? phrase.he : phrase.en;
+        const meaning = lang === 'he' ? phrase.he : phrase.en;
+        // Irish replies to questions normally repeat the verb; 'Sea/Ní hea
+        // only answer certain copular questions. Khmer polite "yes" differs
+        // by speaker gender. Show the restriction next to the Hebrew meaning.
+        const answerNote = target === 'ga' && (ids[index] === 'yes' || ids[index] === 'no')
+          ? (lang === 'he' ? ' (תלוי בשאלה)' : ' (depends on the question)')
+          : target === 'km' && ids[index] === 'yes'
+            ? (lang === 'he' ? ' (צורה לנשים)' : ' (female speaker form)')
+            : '';
+        const source = meaning + answerNote;
         const spoken = speechPhrases[index];
         return phraseRowMarkup({
           index, source, spoken, native: spoken?.native,
