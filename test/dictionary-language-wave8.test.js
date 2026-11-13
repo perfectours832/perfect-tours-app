@@ -139,8 +139,10 @@ test('251-guide primary audit excludes Antarctica and does not count Hebrew-nati
     if(flags[0]&&flags.some(x=>!x))partial++;
   }
   assert.equal(primary,236);
-  assert.equal(all,201);
-  assert.equal(partial,35);
+  // Papiamentu was newly documented for Bonaire/BES: absent native content is
+  // now reported honestly as incomplete. The 2026-11-13 wave-8 snapshot predates this fix.
+  assert.equal(all,200);
+  assert.equal(partial,36);
   assert.equal(remaining.length,15);
   assert.ok(remaining.includes('IL'),'Israel remains an explicit Hebrew-native special case');
   assert.ok(!remaining.includes('AQ'),'Antarctica excluded by request');
