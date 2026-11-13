@@ -171,6 +171,12 @@
       const label = str(source);
       const phonetic = str(pronunciation);
       const local = str(native);
+      // Hebrew is already readable in the customer's language. Mark it as
+      // self-readable instead of falsely reporting missing Hebrew phonetics.
+      const nativeAlreadyHebrew = /^he(?:-|$)/i.test(str(languageTag)) && /[א-ת]/.test(local);
+      const phoneticLabel = phonetic || (nativeAlreadyHebrew
+        ? (lang === 'he' ? 'הביטוי כבר כתוב בעברית' : 'Already written in Hebrew')
+        : (lang === 'he' ? 'תעתיק עברי טרם זמין' : 'Hebrew pronunciation not available'));
       const attr = isFallback
         ? ' data-dg-fallback-phrase="' + index + '"'
         : ' data-dg-phrase="' + index + '" data-guide-phrase="' + esc(str(id)) + '"';
@@ -183,11 +189,10 @@
           '<div class="dg-phrase-meaning">' +
             '<strong lang="' + lang + '" dir="' + (lang === 'he' ? 'rtl' : 'ltr') +
               '">' + esc(label) + '</strong>' +
-            '<p class="dg-phrase-phonetic' + (phonetic ? '' : ' dg-phrase-phonetic-missing') +
+            '<p class="dg-phrase-phonetic' + (phonetic || nativeAlreadyHebrew ? '' : ' dg-phrase-phonetic-missing') +
               '" lang="' + (phonetic ? 'he' : lang) + '" dir="' +
               (phonetic || lang === 'he' ? 'rtl' : 'ltr') + '">' +
-              esc(phonetic || (lang === 'he' ? 'תעתיק עברי טרם זמין' :
-                'Hebrew pronunciation not available')) + '</p>' +
+              esc(phoneticLabel) + '</p>' +
           '</div>' +
           '<div class="dg-phrase-local">' +
             '<div class="dg-phrase-audio">' + audio + '</div>' +
