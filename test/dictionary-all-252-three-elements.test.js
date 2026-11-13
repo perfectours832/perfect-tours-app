@@ -64,15 +64,19 @@ function syntheticDevice(lang){
   return {speechSynthesis:synth,SpeechSynthesisUtterance:class{},setTimeout(){return 0},clearTimeout(){}};
 }
 function dialectLocales(g,l){
+  if(['HK','MO'].includes(g.code) && l.code==='yue')
+    return ['yue','yue-HK','yue-MO','zh-HK','zh-MO'];
+  if(['HK','MO'].includes(g.code) && l.code==='zh')
+    return ['zh-CN','zh-TW','zh-SG'];
   if(l.code!=='ar')return undefined;
   return ({'ar-EG':['ar-EG'],'ar-LEV':['ar-IL','ar-JO','ar-LB','ar-PS','ar-SY'],
     'ar-MA':['ar-MA']})[lib.variant('ar',g.code)];
 }
 
-test('252 real destinations, 364 country-language combinations and Antarctica has no invented language',()=>{
+test('252 real destinations, 366 country-language combinations and Antarctica has no invented language',()=>{
   assert.equal(guides.length,252);
   assert.equal(new Set(guides.map(g=>g.code)).size,252);
-  assert.equal(primaryLanguageCount,364);
+  assert.equal(primaryLanguageCount,366);
   const antarctica=context.DestinationCatalog.get('AQ');
   assert.equal(antarctica.languages.length,0);
 });
@@ -109,9 +113,9 @@ test('each country and ALL secondary languages render 13 distinct meaningful row
     mounted.destroy();
   }
   assert.equal(withLanguages,251);
-  assert.equal(checked,364);
-  assert.equal(switched,113);
-  assert.equal(totalNative,4165,'speaker markup exists for every native phrase, none on missing text');
+  assert.equal(checked,366);
+  assert.equal(switched,115);
+  assert.equal(totalNative,4191,'speaker markup exists for every native phrase, none on missing text');
 });
 
 test('exact Hebrew transcription source alignment, honest missing entries and clean language labels for every country',()=>{
@@ -143,8 +147,8 @@ test('exact Hebrew transcription source alignment, honest missing entries and cl
       }
     }
   }
-  assert.equal(native,4165);
-  assert.equal(withHebrew,3965);
+  assert.equal(native,4191);
+  assert.equal(withHebrew,3991);
   assert.equal(hebrewNative,13);
   assert.equal(missingTranslation,567);
   assert.equal(missingHebrew,754);
@@ -154,7 +158,9 @@ test('363+ installed-language voice simulations never fall back to unrelated voi
   let positive=0,wrongBlocked=0,absent=0;
   for(const g of guides)for(const [i,l] of (g.languages||[]).entries()){
     const opts={languageCode:l.code,locale:l.locale,allowedVoiceLocales:dialectLocales(g,l)};
-    const correct=context.DestinationSpeech.create(opts,syntheticDevice(l.locale));
+    const correctVoiceLocale = ['HK','MO'].includes(g.code) && l.code==='zh'
+      ? 'zh-TW' : l.locale;
+    const correct=context.DestinationSpeech.create(opts,syntheticDevice(correctVoiceLocale));
     const unrelated=context.DestinationSpeech.create(opts,syntheticDevice(l.code==='en'?'fr-FR':'en-US'));
     const text=rowsFor(g,i).find(x=>x.native)?.native;
     if(text){
@@ -169,8 +175,8 @@ test('363+ installed-language voice simulations never fall back to unrelated voi
     }
     correct.destroy();unrelated.destroy();
   }
-  assert.equal(positive,331);
-  assert.equal(wrongBlocked,331);
+  assert.equal(positive,333);
+  assert.equal(wrongBlocked,333);
   assert.equal(absent,33);
 });
 
@@ -202,18 +208,18 @@ test('Aruba/Curaçao/Dutch Caribbean cannot pretend that Punjabi is local Papiam
   }
 });
 
-test('published 252-country report and 364-language CSV match the audited source counts',()=>{
+test('published 252-country report and 366-language CSV match the audited source counts',()=>{
   const report=fs.readFileSync(path.join(dir,'docs/DICTIONARY-AUDIT-ALL-252-COUNTRIES-2026-11-13.md'),'utf8');
   const csv=fs.readFileSync(path.join(dir,'docs/DICTIONARY-AUDIT-ALL-252-LANGUAGES-2026-11-13.csv'),'utf8');
   const entries=csv.trimEnd().split(/\r?\n/);
-  assert.equal(entries.length,365,'CSV header + 364 language rows');
+  assert.equal(entries.length,367,'CSV header + 366 language rows');
   assert.equal((report.match(/^\| [^|\n]+ \| [A-Z]{2} \|/gm)||[]).length,252,'report lists every country exactly once');
   const record=entries.slice(1).map(line=>line.replace(/^"|"$/g,'').split('","'));
   assert.equal(new Set(record.map(x=>x[0])).size,251,'Antarctica has no manufactured phrasebook');
-  assert.equal(new Set(record.map(x=>x[0]+':'+x[2])).size,364,'all secondary languages represented separately');
-  assert.equal(record.reduce((n,x)=>n+Number(x[6]),0),4165,'native phrases audited in report');
-  assert.equal(record.reduce((n,x)=>n+Number(x[7]),0),3978,'reading aids include native Hebrew exception');
-  assert.equal(record.reduce((n,x)=>n+Number(x[8]),0),4165,'conditional speaker connections audited');
+  assert.equal(new Set(record.map(x=>x[0]+':'+x[2])).size,366,'all secondary languages represented separately');
+  assert.equal(record.reduce((n,x)=>n+Number(x[6]),0),4191,'native phrases audited in report');
+  assert.equal(record.reduce((n,x)=>n+Number(x[7]),0),4004,'reading aids include native Hebrew exception');
+  assert.equal(record.reduce((n,x)=>n+Number(x[8]),0),4191,'conditional speaker connections audited');
   assert.match(report,/אנטארקטיקה/);
   assert.match(report,/NOT VERIFIED/,'lexical and real-device limitations must be stated');
 });
