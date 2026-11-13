@@ -55,6 +55,11 @@
     mt:Object.freeze({"how_much":"kemm jiswa dan?","where_is_the_toilet":"fejn hu t-tojlit?"}),
     kk:Object.freeze({"hello":"Сәлеметсіз бе?","thank_you":"Рақмет","thank_you_very_much":"Көп рақмет","please":"Өтінемін","goodbye":"Сау болыңыз","how_much":"Бұл қанша тұрады?","where_is_the_toilet":"Дәретхана қайда?"}),
     uz:Object.freeze({"thank_you_very_much":"katta rahmat","please":"iltimos","excuse_me":"kechirasiz","how_much":"bu qancha turadi?","where_is_the_toilet":"hojatxona qayerda?"}),
+    bn:Object.freeze({"hello":"হ্যালো","thank_you_very_much":"অনেক ধন্যবাদ","please":"দয়া করে","excuse_me":"মাফ করবেন","how_much":"এটার দাম কত?","where_is_the_toilet":"বাথরুম কোথায়?"}),
+    ne:Object.freeze({"good_morning":"शुभ बिहान","good_evening":"शुभ साँझ","good_night":"शुभ रात्री","thank_you_very_much":"धेरै धेरै धन्यवाद","please":"कृपया","excuse_me":"माफ गर्नुहोस्","goodbye":"फेरि भेटौँला","yes":"हो","no":"होइन","how_much":"यसको कति हो?","where_is_the_toilet":"शौचालय कहाँ छ?"}),
+    mn:Object.freeze({"hello":"Сайн байна уу?","good_night":"Сайхан амраарай","thank_you_very_much":"Танд их баярлалаа","please":"Гуйж байна","how_much":"Энэ ямар үнэтэй вэ?"}),
+    ky:Object.freeze({"hello":"Саламатсызбы!","good_morning":"Кайырлуу таң!","good_evening":"Кайырлуу кеч!","good_night":"Жакшы жатыңыз","thank_you":"Рахмат!","thank_you_very_much":"Чоң рахмат!","please":"Сураныч","excuse_me":"Кечириңиз","goodbye":"Кош болуңуз!","yes":"Ооба","no":"Жок","how_much":"Бул канча турат?"}),
+    tg:Object.freeze({"good_evening":"Шаб ба хайр","good_night":"Шаби хуш","thank_you_very_much":"Ташаккури зиёд!","excuse_me":"Мебахшед","no":"не","how_much":"Ин чанд пул меистад?"}),
     tr:Object.freeze({how_much:'bu ne kadar?'})
   });
   const aliases={zh:'zh-Hans',nb:'no',nn:'no'};
