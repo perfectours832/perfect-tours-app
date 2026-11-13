@@ -1,11 +1,16 @@
-# DEVELOPMENT LOCK: automatically triggered Git deploys must NOT publish a new site.
-# Netlify: exit 0 skips builds. Do not remove until the owner explicitly authorizes publishing.
-# This covers production, deploy previews and branch deploys; it does NOT override
-# Netlify build hooks or manual/API deploys. Keep those disabled during development.
+# Perfect Tours — zero-deploy-credit previews only.
+# On Netlify credit-based plans, Deploy Previews cost 0 DEPLOY credits.
+# Traffic, requests, and Functions compute can still consume usage credits.
+# Git-triggered production and branch deploys MUST remain skipped (15 production credits).
+# The Netlify ignore command exits 0 to SKIP and 1 to CONTINUE a build.
+# Do not enable production or manually trigger production/API/build-hook deploys
+# without separately checking the account's remaining credit budget.
 [build]
-  ignore = "exit 0"
+  command = "npm run build"
+  publish = "dist"
+  ignore = "test \"$CONTEXT\" != \"deploy-preview\""
 
-# Keep the current static-site build settings; bundle only the install manifest handler.
+# Runtime-only build: never serve repo-root development archives, docs or scripts.
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"

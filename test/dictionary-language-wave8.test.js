@@ -148,5 +148,5 @@ test('251-guide primary audit excludes Antarctica and does not count Hebrew-nati
 });
 test('publication remains locked and tests cannot silently accept unguarded Netlify config',()=>{
   const settings=fs.readFileSync(path.join(rootDir,'netlify.toml'),'utf8');
-  assert.match(settings,/\[build\][\s\S]*?\bignore\s*=\s*"exit 0"/);
+  assert.ok(settings.includes("ignore = \"test \\\"$CONTEXT\\\" != \\\"deploy-preview\\\"\""), 'production must skip and Deploy Preview must proceed');
 });

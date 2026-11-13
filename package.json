@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.2.0",
   "scripts": {
+    "build": "node scripts/build-public-site.js",
     "test": "node --test test/*.test.js",
     "test:model": "node --test test/itinerary-model.test.js",
     "test:browser": "node --test test/browser.test.js",
