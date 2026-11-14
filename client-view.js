@@ -109,7 +109,12 @@
       };
       state.show = (key, {focus = false, initial = false} = {}) => {
         if (!panels.includes(key) || (!initial && state.active === key)) return;
-        if (state.active) state.scroll.set(state.active, window.scrollY);
+        const previous = state.active;
+        if (previous) state.scroll.set(previous, window.scrollY);
+        // Cancel an interrupted transition before showing another panel.
+        // Existing panels stay mounted, preserving drafts and expanded cards.
+        state.motion?.cancel();
+        state.motion = null;
         state.active = key;
         page.dataset.clientActive = key;
         destinationGuides.get(page)?.setActive(key === 'destination');
@@ -118,6 +123,19 @@
           if (button.dataset.clientTab === key) button.setAttribute('aria-current', 'page');
           else button.removeAttribute('aria-current');
         });
+        // A subtle compositor-only entrance softens tab and Back transitions.
+        // Never animate initial load, agent preview, a language re-render, or
+        // when the system requests reduced motion.
+        const reducedMotion = typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const incoming = page.querySelector(`[data-client-panel="${key}"]`);
+        if (previous && previous !== key && !initial && !state.preview &&
+            !reducedMotion && typeof incoming?.animate === 'function') {
+          state.motion = incoming.animate([
+            {opacity: 0.55, transform: 'translateY(8px)'},
+            {opacity: 1, transform: 'translateY(0)'}
+          ], {duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)'});
+        }
         const epoch = ++state.epoch;
         requestAnimationFrame(() => {
           if (epoch !== state.epoch) return;
