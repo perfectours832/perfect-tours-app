@@ -217,7 +217,7 @@ test('the client starts on home and switches explicitly between five accessible 
   await assertActivePanel(unknownHash, 'home');
 });
 
-test('hash links and Back restore the selected panel without rebuilding itinerary cards or losing drafts', async t => {
+test('deep links and Home/Back preserve scroll, feedback drafts, expanded cards and language', async t => {
   const trip = navigationTrip();
   trip.welcome_message = 'הודעת בדיקה ארוכה לצורך בדיקת שמירת גלילה. '.repeat(80);
   const page = await openFixture(t, { trips: [trip], hash: '#documents' });
@@ -231,12 +231,14 @@ test('hash links and Back restore the selected panel without rebuilding itinerar
   await form.locator('[name="comment"]').fill('טיוטת משוב TEST ONLY שלא נשמרה');
   await card.evaluate(element => { window.__navigationCard = element; });
   await page.evaluate(() => window.scrollTo({ top: 380, behavior: 'instant' }));
-  // Let the browser finish anchoring after the unsaved-feedback message changes
-  // layout; the position we preserve is the one visible when leaving the panel.
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   const itineraryScroll = await page.evaluate(() => window.scrollY);
   assert.ok(itineraryScroll > 50, 'Itinerary is scrollable for the restoration check');
+
+  // The Home tab and Android Back use the same single history step.
   await chooseTab(page, 'home');
+  await assertActivePanel(page, 'home');
+  assert.equal(new URL(page.url()).hash, '#home', 'Direct deep links keep a dedicated Home history entry');
   await openDetailsAncestors(page.locator('#welcome'));
   await page.evaluate(() => window.scrollTo({ top: 300, behavior: 'instant' }));
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
@@ -247,9 +249,9 @@ test('hash links and Back restore the selected panel without rebuilding itinerar
   await panel(page, 'home').waitFor({ state: 'visible' });
   await assertActivePanel(page, 'home');
   await page.waitForFunction(expected => Math.abs(window.scrollY - expected) < 3, detailsScroll, { timeout: 3000 });
-  await page.goBack();
-  await panel(page, 'itinerary').waitFor({ state: 'visible' });
-  await assertActivePanel(page, 'itinerary');
+
+  // Opening the itinerary again restores its existing DOM and unsaved form.
+  await chooseTab(page, 'itinerary');
   await page.waitForFunction(expected => Math.abs(window.scrollY - expected) < 3, itineraryScroll, { timeout: 3000 }).catch(async () => {
     assert.fail(`Itinerary scroll was not restored: expected ${itineraryScroll}, actual ${await page.evaluate(() => window.scrollY)}`);
   });
@@ -265,6 +267,55 @@ test('hash links and Back restore the selected panel without rebuilding itinerar
   await openDetailsAncestors(card.locator('.cf-activity-form'));
   assert.equal(await card.locator('.cf-activity-form [name="comment"]').inputValue(), 'טיוטת משוב TEST ONLY שלא נשמרה');
   assert.equal(await page.evaluate(() => window.__testRpcWrites.length), 0);
+  await page.goBack();
+  await assertActivePanel(page, 'home');
+});
+
+test('Android Back skips the intermediate tabs and Forward returns to the latest one', async t => {
+  const page = await openFixture(t);
+  const initialHistory = await page.evaluate(() => history.length);
+  for (const name of ['destination', 'itinerary', 'documents', 'contact']) {
+    await chooseTab(page, name);
+    await assertActivePanel(page, name);
+  }
+  assert.equal(await page.evaluate(() => history.length), initialHistory + 1, 'Only one in-app Back step is created');
+  assert.equal(new URL(page.url()).searchParams.get('trip'), 'synthetic-test-token');
+  assert.equal(new URL(page.url()).hash, '#contact');
+  await page.goBack();
+  await assertActivePanel(page, 'home');
+  assert.equal(new URL(page.url()).searchParams.get('trip'), 'synthetic-test-token', 'Back does not lose the personal link');
+  await page.goForward();
+  await assertActivePanel(page, 'contact');
+  await chooseTab(page, 'home');
+  await assertActivePanel(page, 'home');
+  await chooseTab(page, 'documents');
+  await page.goBack();
+  await assertActivePanel(page, 'home');
+});
+
+test('direct and legacy deep links return Home once after reload and then exit normally', async t => {
+  const page = await openFixture(t);
+  await page.goto(`${baseURL}/offline.html`);
+  await page.goto(`${baseURL}/?trip=synthetic-test-token#docs`);
+  await panel(page, 'documents').waitFor({state: 'visible'});
+  await page.reload();
+  await panel(page, 'documents').waitFor({state: 'visible'});
+  await page.goBack();
+  await assertActivePanel(page, 'home');
+  assert.equal(new URL(page.url()).searchParams.get('trip'), 'synthetic-test-token', 'Direct links keep the same trip on Home');
+  await page.goBack();
+  assert.equal(new URL(page.url()).pathname, '/offline.html', 'Reload must not add a second Home history entry');
+  const alias = await openFixture(t, {hash: '#schedule'});
+  await assertActivePanel(alias, 'itinerary');
+  await alias.goBack();
+  await assertActivePanel(alias, 'home');
+  const details = await openFixture(t, {hash: '#trip-details'});
+  await assertActivePanel(details, 'home');
+  assert.equal(await details.locator('#homeTripDetails').getAttribute('open'), '', 'Legacy trip-details deep link opens Home details');
+  await chooseTab(details, 'itinerary');
+  await details.goBack();
+  await assertActivePanel(details, 'home');
+  assert.equal(await details.locator('#homeTripDetails').getAttribute('open'), '', 'Return preserves expanded Home details');
 });
 
 for (const scenario of [
