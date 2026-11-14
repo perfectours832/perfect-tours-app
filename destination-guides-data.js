@@ -128,22 +128,22 @@
         sourceId: 'chabad-kosher'
       }],
       pronunciationNote: {
-        he: 'התעתיק העברי הוא קירוב להגייה. ההשמעה זמינה רק כשמותקן במכשיר קול גאורגי מתאים.',
+        he: 'התעתיק העברי הוא קירוב להגייה: בּ מציינת B, ו־ע׳ היא קירוב לצליל הגרוני של האות הגאורגית ღ, לא ג רגילה. ההשמעה זמינה רק כשמותקן במכשיר קול גאורגי מתאים.',
         en: 'The Hebrew pronunciation is approximate. Playback requires a suitable Georgian voice installed on the device.'
       },
       phrases: [
         {id: 'hello', he: 'שלום', en: 'Hello', native: 'გამარჯობა', pronunciationHe: 'גַמַרְג׳וֹבַּה', pronunciationEn: 'gamarjoba', audioUrl: null, sourceId: 'georgian-phrases'},
-        {id: 'good-morning', he: 'בוקר טוב', en: 'Good morning', native: 'დილა მშვიდობისა', pronunciationHe: 'דִילַה מְשְוִידוֹבִיסַה', pronunciationEn: 'dila mshvidobisa', audioUrl: null, sourceId: 'georgian-phrases'},
-        {id: 'good-evening', he: 'ערב טוב', en: 'Good evening', native: 'საღამო მშვიდობისა', pronunciationHe: 'סַגַמוֹ מְשְוִידוֹבִיסַה', pronunciationEn: 'saghamo mshvidobisa', audioUrl: null, sourceId: 'georgian-phrases'},
-        {id: 'good-night', he: 'לילה טוב', en: 'Good night', native: 'ღამე მშვიდობისა', pronunciationHe: 'גַאמֶה מְשְוִידוֹבִיסַה', pronunciationEn: 'ghame mshvidobisa', audioUrl: null, sourceId: 'georgian-phrases'},
-        {id: 'thank-you', he: 'תודה', en: 'Thank you', native: 'მადლობა', pronunciationHe: 'מַדְלוֹבַה', pronunciationEn: 'madloba', audioUrl: null, sourceId: 'georgian-phrases'},
-        {id: 'thank-you-very-much', he: 'תודה רבה', en: 'Thank you very much', native: 'დიდი მადლობა', pronunciationHe: 'דִידִי מַדְלוֹבַה', pronunciationEn: 'didi madloba', audioUrl: null, sourceId: 'georgian-phrases'},
-        {id: 'please', he: 'בבקשה', en: 'Please', native: 'თუ შეიძლება', pronunciationHe: 'תוּ שֵידְזְלֶבַה', pronunciationEn: 'tu sheidzleba', audioUrl: null, sourceId: 'georgian-phrasebook'},
+        {id: 'good-morning', he: 'בוקר טוב', en: 'Good morning', native: 'დილა მშვიდობისა', pronunciationHe: 'דִילַה מְשְוִידוֹבִּיסַה', pronunciationEn: 'dila mshvidobisa', audioUrl: null, sourceId: 'georgian-phrases'},
+        {id: 'good-evening', he: 'ערב טוב', en: 'Good evening', native: 'საღამო მშვიდობისა', pronunciationHe: 'סַע׳ַמוֹ מְשְוִידוֹבִּיסַה', pronunciationEn: 'saghamo mshvidobisa', audioUrl: null, sourceId: 'georgian-phrases'},
+        {id: 'good-night', he: 'לילה טוב', en: 'Good night', native: 'ღამე მშვიდობისა', pronunciationHe: 'ע׳ַמֶה מְשְוִידוֹבִּיסַה', pronunciationEn: 'ghame mshvidobisa', audioUrl: null, sourceId: 'georgian-phrases'},
+        {id: 'thank-you', he: 'תודה', en: 'Thank you', native: 'მადლობა', pronunciationHe: 'מַדְלוֹבַּה', pronunciationEn: 'madloba', audioUrl: null, sourceId: 'georgian-phrases'},
+        {id: 'thank-you-very-much', he: 'תודה רבה', en: 'Thank you very much', native: 'დიდი მადლობა', pronunciationHe: 'דִידִי מַדְלוֹבַּה', pronunciationEn: 'didi madloba', audioUrl: null, sourceId: 'georgian-phrases'},
+        {id: 'please', he: 'בבקשה', en: 'Please', native: 'თუ შეიძლება', pronunciationHe: 'תוּ שֵידְזְלֶבַּה', pronunciationEn: 'tu sheidzleba', audioUrl: null, sourceId: 'georgian-phrasebook'},
         {id: 'excuse-me', he: 'סליחה', en: 'Excuse me / Sorry', native: 'უკაცრავად', pronunciationHe: 'אוּקַצְרַבַד', pronunciationEn: 'ukatsravad', audioUrl: null, sourceId: 'georgian-phrases'},
         {id: 'goodbye', he: 'להתראות', en: 'Goodbye', native: 'ნახვამდის', pronunciationHe: 'נַחְוַמְדִיס', pronunciationEn: 'nakhvamdis', audioUrl: null, sourceId: 'georgian-phrases'},
         {id: 'yes', he: 'כן', en: 'Yes', native: 'დიახ', pronunciationHe: 'דִיאַח', pronunciationEn: 'diakh', audioUrl: null, sourceId: 'georgian-phrases'},
         {id: 'no', he: 'לא', en: 'No', native: 'არა', pronunciationHe: 'אַרַה', pronunciationEn: 'ara', audioUrl: null, sourceId: 'georgian-phrases'},
-        {id: 'how-much', he: 'כמה זה עולה?', en: 'How much is this?', native: 'რა ღირს?', pronunciationHe: 'רַה גִירְס', pronunciationEn: 'ra ghirs?', audioUrl: null, sourceId: 'georgian-phrases'},
+        {id: 'how-much', he: 'כמה זה עולה?', en: 'How much is this?', native: 'რა ღირს?', pronunciationHe: 'רַה ע׳ִירְס', pronunciationEn: 'ra ghirs?', audioUrl: null, sourceId: 'georgian-phrases'},
         {id: 'toilet', he: 'איפה השירותים?', en: 'Where is the toilet?', native: 'სად არის ტუალეტი?', pronunciationHe: 'סַד אַרִיס טוּאַלֶטִי', pronunciationEn: 'sad aris tualeti?', audioUrl: null, sourceId: 'georgian-phrases'}
       ],
       sources: [
