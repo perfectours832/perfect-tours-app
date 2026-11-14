@@ -293,6 +293,58 @@ test('Android Back skips the intermediate tabs and Forward returns to the latest
   await assertActivePanel(page, 'home');
 });
 
+test('tab and Android Back transitions are subtle, interruptible and respect reduced motion', async t => {
+  const recordTransitions = () => {
+    window.__panelTransitions = [];
+    const nativeAnimate = Element.prototype.animate;
+    Element.prototype.animate = function (frames, timing) {
+      if (this.matches?.('[data-client-panel]')) {
+        window.__panelTransitions.push({panel: this.dataset.clientPanel, frames, timing});
+      }
+      return nativeAnimate.call(this, frames, timing);
+    };
+  };
+  const page = await openFixture(t, {initScript: recordTransitions});
+  const transitions = () => page.evaluate(() => window.__panelTransitions);
+  assert.equal((await transitions()).length, 0, 'Initial home load is not animated');
+
+  await chooseTab(page, 'destination');
+  await chooseTab(page, 'itinerary');
+  let seen = await transitions();
+  assert.deepEqual(seen.map(item => item.panel), ['destination', 'itinerary']);
+  for (const item of seen) {
+    assert.equal(item.timing.duration, 220, 'Transition is short enough to feel responsive');
+    assert.equal(item.frames[0].opacity, 0.55, 'Entrance fades in instead of appearing abruptly');
+    assert.equal(item.frames[0].transform, 'translateY(8px)', 'Entrance moves only eight pixels');
+    assert.equal(item.frames[1].opacity, 1);
+  }
+  await page.goBack();
+  await assertActivePanel(page, 'home');
+  seen = await transitions();
+  assert.deepEqual(seen.map(item => item.panel), ['destination', 'itinerary', 'home'],
+    'System Back uses the same smooth transition');
+
+  await page.locator('#langBtn').click();
+  assert.equal((await transitions()).length, 3, 'Language re-render does not replay the transition');
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await chooseTab(page, 'documents');
+  await chooseTab(page, 'contact');
+  await page.goBack();
+  await assertActivePanel(page, 'home');
+  assert.equal((await transitions()).length, 3, 'Reduced-motion preference suppresses both tabs and Back animation');
+  assert.equal(new URL(page.url()).searchParams.get('trip'), 'synthetic-test-token');
+
+  await page.emulateMedia({reducedMotion: 'no-preference'});
+  await chooseTab(page, 'destination');
+  await chooseTab(page, 'itinerary');
+  await assertActivePanel(page, 'itinerary');
+  assert.equal((await transitions()).length, 5, 'Quick successive tab changes can replace an in-progress animation');
+
+  const deepLink = await openFixture(t, {hash: '#documents', initScript: recordTransitions});
+  assert.equal((await deepLink.evaluate(() => window.__panelTransitions.length)), 0,
+    'Opening a deep link does not flash or slide the initial panel');
+});
+
 test('direct and legacy deep links return Home once after reload and then exit normally', async t => {
   const page = await openFixture(t);
   await page.goto(`${baseURL}/offline.html`);
