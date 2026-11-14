@@ -99,7 +99,15 @@
       // The browser otherwise restores the outgoing panel's document offset
       // after popstate, overriding the offset saved for the newly shown panel.
       if (!options.preview && 'scrollRestoration' in history) history.scrollRestoration = 'manual';
-      state.show = (key, {historyEntry = false, focus = false, initial = false} = {}) => {
+      // Keep one browser-history step between Home and the current client tab.
+      // Replacing internal-tab entries makes Android Back return straight Home,
+      // without rebuilding feedback forms or changing the personal trip URL.
+      const historyMarker = '__perfectToursClientPanel';
+      const markedState = key => {
+        const previous = history.state;
+        return {...(previous && typeof previous === 'object' && !Array.isArray(previous) ? previous : {}), [historyMarker]: key};
+      };
+      state.show = (key, {focus = false, initial = false} = {}) => {
         if (!panels.includes(key) || (!initial && state.active === key)) return;
         if (state.active) state.scroll.set(state.active, window.scrollY);
         state.active = key;
@@ -110,11 +118,6 @@
           if (button.dataset.clientTab === key) button.setAttribute('aria-current', 'page');
           else button.removeAttribute('aria-current');
         });
-        if (historyEntry && !state.preview) {
-          const url = new URL(location.href);
-          url.hash = key;
-          history.pushState(null, '', url);
-        }
         const epoch = ++state.epoch;
         requestAnimationFrame(() => {
           if (epoch !== state.epoch) return;
@@ -125,13 +128,42 @@
       page.addEventListener('click', event => {
         const button = event.target.closest('[data-client-tab]');
         if (!button || !page.contains(button)) return;
-        state.show(button.dataset.clientTab, {historyEntry: true, focus: true});
+        const key = button.dataset.clientTab;
+        if (!panels.includes(key) || state.active === key) return;
+        if (!state.preview) {
+          if (key === 'home') {
+            // The previous history entry is always Home, including for direct
+            // links to #documents / #itinerary. Browser Back and this button agree.
+            history.back();
+            return;
+          }
+          const url = new URL(location.href);
+          url.hash = key;
+          if (state.active === 'home') {
+            history.replaceState(markedState('home'), '', location.href);
+            history.pushState(markedState(key), '', url);
+          } else {
+            history.replaceState(markedState(key), '', url);
+          }
+        }
+        state.show(key, {focus: true});
       });
       const restore = () => {
         if (!state.preview && !page.classList.contains('hidden')) state.show(currentPanel(), {focus: true});
       };
       window.addEventListener('popstate', restore);
       window.addEventListener('hashchange', restore);
+      // A newly opened deep link has no preceding in-app Home entry. Insert it
+      // once, retaining the exact incoming URL and query string on top.
+      // The marker survives reload, preventing duplicate Home entries.
+      const initialPanel = currentPanel();
+      if (!state.preview && initialPanel !== 'home' && history.state?.[historyMarker] !== initialPanel) {
+        const enteredUrl = new URL(location.href);
+        const homeUrl = new URL(enteredUrl);
+        homeUrl.hash = 'home';
+        history.replaceState(markedState('home'), '', homeUrl);
+        history.pushState(markedState(initialPanel), '', enteredUrl);
+      }
     }
     if (state.tripKey !== tripKey || options.resetNavigation || state.preview !== Boolean(options.preview)) {
       state.tripKey = tripKey;
