@@ -1,6 +1,7 @@
-/* Automatic offline destination knowledge. Only the server-published itinerary
- * and safe destination fields are stored. NO personal documents, auth, booking
- * numbers, passport/credit-card data, private URLs or client identities.
+/* Automatic offline destination knowledge, using a strict published-field
+ * allowlist. Explicit personal fields, documents, URLs and recognizable private
+ * text are excluded. Arbitrary itinerary prose may still contain names or
+ * other details: travel agents must keep personal data out of activity text.
  *
  * This is a passwordless device-local copy, not password-based encryption.
  * Old AES-GCM flight copies are left untouched for safe legacy recovery.
@@ -197,11 +198,23 @@
       unavailable:'לא ניתן לשמור מידע לאופליין במכשיר הזה.',
       failed:'השמירה לאופליין טרם הושלמה. פתחו שוב את הטיול עם אינטרנט.'
     };
-    void prepare({token,trip,settings,onStatus:({phase})=>{
+    // Updating an already-installed PWA can leave the old worker in control
+    // briefly. Retry automatically after controllerchange so no extra tap is
+    // required to initialize the new version's complete public shell.
+    let attemptNumber=0;
+    const attempt=()=>{
       if (!card.isConnected) return;
-      status.dataset.autoStatus=phase;
-      status.textContent=messages[phase] || messages.failed;
-    }});
+      const current=++attemptNumber;
+      void prepare({token,trip,settings,onStatus:({phase})=>{
+        if (!card.isConnected || current !== attemptNumber) return;
+        status.dataset.autoStatus=phase;
+        status.textContent=messages[phase] || messages.failed;
+      }});
+    };
+    attempt();
+    root.navigator?.serviceWorker?.addEventListener?.('controllerchange',()=>{
+      if(card.isConnected) attempt();
+    });
     // Earlier preview versions stored pending requests encrypted with a
     // separate flight password. Do NOT wipe or downgrade those records.
     // An optional, collapsed recovery control is shown only for such records.

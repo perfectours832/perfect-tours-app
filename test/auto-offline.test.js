@@ -38,7 +38,7 @@ function fixture(){
     module:{exports:{}},Uint8Array,Date,Array,Map,Set,Promise,console};
   global.globalThis=global;
   vm.runInNewContext(script,global,{filename:'auto-offline.js'});
-  return {api:global.module.exports,rows,navigator,setShell:value=>{shell=value;}};
+  return {api:global.module.exports,root:global,rows,navigator,setShell:value=>{shell=value;}};
 }
 const trip=()=>({
   public_id:'SYNTHETIC-CLIENT-TOKEN',status:'active',destination:'טביליסי',
@@ -126,4 +126,35 @@ test('automatic preparation reports ready only after verified local storage and 
   const failed=await api.prepare({token,trip:trip(),settings:{},onStatus:state=>failures.push(state.phase)});
   assert.equal(failed,false);
   assert.deepEqual(failures,['saving','failed']);
+});
+
+test('installed PWA upgrading its worker automatically retries and shows readiness without a click',async()=>{
+  const {api,root,navigator,setShell}=fixture();
+  let onControllerChange=null;
+  navigator.serviceWorker.addEventListener=(name,callback)=>{
+    if(name==='controllerchange')onControllerChange=callback;
+  };
+  const host={children:[],replaceChildren(...items){this.children=items;},
+    append(...items){this.children.push(...items);for(const item of items)item.isConnected=true;}};
+  root.document={
+    getElementById:id=>id==='clientOffline'?host:null,
+    createElement:tag=>({
+      tagName:tag,children:[],dataset:{},textContent:'',isConnected:false,
+      append(...items){this.children.push(...items);for(const item of items)item.isConnected=true;},
+      setAttribute(){}
+    })
+  };
+  setShell(false);
+  api.mountOnline({token:trip().public_id,trip:trip(),settings:{}});
+  await new Promise(setImmediate);
+  const card=host.children[0];
+  assert.ok(card);
+  const status=card.children[1];
+  assert.equal(status.dataset.autoStatus,'failed');
+  assert.equal(typeof onControllerChange,'function');
+  setShell(true);
+  onControllerChange();
+  await new Promise(setImmediate);
+  assert.equal(status.dataset.autoStatus,'ready');
+  assert.ok((await api.metadata(trip().public_id)).savedAt>0);
 });
