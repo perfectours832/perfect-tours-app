@@ -281,6 +281,13 @@ test('client prepares encrypted itinerary, disconnects and opens itinerary in fl
   });
   await page.locator('#client-tab-contact').click();
   await page.locator('#clientOffline .pt-offline-card').waitFor();
+  for (const selector of [
+    '#clientOffline .pt-offline-form:not(.pt-offline-sync) .pt-offline-button',
+    '#clientOffline .pt-offline-sync .pt-offline-button'
+  ]) {
+    const computed = await page.locator(selector).evaluate(el => getComputedStyle(el).color);
+    assert.equal(computed, 'rgb(255, 255, 255)', 'Flight button text must be readable: ' + selector);
+  }
   const password='FlightPassphrase2026';
   const passFields=page.locator('#clientOffline input[type=password]');
   await passFields.nth(0).fill(password);
@@ -292,6 +299,8 @@ test('client prepares encrypted itinerary, disconnects and opens itinerary in fl
   await context.setOffline(true);
   await page.goto(baseURL + '/?trip=' + token + '&flight-relaunch=2#itinerary',{waitUntil:'domcontentloaded'});
   await assertFlightUnlock(page, true);
+  const buttonColor = await page.locator('#loading .pt-offline-button').evaluate(el => getComputedStyle(el).color);
+  assert.equal(buttonColor, 'rgb(255, 255, 255)', 'Flight unlock button text must be readable');
   assert.equal(await page.locator('#clientPage').isVisible(),false);
   await page.locator('#loading .pt-offline-unlock input').fill(password);
   await page.locator('#loading .pt-offline-button').click();

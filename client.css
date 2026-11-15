@@ -196,12 +196,12 @@ body:has(#clientPage:not(.hidden)) > .toast { bottom: calc(90px + env(safe-area-
   border: 1px solid #c6cdd0; border-radius: 9px; padding: 10px;
   background: white; color: #17374a; font: inherit; direction: ltr;
 }
-.pt-offline-button {
+#clientPage .pt-offline-button, #loading .pt-offline-button {
   width: 100%; min-height: 46px; margin-top: 3px; padding: 10px 14px;
   background: #102d42; color: white; border: 0; border-radius: 10px;
   font: inherit; font-weight: 650; cursor: pointer;
 }
-.pt-offline-button:disabled { opacity: .55; cursor: progress; }
+#clientPage .pt-offline-button:disabled, #loading .pt-offline-button:disabled { opacity: .55; cursor: progress; }
 .pt-offline-erase { padding: 9px 4px; border: 0; background: transparent; color: #526671; text-decoration: underline; font: inherit; cursor: pointer; }
 #clientPage .pt-offline-status { margin: 12px 0 0; color: #17374a; font-weight: 600; overflow-wrap: anywhere; }
 #clientPage .pt-flight-banner {
