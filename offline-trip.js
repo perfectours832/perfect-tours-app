@@ -93,18 +93,31 @@
       throw Error('קישור הטיול אינו תואם.');
     if (root.navigator.onLine === false) throw Error('צריך אינטרנט כדי להכין את הטיול.');
     if (!await shellReady()) throw Error('התקנת מצב טיסה לא הושלמה. רעננו את האפליקציה ונסו שוב.');
-    const data = project(trip, settings);
-    const id = await recordId(token), salt = buffer(16), iv = buffer(12);
-    const derived = await key(passphrase, salt, 'encrypt');
-    const cipher = await root.crypto.subtle.encrypt(
-      {name:'AES-GCM', iv, additionalData:encoder.encode(id)}, derived,
-      encoder.encode(JSON.stringify(data)));
-    const record = {version:1, savedAt:Date.now(), salt:b64(salt), iv:b64(iv),
-      ciphertext:b64(new Uint8Array(cipher))};
-    await storage('readwrite', id, record);
-    await open(token, passphrase); // Verify offline decryption before claiming success.
-    try { await root.navigator.storage?.persist?.(); } catch (_) {}
-    return {savedAt: record.savedAt};
+    const prepare = async () => {
+      const data = project(trip, settings);
+      const id = await recordId(token);
+      const existing = await storage('readonly', id);
+      // Preparing again must never silently discard unsent flight requests.
+      if (existing) {
+        const opened = await open(token, passphrase);
+        data.pending = opened.pending;
+      }
+      const salt = buffer(16), iv = buffer(12);
+      const derived = await key(passphrase, salt, 'encrypt');
+      const cipher = await root.crypto.subtle.encrypt(
+        {name:'AES-GCM', iv, additionalData:encoder.encode(id)}, derived,
+        encoder.encode(JSON.stringify(data)));
+      const record = {version:1, savedAt:Date.now(), salt:b64(salt), iv:b64(iv),
+        ciphertext:b64(new Uint8Array(cipher))};
+      await storage('readwrite', id, record);
+      await open(token, passphrase); // Verify offline decryption before claiming success.
+      try { await root.navigator.storage?.persist?.(); } catch (_) {}
+      return {savedAt: record.savedAt};
+    };
+    // Lock renewal and request queue writes under the same per-trip key.
+    if (typeof root.navigator?.locks?.request === 'function')
+      return root.navigator.locks.request('pt-flight-queue-' + await recordId(token), prepare);
+    return prepare();
   }
   async function metadata(token) {
     if (!supported() || !safe(token) || token.length > 256) return null;
@@ -125,9 +138,86 @@
       const data = JSON.parse(decoder.decode(buffer));
       if (!data.trip?.destination || !['active','done'].includes(data.trip.status) ||
           !data.settings || typeof data.settings !== 'object') throw Error('Invalid local data');
-      return {trip:{...data.trip, public_id:token}, settings:data.settings, savedAt:record.savedAt};
+      const pending = Array.isArray(data.pending) ? data.pending.filter(item =>
+        item && item.kind === 'request_change' &&
+        typeof item.activity_id === 'string' && typeof item.message === 'string' &&
+        typeof item.client_request_id === 'string') : [];
+      return {trip:{...data.trip, public_id:token}, settings:data.settings, pending, savedAt:record.savedAt};
     } catch (_) { throw Error('סיסמת הטיסה שגויה או שהעותק המקומי נפגם.'); }
   }
+  const validUUID = value => typeof value === 'string' &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+  function requestInput(data, trip) {
+    if (!data || !validUUID(data.client_request_id) || typeof data.activity_id !== 'string' ||
+        !data.activity_id.trim() || typeof data.message !== 'string' ||
+        !data.message.trim() || data.message.trim().length > 4000) {
+      throw Error('בקשת השינוי אינה תקינה לשמירה מקומית.');
+    }
+    const found = Array.isArray(trip.itinerary) && trip.itinerary.some(row =>
+      row && typeof row === 'object' && row.activity_id === data.activity_id && row.kind !== 'day');
+    if (!found) throw Error('האטרקציה אינה קיימת במסלול השמור.');
+    return {kind:'request_change', activity_id:data.activity_id, message:data.message.trim(),
+      client_request_id:data.client_request_id, created_at:new Date().toISOString()};
+  }
+  function locking(token, callback) {
+    if (typeof root.navigator?.locks?.request !== 'function')
+      throw Error('הדפדפן הזה עדיין אינו תומך בשמירת בקשות בטוחה במצב טיסה.');
+    return recordId(token).then(id => root.navigator.locks.request('pt-flight-queue-' + id, callback));
+  }
+  async function replacePending(token, passphrase, contents, originalTime) {
+    const id = await recordId(token);
+    const data = {trip:{...contents.trip}, settings:contents.settings, pending:contents.pending};
+    delete data.trip.public_id; // Do not store personal link even inside ciphertext.
+    const salt = buffer(16), iv = buffer(12);
+    const derived = await key(passphrase, salt, 'encrypt');
+    const cipher = await root.crypto.subtle.encrypt(
+      {name:'AES-GCM', iv, additionalData:encoder.encode(id)}, derived,
+      encoder.encode(JSON.stringify(data)));
+    const record = {version:1, savedAt:originalTime, salt:b64(salt), iv:b64(iv),
+      ciphertext:b64(new Uint8Array(cipher))};
+    await storage('readwrite', id, record);
+  }
+  async function queueRequest(token, passphrase, candidate) {
+    if (!supported()) throw Error('אין תמיכה בשמירת בקשות מוצפנת.');
+    return locking(token, async () => {
+      const data = await open(token, passphrase);
+      const entry = requestInput(candidate, data.trip);
+      const prior = data.pending.find(item => item.client_request_id === entry.client_request_id);
+      if (prior) {
+        if (prior.activity_id !== entry.activity_id || prior.message !== entry.message)
+          throw Error('כבר קיימת בקשה אחרת עם אותו מזהה.');
+        return {queued:true, count:data.pending.length, duplicate:true};
+      }
+      if (data.pending.length >= 30) throw Error('נשמרו 30 בקשות ממתינות. צריך לסנכרן לפני הוספת בקשות.');
+      await replacePending(token, passphrase, {...data,pending:[...data.pending,entry]}, data.savedAt);
+      return {queued:true, count:data.pending.length + 1, duplicate:false};
+    });
+  }
+  async function syncRequests(token, passphrase, send) {
+    if (!supported() || typeof send !== 'function') throw Error('סנכרון אינו זמין במכשיר הזה.');
+    if (root.navigator.onLine === false) throw Error('אין חיבור לאינטרנט. הבקשות נשארות במכשיר.');
+    return locking(token, async () => {
+      let data = await open(token, passphrase);
+      let confirmed = 0;
+      for (const entry of [...data.pending]) {
+        if (root.navigator.onLine === false) throw Error('החיבור נותק. יתר הבקשות נשארו במכשיר.');
+        const snapshot = await send(entry);
+        if (!snapshot || snapshot.version !== 1 || !Array.isArray(snapshot.requests) ||
+            !snapshot.requests.some(request => request.client_request_id === entry.client_request_id &&
+              request.activity_id === entry.activity_id && request.request_text === entry.message)) {
+          throw Error('לא התקבל אישור מהשרת. הבקשה נשארה במכשיר.');
+        }
+        data = {...data, pending:data.pending.filter(item =>
+          item.client_request_id !== entry.client_request_id)};
+        // If a crash occurs between server save and local acknowledgement,
+        // retrying the same UUID is idempotent on the server.
+        await replacePending(token, passphrase, data, data.savedAt);
+        confirmed += 1;
+      }
+      return {confirmed, remaining:data.pending.length};
+    });
+  }
+
   async function remove(token) {
     if (supported() && safe(token) && token.length <= 256) await storage('readwrite', await recordId(token));
   }
@@ -137,18 +227,22 @@
     if (value !== undefined) item.textContent = value;
     return item;
   };
-  function mountOnline({trip, settings, token}) {
+  function mountOnline({trip, settings, token, onSend = null, onSynced = null}) {
     const host = document.getElementById('clientOffline');
     if (!host || !token || trip.public_id !== token) return;
     const en = trip.language === 'en';
     const text = en ? {
       heading:'Flight mode', body:'Save an encrypted, read-only itinerary on this device before boarding. Documents, photos and reports are not saved.',
       pass:'Flight password (12+ characters, letters and digits)', repeat:'Repeat password', save:'Prepare offline trip',
-      success:'Flight itinerary ready on this device. Keep your password.', remove:'Remove offline copy'
+      success:'Flight itinerary ready on this device. Keep your password.', remove:'Remove offline copy',
+      sync:'Send saved flight requests', syncPass:'Flight password', syncNone:'No requests waiting to send.',
+      syncDone:count=>count+' request(s) sent and confirmed by the server.'
     } : {
       heading:'מצב טיסה', body:'שמרו מראש מסלול מוצפן לצפייה במטוס. מסמכים, תמונות ודיווחים אינם נשמרים בשלב זה.',
       pass:'סיסמת טיסה (12 תווים לפחות, אותיות ומספרים)', repeat:'חזרה על הסיסמה', save:'הכן מסלול למצב טיסה',
-      success:'המסלול מוכן לצפייה במצב טיסה. זכרו את סיסמת הטיסה.', remove:'מחק עותק מקומי'
+      success:'המסלול מוכן לצפייה במצב טיסה. זכרו את סיסמת הטיסה.', remove:'מחק עותק מקומי',
+      sync:'שליחת בקשות שנשמרו בטיסה', syncPass:'סיסמת הטיסה', syncNone:'אין בקשות ממתינות לשליחה.',
+      syncDone:count=>count+' בקשות נשלחו ואושרו על ידי השרת.'
     };
     host.replaceChildren();
     const card = el('section','pt-offline-card');
@@ -163,9 +257,28 @@
     const button = el('button','pt-offline-button',text.save); button.type = 'submit';
     const status = el('p','pt-offline-status'); status.setAttribute('role','status'); status.setAttribute('aria-live','polite');
     const erase = el('button','pt-offline-erase',text.remove); erase.type = 'button'; erase.hidden = true;
-    form.append(firstLabel,secondLabel,button); card.append(title,info,form,status,erase); host.append(card);
+    form.append(firstLabel,secondLabel,button); card.append(title,info,form,status,erase);
+    let syncForm = null;
+    if (typeof onSend === 'function') {
+      syncForm = el('form','pt-offline-form pt-offline-sync'); syncForm.hidden = true;
+      const syncLabel = el('label','',text.syncPass), syncPass = el('input');
+      syncPass.type='password'; syncPass.autocomplete='off'; syncPass.required=true;
+      const syncButton = el('button','pt-offline-button',text.sync); syncButton.type='submit';
+      syncLabel.append(syncPass); syncForm.append(syncLabel,syncButton); card.append(syncForm);
+      syncForm.addEventListener('submit',async event => {
+        event.preventDefault(); syncButton.disabled=true;
+        try {
+          const result=await syncRequests(token,syncPass.value,onSend);
+          status.textContent = result.confirmed ? text.syncDone(result.confirmed) : text.syncNone;
+          if (result.confirmed && typeof onSynced === 'function') await onSynced();
+        } catch(error) {
+          status.textContent = error.message || (en?'Could not sync. Requests remain on this device.':'הסנכרון נכשל. הבקשות נשארו במכשיר.');
+        } finally { syncPass.value=''; syncButton.disabled=false; }
+      });
+    }
+    host.append(card);
     void metadata(token).then(data => {
-      if (data && !data.expired && card.isConnected) { erase.hidden = false; status.textContent = text.success; }
+      if (data && !data.expired && card.isConnected) { erase.hidden = false; if (syncForm) syncForm.hidden = false; status.textContent = text.success; }
     }).catch(() => {});
     form.addEventListener('submit', async event => {
       event.preventDefault();
@@ -175,12 +288,15 @@
       button.disabled = true;
       try {
         await save(token,trip,settings,first.value);
-        status.textContent = text.success; erase.hidden = false;
+        status.textContent = text.success; erase.hidden = false; if (syncForm) syncForm.hidden = false;
       } catch (error) { status.textContent = error.message || 'Offline preparation failed.'; }
       finally { first.value = ''; second.value = ''; button.disabled = false; }
     });
     erase.addEventListener('click', async () => {
-      try { await remove(token); erase.hidden = true; status.textContent = en ? 'Local copy removed.' : 'העותק המקומי נמחק.'; }
+      const warning = en ? 'Remove this saved trip? Any unsent flight requests on this device will also be deleted.'
+        : 'למחוק את הטיול השמור? גם בקשות מהטיסה שעדיין לא נשלחו יימחקו.';
+      if (typeof root.confirm !== 'function' || !root.confirm(warning)) return;
+      try { await remove(token); erase.hidden = true; if (syncForm) syncForm.hidden = true; status.textContent = en ? 'Local copy removed.' : 'העותק המקומי נמחק.'; }
       catch (_) { status.textContent = en ? 'Could not remove.' : 'לא ניתן למחוק כעת.'; }
     });
   }
@@ -206,12 +322,13 @@
     form.addEventListener('submit',async event => {
       event.preventDefault(); button.disabled = true;
       try {
-        const data = await open(token,input.value);
-        input.value = ''; await onOpen(data);
+        const passphrase = input.value;
+        const data = await open(token,passphrase);
+        input.value = ''; await onOpen(data,passphrase);
         host.classList.add('hidden');
       } catch (error) { status.textContent = error.message; }
       finally { button.disabled = false; }
     });
   }
-  return Object.freeze({project,save,open,remove,metadata,shellReady,mountOnline,unlockScreen});
+  return Object.freeze({project,save,open,remove,metadata,shellReady,mountOnline,unlockScreen,queueRequest,syncRequests});
 });

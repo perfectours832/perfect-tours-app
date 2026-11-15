@@ -219,3 +219,6 @@ body:has(#clientPage:not(.hidden)) > .toast { bottom: calc(90px + env(safe-area-
 #loading .pt-offline-unlock h2 { margin: 0 0 12px; font-size: 21px; }
 #loading .pt-offline-unlock p { font-size: 14px; line-height: 1.65; }
 #loading .pt-offline-unlock .pt-offline-status { font-weight: 600; overflow-wrap: anywhere; }
+
+/* Online reconciliation form stays below the flight preparation controls. */
+#clientPage .pt-offline-sync { margin-top: 16px; padding-top: 16px; border-top: 1px solid #e5dfd3; }

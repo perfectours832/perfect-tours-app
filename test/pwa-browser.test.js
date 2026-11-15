@@ -305,3 +305,57 @@ test('client prepares encrypted itinerary, disconnects and opens itinerary in fl
   assert.equal(await page.locator('#booking').innerText(),'');
   await context.setOffline(false);
 });
+
+test('an airplane change request stays encrypted and queued until a verified server acknowledgement after landing', async t => {
+  const {page,context}=await openFixture(t,{serviceWorkers:'allow',feedbackEnabled:true});
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) await new Promise(resolve =>
+      navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));
+  });
+  await page.locator('#client-tab-contact').click();
+  const password='FlightPassphrase2026';
+  const prep=page.locator('#clientOffline input[type=password]');
+  await prep.nth(0).fill(password);
+  await prep.nth(1).fill(password);
+  await page.locator('#clientOffline .pt-offline-form > button').first().click();
+  await page.locator('#clientOffline .pt-offline-status').getByText(/מוכן לצפייה/).waitFor();
+
+  await context.setOffline(true);
+  await page.goto(baseURL+'/?trip='+token+'&flight-requests=1#itinerary',{waitUntil:'domcontentloaded'});
+  await page.locator('#loading .pt-offline-unlock form').waitFor();
+  await page.locator('#loading .pt-offline-unlock input').fill(password);
+  await page.locator('#loading .pt-offline-button').click();
+  await page.locator('#clientNav').waitFor({state:'visible'});
+  await page.locator('#client-tab-itinerary').click();
+  const card=page.locator('.pt-activity[data-activity-id="test-museum"]');
+  await card.locator(':scope > summary').click();
+  const request=card.locator('.cf-request-details');
+  await request.locator(':scope > summary').click();
+  await request.locator('textarea[name=message]').fill('Move museum to afternoon - FLIGHT TEST ONLY');
+  await request.locator('button[type=submit]').click();
+  await request.locator('.cf-request-status[data-status="queued"]').waitFor();
+  assert.match(await request.innerText(),/ממתין|ממתינה|נשמר במכשיר/);
+  assert.doesNotMatch(await request.locator('.cf-message').innerText(),/נשלח לסוכן|הבקשה נשמרה וממתינה לטיפול הסוכן/);
+  const saved=await page.evaluate(async ({token,password}) =>
+    (await window.PerfectToursOffline.open(token,password)).pending,{token,password});
+  assert.equal(saved.length,1);
+  assert.equal(saved[0].kind,'request_change');
+  assert.match(saved[0].message,/FLIGHT TEST ONLY/);
+
+  await context.setOffline(false);
+  await page.goto(baseURL+'/?trip='+token+'&flight-landed=1#contact',{waitUntil:'domcontentloaded'});
+  await page.locator('#clientNav').waitFor({state:'visible'});
+  await page.locator('#client-tab-contact').click();
+  const sync=page.locator('#clientOffline .pt-offline-sync');
+  await sync.waitFor({state:'visible'});
+  await sync.locator('input[type=password]').fill(password);
+  await sync.locator('button[type=submit]').click();
+  await page.locator('#clientOffline .pt-offline-status').getByText(/1 בקשות נשלחו/).waitFor();
+  const remaining=await page.evaluate(async ({token,password}) =>
+    (await window.PerfectToursOffline.open(token,password)).pending,{token,password});
+  assert.equal(remaining.length,0);
+  const writes=await page.evaluate(() => window.__testRpcWrites.filter(w=>w.rpc==='pt_feedback_request_change'));
+  assert.equal(writes.length,1);
+  assert.equal(writes[0].args.p_message,'Move museum to afternoon - FLIGHT TEST ONLY');
+});

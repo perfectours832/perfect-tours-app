@@ -39,7 +39,8 @@ function runtime() {
       return req;
     }
   };
-  const navigator = {onLine:true, serviceWorker:{controller:{}}, storage:{persist:async()=>false}};
+  const navigator = {onLine:true, serviceWorker:{controller:{}}, storage:{persist:async()=>false},
+    locks:{request:async (_name, operation) => operation()}};
   let shell = true;
   const caches = {open:async()=>({match:async()=>shell ? {ok:true} : null})};
   const sandbox = {
@@ -139,4 +140,72 @@ test('legacy text itinerary remains readable in airplane mode, without carrying 
   assert.equal(copy.trip.itinerary[0], 'יום 1 · הגעה למלון');
   assert.equal(copy.trip.itinerary[1].title, 'סיור ישן');
   assert.equal(JSON.stringify(copy).includes('DO NOT STORE'),false);
+});
+
+test('flight request is encrypted at rest, queued once and never marked server-confirmed', async () => {
+  const {api,records,navigator}=runtime();
+  const token='TEST-LOCAL-TOKEN', pass='FlyingPerfect2026';
+  await api.save(token,trip(),{},pass);
+  navigator.onLine=false;
+  const input={activity_id:'activity-1',message:'Please change the walking tour',client_request_id:'12345678-1234-1234-1234-123456789abc'};
+  const first=await api.queueRequest(token,pass,input);
+  assert.equal(first.queued,true);
+  assert.equal(first.count,1);
+  const again=await api.queueRequest(token,pass,input);
+  assert.equal(again.duplicate,true);
+  const saved=await api.open(token,pass);
+  assert.equal(saved.pending.length,1);
+  assert.equal(saved.pending[0].message,input.message);
+  const raw=JSON.stringify([...records]);
+  assert.equal(raw.includes(input.message),false);
+  assert.equal(raw.includes(input.client_request_id),false);
+  assert.equal(raw.includes(token),false);
+  assert.equal(raw.includes('FlyingPerfect2026'),false);
+  await assert.rejects(api.queueRequest(token,pass,{...input,message:'Different request'}),/אותו מזהה/);
+  await assert.rejects(api.queueRequest(token,pass,{...input,client_request_id:'bad-id'}),/אינה תקינה/);
+  await assert.rejects(api.queueRequest(token,pass,{...input,activity_id:'other',client_request_id:'ffffffff-ffff-ffff-ffff-ffffffffffff'}),/אינה קיימת/);
+});
+
+test('re-preparing a trip retains encrypted offline requests, and incorrect password cannot wipe them', async () => {
+  const {api}=runtime();
+  const token='TEST-LOCAL-TOKEN',pass='FlyingPerfect2026';
+  await api.save(token,trip(),{},pass);
+  const input={activity_id:'activity-1',message:'Keep the walk for evening',client_request_id:'12345678-1234-1234-1234-123456789abc'};
+  await api.queueRequest(token,pass,input);
+  await assert.rejects(api.save(token,trip(),{},'DifferentPassword2026'),/סיסמת הטיסה/);
+  await api.save(token,trip(),{},pass);
+  assert.equal((await api.open(token,pass)).pending.length,1);
+});
+
+test('reconnection sends one idempotent UUID and removes only server-confirmed requests', async () => {
+  const {api,navigator}=runtime();
+  const token='TEST-LOCAL-TOKEN',pass='FlyingPerfect2026';
+  await api.save(token,trip(),{},pass);
+  const input={activity_id:'activity-1',message:'Please move the walk',client_request_id:'12345678-1234-1234-1234-123456789abc'};
+  navigator.onLine=false;
+  await api.queueRequest(token,pass,input);
+  await assert.rejects(api.syncRequests(token,pass,async()=>{throw Error('Must not send offline');}),/אין חיבור/);
+  assert.equal((await api.open(token,pass)).pending.length,1);
+  navigator.onLine=true;
+  await assert.rejects(api.syncRequests(token,pass,async()=>({version:1,requests:[]})),/לא התקבל אישור/);
+  assert.equal((await api.open(token,pass)).pending.length,1);
+  let called=0;
+  const result=await api.syncRequests(token,pass,async entry=>{
+    called++;assert.equal(entry.client_request_id,input.client_request_id);
+    return {version:1, requests:[{client_request_id:entry.client_request_id,activity_id:entry.activity_id,request_text:entry.message}]};
+  });
+  assert.equal(called,1);
+  assert.deepEqual({...result},{confirmed:1,remaining:0});
+  assert.equal((await api.open(token,pass)).pending.length,0);
+  assert.equal((await api.syncRequests(token,pass,async()=>{throw Error('Should not call');})).confirmed,0);
+});
+
+test('failed server send leaves request encrypted for safe later retry', async () => {
+  const {api}=runtime();
+  const token='TEST-LOCAL-TOKEN', pass='FlyingPerfect2026';
+  await api.save(token,trip(),{},pass);
+  const input={activity_id:'activity-1',message:'Please change',client_request_id:'12345678-1234-1234-1234-123456789abc'};
+  await api.queueRequest(token,pass,input);
+  await assert.rejects(api.syncRequests(token,pass,async()=>{throw Error('Network unreachable');}),/Network unreachable/);
+  assert.equal((await api.open(token,pass)).pending.length,1);
 });

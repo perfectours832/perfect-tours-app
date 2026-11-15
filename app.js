@@ -618,7 +618,18 @@
     };
     publicClientDraw = draw;
     draw();
-    window.PerfectToursOffline?.mountOnline({trip, settings, token: id});
+    window.PerfectToursOffline?.mountOnline({
+      trip, settings, token:id,
+      onSend:async entry => {
+        const {data, error}=await db.rpc('pt_feedback_request_change', {
+          p_public_id:id, p_activity_id:entry.activity_id, p_message:entry.message,
+          p_client_request_id:entry.client_request_id
+        });
+        if (error) throw new Error('הבקשה לא אושרה בשרת. היא נשמרה במכשיר; בדקו את החיבור ונסו שוב.');
+        return Array.isArray(data) ? data[0] : data;
+      },
+      onSynced:async () => { await clientFeedbackService?.loadClient(); }
+    });
   }
 
   function bindAdmin() {
@@ -727,9 +738,41 @@
   async function showFlightTrip(token) {
     if (!window.PerfectToursOffline || !window.ClientView || !model)
       throw new Error('לא ניתן להפעיל מצב טיסה. התחברו לאינטרנט והכינו את האפליקציה מראש.');
-    await window.PerfectToursOffline.unlockScreen(token, async ({trip, settings: savedSettings}) => {
+    await window.PerfectToursOffline.unlockScreen(token, async ({trip, settings: savedSettings, pending}, passphrase) => {
       lang = trip.language === 'en' ? 'en' : 'he';
-      const draw = () => window.ClientView.render(trip, savedSettings, lang, {feedback: null});
+      // Only requests with retry-safe UUIDs are queued offline, not reports.
+      clientFeedback?.destroy(); clientFeedbackService?.destroy();
+      const service = new window.FeedbackService(null, {trip,publicId:token});
+      service.available = true;
+      service.offlineOnly = true;
+      service.state.requests = (pending || []).map(item => ({
+        activity_id:item.activity_id, client_request_id:item.client_request_id,
+        request_text:item.message, created_at:item.created_at, status:'queued'
+      }));
+      service.mutate = async (name, args) => {
+        if (name !== 'request_change')
+          throw Object.assign(new Error('פעולה זו דורשת אינטרנט.'), {code:'unavailable'});
+        const request = {
+          activity_id:args.p_activity_id, message:args.p_message,
+          client_request_id:args.p_client_request_id
+        };
+        const queued = await window.PerfectToursOffline.queueRequest(token, passphrase, request);
+        if (!service.state.requests.some(item => item.client_request_id === request.client_request_id)) {
+          service.state.requests.push({
+            activity_id:request.activity_id, request_text:request.message,
+            client_request_id:request.client_request_id, status:'queued',
+            created_at:new Date().toISOString()
+          });
+        }
+        service.notify();
+        return {...service.state, queued:queued.queued};
+      };
+      clientFeedbackService = service;
+      clientFeedback = new window.ClientFeedback({service,trip,lang,root:$('clientPage')});
+      const draw = () => {
+        clientFeedback?.setLanguage(lang);
+        window.ClientView.render(trip, savedSettings, lang, {feedback:clientFeedback});
+      };
       publicClientDraw = draw;
       draw();
       $('clientPage').classList.remove('hidden');
@@ -737,15 +780,15 @@
       if (banner) {
         banner.hidden = false;
         banner.textContent = lang === 'en'
-          ? '✈️ Flight mode · Saved itinerary only. Updates and reports require internet.'
-          : '✈️ מצב טיסה · מסלול שמור לצפייה בלבד. עדכונים ודיווחים דורשים אינטרנט.';
+          ? '✈️ Flight mode · Change requests are saved on this device, pending sync; reports need internet.'
+          : '✈️ מצב טיסה · בקשות שינוי נשמרות במכשיר וממתינות לשליחה; דיווחים דורשים אינטרנט.';
       }
       $('langBtn').addEventListener('click', () => {
         lang = lang === 'he' ? 'en' : 'he';
         draw();
         if (banner) banner.textContent = lang === 'en'
-          ? '✈️ Flight mode · Saved itinerary only. Updates and reports require internet.'
-          : '✈️ מצב טיסה · מסלול שמור לצפייה בלבד. עדכונים ודיווחים דורשים אינטרנט.';
+          ? '✈️ Flight mode · Change requests are saved on this device, pending sync; reports need internet.'
+          : '✈️ מצב טיסה · בקשות שינוי נשמרות במכשיר וממתינות לשליחה; דיווחים דורשים אינטרנט.';
       });
     });
   }
