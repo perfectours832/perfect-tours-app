@@ -31,6 +31,7 @@
       const text = ['kind','day','day_id','day_date','activity_id','time','title','description',
         'address','entry_time','reservation_status'];
       projected.itinerary = itinerary.map(row => {
+        if (typeof row === 'string') return row.slice(0, 10000); // Existing legacy itineraries remain readable.
         if (!row || typeof row !== 'object' || Array.isArray(row)) return {};
         const item = {};
         for (const field of text) if (typeof row[field] === 'string') item[field] = row[field].slice(0, 10000);
