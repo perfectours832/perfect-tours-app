@@ -169,15 +169,15 @@ test('Android Chrome and iPhone Safari show the correct concise manual install s
     {
       name: 'Android Chrome',
       userAgent: 'Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Mobile Safari/537.36',
-      he: /Chrome[\\s\\S]*תפריט ⋮/,
-      en: /Chrome[\\s\\S]*Install app/,
+      he: /Chrome.*תפריט ⋮/s,
+      en: /Chrome.*Install app/s,
       forbidden: /פתחו את הקישור ב־Safari/
     },
     {
       name: 'iPhone Safari',
       userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1',
-      he: /Safari[\\s\\S]*שיתוף/,
-      en: /Safari[\\s\\S]*Share/,
+      he: /Safari.*שיתוף/s,
+      en: /Safari.*Share/s,
       forbidden: /פתחו את הקישור ב־Chrome/
     }
   ];
