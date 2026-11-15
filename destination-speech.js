@@ -37,6 +37,7 @@
     const blockedVoices = new Set();
     let destroyed = false;
     let current = null;
+    let recording = null;
     let phase = 'idle';
     let reason = null;
     let listener = typeof options.onChange === 'function' ? options.onChange : null;
@@ -70,7 +71,7 @@
     }
 
     function state() {
-      return {available: Boolean(matchingVoice()), busy: Boolean(current), phase: destroyed ? 'destroyed' : phase, reason};
+      return {available: Boolean(matchingVoice()), busy: Boolean(current || recording), phase: destroyed ? 'destroyed' : phase, reason};
     }
 
     function notify() {
@@ -89,6 +90,89 @@
     function validText(phrase) {
       const text = phraseText(phrase);
       return text && text.length <= 6000 ? text : '';
+    }
+
+    // A manually-reviewed, same-origin clip may replace absent native TTS.
+    // A bare audioUrl is NOT evidence that the recording matches the text.
+    function recordingUrl(phrase) {
+      if (typeof platform?.Audio !== 'function' || !validText(phrase) ||
+          phrase?.audioReviewed !== true || phrase.audioText !== phrase.native ||
+          locale(phrase.audioLocale).toLowerCase() !== requestedLocale.toLowerCase()) return '';
+      const prefix = 'assets/audio/' + requestedLocale + '/';
+      if (typeof phrase.audioUrl !== 'string' || !phrase.audioUrl.startsWith(prefix)) return '';
+      const filename = phrase.audioUrl.slice(prefix.length);
+      return /^[a-z0-9][a-z0-9-]*\.(?:mp3|ogg)$/i.test(filename) ? phrase.audioUrl : '';
+    }
+
+    function finishRecording(run, result, nextPhase, nextReason, publish = true) {
+      if (!run || run.settled) return;
+      run.settled = true;
+      if (run.timer !== null) unschedule(run.timer);
+      run.audio.onplaying = null;
+      run.audio.onended = null;
+      run.audio.onerror = null;
+      if (recording === run) {
+        recording = null; phase = nextPhase; reason = nextReason;
+      }
+      run.resolve(result);
+      if (publish) notify();
+    }
+
+    function cancelRecording(run, why = 'cancelled', publish = true) {
+      if (!run || run.settled) return;
+      finishRecording(run, {ok: false, reason: why}, why === 'timeout' ? 'error' : 'idle', why, false);
+      try { run.audio.pause(); } catch (_) { /* Canceled locally. */ }
+      if (publish) notify();
+    }
+
+    function playRecording(url) {
+      if (current) cancelRun(current, 'cancelled', false);
+      if (recording) cancelRecording(recording, 'cancelled', false);
+      let audio;
+      try { audio = new platform.Audio(url); }
+      catch (_) {
+        phase = 'error'; reason = 'audio-error'; notify();
+        return Promise.resolve({ok: false, reason: 'audio-error'});
+      }
+      let resolve;
+      const promise = new Promise(done => { resolve = done; });
+      const run = {audio, resolve, timer: null, started: false, settled: false};
+      recording = run;
+      phase = 'preparing'; reason = null;
+      const started = () => {
+        if (destroyed || recording !== run || run.settled || run.started) return;
+        run.started = true;
+        if (run.timer !== null) unschedule(run.timer);
+        run.timer = schedule(() => cancelRecording(run, 'timeout'), 20000);
+        phase = 'speaking'; reason = null; notify();
+      };
+      audio.onplaying = started;
+      audio.onended = () => {
+        if (destroyed || recording !== run || run.settled) return;
+        finishRecording(run, run.started ? {ok: true} : {ok: false, reason: 'not-started'},
+          run.started ? 'idle' : 'error', run.started ? null : 'not-started');
+      };
+      audio.onerror = () => {
+        if (destroyed || recording !== run || run.settled) return;
+        finishRecording(run, {ok: false, reason: 'audio-error'}, 'error', 'audio-error');
+      };
+      run.timer = schedule(() => cancelRecording(run, 'timeout'), 8000);
+      notify();
+      if (destroyed || recording !== run || run.settled) return promise;
+      try {
+        const playing = audio.play();
+        if (playing && typeof playing.then === 'function') {
+          playing.then(started, error => {
+            if (destroyed || recording !== run || run.settled) return;
+            const why = error?.name === 'NotAllowedError' ? 'not-allowed' : 'audio-error';
+            finishRecording(run, {ok: false, reason: why}, 'error', why);
+          });
+        }
+      } catch (error) {
+        const why = error?.name === 'NotAllowedError' ? 'not-allowed' : 'audio-error';
+        finishRecording(run, {ok: false, reason: why}, 'error', why);
+      }
+      return promise;
     }
 
     function finish(run, result, nextPhase, nextReason, publish = true) {
@@ -146,19 +230,20 @@
 
     const controller = {
       get available() { return Boolean(matchingVoice()); },
-      get busy() { return Boolean(current); },
+      get busy() { return Boolean(current || recording); },
       get status() { return state(); },
 
       supports(phrase) {
-        // audioUrl is deliberately reserved for future verified recordings.
-        // A URL alone is not proof that this device can pronounce a phrase.
-        return Boolean(!destroyed && validText(phrase) && matchingVoice());
+        return Boolean(!destroyed && validText(phrase) && (recordingUrl(phrase) || matchingVoice()));
       },
 
       speak(phrase) {
         if (destroyed) return Promise.resolve({ok: false, reason: 'destroyed'});
         const text = validText(phrase);
         if (!text) return Promise.resolve({ok: false, reason: 'invalid-phrase'});
+        const clip = recordingUrl(phrase);
+        if (clip) return playRecording(clip);
+        if (recording) cancelRecording(recording, 'cancelled', false);
         const voice = matchingVoice();
         if (!voice) {
           if (current) cancelRun(current, 'unavailable', false);
@@ -226,6 +311,7 @@
       stop() {
         if (destroyed) return;
         if (current) cancelRun(current);
+        if (recording) cancelRecording(recording);
       },
 
       destroy() {
@@ -234,6 +320,7 @@
         removeVoicesListener();
         listener = null;
         if (current) cancelRun(current, 'cancelled', false);
+        if (recording) cancelRecording(recording, 'cancelled', false);
         phase = 'destroyed'; reason = 'destroyed';
       }
     };

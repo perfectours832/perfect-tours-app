@@ -250,3 +250,104 @@ test('Nynorsk never substitutes Bokmål or English speech and only offers its ow
   runtime.sent[0].onend();
   assert.deepEqual(await speaking, {ok: true});
 });
+
+function withRecordedAudio(runtime) {
+  const clips = [];
+  runtime.platform.Audio = class {
+    constructor(url) { this.url = url; this.paused = false; clips.push(this); }
+    play() { return Promise.resolve(); }
+    pause() { this.paused = true; }
+  };
+  return clips;
+}
+
+function reviewedGeorgian(overrides = {}) {
+  return {
+    native: 'გამარჯობა', languageCode: 'ka', audioUrl: 'assets/audio/ka-GE/hello.mp3',
+    audioLocale: 'ka-GE', audioText: 'გამარჯობა', audioReviewed: true, ...overrides
+  };
+}
+
+test('reviewed same-origin phrase clip plays without a matching device voice and settles only on end', async t => {
+  const runtime = device([english]);
+  const clips = withRecordedAudio(runtime);
+  const statuses = [];
+  const speech = controller(t, runtime, {onChange: state => statuses.push(state)});
+  assert.equal(speech.available, false, 'There is still no installed Georgian voice');
+  assert.equal(speech.supports(reviewedGeorgian()), true);
+  const task = speech.speak(reviewedGeorgian());
+  assert.equal(clips.length, 1);
+  assert.equal(clips[0].url, 'assets/audio/ka-GE/hello.mp3');
+  assert.equal(speech.busy, true);
+  assert.equal(speech.status.phase, 'preparing');
+  assert.equal(runtime.sent.length, 0, 'An English default is never triggered');
+  clips[0].onplaying();
+  assert.equal(speech.status.phase, 'speaking');
+  clips[0].onended();
+  assert.deepEqual(await task, {ok: true});
+  assert.equal(speech.busy, false);
+  assert.equal(runtime.timers.size, 0);
+  assert.deepEqual(statuses.map(s => s.phase), ['preparing', 'speaking', 'idle']);
+});
+
+test('unreviewed, mismatched, unsafe and remote recording URLs never enable the speaker', async t => {
+  const runtime = device([english]);
+  const clips = withRecordedAudio(runtime);
+  const speech = controller(t, runtime);
+  for (const mutation of [
+    {audioReviewed: false}, {audioText: 'მადლობა'}, {audioLocale: 'en-US'},
+    {audioUrl: 'https://wevolabs.com/hello.mp3'}, {audioUrl: '//example.test/hello.mp3'},
+    {audioUrl: 'assets/audio/ka-GE/../bad.mp3'},
+    {audioUrl: 'assets/audio/ka-GE/hello.mp3?file=bad'},
+    {audioUrl: 'assets/audio/en-US/hello.mp3'}
+  ]) {
+    const phrase = reviewedGeorgian(mutation);
+    assert.equal(speech.supports(phrase), false, JSON.stringify(mutation));
+    assert.deepEqual(await speech.speak(phrase), {ok: false, reason: 'unavailable'});
+  }
+  assert.equal(clips.length, 0);
+});
+
+test('stop, replacement and destroy cancel a recorded clip without interrupting unrelated device speech', async t => {
+  const runtime = device([english]);
+  const clips = withRecordedAudio(runtime);
+  const speech = controller(t, runtime);
+  const first = speech.speak(reviewedGeorgian());
+  const stale = clips[0].onended;
+  const second = speech.speak(reviewedGeorgian({native: 'მადლობა', audioText: 'მადლობა', audioUrl: 'assets/audio/ka-GE/thank-you.mp3'}));
+  assert.deepEqual(await first, {ok: false, reason: 'cancelled'});
+  assert.equal(clips[0].paused, true);
+  stale();
+  assert.equal(speech.busy, true);
+  speech.stop();
+  assert.deepEqual(await second, {ok: false, reason: 'cancelled'});
+  assert.equal(clips[1].paused, true);
+  const last = speech.speak(reviewedGeorgian());
+  speech.destroy();
+  assert.deepEqual(await last, {ok: false, reason: 'cancelled'});
+  assert.equal(clips[2].paused, true);
+  assert.equal(runtime.cancelCount, 0);
+  assert.equal(runtime.timers.size, 0);
+});
+
+test('recording failures and absent playback API are not misreported as success', async t => {
+  const missing = device([english]);
+  const unsupported = controller(t, missing);
+  assert.equal(unsupported.supports(reviewedGeorgian()), false);
+  const runtime = device([english]);
+  const clips = withRecordedAudio(runtime);
+  const speech = controller(t, runtime);
+  const loadFailure = speech.speak(reviewedGeorgian());
+  clips[0].onerror();
+  assert.deepEqual(await loadFailure, {ok: false, reason: 'audio-error'});
+  const stalled = speech.speak(reviewedGeorgian());
+  runtime.expire(8000);
+  assert.deepEqual(await stalled, {ok: false, reason: 'timeout'});
+  assert.equal(speech.busy, false);
+  const deniedRuntime = device([english]);
+  withRecordedAudio(deniedRuntime);
+  deniedRuntime.platform.Audio.prototype.play = () => Promise.reject(Object.assign(new Error('denied'), {name: 'NotAllowedError'}));
+  const denied = controller(t, deniedRuntime);
+  assert.deepEqual(await denied.speak(reviewedGeorgian()), {ok: false, reason: 'not-allowed'});
+  assert.equal(deniedRuntime.timers.size, 0);
+});

@@ -12,6 +12,8 @@ const PUBLIC_ENTRIES = Object.freeze([
 ]);
 const ENTRY_SET = new Set(PUBLIC_ENTRIES);
 const IMAGE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.avif', '.svg']);
+const PUBLIC_AUDIO_NAME = /^[a-z0-9][a-z0-9-]*\.(?:mp3|ogg)$/i;
+const PUBLIC_AUDIO_LOCALE = /^[a-z]{2,3}(?:-[a-z]{2})?$/i;
 const FORBIDDEN_DIRECTORIES = new Set(['docs', 'test', 'tests', 'scripts', 'supabase', 'netlify', 'node_modules', 'artifacts', 'test-results']);
 const SENSITIVE_ROOT_FILES = new Set(['secrets.js', 'secret.js', 'credentials.js', 'config.local.js']);
 const BUILD_ORIGIN = 'https://public-build.invalid';
@@ -55,7 +57,9 @@ function allowed(filename) {
     return !SENSITIVE_ROOT_FILES.has(filename.toLowerCase()) &&
       (['.js', '.css'].includes(extension) || IMAGE_EXTENSIONS.has(extension));
   }
-  return parts.length >= 3 && parts[0] === 'assets' && parts[1] === 'destinations' && IMAGE_EXTENSIONS.has(extension);
+  return (parts.length >= 3 && parts[0] === 'assets' && parts[1] === 'destinations' && IMAGE_EXTENSIONS.has(extension)) ||
+    (parts.length === 4 && parts[0] === 'assets' && parts[1] === 'audio' &&
+      PUBLIC_AUDIO_LOCALE.test(parts[2]) && PUBLIC_AUDIO_NAME.test(parts[3]));
 }
 async function regularFile(sourceRoot, filename) {
   const absolute = path.resolve(sourceRoot, filename);
@@ -149,6 +153,32 @@ async function destinationImages(sourceRoot) {
   return images;
 }
 
+// Only short, language-scoped, first-party phrase recordings are public.
+async function phraseAudio(sourceRoot) {
+  const result = [];
+  const assets = path.join(sourceRoot, 'assets');
+  const audioRoot = path.join(assets, 'audio');
+  for (const directory of [assets, audioRoot]) {
+    let status;
+    try { status = await fs.lstat(directory); }
+    catch (error) { if (error.code === 'ENOENT') return result; throw error; }
+    if (status.isSymbolicLink()) fail('Public audio directories must not be symbolic links');
+    if (!status.isDirectory()) fail('Invalid public audio directory');
+  }
+  for (const locale of await fs.readdir(audioRoot, {withFileTypes: true})) {
+    if (locale.isSymbolicLink()) fail('Public audio directories must not be symbolic links');
+    if (!locale.isDirectory() || !PUBLIC_AUDIO_LOCALE.test(locale.name)) continue;
+    const folder = path.join(audioRoot, locale.name);
+    for (const entry of await fs.readdir(folder, {withFileTypes: true})) {
+      if (entry.isSymbolicLink()) fail('Public audio files must not be symbolic links');
+      if (entry.isFile() && PUBLIC_AUDIO_NAME.test(entry.name)) {
+        result.push('assets/audio/' + locale.name + '/' + entry.name);
+      }
+    }
+  }
+  return result;
+}
+
 async function resolveFuturePath(filename) {
   const suffix = [];
   let ancestor = filename;
@@ -172,7 +202,7 @@ async function buildPublicSite({sourceRoot = path.resolve(__dirname, '..'), outp
   } catch (error) { if (error.code !== 'ENOENT') throw error; }
   outputRoot = await resolveFuturePath(outputRoot);
   if (inside(outputRoot, sourceRoot)) fail('The public output must not replace the source directory or one of its parents.');
-  const pending = [...PUBLIC_ENTRIES, ...await destinationImages(sourceRoot)];
+  const pending = [...PUBLIC_ENTRIES, ...await destinationImages(sourceRoot), ...await phraseAudio(sourceRoot)];
   const files = new Set();
   for (let index = 0; index < pending.length; index++) {
     const filename = pending[index];
