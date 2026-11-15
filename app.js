@@ -594,7 +594,16 @@
     }
     const {data, error} = result;
     const trip = Array.isArray(data) ? data[0] : data;
-    if (error || !trip) throw new Error('הקישור אינו זמין. פנו לסוכן הנסיעות לקבלת קישור תקין.');
+    if (error || !trip) {
+      const networkFailure = error && (navigator.onLine === false ||
+        /failed to fetch|fetch failed|networkerror|network request failed|connection refused|timeout/i.test(String(error.message || '')));
+      if (networkFailure) {
+        const offlineError = new Error('לא ניתן להגיע לשרת כעת.');
+        offlineError.offlineNetwork = true;
+        throw offlineError;
+      }
+      throw new Error('הקישור אינו זמין. פנו לסוכן הנסיעות לקבלת קישור תקין.');
+    }
     // This controls presentation only. RPC/RLS must also restrict draft access.
     if (trip.status === 'draft') throw new Error('המסלול עדיין בהכנה. הסוכן יעדכן אתכם כשהוא יהיה מוכן.');
     lang = trip.language === 'en' ? 'en' : 'he';
@@ -609,6 +618,7 @@
     };
     publicClientDraw = draw;
     draw();
+    window.PerfectToursOffline?.mountOnline({trip, settings, token: id});
   }
 
   function bindAdmin() {
@@ -714,19 +724,57 @@
     });
   }
 
+  async function showFlightTrip(token) {
+    if (!window.PerfectToursOffline || !window.ClientView || !model)
+      throw new Error('לא ניתן להפעיל מצב טיסה. התחברו לאינטרנט והכינו את האפליקציה מראש.');
+    await window.PerfectToursOffline.unlockScreen(token, async ({trip, settings: savedSettings}) => {
+      lang = trip.language === 'en' ? 'en' : 'he';
+      const draw = () => window.ClientView.render(trip, savedSettings, lang, {feedback: null});
+      publicClientDraw = draw;
+      draw();
+      $('clientPage').classList.remove('hidden');
+      const banner = $('clientOfflineBanner');
+      if (banner) {
+        banner.hidden = false;
+        banner.textContent = lang === 'en'
+          ? '✈️ Flight mode · Saved itinerary only. Updates and reports require internet.'
+          : '✈️ מצב טיסה · מסלול שמור לצפייה בלבד. עדכונים ודיווחים דורשים אינטרנט.';
+      }
+      $('langBtn').addEventListener('click', () => {
+        lang = lang === 'he' ? 'en' : 'he';
+        draw();
+        if (banner) banner.textContent = lang === 'en'
+          ? '✈️ Flight mode · Saved itinerary only. Updates and reports require internet.'
+          : '✈️ מצב טיסה · מסלול שמור לצפייה בלבד. עדכונים ודיווחים דורשים אינטרנט.';
+      });
+    });
+  }
+
   async function start() {
     try {
+      const id = new URLSearchParams(location.search).get('trip');
+      // Before the flight an encrypted local copy must have been prepared.
+      // This path works without loading the external Supabase SDK or contacting an API.
+      if (id && (navigator.onLine === false || !window.supabase)) {
+        await showFlightTrip(id);
+        return;
+      }
       if (!window.supabase || !model || !window.TripEditor || !window.ClientView || !window.DestinationPicker ||
           !window.FeedbackService || !window.ClientFeedback || !window.AgentFeedback || !presentation || !window.TripDocumentsEditor) throw new Error('לא ניתן לטעון את רכיבי המערכת. בדקו את חיבור האינטרנט ורעננו.');
       db = window.supabase.createClient('https://pcwosixpckdiodixmvhq.supabase.co', 'sb_publishable_fz6-acfY-axDH35LNKrwvA_3lC5iOKT');
       editor = new window.TripEditor($('itineraryEditor'));
       documentsEditor = new window.TripDocumentsEditor($('documentsEditor'), $('documents'));
       editor.reset(); resetForm(); bindAdmin();
-      const id = new URLSearchParams(location.search).get('trip');
       if (id) {
         await loadSettings(true);
-        await loadClient(id);
-        $('clientPage').classList.remove('hidden');
+        try {
+          await loadClient(id);
+          $('clientPage').classList.remove('hidden');
+        } catch (error) {
+          if (!error?.offlineNetwork) throw error; // Revoked/invalid links do not use an old cache.
+          await showFlightTrip(id);
+          return;
+        }
       } else {
         $('adminPage').classList.remove('hidden');
         const { data: { session }, error } = await db.auth.getSession();
