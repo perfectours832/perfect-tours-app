@@ -262,7 +262,7 @@ test('the service worker caches only the public app shell and opens a safe offli
     assert.equal(JSON.stringify(cached).includes(secret),false,secret);
   }
   await context.setOffline(true);
-  await page.goto(baseURL + '/?trip=' + token + '#home',{waitUntil:'domcontentloaded'});
+  await page.goto(baseURL + '/?trip=' + token + '&flight-relaunch=1#home',{waitUntil:'domcontentloaded'});
   await assertFlightUnlock(page);
   assert.equal(await page.locator('#clientPage').isVisible(),false);
   assert.match(await page.locator('#loading').innerText(), /לפני הטיסה|לא הוכן/);
@@ -290,7 +290,7 @@ test('client prepares encrypted itinerary, disconnects and opens itinerary in fl
   const dbNames=await page.evaluate(async () => (await indexedDB.databases()).map(x=>x.name));
   assert.ok(dbNames.includes('perfect-tours-flight-v1'));
   await context.setOffline(true);
-  await page.goto(baseURL + '/?trip=' + token + '#itinerary',{waitUntil:'domcontentloaded'});
+  await page.goto(baseURL + '/?trip=' + token + '&flight-relaunch=2#itinerary',{waitUntil:'domcontentloaded'});
   await assertFlightUnlock(page, true);
   assert.equal(await page.locator('#clientPage').isVisible(),false);
   await page.locator('#loading .pt-offline-unlock input').fill(password);
