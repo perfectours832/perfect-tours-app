@@ -285,7 +285,7 @@ test('client prepares encrypted itinerary, disconnects and opens itinerary in fl
   const passFields=page.locator('#clientOffline input[type=password]');
   await passFields.nth(0).fill(password);
   await passFields.nth(1).fill(password);
-  await page.locator('#clientOffline .pt-offline-button').click();
+  await page.locator('#clientOffline .pt-offline-form:not(.pt-offline-sync) .pt-offline-button').click();
   await page.locator('#clientOffline .pt-offline-status').getByText(/מוכן לצפייה/).waitFor();
   const dbNames=await page.evaluate(async () => (await indexedDB.databases()).map(x=>x.name));
   assert.ok(dbNames.includes('perfect-tours-flight-v1'));
