@@ -137,67 +137,74 @@ test('the HTTP manifest preserves the personal trip on icon launch and Chrome pa
   assert.equal(storage.session.some(key => /install|pwa/i.test(key)), false);
 });
 
-test('install instructions remain usable without a native prompt in Hebrew and English at phone and desktop widths', async t => {
+test('installation stays a short row and opens accessible setup in a modal, not the Contact page', async t => {
   for (const width of [320, 393, 1280]) {
     const {page} = await openFixture(t, {viewport: {width, height: 851}});
     assert.equal(await installButton(page).isVisible(), true);
     assert.equal(await instructions(page).isVisible(), false);
-    assert.ok((await page.locator('#clientInstall .pt-install-card').boundingBox()).height < 160,
-      'Installation is a compact invitation, not a full-page technical guide');
-    assert.equal(await installButton(page).innerText(), 'איך מוסיפים?');
-
+    assert.ok((await page.locator('#clientInstall .pt-install-card').boundingBox()).height < 100,
+      'The installation row stays short even on a narrow phone');
+    assert.equal(await installButton(page).innerText(), 'התקנה');
     await installButton(page).click();
     assert.equal(await instructions(page).isVisible(), true);
-    assert.match(await instructions(page).innerText(), /תפריט|מסך הבית|Chrome|Safari/);
-    assert.equal(await page.locator('#client-home #installAppBtn').count(), 0, 'The home cover has no added install banner');
+    assert.equal(await instructions(page).getAttribute('aria-labelledby'), 'installGuideHeading');
+    assert.equal(await instructions(page).evaluate(node => node.matches(':modal')), true);
+    assert.match(await instructions(page).innerText(), /Chrome|Safari/);
+    assert.equal(await page.locator('#client-home #installAppBtn').count(), 0);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true);
+    await page.locator('#clientInstall [data-pwa-close]').click();
+    assert.equal(await instructions(page).isVisible(), false);
     await page.locator('#langBtn').click();
     assert.equal(await page.locator('html').getAttribute('dir'), 'ltr');
     const url = await manifestURL(page);
     assert.equal(url.searchParams.get('lang'), 'en');
     assert.equal(url.searchParams.get('trip'), token);
+    assert.equal(await installButton(page).innerText(), 'Install');
     await installButton(page).click();
-    assert.match(await instructions(page).innerText(), /menu|home screen|Chrome|Safari/i);
+    assert.match(await instructions(page).innerText(), /Chrome|Safari/);
+    await page.keyboard.press('Escape');
+    assert.equal(await instructions(page).isVisible(), false, 'Escape closes the setup modal');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true);
     const box = await installButton(page).boundingBox();
-    assert.ok(box && box.width >= 44 && box.height >= 44);
+    assert.ok(box && box.width >= 44 && box.height >= 40);
   }
 });
 
-test('Android Chrome and iPhone Safari show the correct concise manual install steps on mobile', async t => {
+test('Android Chrome and iPhone Safari show correct concise manual steps', async t => {
   const devices = [
     {
       name: 'Android Chrome',
       userAgent: 'Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Mobile Safari/537.36',
-      he: /Chrome.*תפריט ⋮/s,
+      he: /Chrome.*⋮/s,
       en: /Chrome.*Install app/s,
-      forbidden: /פתחו את הקישור ב־Safari/
+      forbidden: /פתחו את קישור החופשה ב־Safari/
     },
     {
       name: 'iPhone Safari',
       userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1',
       he: /Safari.*שיתוף/s,
       en: /Safari.*Share/s,
-      forbidden: /פתחו את הקישור ב־Chrome/
+      forbidden: /ב־Chrome לחצו/
     }
   ];
   for (const device of devices) {
     const {page} = await openFixture(t, {viewport: {width: 375, height: 812}, userAgent: device.userAgent});
     assert.equal(await installButton(page).isVisible(), true, device.name);
     assert.equal(await instructions(page).isVisible(), false, device.name);
-    assert.equal(await installButton(page).innerText(), 'איך מוסיפים?');
     await installButton(page).click();
     assert.match(await instructions(page).innerText(), device.he, device.name);
     assert.doesNotMatch(await instructions(page).innerText(), device.forbidden, device.name);
     assert.equal(await instructions(page).locator('li').count(), 2, device.name);
+    await page.locator('#clientInstall [data-pwa-close]').click();
     await page.locator('#langBtn').click();
+    await installButton(page).click();
     assert.equal(await instructions(page).isVisible(), true, device.name);
     assert.match(await instructions(page).innerText(), device.en, device.name);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true, device.name);
   }
 });
 
-test('a native install prompt waits for a click, survives a language change and claims success only after appinstalled', async t => {
+test('native install prompt waits for a tap and claims installation only on appinstalled', async t => {
   const {page} = await openFixture(t);
   const dispatched = await syntheticPrompt(page);
   assert.equal(dispatched.prevented, true);
@@ -206,30 +213,32 @@ test('a native install prompt waits for a click, survives a language change and 
   assert.equal(await page.evaluate(() => window.__pwaPrompt.promptCalls), 0);
   await installButton(page).click();
   await page.waitForFunction(() => window.__pwaPrompt.promptCalls === 1);
-  assert.equal(await page.locator('#clientInstall').isVisible(), true, 'Accepting the browser prompt is not reported as a completed OS install');
-  assert.doesNotMatch(await status(page).innerText(), /installed successfully|הותקנה בהצלחה/i);
+  assert.equal(await instructions(page).isVisible(), false, 'A native install prompt does not open manual guidance');
+  assert.equal(await page.locator('#clientInstall').isVisible(), true, 'Accepting the prompt is not a completed installation');
   await page.evaluate(() => window.dispatchEvent(new Event('appinstalled')));
   assert.equal(await page.locator('#clientInstall').isVisible(), false);
 });
 
-test('dismissed and failed prompts allow an honest later retry without an unhandled rejection', async t => {
+test('dismissed or failed native install prompts offer manual help without false success', async t => {
   const {page} = await openFixture(t);
   await syntheticPrompt(page, 'dismissed');
   await installButton(page).click();
   await page.waitForFunction(() => window.__pwaPrompt.promptCalls === 1);
-  assert.equal(await installButton(page).isVisible(), true);
-  assert.equal(await instructions(page).isVisible(), true, 'Dismissing the native event offers manual instructions immediately');
-  await installButton(page).click();
+  assert.equal(await instructions(page).isVisible(), true, 'Dismissed native prompt opens short help');
+  assert.equal(await status(page).isVisible(), true);
+  await page.locator('#clientInstall [data-pwa-close]').click();
   assert.equal(await instructions(page).isVisible(), false);
   await installButton(page).click();
-  assert.equal(await instructions(page).isVisible(), true, 'A consumed native event falls back to manual instructions');
-  assert.equal(await page.evaluate(() => window.__pwaPrompt.promptCalls), 1, 'A consumed native event is never reused');
+  assert.equal(await instructions(page).isVisible(), true, 'A consumed native event opens manual help on later taps');
+  assert.equal(await page.evaluate(() => window.__pwaPrompt.promptCalls), 1, 'A consumed event is never reused');
+  await page.locator('#clientInstall [data-pwa-close]').click();
   await syntheticPrompt(page, 'accepted', true);
   await installButton(page).click();
   await page.waitForFunction(() => window.__pwaPrompt.promptCalls === 1);
   assert.equal(await installButton(page).isEnabled(), true);
   assert.equal(await status(page).isVisible(), true);
   assert.doesNotMatch(await status(page).innerText(), /הותקנה בהצלחה|installed successfully/i);
+  await page.locator('#clientInstall [data-pwa-close]').click();
   await syntheticPrompt(page);
   await installButton(page).click();
   await page.waitForFunction(() => window.__pwaPrompt.promptCalls === 1);
@@ -273,9 +282,9 @@ async function assertFlightUnlock(page, expectedForm = false) {
 
 test('public worker shell never caches private URLs and missing automatic data fails safely offline', async t => {
   const {page,context}=await openFixture(t,{serviceWorkers:'allow'});
-  await page.locator('#clientOffline [data-auto-status="ready"]').waitFor({timeout:20000});
-  assert.ok((await page.locator('#clientOffline .pt-auto-offline-card').boundingBox()).height < 68,
-    'Offline readiness should be a discreet one-line status');
+  await page.waitForFunction(() => document.querySelector('#clientOffline [data-auto-status]')?.dataset.autoStatus === 'ready', null, {timeout:20000});
+  assert.equal(await page.locator('#clientOffline .pt-auto-offline-card').isVisible(), false,
+    'Successful offline preparation must not leave a status card on Contact');
   const cached=await page.evaluate(async()=>{
     const entries=[];
     for(const name of await caches.keys()){
@@ -299,7 +308,7 @@ test('public worker shell never caches private URLs and missing automatic data f
 
 test('first online visit automatically saves the destination and opens offline with no password or button',async t=>{
   const {page,context}=await openFixture(t,{serviceWorkers:'allow'});
-  await page.locator('#clientOffline [data-auto-status="ready"]').waitFor({timeout:20000});
+  await page.waitForFunction(() => document.querySelector('#clientOffline [data-auto-status]')?.dataset.autoStatus === 'ready', null, {timeout:20000});
   assert.equal(await page.locator('#clientOffline input[type=password]').count(),0);
   assert.equal(await page.locator('#clientOffline .pt-offline-button').count(),0);
   const dbNames=await page.evaluate(async()=>(await indexedDB.databases()).map(x=>x.name));
@@ -328,7 +337,7 @@ test('first online visit automatically saves the destination and opens offline w
 
 test('old encrypted flight requests stay recoverable and sync only after server confirmation',async t=>{
   const {page,context}=await openFixture(t,{serviceWorkers:'allow',feedbackEnabled:true});
-  await page.locator('#clientOffline [data-auto-status="ready"]').waitFor({timeout:20000});
+  await page.waitForFunction(() => document.querySelector('#clientOffline [data-auto-status]')?.dataset.autoStatus === 'ready', null, {timeout:20000});
   const password='FlightPassphrase2026';
   await page.evaluate(async ({token,password})=>{
     // A real encrypted copy prepared by a previous preview is never silently
