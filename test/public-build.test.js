@@ -142,3 +142,30 @@ test('output guards preserve the source and its parents, including aliases throu
   await assert.rejects(buildPublicSite({sourceRoot: f.sourceRoot, outputRoot: path.join(alias, 'source')}), /must not replace the source directory/);
   assert.match(await fs.readFile(path.join(f.sourceRoot, 'index.html'), 'utf8'), /TEST ONLY/);
 });
+
+test('first-party locale-scoped audio is published; unrelated or unsafe files stay private', async t => {
+  const f = await fixture(t);
+  await f.write('assets/audio/ka-GE/hello.mp3', 'TEST ONLY AUDIO');
+  await f.write('assets/audio/ka-GE/thank-you.ogg', 'TEST ONLY AUDIO');
+  await f.write('assets/audio/ka-GE/notes.json', 'SYNTHETIC PRIVATE TEST ONLY');
+  await f.write('assets/audio/ka-GE/backup.zip', 'SYNTHETIC PRIVATE TEST ONLY');
+  await f.write('assets/audio/bad_locale/invalid.mp3', 'SYNTHETIC PRIVATE TEST ONLY');
+  const result = await buildPublicSite(f);
+  for (const expected of ['assets/audio/ka-GE/hello.mp3', 'assets/audio/ka-GE/thank-you.ogg']) {
+    assert.ok(result.files.includes(expected));
+    assert.deepEqual(await fs.readFile(path.join(f.outputRoot, expected)), await fs.readFile(path.join(f.sourceRoot, expected)));
+  }
+  assert.equal(result.files.some(name => /notes\.json|backup\.zip|bad_locale/.test(name)), false);
+});
+
+test('audio symlinks are rejected before a deploy replaces the prior output', async t => {
+  const f = await fixture(t);
+  await buildPublicSite(f);
+  const before = await filesBelow(f.outputRoot);
+  await f.write('assets/audio/ka-GE/hello.mp3', 'TEST ONLY AUDIO');
+  const outside = path.join(f.temporary, 'outside.mp3');
+  await fs.writeFile(outside, 'SYNTHETIC PRIVATE TEST ONLY');
+  await fs.symlink(outside, path.join(f.sourceRoot, 'assets/audio/ka-GE/unsafe.mp3'));
+  await assert.rejects(buildPublicSite(f), /Public audio files must not be symbolic links/);
+  assert.deepEqual(await filesBelow(f.outputRoot), before);
+});
