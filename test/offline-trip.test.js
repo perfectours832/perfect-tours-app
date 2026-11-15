@@ -126,3 +126,17 @@ test('records are bound to the specific personal link and expire after 45 days',
   assert.equal((await api.metadata('TEST-LOCAL-TOKEN')).expired,true);
   await assert.rejects(api.open('TEST-LOCAL-TOKEN','FlyingPerfect2026'),/פג תוקף/);
 });
+
+
+test('legacy text itinerary remains readable in airplane mode, without carrying unknown metadata', () => {
+  const {api} = runtime();
+  const old = trip();
+  old.itinerary = [
+    'יום 1 · הגעה למלון',
+    {day:'יום 2', time:'10:00', title:'סיור ישן', description:'להביא מים', secret_note:'DO NOT STORE'}
+  ];
+  const copy=api.project(old,{});
+  assert.equal(copy.trip.itinerary[0], 'יום 1 · הגעה למלון');
+  assert.equal(copy.trip.itinerary[1].title, 'סיור ישן');
+  assert.equal(JSON.stringify(copy).includes('DO NOT STORE'),false);
+});
