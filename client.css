@@ -224,20 +224,34 @@ body:has(#clientPage:not(.hidden)) > .toast { bottom: calc(90px + env(safe-area-
 #clientPage .pt-offline-sync { margin-top: 16px; padding-top: 16px; border-top: 1px solid #e5dfd3; }
 
 
-/* Automatic offline readiness: no extra password or preparation controls. */
+/* Automatic offline storage runs silently; warnings remain visible. */
 #clientPage .pt-auto-offline-card {
-  display: inline-block; max-width: 100%; margin: 10px 0 0;
-  padding: 8px 11px; border-radius: 9px;
-  border: 1px solid #e4e8df; background: #fffefa;
+  display: block; max-width: 100%; margin: 7px 3px 0;
+  padding: 0; border: 0; background: transparent;
+}
+#clientPage .pt-auto-offline-card[hidden],
+#clientPage .pt-auto-offline-status[hidden] { display: none !important; }
+#clientPage .pt-auto-offline-card.pt-auto-offline-error {
+  margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid #efd8c8; background: #fff8f3;
 }
 #clientPage .pt-auto-offline-status {
-  margin: 0; font-size: 12px; font-weight: 600;
-  color: #65746e; line-height: 1.6; overflow-wrap: anywhere;
+  margin: 0; font-size: 12px; font-weight: 500;
+  color: #8a513d; line-height: 1.6; overflow-wrap: anywhere;
 }
-#clientPage .pt-auto-offline-status[data-auto-status="ready"] { color: #35634d; }
-#clientPage .pt-auto-offline-status[data-auto-status="failed"],
-#clientPage .pt-auto-offline-status[data-auto-status="unavailable"] { color: #8a513d; }
-#clientPage .pt-legacy-requests { margin-top: 12px; padding-top: 11px; border-top: 1px solid #e5dfd3; }
-#clientPage .pt-legacy-requests summary { cursor: pointer; font-size: 12px; color: #526671; }
-#clientPage .pt-legacy-requests > p { font-size: 11px; color: #6e7777; line-height: 1.7; }
+#clientPage .pt-legacy-requests {
+  margin-top: 2px; padding: 0; border: 0; background: transparent;
+}
+#clientPage .pt-legacy-requests summary {
+  display: inline-block; cursor: pointer; padding: 5px 2px;
+  font-size: 11px; font-weight: 400;
+  text-decoration: underline; text-underline-offset: 3px; color: #798487;
+}
+#clientPage .pt-legacy-requests[open] {
+  margin-top: 8px; padding: 12px; border: 1px solid #e5dfd3;
+  border-radius: 12px; background: #fffefa;
+}
+#clientPage .pt-legacy-requests > p {
+  margin: 5px 0 0; font-size: 11px; color: #6e7777; line-height: 1.7;
+}
 #clientPage .pt-legacy-requests .pt-offline-form { margin-top: 10px; }
