@@ -766,12 +766,16 @@
       documentsEditor = new window.TripDocumentsEditor($('documentsEditor'), $('documents'));
       editor.reset(); resetForm(); bindAdmin();
       if (id) {
-        await loadSettings(true);
         try {
+          await loadSettings(true);
           await loadClient(id);
           $('clientPage').classList.remove('hidden');
         } catch (error) {
-          if (!error?.offlineNetwork) throw error; // Revoked/invalid links do not use an old cache.
+          // Both public settings and the itinerary RPC can fail due to actual
+          // network loss; a valid server rejection must NOT unlock stale data.
+          const connectionLost = error?.offlineNetwork || (error &&
+            /failed to fetch|fetch failed|networkerror|network request failed|connection refused|timeout/i.test(String(error.message || '')));
+          if (!connectionLost) throw error;
           await showFlightTrip(id);
           return;
         }
