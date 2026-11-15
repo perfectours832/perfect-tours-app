@@ -182,6 +182,8 @@
     const card=element('section','pt-auto-offline-card');
     const status=element('p','pt-auto-offline-status');
     status.dataset.autoStatus='saving';
+    status.hidden=true;
+    card.hidden=true;
     status.setAttribute('role','status');
     status.setAttribute('aria-live','polite');
     card.append(status); host.append(card);
@@ -205,6 +207,12 @@
         if (!card.isConnected || current !== attemptNumber) return;
         status.dataset.autoStatus=phase;
         status.textContent=messages[phase] || messages.failed;
+        // Successful background saving is silent. Show only failures and
+        // optional legacy recovery, never an extra status card on Contact.
+        const warning=phase==='failed'||phase==='unavailable';
+        status.hidden=!warning;
+        card.classList.toggle('pt-auto-offline-error',warning);
+        card.hidden=!warning && !card.querySelector('.pt-legacy-requests');
       }});
     };
     attempt();
@@ -219,7 +227,7 @@
       void legacy.metadata(token).then(record => {
         if (!record || record.expired || !card.isConnected) return;
         const details=element('details','pt-legacy-requests');
-        const summary=element('summary','',en?'Older encrypted flight requests':'בקשות ישנות שנשמרו עם סיסמת טיסה');
+        const summary=element('summary','',en?'Recover previous flight requests':'שחזור בקשות קודמות');
         const description=element('p','',en
           ? 'Only for requests saved with the previous encrypted flight mode. Enter your old password to send them.'
           : 'רק לבקשות שנשמרו בגרסה הקודמת. הזינו את סיסמת הטיסה הישנה כדי לשלוח אותן.');
@@ -229,7 +237,9 @@
         const button=element('button','pt-offline-button',en?'Send old requests':'שליחת בקשות ישנות');
         button.type='submit'; label.append(input); form.append(label,button);
         const result=element('p','pt-offline-status');result.setAttribute('role','status');
-        details.append(summary,description,form,result); card.append(details);
+        details.append(summary,description,form,result);
+        card.append(details);
+        card.hidden=false;
         form.addEventListener('submit',async event=>{
           event.preventDefault();button.disabled=true;
           try {
