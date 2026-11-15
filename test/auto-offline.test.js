@@ -154,7 +154,10 @@ test('installed PWA upgrading its worker automatically retries and shows readine
   assert.equal(typeof onControllerChange,'function');
   setShell(true);
   onControllerChange();
-  await new Promise(setImmediate);
+  // Crypto digest and IndexedDB verification are asynchronous. Never assert
+  // completion after a single event-loop tick.
+  for (let attempt=0; attempt<80 && status.dataset.autoStatus==='saving'; attempt++)
+    await new Promise(resolve=>setTimeout(resolve,5));
   assert.equal(status.dataset.autoStatus,'ready');
   assert.ok((await api.metadata(trip().public_id)).savedAt>0);
 });
