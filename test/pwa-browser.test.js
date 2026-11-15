@@ -43,8 +43,8 @@ after(async () => {
   if (server) await new Promise(resolve => server.close(resolve));
 });
 
-async function openFixture(t, {viewport = {width: 393, height: 851}, language = 'he', initScript, serviceWorkers = 'block', authenticated = false, pathname, ...options} = {}) {
-  const context = await browser.newContext({viewport, isMobile: viewport.width < 700, hasTouch: viewport.width < 700, deviceScaleFactor: 1, serviceWorkers});
+async function openFixture(t, {viewport = {width: 393, height: 851}, language = 'he', initScript, serviceWorkers = 'block', authenticated = false, pathname, userAgent, ...options} = {}) {
+  const context = await browser.newContext({viewport, isMobile: viewport.width < 700, hasTouch: viewport.width < 700, deviceScaleFactor: 1, serviceWorkers, ...(userAgent ? {userAgent} : {})});
   if (initScript) await context.addInitScript(initScript);
   const trip = {...structuredClone(structuredTrip), language};
   const errors = [], forbidden = [];
@@ -161,6 +161,39 @@ test('install instructions remain usable without a native prompt in Hebrew and E
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true);
     const box = await installButton(page).boundingBox();
     assert.ok(box && box.width >= 44 && box.height >= 44);
+  }
+});
+
+test('Android Chrome and iPhone Safari show the correct concise manual install steps on mobile', async t => {
+  const devices = [
+    {
+      name: 'Android Chrome',
+      userAgent: 'Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Mobile Safari/537.36',
+      he: /Chrome[\\s\\S]*תפריט ⋮/,
+      en: /Chrome[\\s\\S]*Install app/,
+      forbidden: /פתחו את הקישור ב־Safari/
+    },
+    {
+      name: 'iPhone Safari',
+      userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1',
+      he: /Safari[\\s\\S]*שיתוף/,
+      en: /Safari[\\s\\S]*Share/,
+      forbidden: /פתחו את הקישור ב־Chrome/
+    }
+  ];
+  for (const device of devices) {
+    const {page} = await openFixture(t, {viewport: {width: 375, height: 812}, userAgent: device.userAgent});
+    assert.equal(await installButton(page).isVisible(), true, device.name);
+    assert.equal(await instructions(page).isVisible(), false, device.name);
+    assert.equal(await installButton(page).innerText(), 'איך מוסיפים?');
+    await installButton(page).click();
+    assert.match(await instructions(page).innerText(), device.he, device.name);
+    assert.doesNotMatch(await instructions(page).innerText(), device.forbidden, device.name);
+    assert.equal(await instructions(page).locator('li').count(), 2, device.name);
+    await page.locator('#langBtn').click();
+    assert.equal(await instructions(page).isVisible(), true, device.name);
+    assert.match(await instructions(page).innerText(), device.en, device.name);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true, device.name);
   }
 });
 
