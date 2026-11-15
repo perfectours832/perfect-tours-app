@@ -149,7 +149,7 @@ test('installed PWA upgrading its worker automatically retries and shows readine
   await new Promise(setImmediate);
   const card=host.children[0];
   assert.ok(card);
-  const status=card.children[1];
+  const status=card.children[0];
   assert.equal(status.dataset.autoStatus,'failed');
   assert.equal(typeof onControllerChange,'function');
   setShell(true);

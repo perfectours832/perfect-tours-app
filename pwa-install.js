@@ -9,30 +9,30 @@
   };
   const words = {
     he: {
-      title: 'Perfect Tours בטלפון',
-      description: 'החופשה שלכם, ישירות ממסך הבית.',
-      install: 'התקנת האפליקציה', busy: 'ממתינים לאישור ההתקנה…',
+      title: 'Perfect Tours אצלכם בטלפון',
+      description: 'החופשה שלכם, במרחק נגיעה.',
+      install: 'הוספה למסך הבית', help: 'איך מוסיפים?', busy: 'ממתינים לאישור ההתקנה…',
       accepted: 'האישור התקבל. ההתקנה מסתיימת דרך הדפדפן.',
       dismissed: 'ההתקנה לא בוצעה. אפשר להתקין דרך תפריט הדפדפן.',
       failed: 'לא הצלחנו לפתוח את ההתקנה. אפשר להתקין דרך תפריט הדפדפן.',
-      manual: 'אפשר להתקין את החופשה מהדפדפן:',
-      android: ['פתחו את הקישור האישי ב־Chrome.', 'פתחו את תפריט שלוש הנקודות ובחרו ״התקנת אפליקציה״ או ״הוספה למסך הבית״.', 'אשרו את ההתקנה. האייקון יפתח את החופשה האישית שלכם.'],
-      ios: ['פתחו את הקישור האישי ב־Safari.', 'לחצו על שיתוף ובחרו ״הוספה למסך הבית״.', 'אשרו באמצעות ״הוספה״. האייקון יפתח את החופשה האישית שלכם.'],
-      desktop: ['פתחו את תפריט הדפדפן וחפשו ״התקנת אפליקציה״ או את סמל ההתקנה ליד שורת הכתובת.', 'אם האפשרות אינה מופיעה, פתחו את הקישור ב־Chrome או Edge.'],
-      connection: 'לצפייה בחופשה ולעדכונים נדרש חיבור לאינטרנט.'
+      manual: 'התקנה קצרה דרך הדפדפן:',
+      android: ['פתחו את הקישור ב־Chrome.', 'בתפריט ⋮ בחרו ״התקנת אפליקציה״ או ״הוספה למסך הבית״ ואשרו.'],
+      ios: ['פתחו את הקישור ב־Safari.', 'לחצו על שיתוף, בחרו ״הוספה למסך הבית״ ואשרו.'],
+      desktop: ['פתחו ב־Chrome או Edge.', 'בתפריט הדפדפן בחרו ״התקנת אפליקציה״ (אם האפשרות זמינה).'],
+      connection: 'מידע היעד נשמר גם לאופליין; מסמכים ועדכונים דורשים אינטרנט.'
     },
     en: {
       title: 'Perfect Tours on your phone',
-      description: 'Your holiday, straight from your home screen.',
-      install: 'Install the app', busy: 'Waiting for installation approval…',
+      description: 'Your trip, just a tap away.',
+      install: 'Add to Home Screen', help: 'How to add it', busy: 'Waiting for installation approval…',
       accepted: 'Approval received. Your browser is completing the installation.',
       dismissed: 'Installation was not completed. You can install from your browser menu.',
       failed: 'We could not open the installation prompt. You can install from your browser menu.',
-      manual: 'You can install your holiday from your browser:',
-      android: ['Open your personal link in Chrome.', 'Open the three-dot menu and choose “Install app” or “Add to Home screen”.', 'Confirm installation. The icon will open your personal holiday.'],
-      ios: ['Open your personal link in Safari.', 'Tap Share, then choose “Add to Home Screen”.', 'Tap “Add”. The icon will open your personal holiday.'],
-      desktop: ['Open your browser menu and look for “Install app” or the install icon beside the address bar.', 'If the option is unavailable, open your link in Chrome or Edge.'],
-      connection: 'An internet connection is required to view your holiday and receive updates.'
+      manual: 'Add it from your browser:',
+      android: ['Open this link in Chrome.', 'From the ⋮ menu choose “Install app” or “Add to Home screen” and confirm.'],
+      ios: ['Open this link in Safari.', 'Tap Share → “Add to Home Screen”, then confirm.'],
+      desktop: ['Open this link in Chrome or Edge.', 'Choose “Install app” from the browser menu if available.'],
+      connection: 'Destination information is saved for offline use; documents and live updates need internet.'
     }
   };
 
@@ -80,7 +80,12 @@
     const header = element('div', 'pt-install-header');
     const icon = element('span', 'pt-install-icon');
     icon.setAttribute('aria-hidden', 'true');
-    icon.innerHTML = '<svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M9 18h6m-3-12v8m-3-3 3 3 3-3"/></svg>';
+    const brandIcon = element('img');
+    brandIcon.src = '/icon.svg';
+    brandIcon.alt = '';
+    brandIcon.width = 34;
+    brandIcon.height = 34;
+    icon.append(brandIcon);
     const intro = element('div');
     const title = element('h3'); title.id = 'installAppHeading';
     const description = element('p');
@@ -112,7 +117,7 @@
     host.dir = state.language === 'he' ? 'rtl' : 'ltr';
     e.title.textContent = w.title;
     e.description.textContent = w.description;
-    e.button.textContent = state.busy ? w.busy : w.install;
+    e.button.textContent = state.busy ? w.busy : state.prompt ? w.install : w.help;
     e.button.disabled = state.busy;
     e.button.setAttribute('aria-expanded', String(state.helpOpen));
     e.help.hidden = !state.helpOpen;
@@ -121,6 +126,7 @@
       const item = element('li'); item.textContent = text; return item;
     }));
     e.connection.textContent = w.connection;
+    e.connection.hidden = !state.helpOpen;
     e.status.textContent = state.status ? w[state.status] || '' : '';
     e.status.hidden = !e.status.textContent;
   }

@@ -142,6 +142,10 @@ test('install instructions remain usable without a native prompt in Hebrew and E
     const {page} = await openFixture(t, {viewport: {width, height: 851}});
     assert.equal(await installButton(page).isVisible(), true);
     assert.equal(await instructions(page).isVisible(), false);
+    assert.ok((await page.locator('#clientInstall .pt-install-card').boundingBox()).height < 160,
+      'Installation is a compact invitation, not a full-page technical guide');
+    assert.equal(await installButton(page).innerText(), 'איך מוסיפים?');
+
     await installButton(page).click();
     assert.equal(await instructions(page).isVisible(), true);
     assert.match(await instructions(page).innerText(), /תפריט|מסך הבית|Chrome|Safari/);
@@ -237,6 +241,8 @@ async function assertFlightUnlock(page, expectedForm = false) {
 test('public worker shell never caches private URLs and missing automatic data fails safely offline', async t => {
   const {page,context}=await openFixture(t,{serviceWorkers:'allow'});
   await page.locator('#clientOffline [data-auto-status="ready"]').waitFor({timeout:20000});
+  assert.ok((await page.locator('#clientOffline .pt-auto-offline-card').boundingBox()).height < 68,
+    'Offline readiness should be a discreet one-line status');
   const cached=await page.evaluate(async()=>{
     const entries=[];
     for(const name of await caches.keys()){

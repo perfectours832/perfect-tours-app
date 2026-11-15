@@ -7,7 +7,7 @@
 })(typeof globalThis === 'object' ? globalThis : this, function (root) {
   'use strict';
   const DB = 'perfect-tours-flight-v1', STORE = 'encrypted-trips';
-  const CACHE = 'perfect-tours-public-shell-v4', AGE = 45 * 86400000;
+  const CACHE = 'perfect-tours-public-shell-v5', AGE = 45 * 86400000;
   const encoder = new TextEncoder(), decoder = new TextDecoder();
   const safe = value => typeof value === 'string' ? value : '';
   const hex = bytes => Array.from(bytes, v => v.toString(16).padStart(2, '0')).join('');
