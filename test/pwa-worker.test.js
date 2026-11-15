@@ -61,6 +61,15 @@ function harness({offline = false} = {}) {
     get claimed() {return claimed;}, get skipped() {return skipped;}};
 }
 
+test('service worker and both offline modules always agree on their current public cache version', () => {
+  const base=path.join(__dirname,'..');
+  const sources=['sw.js','auto-offline.js','offline-trip.js']
+    .map(file=>fs.readFileSync(path.join(base,file),'utf8'));
+  const versions=sources.map(source=>source.match(/perfect-tours-public-shell-v[0-9]+/)?.[0]);
+  assert.ok(versions.every(Boolean),'Every offline module declares a cache version');
+  assert.equal(new Set(versions).size,1,'Old and new offline modules must share a fresh cache version');
+});
+
 test('install prepares a public shell without any personal trip URL or Supabase request', async () => {
   const h = harness();
   await h.lifecycle('install');
