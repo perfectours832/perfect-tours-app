@@ -251,6 +251,11 @@
         if (code === 'yue') return ['yue','yue-HK','yue-MO','zh-HK','zh-MO'];
         if (code === 'zh') return ['zh-CN','zh-TW','zh-SG'];
       }
+      // Spain's curated Castilian reading aids distinguish /θ/ from the
+      // seseo pronunciation used by many Latin-American Spanish voices.
+      // Hide playback if this device lacks an explicitly tagged Spain voice,
+      // rather than contradict the Hebrew aid while claiming local audio.
+      if (guide?.code === 'ES' && code === 'es') return ['es-ES'];
       if (code !== 'ar') return undefined;
       return ({
         'ar-EG':['ar-EG'],
