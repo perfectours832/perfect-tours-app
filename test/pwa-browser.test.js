@@ -214,6 +214,26 @@ test('standalone launches hide installation controls and the agent preview never
 });
 
 
+async function assertFlightUnlock(page, expectedForm = false) {
+  // Fast, self-contained diagnostics on the actual offline page instead of a 30s
+  // blind timeout. Only synthetic fixture data may appear in CI logs.
+  try {
+    await page.locator(expectedForm ? '#loading .pt-offline-unlock form' : '#loading .pt-offline-unlock')
+      .waitFor({timeout: 9000});
+  } catch (error) {
+    const diagnostic = await page.evaluate(() => ({
+      path:location.pathname, search:location.search, online:navigator.onLine,
+      controller: Boolean(navigator.serviceWorker?.controller),
+      body: document.body?.innerText?.slice(0,500),
+      loading:document.getElementById('loading')?.outerHTML?.slice(0,650),
+      app:Boolean(window.ClientView), offlineModule:Boolean(window.PerfectToursOffline),
+      sdk:Boolean(window.supabase),
+      scriptCount: document.scripts.length
+    }));
+    throw new Error('Flight unlock unavailable: ' + JSON.stringify(diagnostic) + ' | ' + error.message);
+  }
+}
+
 test('the service worker caches only the public app shell and opens a safe offline screen before preparation', async t => {
   const {page, context} = await openFixture(t, {serviceWorkers:'allow'});
   const registration = await page.evaluate(async () => {
@@ -243,7 +263,7 @@ test('the service worker caches only the public app shell and opens a safe offli
   }
   await context.setOffline(true);
   await page.goto(baseURL + '/?trip=' + token + '#home',{waitUntil:'domcontentloaded'});
-  await page.locator('#loading .pt-offline-unlock').waitFor();
+  await assertFlightUnlock(page);
   assert.equal(await page.locator('#clientPage').isVisible(),false);
   assert.match(await page.locator('#loading').innerText(), /לפני הטיסה|לא הוכן/);
   await context.setOffline(false);
@@ -271,7 +291,7 @@ test('client prepares encrypted itinerary, disconnects and opens itinerary in fl
   assert.ok(dbNames.includes('perfect-tours-flight-v1'));
   await context.setOffline(true);
   await page.goto(baseURL + '/?trip=' + token + '#itinerary',{waitUntil:'domcontentloaded'});
-  await page.locator('#loading .pt-offline-unlock form').waitFor();
+  await assertFlightUnlock(page, true);
   assert.equal(await page.locator('#clientPage').isVisible(),false);
   await page.locator('#loading .pt-offline-unlock input').fill(password);
   await page.locator('#loading .pt-offline-button').click();
