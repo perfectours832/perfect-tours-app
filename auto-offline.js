@@ -14,7 +14,7 @@
 })(typeof globalThis === 'object' ? globalThis : this, function (root) {
   'use strict';
   const DB = 'perfect-tours-auto-knowledge-v1', STORE = 'published-knowledge';
-  const CACHE = 'perfect-tours-public-shell-v5', MAX_AGE = 90 * 86400000;
+  const CACHE = 'perfect-tours-public-shell-v6', MAX_AGE = 90 * 86400000;
   const MAX_SIZE = 750000, encoder = new TextEncoder();
   const safe = v => typeof v === 'string' ? v : '';
   const supported = () => Boolean(root.indexedDB && root.crypto?.subtle && root.caches);
@@ -180,21 +180,17 @@
     host.replaceChildren();
     const en = trip.language === 'en';
     const card=element('section','pt-auto-offline-card');
-    const heading=element('h3','',en?'Available without internet':'זמין גם בלי אינטרנט');
     const status=element('p','pt-auto-offline-status');
     status.dataset.autoStatus='saving';
     status.setAttribute('role','status');
     status.setAttribute('aria-live','polite');
-    const note=element('p','pt-auto-offline-note',en
-      ? 'Destination information and itinerary refresh automatically when you open this trip online. Private documents, booking numbers and reports remain online only.'
-      : 'מידע על היעד והמסלול מתעדכנים אוטומטית כשפותחים את הטיול עם אינטרנט. מסמכים אישיים, מספרי הזמנה ודיווחים אינם נשמרים.');
-    card.append(heading,status,note); host.append(card);
+    card.append(status); host.append(card);
     const messages=en?{
-      saving:'Preparing offline information…',ready:'✓ Destination and itinerary saved for offline use.',
+      saving:'Saving offline…',ready:'✓ Available offline',
       unavailable:'This device does not support offline storage.',
       failed:'Offline preparation was not completed. Try opening this trip online again.'
     }:{
-      saving:'מכין את המידע לשימוש ללא אינטרנט…',ready:'✓ היעד והמסלול שמורים לשימוש ללא אינטרנט.',
+      saving:'שומר מידע לאופליין…',ready:'✓ זמין גם ללא אינטרנט',
       unavailable:'לא ניתן לשמור מידע לאופליין במכשיר הזה.',
       failed:'השמירה לאופליין טרם הושלמה. פתחו שוב את הטיול עם אינטרנט.'
     };
