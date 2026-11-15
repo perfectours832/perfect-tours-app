@@ -10,29 +10,27 @@
   const words = {
     he: {
       title: 'Perfect Tours בטלפון',
-      description: 'החופשה שלכם, ישירות ממסך הבית.',
-      install: 'התקנת האפליקציה', busy: 'ממתינים לאישור ההתקנה…',
+      description: 'גישה ישירה לחופשה שלכם',
+      install: 'התקנה', guideTitle: 'התקנת האפליקציה', close: 'סגירה', busy: 'ממתינים לאישור ההתקנה…',
       accepted: 'האישור התקבל. ההתקנה מסתיימת דרך הדפדפן.',
       dismissed: 'ההתקנה לא בוצעה. אפשר להתקין דרך תפריט הדפדפן.',
       failed: 'לא הצלחנו לפתוח את ההתקנה. אפשר להתקין דרך תפריט הדפדפן.',
-      manual: 'אפשר להתקין את החופשה מהדפדפן:',
-      android: ['פתחו את הקישור האישי ב־Chrome.', 'פתחו את תפריט שלוש הנקודות ובחרו ״התקנת אפליקציה״ או ״הוספה למסך הבית״.', 'אשרו את ההתקנה. האייקון יפתח את החופשה האישית שלכם.'],
-      ios: ['פתחו את הקישור האישי ב־Safari.', 'לחצו על שיתוף ובחרו ״הוספה למסך הבית״.', 'אשרו באמצעות ״הוספה״. האייקון יפתח את החופשה האישית שלכם.'],
-      desktop: ['פתחו את תפריט הדפדפן וחפשו ״התקנת אפליקציה״ או את סמל ההתקנה ליד שורת הכתובת.', 'אם האפשרות אינה מופיעה, פתחו את הקישור ב־Chrome או Edge.'],
-      connection: 'לצפייה בחופשה ולעדכונים נדרש חיבור לאינטרנט.'
+      manual: 'שני צעדים, והחופשה במסך הבית:',
+      android: ['אם הקישור פתוח בתוך אפליקציה, פתחו אותו ב־Chrome דרך התפריט העליון.', 'ב־Chrome לחצו על ⋮ ובחרו ״התקנת אפליקציה״ או ״הוספה למסך הבית״.'],
+      ios: ['פתחו את קישור החופשה ב־Safari.', 'לחצו על שיתוף, בחרו ״הוספה למסך הבית״ ואשרו.'],
+      desktop: ['פתחו את הקישור ב־Chrome או Edge.', 'בתפריט הדפדפן בחרו ״התקנת אפליקציה״ אם היא זמינה.']
     },
     en: {
       title: 'Perfect Tours on your phone',
-      description: 'Your holiday, straight from your home screen.',
-      install: 'Install the app', busy: 'Waiting for installation approval…',
+      description: 'Your holiday, one tap away',
+      install: 'Install', guideTitle: 'Install the app', close: 'Close', busy: 'Waiting for installation approval…',
       accepted: 'Approval received. Your browser is completing the installation.',
       dismissed: 'Installation was not completed. You can install from your browser menu.',
       failed: 'We could not open the installation prompt. You can install from your browser menu.',
-      manual: 'You can install your holiday from your browser:',
-      android: ['Open your personal link in Chrome.', 'Open the three-dot menu and choose “Install app” or “Add to Home screen”.', 'Confirm installation. The icon will open your personal holiday.'],
-      ios: ['Open your personal link in Safari.', 'Tap Share, then choose “Add to Home Screen”.', 'Tap “Add”. The icon will open your personal holiday.'],
-      desktop: ['Open your browser menu and look for “Install app” or the install icon beside the address bar.', 'If the option is unavailable, open your link in Chrome or Edge.'],
-      connection: 'An internet connection is required to view your holiday and receive updates.'
+      manual: 'Two steps to add your trip to your phone:',
+      android: ['If this link is open inside another app, use its menu to open it in Chrome.', 'In Chrome, tap ⋮ and choose “Install app” or “Add to Home screen”.'],
+      ios: ['Open your trip link in Safari.', 'Tap Share → “Add to Home Screen”, then confirm.'],
+      desktop: ['Open the link in Chrome or Edge.', 'Choose “Install app” from the browser menu if available.']
     }
   };
 
@@ -75,31 +73,66 @@
     state.host?.removeEventListener('click', onClick);
     state.host = host;
     if (!host) { state.elements = null; return; }
+
+    // The invitation is always a short row. Help lives in a separate native
+    // dialog so that install instructions cannot consume the Contact screen.
     const card = element('section', 'pt-install-card');
     card.setAttribute('aria-labelledby', 'installAppHeading');
     const header = element('div', 'pt-install-header');
     const icon = element('span', 'pt-install-icon');
     icon.setAttribute('aria-hidden', 'true');
-    icon.innerHTML = '<svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M9 18h6m-3-12v8m-3-3 3 3 3-3"/></svg>';
+    const brandIcon = element('img');
+    brandIcon.src = '/icon.svg';
+    brandIcon.alt = '';
+    brandIcon.width = 28;
+    brandIcon.height = 28;
+    icon.append(brandIcon);
     const intro = element('div');
     const title = element('h3'); title.id = 'installAppHeading';
     const description = element('p');
-    intro.append(title, description); header.append(icon, intro);
+    intro.append(title, description);
+    header.append(icon, intro);
+
     const button = element('button', 'pt-install-button');
-    button.id = 'installAppBtn'; button.type = 'button'; button.dataset.pwaInstall = '';
+    button.id = 'installAppBtn';
+    button.type = 'button';
+    button.dataset.pwaInstall = '';
     button.setAttribute('aria-controls', 'installAppInstructions');
+    button.setAttribute('aria-haspopup', 'dialog');
+
+    const help = element('dialog', 'pt-install-instructions');
+    help.id = 'installAppInstructions';
+    help.dataset.pwaInstructions = '';
+    help.setAttribute('aria-labelledby', 'installGuideHeading');
+    const sheet = element('div', 'pt-install-sheet');
+    const guideHeader = element('div', 'pt-install-guide-header');
+    const guideTitle = element('h3'); guideTitle.id = 'installGuideHeading';
+    const close = element('button', 'pt-install-close');
+    close.type = 'button';
+    close.dataset.pwaClose = '';
+    close.setAttribute('aria-label', 'סגירה');
+    close.textContent = '×';
+    guideHeader.append(guideTitle, close);
     const status = element('p', 'pt-install-status');
-    status.dataset.pwaStatus = ''; status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite'); status.hidden = true;
-    const help = element('div', 'pt-install-instructions');
-    help.id = 'installAppInstructions'; help.dataset.pwaInstructions = ''; help.hidden = true;
-    const manual = element('p');
+    status.dataset.pwaStatus = '';
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+    status.hidden = true;
+    const manual = element('p', 'pt-install-manual');
     const steps = element('ol');
-    const connection = element('p', 'pt-install-connection');
-    help.append(manual, steps, connection);
-    card.append(header, button, status, help);
-    host.replaceChildren(card);
-    state.elements = {title, description, button, status, help, manual, steps, connection};
+    sheet.append(guideHeader, status, manual, steps);
+    help.append(sheet);
+
+    card.append(header, button);
+    host.replaceChildren(card, help);
+    state.elements = {title, description, button, status, help, manual, steps, guideTitle, close};
     host.addEventListener('click', onClick);
+    help.addEventListener('close', () => {
+      if (state.helpOpen) { state.helpOpen = false; update(); }
+    });
+    help.addEventListener('click', event => {
+      if (event.target === help) { state.helpOpen = false; update(); }
+    });
   }
 
   function update() {
@@ -107,7 +140,8 @@
     if (!host || !state.elements) return;
     const w = words[state.language];
     const e = state.elements;
-    host.hidden = !state.enabled || standalone();
+    const visible = state.enabled && !standalone();
+    host.hidden = !visible;
     host.lang = state.language;
     host.dir = state.language === 'he' ? 'rtl' : 'ltr';
     e.title.textContent = w.title;
@@ -115,22 +149,39 @@
     e.button.textContent = state.busy ? w.busy : w.install;
     e.button.disabled = state.busy;
     e.button.setAttribute('aria-expanded', String(state.helpOpen));
-    e.help.hidden = !state.helpOpen;
+    e.guideTitle.textContent = w.guideTitle;
+    e.close.setAttribute('aria-label', w.close);
     e.manual.textContent = w.manual;
-    e.steps.replaceChildren(...w[platform()].map(text => {
-      const item = element('li'); item.textContent = text; return item;
+    e.steps.replaceChildren(...w[platform()].map(value => {
+      const item = element('li');
+      item.textContent = value;
+      return item;
     }));
-    e.connection.textContent = w.connection;
     e.status.textContent = state.status ? w[state.status] || '' : '';
     e.status.hidden = !e.status.textContent;
+
+    const shouldOpen = visible && state.helpOpen;
+    if (shouldOpen && !e.help.open) {
+      try { e.help.showModal(); }
+      catch (_) { e.help.setAttribute('open', ''); }
+    } else if (!shouldOpen && e.help.open) {
+      if (typeof e.help.close === 'function') e.help.close();
+      else e.help.removeAttribute('open');
+    }
   }
 
   async function onClick(event) {
+    const close = event.target.closest?.('[data-pwa-close]');
+    if (close && state.host?.contains(close)) {
+      state.helpOpen = false;
+      update();
+      return;
+    }
     const button = event.target.closest?.('[data-pwa-install]');
     if (!button || !state.host?.contains(button) || !state.enabled || state.busy || standalone()) return;
     if (currentToken() !== state.token || manifestToken() !== state.token) state.prompt = null;
     if (!state.prompt) {
-      state.helpOpen = !state.helpOpen;
+      state.helpOpen = true;
       update();
       return;
     }
@@ -150,7 +201,8 @@
       state.helpOpen = choice?.outcome !== 'accepted';
     } catch (_) {
       if (epoch !== state.epoch) return;
-      state.status = 'failed'; state.helpOpen = true;
+      state.status = 'failed';
+      state.helpOpen = true;
     } finally {
       if (epoch === state.epoch) { state.busy = false; update(); }
     }

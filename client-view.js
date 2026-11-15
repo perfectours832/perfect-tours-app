@@ -406,7 +406,7 @@
     };
     const phone = normalizePhone(settings.whatsapp_phone) || normalizePhone(settings.contact_phone);
     const callPhone = normalizePhone(settings.contact_phone);
-    const whatsapp = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(w.help)}` : '';
+    const whatsapp = phone ? `https://wa.me/${phone}` : '';
     setLink('contactWa', whatsapp);
     setLink('callBtn', callPhone ? `tel:${String(settings.contact_phone).trim().startsWith('+') ? '+' : ''}${callPhone}` : '', true);
     const email = typeof settings.email === 'string' ? settings.email.trim() : '';

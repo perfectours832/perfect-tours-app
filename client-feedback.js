@@ -18,6 +18,7 @@
       reported: 'דיווח שמור', chooseStatus: 'בחרו מה עשיתם בפעילות.',
       reasonRequired: 'כתבו סיבה קצרה לדילוג או לדחייה.', invalidDelay: 'יש להזין עיכוב של 0 עד 1,440 דקות, במספר שלם.',
       invalidRating: 'יש לבחור דירוג של 1 עד 5.', tooLong: 'הטקסט ארוך מדי. קצרו אותו ונסו שוב.',
+      queued: 'נשמר במכשיר וממתין לשליחה לסוכן.',
       request: 'בקשה לשינוי הפעילות', requestText: 'מה הייתם רוצים לשנות?',
       requestNote: 'הסוכן בלבד מעדכן את המסלול הרשמי. שליחת בקשה אינה משנה או מבטלת הזמנה.',
       sendRequest: 'שליחת בקשה לסוכן', sending: 'שולח…', requestSaved: 'הבקשה נשמרה וממתינה לטיפול הסוכן.',
@@ -48,6 +49,7 @@
       reported: 'Saved report', chooseStatus: 'Choose what you did at the activity.',
       reasonRequired: 'Please give a brief reason for skipping or deferring.', invalidDelay: 'Enter a whole number from 0 to 1,440 minutes.',
       invalidRating: 'Choose a rating from 1 to 5.', tooLong: 'This text is too long. Please shorten it and try again.',
+      queued: 'Saved on this device, waiting to send to your agent.',
       request: 'Request an activity change', requestText: 'What would you like to change?',
       requestNote: 'Only your agent can update the official itinerary. Sending a request does not change or cancel a booking.',
       sendRequest: 'Send request to your agent', sending: 'Sending…', requestSaved: 'Your request was saved and is waiting for your agent.',
@@ -219,6 +221,7 @@
       else if (operation.phase === 'error') messageText = '';
       else if (draft.dirty) messageText = this.words.unsaved;
       else if (operation.phase === 'saved') messageText = this.words[form.dataset.success || 'saved'];
+      else if (operation.phase === 'queued') messageText = this.words.queued;
       message.textContent = messageText;
       message.hidden = !messageText;
       message.classList.toggle('cf-saved', !busy && !draft.dirty && operation.phase === 'saved');
@@ -241,7 +244,7 @@
           throw Object.assign(new Error('Unconfirmed response'), {code: 'network'});
         }
         after?.(result);
-        this._operations.set(key, {phase: 'saved'});
+        this._operations.set(key, {phase: result.queued === true ? 'queued' : 'saved'});
       } catch (error) {
         this._operations.set(key, {phase: 'error', error});
       } finally {
@@ -283,6 +286,10 @@
           </form><div class="cf-request-list" aria-live="polite"></div></div>
         </details>`;
       node.innerHTML = requestMarkup + reportMarkup;
+      if (this.service?.offlineOnly) {
+        const reportDetails = node.querySelector('.cf-report-details');
+        if (reportDetails) reportDetails.hidden = true;
+      }
       const reportForm = node.querySelector('.cf-activity-form');
       const requestForm = node.querySelector('.cf-request-form');
       const sync = () => {
@@ -352,13 +359,13 @@
     _requestHistory(host, activityId) {
       const list = (this.state.requests || []).filter(request => request.activity_id === activityId).slice().sort((a, b) => valueString(b.created_at).localeCompare(valueString(a.created_at)));
       host.innerHTML = list.length ? `<h4>${esc(this.words.requestHistory)}</h4>${list.map(request => {
-        const status = ['pending', 'approved', 'alternative', 'rejected'].includes(request.status) ? request.status : 'pending';
+        const status = ['queued','pending','approved','alternative','rejected'].includes(request.status) ? request.status : 'pending';
         return `<article class="cf-request"><span class="cf-request-status" data-status="${status}">${esc(this.words[status])}</span><p>${esc(request.request_text || '')}</p>${request.agent_reply ? `<div class="cf-agent-response"><strong>${esc(this.words.reply)}</strong><p>${esc(request.agent_reply)}</p></div>` : ''}</article>`;
       }).join('')}` : '';
     }
 
     mountDay(host, day) {
-      if (!this.available || !day?.id || !this.service.hasDay(day.id)) return null;
+      if (!this.available || this.service?.offlineOnly || !day?.id || !this.service.hasDay(day.id)) return null;
       return this._register('day-summary', day.id, host, {day}, this._buildDay);
     }
 
@@ -400,7 +407,7 @@
     }
 
     mountTrip(host) {
-      if (!this.available) return null;
+      if (!this.available || this.service?.offlineOnly) return null;
       return this._register('trip-review', 'trip', host, {}, this._buildTrip);
     }
 

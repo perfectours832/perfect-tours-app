@@ -179,3 +179,79 @@
 #clientPage .pt-hotel-name { margin: 0 0 10px; font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
 #clientPage .pt-document-group h3 { margin: 12px 3px 0; font-size: 11px; line-height: 1.5; color: #80682f; font-weight: 500; }
 body:has(#clientPage:not(.hidden)) > .toast { bottom: calc(90px + env(safe-area-inset-bottom)); }
+
+
+/* Opt-in flight-mode settings live inside Contact, never on the Home cover. */
+#clientPage .pt-offline-card {
+  margin: 16px 0 0; padding: 18px; background: #fffefa;
+  border: 1px solid #e5dfd3; border-radius: 16px;
+  box-shadow: 0 6px 24px rgba(16,45,66,.055);
+}
+#clientPage .pt-offline-card h3 { margin: 0 0 8px; font-size: 16px; color: #102d42; }
+#clientPage .pt-offline-card p { margin: 0 0 12px; font-size: 13px; color: #536671; line-height: 1.7; }
+.pt-offline-form { display: grid; gap: 12px; text-align: start; }
+.pt-offline-form label { display: grid; gap: 5px; font-size: 13px; font-weight: 600; color: #17374a; }
+.pt-offline-form input {
+  width: 100%; min-width: 0; min-height: 45px;
+  border: 1px solid #c6cdd0; border-radius: 9px; padding: 10px;
+  background: white; color: #17374a; font: inherit; direction: ltr;
+}
+#clientPage .pt-offline-button, #loading .pt-offline-button {
+  width: 100%; min-height: 46px; margin-top: 3px; padding: 10px 14px;
+  background: #102d42; color: white; border: 0; border-radius: 10px;
+  font: inherit; font-weight: 650; cursor: pointer;
+}
+#clientPage .pt-offline-button:disabled, #loading .pt-offline-button:disabled { opacity: .55; cursor: progress; }
+.pt-offline-erase { padding: 9px 4px; border: 0; background: transparent; color: #526671; text-decoration: underline; font: inherit; cursor: pointer; }
+#clientPage .pt-offline-status { margin: 12px 0 0; color: #17374a; font-weight: 600; overflow-wrap: anywhere; }
+#clientPage .pt-flight-banner {
+  margin: 0; padding: 10px 16px; position: relative; z-index: 5;
+  background: #f4e9d4; color: #514020; font-size: 12px;
+  font-weight: 700; line-height: 1.5; text-align: center;
+}
+#loading .pt-offline-unlock {
+  width: min(420px, calc(100vw - 32px)); margin: 24px auto;
+  padding: 24px 20px; border: 1px solid #e5dfd3;
+  border-radius: 17px; background: #fffefa; color: #17374a;
+  box-shadow: 0 10px 30px rgba(16,45,66,.08);
+  font-family: 'Heebo', Arial, sans-serif; direction: rtl; text-align: start;
+}
+#loading .pt-offline-unlock h2 { margin: 0 0 12px; font-size: 21px; }
+#loading .pt-offline-unlock p { font-size: 14px; line-height: 1.65; }
+#loading .pt-offline-unlock .pt-offline-status { font-weight: 600; overflow-wrap: anywhere; }
+
+/* Online reconciliation form stays below the flight preparation controls. */
+#clientPage .pt-offline-sync { margin-top: 16px; padding-top: 16px; border-top: 1px solid #e5dfd3; }
+
+
+/* Automatic offline storage runs silently; warnings remain visible. */
+#clientPage .pt-auto-offline-card {
+  display: block; max-width: 100%; margin: 7px 3px 0;
+  padding: 0; border: 0; background: transparent;
+}
+#clientPage .pt-auto-offline-card[hidden],
+#clientPage .pt-auto-offline-status[hidden] { display: none !important; }
+#clientPage .pt-auto-offline-card.pt-auto-offline-error {
+  margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid #efd8c8; background: #fff8f3;
+}
+#clientPage .pt-auto-offline-status {
+  margin: 0; font-size: 12px; font-weight: 500;
+  color: #8a513d; line-height: 1.6; overflow-wrap: anywhere;
+}
+#clientPage .pt-legacy-requests {
+  margin-top: 2px; padding: 0; border: 0; background: transparent;
+}
+#clientPage .pt-legacy-requests summary {
+  display: inline-block; cursor: pointer; padding: 5px 2px;
+  font-size: 11px; font-weight: 400;
+  text-decoration: underline; text-underline-offset: 3px; color: #798487;
+}
+#clientPage .pt-legacy-requests[open] {
+  margin-top: 8px; padding: 12px; border: 1px solid #e5dfd3;
+  border-radius: 12px; background: #fffefa;
+}
+#clientPage .pt-legacy-requests > p {
+  margin: 5px 0 0; font-size: 11px; color: #6e7777; line-height: 1.7;
+}
+#clientPage .pt-legacy-requests .pt-offline-form { margin-top: 10px; }

@@ -319,7 +319,8 @@ test('contact methods are real phone, WhatsApp and email links, with an honest e
   const page = await openFixture(t);
   await chooseTab(page, 'contact');
   assert.equal(await page.locator('#client-contact a[href="tel:0500000000"]').count(), 1);
-  assert.equal(await page.locator('#client-contact a[href^="https://wa.me/972500000000"]').count(), 1);
+  assert.equal(await page.locator('#contactWa').getAttribute('href'), 'https://wa.me/972500000000',
+    'Contact must open an empty WhatsApp chat without a prefilled greeting or query string');
   assert.equal(await page.locator('#client-contact a[href="mailto:travel@example.test"]').count(), 1);
   assert.equal(await page.locator('#client-contact a[href="#"]').count(), 0);
   assert.equal(await page.locator('#contactEmpty').isVisible(), false);
@@ -637,7 +638,7 @@ test('the configured business number keeps working call and WhatsApp links witho
   await chooseTab(page, 'contact');
   assert.equal(await page.locator('#contactPhoneDisplay').count(), 0);
   assert.equal(await page.locator('#callBtn').getAttribute('href'), 'tel:+972583283262');
-  assert.match(await page.locator('#contactWa').getAttribute('href'), /^https:\/\/wa.me\/972583283262\?/);
+  assert.equal(await page.locator('#contactWa').getAttribute('href'), 'https://wa.me/972583283262');
   assert.doesNotMatch(await page.locator('#client-contact').innerText(), /05-832-832-62|0583283262|\+972583283262/);
 });
 

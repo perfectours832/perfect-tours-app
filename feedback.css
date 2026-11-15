@@ -212,3 +212,7 @@
 }
 
 #clientPage .cf-grid > .cf-rating { grid-column: 1 / -1; }
+
+/* Offline queue is NOT a server-pending request. */
+#clientPage .cf-request-status[data-status="queued"] { background: #f9e9c5; color: #785719; }
+#clientPage .cf-request[data-queue="true"] { border-color: #e9cb82; }

@@ -242,6 +242,7 @@
       <footer class="admin-release-footer"><span>גרסת מערכת: <bdi dir="ltr">2026.11.13.2</bdi></span><a href="./release.json" target="_blank" rel="noopener noreferrer">פרטי גרסה</a></footer>
     </div>
     <div id="clientPage" class="hidden">
+      <p id="clientOfflineBanner" class="pt-flight-banner" role="status" hidden>✈️ מצב טיסה · העותק השמור לצפייה בלבד. עדכונים ודיווחים מצריכים אינטרנט.</p>
       <header class="client-header">
         <div class="client-header-inner">
           <div class="client-brand">
@@ -327,6 +328,7 @@
               <p id="contactEmpty" class="client-empty" data-he="פרטי הקשר יתעדכנו כאן בהמשך." data-en="Contact details will be added here." hidden>פרטי הקשר יתעדכנו כאן בהמשך.</p>
             </section>
             <div id="clientInstall"></div>
+            <div id="clientOffline"></div>
           </div>
         </section>
       </main>
@@ -359,6 +361,8 @@
     <script src="client-feedback.js"></script>
     <script src="agent-feedback.js"></script>
     <script src="trip-documents-editor.js"></script>
+    <script src="offline-trip.js"></script>
+    <script src="auto-offline.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

@@ -594,7 +594,16 @@
     }
     const {data, error} = result;
     const trip = Array.isArray(data) ? data[0] : data;
-    if (error || !trip) throw new Error('הקישור אינו זמין. פנו לסוכן הנסיעות לקבלת קישור תקין.');
+    if (error || !trip) {
+      const networkFailure = error && (navigator.onLine === false ||
+        /failed to fetch|fetch failed|networkerror|network request failed|connection refused|timeout/i.test(String(error.message || '')));
+      if (networkFailure) {
+        const offlineError = new Error('לא ניתן להגיע לשרת כעת.');
+        offlineError.offlineNetwork = true;
+        throw offlineError;
+      }
+      throw new Error('הקישור אינו זמין. פנו לסוכן הנסיעות לקבלת קישור תקין.');
+    }
     // This controls presentation only. RPC/RLS must also restrict draft access.
     if (trip.status === 'draft') throw new Error('המסלול עדיין בהכנה. הסוכן יעדכן אתכם כשהוא יהיה מוכן.');
     lang = trip.language === 'en' ? 'en' : 'he';
@@ -609,6 +618,18 @@
     };
     publicClientDraw = draw;
     draw();
+    window.PerfectToursAutoOffline?.mountOnline({
+      trip, settings, token:id,
+      onLegacySend:async entry => {
+        const {data, error}=await db.rpc('pt_feedback_request_change', {
+          p_public_id:id, p_activity_id:entry.activity_id, p_message:entry.message,
+          p_client_request_id:entry.client_request_id
+        });
+        if (error) throw new Error('הבקשה לא אושרה בשרת. היא נשמרה במכשיר; בדקו את החיבור ונסו שוב.');
+        return Array.isArray(data) ? data[0] : data;
+      },
+      onLegacySynced:async () => { await clientFeedbackService?.loadClient(); }
+    });
   }
 
   function bindAdmin() {
@@ -714,19 +735,140 @@
     });
   }
 
+  async function showFlightTrip(token) {
+    if (!window.PerfectToursOffline || !window.ClientView || !model)
+      throw new Error('לא ניתן להפעיל מצב טיסה. התחברו לאינטרנט והכינו את האפליקציה מראש.');
+    // Default mode: no password, no preparation button. Only redacted
+    // published knowledge is stored by the automatic device-local cache.
+    const auto = window.PerfectToursAutoOffline;
+    if (auto) {
+      try {
+        const {trip,settings:savedSettings} = await auto.open(token);
+        lang = trip.language === 'en' ? 'en' : 'he';
+        clientFeedback?.destroy(); clientFeedbackService?.destroy();
+        clientFeedback = null; clientFeedbackService = null;
+        const draw = () => window.ClientView.render(trip,savedSettings,lang,{feedback:null});
+        publicClientDraw=draw;
+        draw();
+        $('clientPage').classList.remove('hidden');
+        $('loading').classList.add('hidden');
+        const banner=$('clientOfflineBanner');
+        if(banner) {
+          banner.hidden=false;
+          const update=()=> { banner.textContent = lang === 'en'
+            ? '✈️ Offline · Saved destination and itinerary. Documents and reports need internet.'
+            : '✈️ מצב אופליין · היעד והמסלול שמורים. מסמכים ודיווחים דורשים אינטרנט.'; };
+          update();
+          $('langBtn').addEventListener('click',()=>{
+            lang=lang==='he'?'en':'he'; draw(); update();
+          });
+        }
+        return;
+      } catch (error) {
+        // A prior encrypted copy is deliberately not migrated without the
+        // owner's old password. Keep that password-based recovery available
+        // only to existing legacy customers, never for new automatic copies.
+        let old=null;
+        try { old=await window.PerfectToursOffline?.metadata(token); } catch(_) {}
+        if (!old || old.expired) {
+          const loading=$('loading');
+          loading.replaceChildren();
+          const panel=document.createElement('div');
+          panel.className='pt-offline-unlock';
+          const title=document.createElement('h2'); title.textContent='Perfect Tours · מצב אופליין';
+          const note=document.createElement('p');
+          note.textContent=error.message || 'פתחו את הטיול פעם אחת עם אינטרנט כדי לשמור את המידע אוטומטית.';
+          panel.append(title,note);loading.append(panel);
+          loading.classList.remove('hidden');
+          return;
+        }
+      }
+    }
+    // Compatibility with previously encrypted copies and unsent old requests.
+    await window.PerfectToursOffline.unlockScreen(token, async ({trip, settings: savedSettings, pending}, passphrase) => {
+      lang = trip.language === 'en' ? 'en' : 'he';
+      // Only requests with retry-safe UUIDs are queued offline, not reports.
+      clientFeedback?.destroy(); clientFeedbackService?.destroy();
+      const service = new window.FeedbackService(null, {trip,publicId:token});
+      service.available = true;
+      service.offlineOnly = true;
+      service.state.requests = (pending || []).map(item => ({
+        activity_id:item.activity_id, client_request_id:item.client_request_id,
+        request_text:item.message, created_at:item.created_at, status:'queued'
+      }));
+      service.mutate = async (name, args) => {
+        if (name !== 'request_change')
+          throw Object.assign(new Error('פעולה זו דורשת אינטרנט.'), {code:'unavailable'});
+        const request = {
+          activity_id:args.p_activity_id, message:args.p_message,
+          client_request_id:args.p_client_request_id
+        };
+        const queued = await window.PerfectToursOffline.queueRequest(token, passphrase, request);
+        if (!service.state.requests.some(item => item.client_request_id === request.client_request_id)) {
+          service.state.requests.push({
+            activity_id:request.activity_id, request_text:request.message,
+            client_request_id:request.client_request_id, status:'queued',
+            created_at:new Date().toISOString()
+          });
+        }
+        service.notify();
+        return {...service.state, queued:queued.queued};
+      };
+      clientFeedbackService = service;
+      clientFeedback = new window.ClientFeedback({service,trip,lang,root:$('clientPage')});
+      const draw = () => {
+        clientFeedback?.setLanguage(lang);
+        window.ClientView.render(trip, savedSettings, lang, {feedback:clientFeedback});
+      };
+      publicClientDraw = draw;
+      draw();
+      $('clientPage').classList.remove('hidden');
+      const banner = $('clientOfflineBanner');
+      if (banner) {
+        banner.hidden = false;
+        banner.textContent = lang === 'en'
+          ? '✈️ Flight mode · Change requests are saved on this device, pending sync; reports need internet.'
+          : '✈️ מצב טיסה · בקשות שינוי נשמרות במכשיר וממתינות לשליחה; דיווחים דורשים אינטרנט.';
+      }
+      $('langBtn').addEventListener('click', () => {
+        lang = lang === 'he' ? 'en' : 'he';
+        draw();
+        if (banner) banner.textContent = lang === 'en'
+          ? '✈️ Flight mode · Change requests are saved on this device, pending sync; reports need internet.'
+          : '✈️ מצב טיסה · בקשות שינוי נשמרות במכשיר וממתינות לשליחה; דיווחים דורשים אינטרנט.';
+      });
+    });
+  }
+
   async function start() {
     try {
+      const id = new URLSearchParams(location.search).get('trip');
+      // Offline flight access is automatic after one successful online visit.
+      // This path does not require the remote Supabase SDK or any API.
+      if (id && (navigator.onLine === false || !window.supabase)) {
+        await showFlightTrip(id);
+        return;
+      }
       if (!window.supabase || !model || !window.TripEditor || !window.ClientView || !window.DestinationPicker ||
           !window.FeedbackService || !window.ClientFeedback || !window.AgentFeedback || !presentation || !window.TripDocumentsEditor) throw new Error('לא ניתן לטעון את רכיבי המערכת. בדקו את חיבור האינטרנט ורעננו.');
       db = window.supabase.createClient('https://pcwosixpckdiodixmvhq.supabase.co', 'sb_publishable_fz6-acfY-axDH35LNKrwvA_3lC5iOKT');
       editor = new window.TripEditor($('itineraryEditor'));
       documentsEditor = new window.TripDocumentsEditor($('documentsEditor'), $('documents'));
       editor.reset(); resetForm(); bindAdmin();
-      const id = new URLSearchParams(location.search).get('trip');
       if (id) {
-        await loadSettings(true);
-        await loadClient(id);
-        $('clientPage').classList.remove('hidden');
+        try {
+          await loadSettings(true);
+          await loadClient(id);
+          $('clientPage').classList.remove('hidden');
+        } catch (error) {
+          // Both public settings and the itinerary RPC can fail due to actual
+          // network loss; a valid server rejection must NOT unlock stale data.
+          const connectionLost = error?.offlineNetwork || (error &&
+            /failed to fetch|fetch failed|networkerror|network request failed|connection refused|timeout/i.test(String(error.message || '')));
+          if (!connectionLost) throw error;
+          await showFlightTrip(id);
+          return;
+        }
       } else {
         $('adminPage').classList.remove('hidden');
         const { data: { session }, error } = await db.auth.getSession();
