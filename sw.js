@@ -1,7 +1,7 @@
 /* Public application shell for automatic offline destination knowledge.
  * Personal URLs, auth, Supabase, documents and any user data are NEVER cached. */
 'use strict';
-const CACHE = 'perfect-tours-public-shell-v6';
+const CACHE = 'perfect-tours-public-shell-v7';
 const OFFLINE_PATH = '/offline.html';
 // Explicit allowlist: every file is public static code, never a trip-specific URL.
 const SHELL = [
