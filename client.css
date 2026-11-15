@@ -222,3 +222,25 @@ body:has(#clientPage:not(.hidden)) > .toast { bottom: calc(90px + env(safe-area-
 
 /* Online reconciliation form stays below the flight preparation controls. */
 #clientPage .pt-offline-sync { margin-top: 16px; padding-top: 16px; border-top: 1px solid #e5dfd3; }
+
+
+/* Automatic offline readiness: no extra password or preparation controls. */
+#clientPage .pt-auto-offline-card {
+  margin: 14px 0 0; padding: 15px 16px; border-radius: 13px;
+  border: 1px solid #e5dfd3; background: #fffefa;
+}
+#clientPage .pt-auto-offline-card h3 { margin: 0 0 5px; color: #17374a; font-size: 14px; font-weight: 650; }
+#clientPage .pt-auto-offline-status {
+  margin: 0 0 6px; font-size: 13px; font-weight: 600;
+  color: #526a75; line-height: 1.6;
+}
+#clientPage .pt-auto-offline-status[data-auto-status="ready"] { color: #35634d; }
+#clientPage .pt-auto-offline-status[data-auto-status="failed"],
+#clientPage .pt-auto-offline-status[data-auto-status="unavailable"] { color: #8a513d; }
+#clientPage .pt-auto-offline-note {
+  margin: 0; font-size: 11px; line-height: 1.8; color: #60737a;
+}
+#clientPage .pt-legacy-requests { margin-top: 12px; padding-top: 11px; border-top: 1px solid #e5dfd3; }
+#clientPage .pt-legacy-requests summary { cursor: pointer; font-size: 12px; color: #526671; }
+#clientPage .pt-legacy-requests > p { font-size: 11px; color: #6e7777; line-height: 1.7; }
+#clientPage .pt-legacy-requests .pt-offline-form { margin-top: 10px; }

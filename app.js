@@ -618,9 +618,9 @@
     };
     publicClientDraw = draw;
     draw();
-    window.PerfectToursOffline?.mountOnline({
+    window.PerfectToursAutoOffline?.mountOnline({
       trip, settings, token:id,
-      onSend:async entry => {
+      onLegacySend:async entry => {
         const {data, error}=await db.rpc('pt_feedback_request_change', {
           p_public_id:id, p_activity_id:entry.activity_id, p_message:entry.message,
           p_client_request_id:entry.client_request_id
@@ -628,7 +628,7 @@
         if (error) throw new Error('הבקשה לא אושרה בשרת. היא נשמרה במכשיר; בדקו את החיבור ונסו שוב.');
         return Array.isArray(data) ? data[0] : data;
       },
-      onSynced:async () => { await clientFeedbackService?.loadClient(); }
+      onLegacySynced:async () => { await clientFeedbackService?.loadClient(); }
     });
   }
 
@@ -738,6 +738,53 @@
   async function showFlightTrip(token) {
     if (!window.PerfectToursOffline || !window.ClientView || !model)
       throw new Error('לא ניתן להפעיל מצב טיסה. התחברו לאינטרנט והכינו את האפליקציה מראש.');
+    // Default mode: no password, no preparation button. Only redacted
+    // published knowledge is stored by the automatic device-local cache.
+    const auto = window.PerfectToursAutoOffline;
+    if (auto) {
+      try {
+        const {trip,settings:savedSettings} = await auto.open(token);
+        lang = trip.language === 'en' ? 'en' : 'he';
+        clientFeedback?.destroy(); clientFeedbackService?.destroy();
+        clientFeedback = null; clientFeedbackService = null;
+        const draw = () => window.ClientView.render(trip,savedSettings,lang,{feedback:null});
+        publicClientDraw=draw;
+        draw();
+        $('clientPage').classList.remove('hidden');
+        $('loading').classList.add('hidden');
+        const banner=$('clientOfflineBanner');
+        if(banner) {
+          banner.hidden=false;
+          const update=()=> { banner.textContent = lang === 'en'
+            ? '✈️ Offline · Saved destination and itinerary. Documents and reports need internet.'
+            : '✈️ מצב אופליין · היעד והמסלול שמורים. מסמכים ודיווחים דורשים אינטרנט.'; };
+          update();
+          $('langBtn').addEventListener('click',()=>{
+            lang=lang==='he'?'en':'he'; draw(); update();
+          });
+        }
+        return;
+      } catch (error) {
+        // A prior encrypted copy is deliberately not migrated without the
+        // owner's old password. Keep that password-based recovery available
+        // only to existing legacy customers, never for new automatic copies.
+        let old=null;
+        try { old=await window.PerfectToursOffline?.metadata(token); } catch(_) {}
+        if (!old || old.expired) {
+          const loading=$('loading');
+          loading.replaceChildren();
+          const panel=document.createElement('div');
+          panel.className='pt-offline-unlock';
+          const title=document.createElement('h2'); title.textContent='Perfect Tours · מצב אופליין';
+          const note=document.createElement('p');
+          note.textContent=error.message || 'פתחו את הטיול פעם אחת עם אינטרנט כדי לשמור את המידע אוטומטית.';
+          panel.append(title,note);loading.append(panel);
+          loading.classList.remove('hidden');
+          return;
+        }
+      }
+    }
+    // Compatibility with previously encrypted copies and unsent old requests.
     await window.PerfectToursOffline.unlockScreen(token, async ({trip, settings: savedSettings, pending}, passphrase) => {
       lang = trip.language === 'en' ? 'en' : 'he';
       // Only requests with retry-safe UUIDs are queued offline, not reports.
@@ -796,8 +843,8 @@
   async function start() {
     try {
       const id = new URLSearchParams(location.search).get('trip');
-      // Before the flight an encrypted local copy must have been prepared.
-      // This path works without loading the external Supabase SDK or contacting an API.
+      // Offline flight access is automatic after one successful online visit.
+      // This path does not require the remote Supabase SDK or any API.
       if (id && (navigator.onLine === false || !window.supabase)) {
         await showFlightTrip(id);
         return;

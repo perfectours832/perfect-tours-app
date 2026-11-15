@@ -1,7 +1,7 @@
-/* Public application shell for opt-in encrypted flight itineraries.
+/* Public application shell for automatic offline destination knowledge.
  * Personal URLs, auth, Supabase, documents and any user data are NEVER cached. */
 'use strict';
-const CACHE = 'perfect-tours-public-shell-v2';
+const CACHE = 'perfect-tours-public-shell-v3';
 const OFFLINE_PATH = '/offline.html';
 // Explicit allowlist: every file is public static code, never a trip-specific URL.
 const SHELL = [
@@ -16,7 +16,7 @@ const SHELL = [
   '/destination-hebrew-pronunciation.js', '/destination-phrase-library.js',
   '/destination-guide.js', '/client-view.js', '/trip-editor.js',
   '/feedback-service.js', '/client-feedback.js', '/agent-feedback.js',
-  '/trip-documents-editor.js', '/offline-trip.js', '/app.js',
+  '/trip-documents-editor.js', '/offline-trip.js', '/auto-offline.js', '/app.js',
   '/icon.svg', '/icon-192.png', '/icon-512.png', '/app.webmanifest'
 ];
 const STATIC = new Set(SHELL.filter(path => path !== '/index.html' && path !== '/offline.html'));
