@@ -69,24 +69,30 @@
     const addSource=item=>{
       if(!sources.some(existing=>existing.id===item.id))sources.push(item);
     };
-    addSource(source('israel-missions-directory','Israel Ministry of Foreign Affairs — Worldwide Israeli Missions',ISRAELI_MISSIONS));
-    addSource(source('israel-nsc-travel-warnings','Israel National Security Council — Official Travel Warnings',ISRAEL_TRAVEL_WARNINGS));
-    tips.push(text(
-      'לפני היציאה ובמהלך הנסיעה כדאי לבדוק אזהרות מסע עדכניות באתר המטה לביטחון לאומי.',
-      'Before departure and while travelling, check Israel’s official National Security Council travel warnings.',
-      'israel-nsc-travel-warnings'
-    ));
+    // Consular missions and outbound-travel warnings are irrelevant as
+    // Israel-destination services. Antarctica has no normal tourist mission.
+    const overseas=guide.code!=='IL'&&guide.code!=='AQ';
     const missionDirectory={
       name:{he:'איתור נציגות ישראל המטפלת ביעד',en:'Find the Israeli mission responsible for this destination'},
       text:{he:'בחרו מדינה במאגר משרד החוץ. לא בכל יעד יש נציגות מקומית; ייתכן שירות ממדינה אחרת.',
         en:'Choose your destination in the official MFA directory. Some countries are served by a mission based elsewhere.'},
       url:ISRAELI_MISSIONS,sourceId:'israel-missions-directory'
     };
-    const embassy=Array.isArray(guide.embassy)?guide.embassy.map(item=>{
+    const embassy=Array.isArray(guide.embassy)?guide.embassy.flatMap(item=>{
       const current=typeof item?.url==='string'?item.url:'';
-      return /^https:\/\/www\.google\.com\/search\?/i.test(current)?missionDirectory:item;
+      const genericSearch=/^https:\/\/www\.google\.com\/search\?/i.test(current);
+      return genericSearch?(overseas?[missionDirectory]:[]):[item];
     }):[];
-    if(!embassy.length)embassy.push(missionDirectory);
+    if(overseas){
+      addSource(source('israel-missions-directory','Israel Ministry of Foreign Affairs — Worldwide Israeli Missions',ISRAELI_MISSIONS));
+      addSource(source('israel-nsc-travel-warnings','Israel National Security Council — Official Travel Warnings',ISRAEL_TRAVEL_WARNINGS));
+      tips.push(text(
+        'לפני היציאה ובמהלך הנסיעה כדאי לבדוק אזהרות מסע עדכניות באתר המטה לביטחון לאומי.',
+        'Before departure and while travelling, check Israel’s official National Security Council travel warnings.',
+        'israel-nsc-travel-warnings'
+      ));
+      if(!embassy.length)embassy.push(missionDirectory);
+    }
 
     // EU 112 is confirmed by the European Commission in all 27 member states.
     // Do not infer coverage from continent labels, and do not invent numbers
