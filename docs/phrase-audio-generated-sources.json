@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generatedAt": "2026-11-16T12:51:56.839Z",
+  "generatedAt": "2026-11-16T14:55:13.611Z",
   "corpusBase": "2234053",
   "modelLicenceNote": "The listed licences describe the source models and datasets. Model licences are not represented as an independently verified licence of generated speech output.",
   "priorities": "Silero CIS and Kokoro supported languages; Supertonic; Piper; other permitted sources. Completed generated packs use a consistent preferred voice; original recordings remain fallback.",
@@ -8,7 +8,7 @@
     "nl": "nl_NL-alex-medium"
   },
   "recordings": 631,
-  "bytes": 7944634,
+  "bytes": 7818876,
   "languages": [
     "ar",
     "az",
@@ -6444,11 +6444,7 @@
       "id": "excuse_me",
       "native": "Συγγνώμη",
       "languageCode": "el",
-      "voiceGroup": "el",
-      "locale": "el-GR",
-      "appliesToLocales": [
-        "el-GR"
-      ],
+      "locale": "el",
       "bindings": [
         {
           "countryCode": "GR",
@@ -6457,40 +6453,55 @@
           "locale": "el-GR"
         }
       ],
-      "url": "/assets/audio/el-GR/excuse-me-1bff40c652ab-122cc741.mp3",
-      "sha256": "122cc7418e20951f6c8557162cf11b31203b629d6116723a5bed24aafbeee52b",
-      "byteLength": 17546,
-      "durationSeconds": 1.6486167800453515,
-      "rms": 0.1671994523651307,
-      "peak": 0.9451758861541748,
-      "sourceUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "proofUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "modelUrl": "https://huggingface.co/rhasspy/piper-voices/resolve/main/el/el_GR/rapunzelina/medium/el_GR-rapunzelina-medium.onnx",
-      "modelKey": "el_GR-rapunzelina-medium",
-      "modelSha256": "3ca9fb3092215ee92edfc019b43feb0115ff4dfe638eb34474833ab1de840952",
-      "license": "CC0",
-      "dataset": "https://www.kaggle.com/datasets/bryanpark/greek-single-speaker-speech-dataset",
-      "attribution": "Generated locally with Piper el_GR-rapunzelina-medium; CC0",
+      "voiceGroup": "el",
+      "locales": [
+        "el-GR"
+      ],
+      "provider": "supertonic",
+      "appliesToLocales": [
+        "el-GR"
+      ],
+      "url": "/assets/audio/el/excuse-me-1bff40c652ab-b6d4fb58.mp3",
+      "sha256": "b6d4fb5818954d4299bae3ac04f970d9655e69426aa42595f65a1827a62f028e",
+      "byteLength": 16124,
+      "durationSeconds": 1.584,
+      "rms": 0.05336040258407593,
+      "rawDurationSeconds": 1.4306575963718822,
       "generated": true,
-      "sourceVerified": true,
       "nativeReview": false,
-      "verification": "exact transcript/model-language/licence and media checks; not native-speaker review",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "licenseScope": "Model-card dataset licence; generated speech, not an exclusive human recording",
-      "provider": "piper",
+      "sourceVerified": true,
+      "voice": "F1",
+      "model": "Supertonic 3",
+      "attribution": "Generated locally with Supertonic 3 (Supertone), built-in F1; model OpenRAIL-M",
+      "license": "OpenRAIL-M",
+      "licenseUrl": "https://huggingface.co/Supertone/supertonic-3/blob/724fb5abbf5502583fb520898d45929e62f02c0b/LICENSE",
+      "licenseAppliesTo": "model",
+      "sourceUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+      "modelHashes": {
+        "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+        "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+        "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+        "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+      },
+      "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2",
+      "verification": "Exact native text, supported language, licensed preset; decoding and nonzero signal checked. No independent native-speaker review.",
+      "generationSettings": {
+        "steps": 8,
+        "speed": 1,
+        "seed": 7,
+        "preset": "F1",
+        "paddingSeconds": 0.05
+      },
       "sourceManifest": "manifest.json",
-      "sourceAssetUrl": "/assets/audio/el-GR/excuse-me-1bff40c652ab.mp3"
+      "sourceAssetUrl": "/assets/audio/el/excuse-me-1bff40c652ab.mp3"
     },
     {
       "key": "d361cc3fad6ec4e6d5a4c650d49d83c0e12e56780b4df58f96cdae66bafaf941",
       "id": "excuse_me",
       "native": "συγγνώμη",
       "languageCode": "el",
-      "voiceGroup": "el",
-      "locale": "el-GR",
-      "appliesToLocales": [
-        "el-CY"
-      ],
+      "locale": "el",
       "bindings": [
         {
           "countryCode": "CY",
@@ -6499,40 +6510,55 @@
           "locale": "el-CY"
         }
       ],
-      "url": "/assets/audio/el-GR/excuse-me-d361cc3fad6e-67eb4109.mp3",
-      "sha256": "67eb4109611244bf61ac7f3b9281de697643a5478a746677ce9f1826062f15a4",
-      "byteLength": 22771,
-      "durationSeconds": 2.1942857142857144,
-      "rms": 0.15965198005160142,
-      "peak": 0.9495437145233154,
-      "sourceUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "proofUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "modelUrl": "https://huggingface.co/rhasspy/piper-voices/resolve/main/el/el_GR/rapunzelina/medium/el_GR-rapunzelina-medium.onnx",
-      "modelKey": "el_GR-rapunzelina-medium",
-      "modelSha256": "3ca9fb3092215ee92edfc019b43feb0115ff4dfe638eb34474833ab1de840952",
-      "license": "CC0",
-      "dataset": "https://www.kaggle.com/datasets/bryanpark/greek-single-speaker-speech-dataset",
-      "attribution": "Generated locally with Piper el_GR-rapunzelina-medium; CC0",
+      "voiceGroup": "el",
+      "locales": [
+        "el-CY"
+      ],
+      "provider": "supertonic",
+      "appliesToLocales": [
+        "el-CY"
+      ],
+      "url": "/assets/audio/el/excuse-me-d361cc3fad6e-4311236d.mp3",
+      "sha256": "4311236dc60af8b96ecf2284fed73983ce6ef9bcae427d64e17a5cb373daca90",
+      "byteLength": 16364,
+      "durationSeconds": 1.608,
+      "rms": 0.05178667977452278,
+      "rawDurationSeconds": 1.4368480725623582,
       "generated": true,
-      "sourceVerified": true,
       "nativeReview": false,
-      "verification": "exact transcript/model-language/licence and media checks; not native-speaker review",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "licenseScope": "Model-card dataset licence; generated speech, not an exclusive human recording",
-      "provider": "piper",
+      "sourceVerified": true,
+      "voice": "F1",
+      "model": "Supertonic 3",
+      "attribution": "Generated locally with Supertonic 3 (Supertone), built-in F1; model OpenRAIL-M",
+      "license": "OpenRAIL-M",
+      "licenseUrl": "https://huggingface.co/Supertone/supertonic-3/blob/724fb5abbf5502583fb520898d45929e62f02c0b/LICENSE",
+      "licenseAppliesTo": "model",
+      "sourceUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+      "modelHashes": {
+        "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+        "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+        "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+        "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+      },
+      "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2",
+      "verification": "Exact native text, supported language, licensed preset; decoding and nonzero signal checked. No independent native-speaker review.",
+      "generationSettings": {
+        "steps": 8,
+        "speed": 1,
+        "seed": 7,
+        "preset": "F1",
+        "paddingSeconds": 0.05
+      },
       "sourceManifest": "manifest.json",
-      "sourceAssetUrl": "/assets/audio/el-GR/excuse-me-d361cc3fad6e.mp3"
+      "sourceAssetUrl": "/assets/audio/el/excuse-me-d361cc3fad6e.mp3"
     },
     {
       "key": "39a72660f41d12d4504dd87b7f3537ceec83c2b9c022e6e94915ea81264cc916",
       "id": "good_evening",
       "native": "καλησπέρα",
       "languageCode": "el",
-      "voiceGroup": "el",
-      "locale": "el-GR",
-      "appliesToLocales": [
-        "el-CY"
-      ],
+      "locale": "el",
       "bindings": [
         {
           "countryCode": "CY",
@@ -6541,40 +6567,55 @@
           "locale": "el-CY"
         }
       ],
-      "url": "/assets/audio/el-GR/good-evening-39a72660f41d-93cc2e88.mp3",
-      "sha256": "93cc2e888a921348f7a55a922cc132e3ffbab303def344a65653b19509f7a678",
-      "byteLength": 24077,
-      "durationSeconds": 2.3219954648526078,
-      "rms": 0.15351453858396377,
-      "peak": 0.9533282518386841,
-      "sourceUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "proofUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "modelUrl": "https://huggingface.co/rhasspy/piper-voices/resolve/main/el/el_GR/rapunzelina/medium/el_GR-rapunzelina-medium.onnx",
-      "modelKey": "el_GR-rapunzelina-medium",
-      "modelSha256": "3ca9fb3092215ee92edfc019b43feb0115ff4dfe638eb34474833ab1de840952",
-      "license": "CC0",
-      "dataset": "https://www.kaggle.com/datasets/bryanpark/greek-single-speaker-speech-dataset",
-      "attribution": "Generated locally with Piper el_GR-rapunzelina-medium; CC0",
+      "voiceGroup": "el",
+      "locales": [
+        "el-CY"
+      ],
+      "provider": "supertonic",
+      "appliesToLocales": [
+        "el-CY"
+      ],
+      "url": "/assets/audio/el/good-evening-39a72660f41d-4b4c6693.mp3",
+      "sha256": "4b4c6693c0a384acf0d0e7d52d4d9efec0228771124f07eeb4f65759e4d4cc57",
+      "byteLength": 16604,
+      "durationSeconds": 1.632,
+      "rms": 0.051709942519664764,
+      "rawDurationSeconds": 1.4648526077097506,
       "generated": true,
-      "sourceVerified": true,
       "nativeReview": false,
-      "verification": "exact transcript/model-language/licence and media checks; not native-speaker review",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "licenseScope": "Model-card dataset licence; generated speech, not an exclusive human recording",
-      "provider": "piper",
+      "sourceVerified": true,
+      "voice": "F1",
+      "model": "Supertonic 3",
+      "attribution": "Generated locally with Supertonic 3 (Supertone), built-in F1; model OpenRAIL-M",
+      "license": "OpenRAIL-M",
+      "licenseUrl": "https://huggingface.co/Supertone/supertonic-3/blob/724fb5abbf5502583fb520898d45929e62f02c0b/LICENSE",
+      "licenseAppliesTo": "model",
+      "sourceUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+      "modelHashes": {
+        "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+        "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+        "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+        "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+      },
+      "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2",
+      "verification": "Exact native text, supported language, licensed preset; decoding and nonzero signal checked. No independent native-speaker review.",
+      "generationSettings": {
+        "steps": 8,
+        "speed": 1,
+        "seed": 7,
+        "preset": "F1",
+        "paddingSeconds": 0.05
+      },
       "sourceManifest": "manifest.json",
-      "sourceAssetUrl": "/assets/audio/el-GR/good-evening-39a72660f41d.mp3"
+      "sourceAssetUrl": "/assets/audio/el/good-evening-39a72660f41d.mp3"
     },
     {
       "key": "eab786c0283024e1d2b7bb9a3dbf60fd3264515d63e1934e3cda1f603901a800",
       "id": "good_evening",
       "native": "Καλησπέρα",
       "languageCode": "el",
-      "voiceGroup": "el",
-      "locale": "el-GR",
-      "appliesToLocales": [
-        "el-GR"
-      ],
+      "locale": "el",
       "bindings": [
         {
           "countryCode": "GR",
@@ -6583,40 +6624,55 @@
           "locale": "el-GR"
         }
       ],
-      "url": "/assets/audio/el-GR/good-evening-eab786c02830-f39b8363.mp3",
-      "sha256": "f39b8363e9778b7c9a28fdb24f1a65b3f7ffeab53fec8e7e14e4f64911100cfb",
-      "byteLength": 17546,
-      "durationSeconds": 1.6718367346938776,
-      "rms": 0.1888507330905491,
-      "peak": 0.9491585493087769,
-      "sourceUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "proofUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "modelUrl": "https://huggingface.co/rhasspy/piper-voices/resolve/main/el/el_GR/rapunzelina/medium/el_GR-rapunzelina-medium.onnx",
-      "modelKey": "el_GR-rapunzelina-medium",
-      "modelSha256": "3ca9fb3092215ee92edfc019b43feb0115ff4dfe638eb34474833ab1de840952",
-      "license": "CC0",
-      "dataset": "https://www.kaggle.com/datasets/bryanpark/greek-single-speaker-speech-dataset",
-      "attribution": "Generated locally with Piper el_GR-rapunzelina-medium; CC0",
+      "voiceGroup": "el",
+      "locales": [
+        "el-GR"
+      ],
+      "provider": "supertonic",
+      "appliesToLocales": [
+        "el-GR"
+      ],
+      "url": "/assets/audio/el/good-evening-eab786c02830-2fda6bf1.mp3",
+      "sha256": "2fda6bf19756c972adef834f1e31b553710dd733a8d7ebd600a474f0856c9a66",
+      "byteLength": 16364,
+      "durationSeconds": 1.608,
+      "rms": 0.05956399440765381,
+      "rawDurationSeconds": 1.4597732426303855,
       "generated": true,
-      "sourceVerified": true,
       "nativeReview": false,
-      "verification": "exact transcript/model-language/licence and media checks; not native-speaker review",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "licenseScope": "Model-card dataset licence; generated speech, not an exclusive human recording",
-      "provider": "piper",
+      "sourceVerified": true,
+      "voice": "F1",
+      "model": "Supertonic 3",
+      "attribution": "Generated locally with Supertonic 3 (Supertone), built-in F1; model OpenRAIL-M",
+      "license": "OpenRAIL-M",
+      "licenseUrl": "https://huggingface.co/Supertone/supertonic-3/blob/724fb5abbf5502583fb520898d45929e62f02c0b/LICENSE",
+      "licenseAppliesTo": "model",
+      "sourceUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+      "modelHashes": {
+        "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+        "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+        "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+        "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+      },
+      "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2",
+      "verification": "Exact native text, supported language, licensed preset; decoding and nonzero signal checked. No independent native-speaker review.",
+      "generationSettings": {
+        "steps": 8,
+        "speed": 1,
+        "seed": 7,
+        "preset": "F1",
+        "paddingSeconds": 0.05
+      },
       "sourceManifest": "manifest.json",
-      "sourceAssetUrl": "/assets/audio/el-GR/good-evening-eab786c02830.mp3"
+      "sourceAssetUrl": "/assets/audio/el/good-evening-eab786c02830.mp3"
     },
     {
       "key": "3e6fbeb2d1077a28bc63c93c74293f364cb1c7b2b337599ebf66fd5e10cd2ba8",
       "id": "good_morning",
       "native": "Καλημέρα",
       "languageCode": "el",
-      "voiceGroup": "el",
-      "locale": "el-GR",
-      "appliesToLocales": [
-        "el-GR"
-      ],
+      "locale": "el",
       "bindings": [
         {
           "countryCode": "GR",
@@ -6625,40 +6681,55 @@
           "locale": "el-GR"
         }
       ],
-      "url": "/assets/audio/el-GR/good-morning-3e6fbeb2d107-31ffc721.mp3",
-      "sha256": "31ffc7214321d5711e5bd588f16449bc1e4e576352c93cce8a8ce6fba854baf6",
-      "byteLength": 14411,
-      "durationSeconds": 1.3583673469387756,
-      "rms": 0.2219661844285991,
-      "peak": 0.9517890214920044,
-      "sourceUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "proofUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "modelUrl": "https://huggingface.co/rhasspy/piper-voices/resolve/main/el/el_GR/rapunzelina/medium/el_GR-rapunzelina-medium.onnx",
-      "modelKey": "el_GR-rapunzelina-medium",
-      "modelSha256": "3ca9fb3092215ee92edfc019b43feb0115ff4dfe638eb34474833ab1de840952",
-      "license": "CC0",
-      "dataset": "https://www.kaggle.com/datasets/bryanpark/greek-single-speaker-speech-dataset",
-      "attribution": "Generated locally with Piper el_GR-rapunzelina-medium; CC0",
+      "voiceGroup": "el",
+      "locales": [
+        "el-GR"
+      ],
+      "provider": "supertonic",
+      "appliesToLocales": [
+        "el-GR"
+      ],
+      "url": "/assets/audio/el/good-morning-3e6fbeb2d107-c8a04f2a.mp3",
+      "sha256": "c8a04f2a0741635c6ac815b53b6d2089405c0fee5a22f3d1d10b0e02d4d94fd5",
+      "byteLength": 16124,
+      "durationSeconds": 1.584,
+      "rms": 0.058418188244104385,
+      "rawDurationSeconds": 1.4206349206349207,
       "generated": true,
-      "sourceVerified": true,
       "nativeReview": false,
-      "verification": "exact transcript/model-language/licence and media checks; not native-speaker review",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "licenseScope": "Model-card dataset licence; generated speech, not an exclusive human recording",
-      "provider": "piper",
+      "sourceVerified": true,
+      "voice": "F1",
+      "model": "Supertonic 3",
+      "attribution": "Generated locally with Supertonic 3 (Supertone), built-in F1; model OpenRAIL-M",
+      "license": "OpenRAIL-M",
+      "licenseUrl": "https://huggingface.co/Supertone/supertonic-3/blob/724fb5abbf5502583fb520898d45929e62f02c0b/LICENSE",
+      "licenseAppliesTo": "model",
+      "sourceUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+      "modelHashes": {
+        "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+        "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+        "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+        "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+      },
+      "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2",
+      "verification": "Exact native text, supported language, licensed preset; decoding and nonzero signal checked. No independent native-speaker review.",
+      "generationSettings": {
+        "steps": 8,
+        "speed": 1,
+        "seed": 7,
+        "preset": "F1",
+        "paddingSeconds": 0.05
+      },
       "sourceManifest": "manifest.json",
-      "sourceAssetUrl": "/assets/audio/el-GR/good-morning-3e6fbeb2d107.mp3"
+      "sourceAssetUrl": "/assets/audio/el/good-morning-3e6fbeb2d107.mp3"
     },
     {
       "key": "6adc15f594ea889eea975628327b1f1941c1557d1ee2cab80cf395f778d5deaa",
       "id": "good_morning",
       "native": "καλημέρα",
       "languageCode": "el",
-      "voiceGroup": "el",
-      "locale": "el-GR",
-      "appliesToLocales": [
-        "el-CY"
-      ],
+      "locale": "el",
       "bindings": [
         {
           "countryCode": "CY",
@@ -6667,40 +6738,55 @@
           "locale": "el-CY"
         }
       ],
-      "url": "/assets/audio/el-GR/good-morning-6adc15f594ea-63f8e3e8.mp3",
-      "sha256": "63f8e3e8b91adf956f8ba08476e54052325789830822e6d594a0d66cd0910fb4",
-      "byteLength": 13366,
-      "durationSeconds": 1.230657596371882,
-      "rms": 0.20648615531428122,
-      "peak": 0.9497365951538086,
-      "sourceUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "proofUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "modelUrl": "https://huggingface.co/rhasspy/piper-voices/resolve/main/el/el_GR/rapunzelina/medium/el_GR-rapunzelina-medium.onnx",
-      "modelKey": "el_GR-rapunzelina-medium",
-      "modelSha256": "3ca9fb3092215ee92edfc019b43feb0115ff4dfe638eb34474833ab1de840952",
-      "license": "CC0",
-      "dataset": "https://www.kaggle.com/datasets/bryanpark/greek-single-speaker-speech-dataset",
-      "attribution": "Generated locally with Piper el_GR-rapunzelina-medium; CC0",
+      "voiceGroup": "el",
+      "locales": [
+        "el-CY"
+      ],
+      "provider": "supertonic",
+      "appliesToLocales": [
+        "el-CY"
+      ],
+      "url": "/assets/audio/el/good-morning-6adc15f594ea-22cd73fc.mp3",
+      "sha256": "22cd73fc3661396773f02b32bf949d988a0bff62c157d9fa8bbd29a7a86a78a1",
+      "byteLength": 16124,
+      "durationSeconds": 1.584,
+      "rms": 0.05334829166531563,
+      "rawDurationSeconds": 1.426530612244898,
       "generated": true,
-      "sourceVerified": true,
       "nativeReview": false,
-      "verification": "exact transcript/model-language/licence and media checks; not native-speaker review",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "licenseScope": "Model-card dataset licence; generated speech, not an exclusive human recording",
-      "provider": "piper",
+      "sourceVerified": true,
+      "voice": "F1",
+      "model": "Supertonic 3",
+      "attribution": "Generated locally with Supertonic 3 (Supertone), built-in F1; model OpenRAIL-M",
+      "license": "OpenRAIL-M",
+      "licenseUrl": "https://huggingface.co/Supertone/supertonic-3/blob/724fb5abbf5502583fb520898d45929e62f02c0b/LICENSE",
+      "licenseAppliesTo": "model",
+      "sourceUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+      "modelHashes": {
+        "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+        "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+        "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+        "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+      },
+      "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2",
+      "verification": "Exact native text, supported language, licensed preset; decoding and nonzero signal checked. No independent native-speaker review.",
+      "generationSettings": {
+        "steps": 8,
+        "speed": 1,
+        "seed": 7,
+        "preset": "F1",
+        "paddingSeconds": 0.05
+      },
       "sourceManifest": "manifest.json",
-      "sourceAssetUrl": "/assets/audio/el-GR/good-morning-6adc15f594ea.mp3"
+      "sourceAssetUrl": "/assets/audio/el/good-morning-6adc15f594ea.mp3"
     },
     {
       "key": "7aaa82d28277328d27cb6099736d5a2ab239215d47fff9b4c034d4904145d2ac",
       "id": "good_night",
       "native": "Καληνύχτα",
       "languageCode": "el",
-      "voiceGroup": "el",
-      "locale": "el-GR",
-      "appliesToLocales": [
-        "el-GR"
-      ],
+      "locale": "el",
       "bindings": [
         {
           "countryCode": "GR",
@@ -6709,40 +6795,55 @@
           "locale": "el-GR"
         }
       ],
-      "url": "/assets/audio/el-GR/good-night-7aaa82d28277-a28ff9d4.mp3",
-      "sha256": "a28ff9d4fbb6507955f0b5a8f149985daa92afa018f12d8c4adaa39806da7da9",
-      "byteLength": 20942,
-      "durationSeconds": 2.0085260770975055,
-      "rms": 0.11149897348809172,
-      "peak": 0.9556910395622253,
-      "sourceUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "proofUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "modelUrl": "https://huggingface.co/rhasspy/piper-voices/resolve/main/el/el_GR/rapunzelina/medium/el_GR-rapunzelina-medium.onnx",
-      "modelKey": "el_GR-rapunzelina-medium",
-      "modelSha256": "3ca9fb3092215ee92edfc019b43feb0115ff4dfe638eb34474833ab1de840952",
-      "license": "CC0",
-      "dataset": "https://www.kaggle.com/datasets/bryanpark/greek-single-speaker-speech-dataset",
-      "attribution": "Generated locally with Piper el_GR-rapunzelina-medium; CC0",
+      "voiceGroup": "el",
+      "locales": [
+        "el-GR"
+      ],
+      "provider": "supertonic",
+      "appliesToLocales": [
+        "el-GR"
+      ],
+      "url": "/assets/audio/el/good-night-7aaa82d28277-1720e9a0.mp3",
+      "sha256": "1720e9a0df846e49fee44f495c678f6474a2d73812a4a582d570874a7fa9e815",
+      "byteLength": 16604,
+      "durationSeconds": 1.632,
+      "rms": 0.05683667212724686,
+      "rawDurationSeconds": 1.4750113378684808,
       "generated": true,
-      "sourceVerified": true,
       "nativeReview": false,
-      "verification": "exact transcript/model-language/licence and media checks; not native-speaker review",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "licenseScope": "Model-card dataset licence; generated speech, not an exclusive human recording",
-      "provider": "piper",
+      "sourceVerified": true,
+      "voice": "F1",
+      "model": "Supertonic 3",
+      "attribution": "Generated locally with Supertonic 3 (Supertone), built-in F1; model OpenRAIL-M",
+      "license": "OpenRAIL-M",
+      "licenseUrl": "https://huggingface.co/Supertone/supertonic-3/blob/724fb5abbf5502583fb520898d45929e62f02c0b/LICENSE",
+      "licenseAppliesTo": "model",
+      "sourceUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+      "modelHashes": {
+        "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+        "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+        "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+        "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+      },
+      "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2",
+      "verification": "Exact native text, supported language, licensed preset; decoding and nonzero signal checked. No independent native-speaker review.",
+      "generationSettings": {
+        "steps": 8,
+        "speed": 1,
+        "seed": 7,
+        "preset": "F1",
+        "paddingSeconds": 0.05
+      },
       "sourceManifest": "manifest.json",
-      "sourceAssetUrl": "/assets/audio/el-GR/good-night-7aaa82d28277.mp3"
+      "sourceAssetUrl": "/assets/audio/el/good-night-7aaa82d28277.mp3"
     },
     {
       "key": "dea26f6e91ee7dc024e4da1a2b49dd9090ffe0cf1e9a9b8a702eb134b4e8b54a",
       "id": "good_night",
       "native": "καληνύχτα",
       "languageCode": "el",
-      "voiceGroup": "el",
-      "locale": "el-GR",
-      "appliesToLocales": [
-        "el-CY"
-      ],
+      "locale": "el",
       "bindings": [
         {
           "countryCode": "CY",
@@ -6751,40 +6852,55 @@
           "locale": "el-CY"
         }
       ],
-      "url": "/assets/audio/el-GR/good-night-dea26f6e91ee-f0316e91.mp3",
-      "sha256": "f0316e9147f36f4a88c7157fcdee7010a194da3328b9f20f918ccb74b1c08574",
-      "byteLength": 22248,
-      "durationSeconds": 2.124625850340136,
-      "rms": 0.11190330260581036,
-      "peak": 0.9496620893478394,
-      "sourceUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "proofUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "modelUrl": "https://huggingface.co/rhasspy/piper-voices/resolve/main/el/el_GR/rapunzelina/medium/el_GR-rapunzelina-medium.onnx",
-      "modelKey": "el_GR-rapunzelina-medium",
-      "modelSha256": "3ca9fb3092215ee92edfc019b43feb0115ff4dfe638eb34474833ab1de840952",
-      "license": "CC0",
-      "dataset": "https://www.kaggle.com/datasets/bryanpark/greek-single-speaker-speech-dataset",
-      "attribution": "Generated locally with Piper el_GR-rapunzelina-medium; CC0",
+      "voiceGroup": "el",
+      "locales": [
+        "el-CY"
+      ],
+      "provider": "supertonic",
+      "appliesToLocales": [
+        "el-CY"
+      ],
+      "url": "/assets/audio/el/good-night-dea26f6e91ee-ae8ea5cf.mp3",
+      "sha256": "ae8ea5cfda39ad0f621f2ea4a35a58fcde1947be1841f3415dd4b1f5b0543740",
+      "byteLength": 16604,
+      "durationSeconds": 1.632,
+      "rms": 0.05308786779642105,
+      "rawDurationSeconds": 1.4808843537414966,
       "generated": true,
-      "sourceVerified": true,
       "nativeReview": false,
-      "verification": "exact transcript/model-language/licence and media checks; not native-speaker review",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "licenseScope": "Model-card dataset licence; generated speech, not an exclusive human recording",
-      "provider": "piper",
+      "sourceVerified": true,
+      "voice": "F1",
+      "model": "Supertonic 3",
+      "attribution": "Generated locally with Supertonic 3 (Supertone), built-in F1; model OpenRAIL-M",
+      "license": "OpenRAIL-M",
+      "licenseUrl": "https://huggingface.co/Supertone/supertonic-3/blob/724fb5abbf5502583fb520898d45929e62f02c0b/LICENSE",
+      "licenseAppliesTo": "model",
+      "sourceUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+      "modelHashes": {
+        "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+        "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+        "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+        "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+      },
+      "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2",
+      "verification": "Exact native text, supported language, licensed preset; decoding and nonzero signal checked. No independent native-speaker review.",
+      "generationSettings": {
+        "steps": 8,
+        "speed": 1,
+        "seed": 7,
+        "preset": "F1",
+        "paddingSeconds": 0.05
+      },
       "sourceManifest": "manifest.json",
-      "sourceAssetUrl": "/assets/audio/el-GR/good-night-dea26f6e91ee.mp3"
+      "sourceAssetUrl": "/assets/audio/el/good-night-dea26f6e91ee.mp3"
     },
     {
       "key": "29e484b82a3fc6aa7639e15f2ca20e3cd7f1f4ccfa656c8414c580da056f690e",
       "id": "goodbye",
       "native": "αντίο",
       "languageCode": "el",
-      "voiceGroup": "el",
-      "locale": "el-GR",
-      "appliesToLocales": [
-        "el-CY"
-      ],
+      "locale": "el",
       "bindings": [
         {
           "countryCode": "CY",
@@ -6793,40 +6909,55 @@
           "locale": "el-CY"
         }
       ],
-      "url": "/assets/audio/el-GR/goodbye-29e484b82a3f-213313c2.mp3",
-      "sha256": "213313c262e2ede70823a83603b2097a7f8734ee6a25eb50129fa605d440d0cc",
-      "byteLength": 24860,
-      "durationSeconds": 2.380045351473923,
-      "rms": 0.14932740260188263,
-      "peak": 0.9497023820877075,
-      "sourceUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "proofUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "modelUrl": "https://huggingface.co/rhasspy/piper-voices/resolve/main/el/el_GR/rapunzelina/medium/el_GR-rapunzelina-medium.onnx",
-      "modelKey": "el_GR-rapunzelina-medium",
-      "modelSha256": "3ca9fb3092215ee92edfc019b43feb0115ff4dfe638eb34474833ab1de840952",
-      "license": "CC0",
-      "dataset": "https://www.kaggle.com/datasets/bryanpark/greek-single-speaker-speech-dataset",
-      "attribution": "Generated locally with Piper el_GR-rapunzelina-medium; CC0",
+      "voiceGroup": "el",
+      "locales": [
+        "el-CY"
+      ],
+      "provider": "supertonic",
+      "appliesToLocales": [
+        "el-CY"
+      ],
+      "url": "/assets/audio/el/goodbye-29e484b82a3f-7d3f4f7d.mp3",
+      "sha256": "7d3f4f7d1121ea0447dd4e2fb01809468b682c42d06d569738323c566d369f96",
+      "byteLength": 15644,
+      "durationSeconds": 1.536,
+      "rms": 0.04715610295534134,
+      "rawDurationSeconds": 1.3740362811791382,
       "generated": true,
-      "sourceVerified": true,
       "nativeReview": false,
-      "verification": "exact transcript/model-language/licence and media checks; not native-speaker review",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "licenseScope": "Model-card dataset licence; generated speech, not an exclusive human recording",
-      "provider": "piper",
+      "sourceVerified": true,
+      "voice": "F1",
+      "model": "Supertonic 3",
+      "attribution": "Generated locally with Supertonic 3 (Supertone), built-in F1; model OpenRAIL-M",
+      "license": "OpenRAIL-M",
+      "licenseUrl": "https://huggingface.co/Supertone/supertonic-3/blob/724fb5abbf5502583fb520898d45929e62f02c0b/LICENSE",
+      "licenseAppliesTo": "model",
+      "sourceUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+      "modelHashes": {
+        "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+        "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+        "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+        "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+      },
+      "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2",
+      "verification": "Exact native text, supported language, licensed preset; decoding and nonzero signal checked. No independent native-speaker review.",
+      "generationSettings": {
+        "steps": 8,
+        "speed": 1,
+        "seed": 7,
+        "preset": "F1",
+        "paddingSeconds": 0.05
+      },
       "sourceManifest": "manifest.json",
-      "sourceAssetUrl": "/assets/audio/el-GR/goodbye-29e484b82a3f.mp3"
+      "sourceAssetUrl": "/assets/audio/el/goodbye-29e484b82a3f.mp3"
     },
     {
       "key": "9be4a033fef2fbd3208daebc568eae6d97ea0cc6c44edcc1cc3b60da3dffaf8f",
       "id": "goodbye",
       "native": "Αντίο",
       "languageCode": "el",
-      "voiceGroup": "el",
-      "locale": "el-GR",
-      "appliesToLocales": [
-        "el-GR"
-      ],
+      "locale": "el",
       "bindings": [
         {
           "countryCode": "GR",
@@ -6835,40 +6966,55 @@
           "locale": "el-GR"
         }
       ],
-      "url": "/assets/audio/el-GR/goodbye-9be4a033fef2-e250f92e.mp3",
-      "sha256": "e250f92e56bb8e3f4496a5fd3689509408b554ec99c765fb0520cfede0916311",
-      "byteLength": 24860,
-      "durationSeconds": 2.380045351473923,
-      "rms": 0.13930275286876323,
-      "peak": 0.9498165845870972,
-      "sourceUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "proofUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "modelUrl": "https://huggingface.co/rhasspy/piper-voices/resolve/main/el/el_GR/rapunzelina/medium/el_GR-rapunzelina-medium.onnx",
-      "modelKey": "el_GR-rapunzelina-medium",
-      "modelSha256": "3ca9fb3092215ee92edfc019b43feb0115ff4dfe638eb34474833ab1de840952",
-      "license": "CC0",
-      "dataset": "https://www.kaggle.com/datasets/bryanpark/greek-single-speaker-speech-dataset",
-      "attribution": "Generated locally with Piper el_GR-rapunzelina-medium; CC0",
+      "voiceGroup": "el",
+      "locales": [
+        "el-GR"
+      ],
+      "provider": "supertonic",
+      "appliesToLocales": [
+        "el-GR"
+      ],
+      "url": "/assets/audio/el/goodbye-9be4a033fef2-293df5be.mp3",
+      "sha256": "293df5be58ac2a58d9359d42c1d469cbff245747b0748cf14c36af7a85dc564f",
+      "byteLength": 15644,
+      "durationSeconds": 1.536,
+      "rms": 0.04773456230759621,
+      "rawDurationSeconds": 1.3740816326530612,
       "generated": true,
-      "sourceVerified": true,
       "nativeReview": false,
-      "verification": "exact transcript/model-language/licence and media checks; not native-speaker review",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "licenseScope": "Model-card dataset licence; generated speech, not an exclusive human recording",
-      "provider": "piper",
+      "sourceVerified": true,
+      "voice": "F1",
+      "model": "Supertonic 3",
+      "attribution": "Generated locally with Supertonic 3 (Supertone), built-in F1; model OpenRAIL-M",
+      "license": "OpenRAIL-M",
+      "licenseUrl": "https://huggingface.co/Supertone/supertonic-3/blob/724fb5abbf5502583fb520898d45929e62f02c0b/LICENSE",
+      "licenseAppliesTo": "model",
+      "sourceUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+      "modelHashes": {
+        "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+        "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+        "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+        "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+      },
+      "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2",
+      "verification": "Exact native text, supported language, licensed preset; decoding and nonzero signal checked. No independent native-speaker review.",
+      "generationSettings": {
+        "steps": 8,
+        "speed": 1,
+        "seed": 7,
+        "preset": "F1",
+        "paddingSeconds": 0.05
+      },
       "sourceManifest": "manifest.json",
-      "sourceAssetUrl": "/assets/audio/el-GR/goodbye-9be4a033fef2.mp3"
+      "sourceAssetUrl": "/assets/audio/el/goodbye-9be4a033fef2.mp3"
     },
     {
       "key": "ec778f0bfa580acbd6903eccf198367cdf30011071d86feaf2d12fa11ca3eebc",
       "id": "hello",
       "native": "Γεια σας",
       "languageCode": "el",
-      "voiceGroup": "el",
-      "locale": "el-GR",
-      "appliesToLocales": [
-        "el-GR"
-      ],
+      "locale": "el",
       "bindings": [
         {
           "countryCode": "GR",
@@ -6877,40 +7023,55 @@
           "locale": "el-GR"
         }
       ],
-      "url": "/assets/audio/el-GR/hello-ec778f0bfa58-6f4786b4.mp3",
-      "sha256": "6f4786b44a10f4fb5ad237d82987d576b41dd737b36de86f2c5ea8ff081710aa",
-      "byteLength": 17546,
-      "durationSeconds": 1.6486167800453515,
-      "rms": 0.1299314264512904,
-      "peak": 0.95229572057724,
-      "sourceUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "proofUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "modelUrl": "https://huggingface.co/rhasspy/piper-voices/resolve/main/el/el_GR/rapunzelina/medium/el_GR-rapunzelina-medium.onnx",
-      "modelKey": "el_GR-rapunzelina-medium",
-      "modelSha256": "3ca9fb3092215ee92edfc019b43feb0115ff4dfe638eb34474833ab1de840952",
-      "license": "CC0",
-      "dataset": "https://www.kaggle.com/datasets/bryanpark/greek-single-speaker-speech-dataset",
-      "attribution": "Generated locally with Piper el_GR-rapunzelina-medium; CC0",
+      "voiceGroup": "el",
+      "locales": [
+        "el-GR"
+      ],
+      "provider": "supertonic",
+      "appliesToLocales": [
+        "el-GR"
+      ],
+      "url": "/assets/audio/el/hello-ec778f0bfa58-7f76521d.mp3",
+      "sha256": "7f76521dfdddd3eaf1eb2c8f9bb35a2cdb3bbb9cd9696c9330c0dde18b3e7b51",
+      "byteLength": 15884,
+      "durationSeconds": 1.56,
+      "rms": 0.043420080095529556,
+      "rawDurationSeconds": 1.4040816326530612,
       "generated": true,
-      "sourceVerified": true,
       "nativeReview": false,
-      "verification": "exact transcript/model-language/licence and media checks; not native-speaker review",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "licenseScope": "Model-card dataset licence; generated speech, not an exclusive human recording",
-      "provider": "piper",
+      "sourceVerified": true,
+      "voice": "F1",
+      "model": "Supertonic 3",
+      "attribution": "Generated locally with Supertonic 3 (Supertone), built-in F1; model OpenRAIL-M",
+      "license": "OpenRAIL-M",
+      "licenseUrl": "https://huggingface.co/Supertone/supertonic-3/blob/724fb5abbf5502583fb520898d45929e62f02c0b/LICENSE",
+      "licenseAppliesTo": "model",
+      "sourceUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+      "modelHashes": {
+        "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+        "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+        "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+        "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+      },
+      "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2",
+      "verification": "Exact native text, supported language, licensed preset; decoding and nonzero signal checked. No independent native-speaker review.",
+      "generationSettings": {
+        "steps": 8,
+        "speed": 1,
+        "seed": 7,
+        "preset": "F1",
+        "paddingSeconds": 0.05
+      },
       "sourceManifest": "manifest.json",
-      "sourceAssetUrl": "/assets/audio/el-GR/hello-ec778f0bfa58.mp3"
+      "sourceAssetUrl": "/assets/audio/el/hello-ec778f0bfa58.mp3"
     },
     {
       "key": "9c152272f968f5164810d9823d1b7271deebe2cfb5629cbfff09d059fe8d7032",
       "id": "hello",
       "native": "γεια",
       "languageCode": "el",
-      "voiceGroup": "el",
-      "locale": "el-GR",
-      "appliesToLocales": [
-        "el-CY"
-      ],
+      "locale": "el",
       "bindings": [
         {
           "countryCode": "CY",
@@ -6919,40 +7080,55 @@
           "locale": "el-CY"
         }
       ],
-      "url": "/assets/audio/el-GR/hello-9c152272f968-9ed21e1d.mp3",
-      "sha256": "9ed21e1dce24e2a24b385dd26f4da1faea426d4d7e706fb2b3660905c73f53e3",
-      "byteLength": 11799,
-      "durationSeconds": 1.0913378684807256,
-      "rms": 0.16884761808096,
-      "peak": 0.9522814750671387,
-      "sourceUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "proofUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "modelUrl": "https://huggingface.co/rhasspy/piper-voices/resolve/main/el/el_GR/rapunzelina/medium/el_GR-rapunzelina-medium.onnx",
-      "modelKey": "el_GR-rapunzelina-medium",
-      "modelSha256": "3ca9fb3092215ee92edfc019b43feb0115ff4dfe638eb34474833ab1de840952",
-      "license": "CC0",
-      "dataset": "https://www.kaggle.com/datasets/bryanpark/greek-single-speaker-speech-dataset",
-      "attribution": "Generated locally with Piper el_GR-rapunzelina-medium; CC0",
+      "voiceGroup": "el",
+      "locales": [
+        "el-CY"
+      ],
+      "provider": "supertonic",
+      "appliesToLocales": [
+        "el-CY"
+      ],
+      "url": "/assets/audio/el/hello-9c152272f968-eec15991.mp3",
+      "sha256": "eec1599120d244fb0ca0ba3c0623e776dec136b37d777ebb9b874b6d09fbc4ba",
+      "byteLength": 15404,
+      "durationSeconds": 1.512,
+      "rms": 0.0430595800280571,
+      "rawDurationSeconds": 1.3575510204081633,
       "generated": true,
-      "sourceVerified": true,
       "nativeReview": false,
-      "verification": "exact transcript/model-language/licence and media checks; not native-speaker review",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "licenseScope": "Model-card dataset licence; generated speech, not an exclusive human recording",
-      "provider": "piper",
+      "sourceVerified": true,
+      "voice": "F1",
+      "model": "Supertonic 3",
+      "attribution": "Generated locally with Supertonic 3 (Supertone), built-in F1; model OpenRAIL-M",
+      "license": "OpenRAIL-M",
+      "licenseUrl": "https://huggingface.co/Supertone/supertonic-3/blob/724fb5abbf5502583fb520898d45929e62f02c0b/LICENSE",
+      "licenseAppliesTo": "model",
+      "sourceUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+      "modelHashes": {
+        "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+        "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+        "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+        "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+      },
+      "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2",
+      "verification": "Exact native text, supported language, licensed preset; decoding and nonzero signal checked. No independent native-speaker review.",
+      "generationSettings": {
+        "steps": 8,
+        "speed": 1,
+        "seed": 7,
+        "preset": "F1",
+        "paddingSeconds": 0.05
+      },
       "sourceManifest": "manifest.json",
-      "sourceAssetUrl": "/assets/audio/el-GR/hello-9c152272f968.mp3"
+      "sourceAssetUrl": "/assets/audio/el/hello-9c152272f968.mp3"
     },
     {
       "key": "2dc4c684496fe83d274846ac6d9bb19f36ff383b706639ff9fe3e5e038f2ee83",
       "id": "how_much",
       "native": "πόσο κάνει αυτό;",
       "languageCode": "el",
-      "voiceGroup": "el",
-      "locale": "el-GR",
-      "appliesToLocales": [
-        "el-CY"
-      ],
+      "locale": "el",
       "bindings": [
         {
           "countryCode": "CY",
@@ -6961,40 +7137,55 @@
           "locale": "el-CY"
         }
       ],
-      "url": "/assets/audio/el-GR/how-much-2dc4c684496f-535434ea.mp3",
-      "sha256": "535434ea6b2a47acce76e1f8ed4c13eeb1f5f7cb4451dd3bae3d76f03d554db7",
-      "byteLength": 13628,
-      "durationSeconds": 1.2770975056689342,
-      "rms": 0.18243012052276086,
-      "peak": 0.9491761326789856,
-      "sourceUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "proofUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "modelUrl": "https://huggingface.co/rhasspy/piper-voices/resolve/main/el/el_GR/rapunzelina/medium/el_GR-rapunzelina-medium.onnx",
-      "modelKey": "el_GR-rapunzelina-medium",
-      "modelSha256": "3ca9fb3092215ee92edfc019b43feb0115ff4dfe638eb34474833ab1de840952",
-      "license": "CC0",
-      "dataset": "https://www.kaggle.com/datasets/bryanpark/greek-single-speaker-speech-dataset",
-      "attribution": "Generated locally with Piper el_GR-rapunzelina-medium; CC0",
+      "voiceGroup": "el",
+      "locales": [
+        "el-CY"
+      ],
+      "provider": "supertonic",
+      "appliesToLocales": [
+        "el-CY"
+      ],
+      "url": "/assets/audio/el/how-much-2dc4c684496f-3465b1da.mp3",
+      "sha256": "3465b1da6ebe215d7b365340c421baa63e70670b58da4ebe81d6950900e94dfe",
+      "byteLength": 20924,
+      "durationSeconds": 2.064,
+      "rms": 0.04883468523621559,
+      "rawDurationSeconds": 1.909750566893424,
       "generated": true,
-      "sourceVerified": true,
       "nativeReview": false,
-      "verification": "exact transcript/model-language/licence and media checks; not native-speaker review",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "licenseScope": "Model-card dataset licence; generated speech, not an exclusive human recording",
-      "provider": "piper",
+      "sourceVerified": true,
+      "voice": "F1",
+      "model": "Supertonic 3",
+      "attribution": "Generated locally with Supertonic 3 (Supertone), built-in F1; model OpenRAIL-M",
+      "license": "OpenRAIL-M",
+      "licenseUrl": "https://huggingface.co/Supertone/supertonic-3/blob/724fb5abbf5502583fb520898d45929e62f02c0b/LICENSE",
+      "licenseAppliesTo": "model",
+      "sourceUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+      "modelHashes": {
+        "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+        "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+        "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+        "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+      },
+      "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2",
+      "verification": "Exact native text, supported language, licensed preset; decoding and nonzero signal checked. No independent native-speaker review.",
+      "generationSettings": {
+        "steps": 8,
+        "speed": 1,
+        "seed": 7,
+        "preset": "F1",
+        "paddingSeconds": 0.05
+      },
       "sourceManifest": "manifest.json",
-      "sourceAssetUrl": "/assets/audio/el-GR/how-much-2dc4c684496f.mp3"
+      "sourceAssetUrl": "/assets/audio/el/how-much-2dc4c684496f.mp3"
     },
     {
       "key": "ac6daff4b80fc67bc31a9f3136c79816e94ff9dfcd31afa3c7b8cc0b520ee07d",
       "id": "how_much",
       "native": "Πόσο κάνει;",
       "languageCode": "el",
-      "voiceGroup": "el",
-      "locale": "el-GR",
-      "appliesToLocales": [
-        "el-GR"
-      ],
+      "locale": "el",
       "bindings": [
         {
           "countryCode": "GR",
@@ -7003,40 +7194,55 @@
           "locale": "el-GR"
         }
       ],
-      "url": "/assets/audio/el-GR/how-much-ac6daff4b80f-40fcce6e.mp3",
-      "sha256": "40fcce6e8dd3ea6dc00e17bf3b0e7402e291d5e243f615965504584f1391c25f",
-      "byteLength": 9448,
-      "durationSeconds": 0.8591383219954648,
-      "rms": 0.16335852336798382,
-      "peak": 0.9675549864768982,
-      "sourceUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "proofUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "modelUrl": "https://huggingface.co/rhasspy/piper-voices/resolve/main/el/el_GR/rapunzelina/medium/el_GR-rapunzelina-medium.onnx",
-      "modelKey": "el_GR-rapunzelina-medium",
-      "modelSha256": "3ca9fb3092215ee92edfc019b43feb0115ff4dfe638eb34474833ab1de840952",
-      "license": "CC0",
-      "dataset": "https://www.kaggle.com/datasets/bryanpark/greek-single-speaker-speech-dataset",
-      "attribution": "Generated locally with Piper el_GR-rapunzelina-medium; CC0",
+      "voiceGroup": "el",
+      "locales": [
+        "el-GR"
+      ],
+      "provider": "supertonic",
+      "appliesToLocales": [
+        "el-GR"
+      ],
+      "url": "/assets/audio/el/how-much-ac6daff4b80f-e07244df.mp3",
+      "sha256": "e07244df0ac799554a644397f5a393854953987f0649ead0521abd445a0ea060",
+      "byteLength": 17084,
+      "durationSeconds": 1.68,
+      "rms": 0.04951642081141472,
+      "rawDurationSeconds": 1.523310657596372,
       "generated": true,
-      "sourceVerified": true,
       "nativeReview": false,
-      "verification": "exact transcript/model-language/licence and media checks; not native-speaker review",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "licenseScope": "Model-card dataset licence; generated speech, not an exclusive human recording",
-      "provider": "piper",
+      "sourceVerified": true,
+      "voice": "F1",
+      "model": "Supertonic 3",
+      "attribution": "Generated locally with Supertonic 3 (Supertone), built-in F1; model OpenRAIL-M",
+      "license": "OpenRAIL-M",
+      "licenseUrl": "https://huggingface.co/Supertone/supertonic-3/blob/724fb5abbf5502583fb520898d45929e62f02c0b/LICENSE",
+      "licenseAppliesTo": "model",
+      "sourceUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+      "modelHashes": {
+        "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+        "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+        "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+        "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+      },
+      "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2",
+      "verification": "Exact native text, supported language, licensed preset; decoding and nonzero signal checked. No independent native-speaker review.",
+      "generationSettings": {
+        "steps": 8,
+        "speed": 1,
+        "seed": 7,
+        "preset": "F1",
+        "paddingSeconds": 0.05
+      },
       "sourceManifest": "manifest.json",
-      "sourceAssetUrl": "/assets/audio/el-GR/how-much-ac6daff4b80f.mp3"
+      "sourceAssetUrl": "/assets/audio/el/how-much-ac6daff4b80f.mp3"
     },
     {
       "key": "a486e671449dbe55a4c3c36ae93c09b1e979d31591c0dbb14779f7a4feb44ad3",
       "id": "no",
       "native": "όχι",
       "languageCode": "el",
-      "voiceGroup": "el",
-      "locale": "el-GR",
-      "appliesToLocales": [
-        "el-CY"
-      ],
+      "locale": "el",
       "bindings": [
         {
           "countryCode": "CY",
@@ -7045,40 +7251,55 @@
           "locale": "el-CY"
         }
       ],
-      "url": "/assets/audio/el-GR/no-a486e671449d-a9fda2a1.mp3",
-      "sha256": "a9fda2a1ece8f015a798b5492a1f227eae946b6b6773ac385686d1d63b7cef45",
-      "byteLength": 18591,
-      "durationSeconds": 1.7763265306122449,
-      "rms": 0.14487282881866595,
-      "peak": 0.9511606097221375,
-      "sourceUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "proofUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "modelUrl": "https://huggingface.co/rhasspy/piper-voices/resolve/main/el/el_GR/rapunzelina/medium/el_GR-rapunzelina-medium.onnx",
-      "modelKey": "el_GR-rapunzelina-medium",
-      "modelSha256": "3ca9fb3092215ee92edfc019b43feb0115ff4dfe638eb34474833ab1de840952",
-      "license": "CC0",
-      "dataset": "https://www.kaggle.com/datasets/bryanpark/greek-single-speaker-speech-dataset",
-      "attribution": "Generated locally with Piper el_GR-rapunzelina-medium; CC0",
+      "voiceGroup": "el",
+      "locales": [
+        "el-CY"
+      ],
+      "provider": "supertonic",
+      "appliesToLocales": [
+        "el-CY"
+      ],
+      "url": "/assets/audio/el/no-a486e671449d-f92af485.mp3",
+      "sha256": "f92af485eed20f86aff44081240e12c56f24ba4666f38f3fe7010beec0849ede",
+      "byteLength": 15404,
+      "durationSeconds": 1.512,
+      "rms": 0.04688408225774765,
+      "rawDurationSeconds": 1.3582766439909297,
       "generated": true,
-      "sourceVerified": true,
       "nativeReview": false,
-      "verification": "exact transcript/model-language/licence and media checks; not native-speaker review",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "licenseScope": "Model-card dataset licence; generated speech, not an exclusive human recording",
-      "provider": "piper",
+      "sourceVerified": true,
+      "voice": "F1",
+      "model": "Supertonic 3",
+      "attribution": "Generated locally with Supertonic 3 (Supertone), built-in F1; model OpenRAIL-M",
+      "license": "OpenRAIL-M",
+      "licenseUrl": "https://huggingface.co/Supertone/supertonic-3/blob/724fb5abbf5502583fb520898d45929e62f02c0b/LICENSE",
+      "licenseAppliesTo": "model",
+      "sourceUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+      "modelHashes": {
+        "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+        "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+        "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+        "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+      },
+      "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2",
+      "verification": "Exact native text, supported language, licensed preset; decoding and nonzero signal checked. No independent native-speaker review.",
+      "generationSettings": {
+        "steps": 8,
+        "speed": 1,
+        "seed": 7,
+        "preset": "F1",
+        "paddingSeconds": 0.05
+      },
       "sourceManifest": "manifest.json",
-      "sourceAssetUrl": "/assets/audio/el-GR/no-a486e671449d.mp3"
+      "sourceAssetUrl": "/assets/audio/el/no-a486e671449d.mp3"
     },
     {
       "key": "ef0b46fd65e10ed276b6250e8b289905c131736b580578dbf0d0ea5c2d7829ec",
       "id": "no",
       "native": "Όχι",
       "languageCode": "el",
-      "voiceGroup": "el",
-      "locale": "el-GR",
-      "appliesToLocales": [
-        "el-GR"
-      ],
+      "locale": "el",
       "bindings": [
         {
           "countryCode": "GR",
@@ -7087,40 +7308,55 @@
           "locale": "el-GR"
         }
       ],
-      "url": "/assets/audio/el-GR/no-ef0b46fd65e1-ff532a99.mp3",
-      "sha256": "ff532a99267ac1ee99b2a58d9d1eb43cc0edb1be50f8d5e5f7b1b69b967a0151",
-      "byteLength": 18591,
-      "durationSeconds": 1.7531065759637188,
-      "rms": 0.1434017391650859,
-      "peak": 0.9498212337493896,
-      "sourceUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "proofUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "modelUrl": "https://huggingface.co/rhasspy/piper-voices/resolve/main/el/el_GR/rapunzelina/medium/el_GR-rapunzelina-medium.onnx",
-      "modelKey": "el_GR-rapunzelina-medium",
-      "modelSha256": "3ca9fb3092215ee92edfc019b43feb0115ff4dfe638eb34474833ab1de840952",
-      "license": "CC0",
-      "dataset": "https://www.kaggle.com/datasets/bryanpark/greek-single-speaker-speech-dataset",
-      "attribution": "Generated locally with Piper el_GR-rapunzelina-medium; CC0",
+      "voiceGroup": "el",
+      "locales": [
+        "el-GR"
+      ],
+      "provider": "supertonic",
+      "appliesToLocales": [
+        "el-GR"
+      ],
+      "url": "/assets/audio/el/no-ef0b46fd65e1-e1db4aa4.mp3",
+      "sha256": "e1db4aa4a719d976da9b14f6262a26e7e7dd1c4f92000e9309e8bc346223982d",
+      "byteLength": 15404,
+      "durationSeconds": 1.512,
+      "rms": 0.04766947776079178,
+      "rawDurationSeconds": 1.3592290249433105,
       "generated": true,
-      "sourceVerified": true,
       "nativeReview": false,
-      "verification": "exact transcript/model-language/licence and media checks; not native-speaker review",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "licenseScope": "Model-card dataset licence; generated speech, not an exclusive human recording",
-      "provider": "piper",
+      "sourceVerified": true,
+      "voice": "F1",
+      "model": "Supertonic 3",
+      "attribution": "Generated locally with Supertonic 3 (Supertone), built-in F1; model OpenRAIL-M",
+      "license": "OpenRAIL-M",
+      "licenseUrl": "https://huggingface.co/Supertone/supertonic-3/blob/724fb5abbf5502583fb520898d45929e62f02c0b/LICENSE",
+      "licenseAppliesTo": "model",
+      "sourceUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+      "modelHashes": {
+        "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+        "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+        "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+        "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+      },
+      "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2",
+      "verification": "Exact native text, supported language, licensed preset; decoding and nonzero signal checked. No independent native-speaker review.",
+      "generationSettings": {
+        "steps": 8,
+        "speed": 1,
+        "seed": 7,
+        "preset": "F1",
+        "paddingSeconds": 0.05
+      },
       "sourceManifest": "manifest.json",
-      "sourceAssetUrl": "/assets/audio/el-GR/no-ef0b46fd65e1.mp3"
+      "sourceAssetUrl": "/assets/audio/el/no-ef0b46fd65e1.mp3"
     },
     {
       "key": "159e621a631399ad87af805223c0d933554eee5b979d759e5564ff0ef21e0119",
       "id": "please",
       "native": "παρακαλώ",
       "languageCode": "el",
-      "voiceGroup": "el",
-      "locale": "el-GR",
-      "appliesToLocales": [
-        "el-CY"
-      ],
+      "locale": "el",
       "bindings": [
         {
           "countryCode": "CY",
@@ -7129,40 +7365,55 @@
           "locale": "el-CY"
         }
       ],
-      "url": "/assets/audio/el-GR/please-159e621a6313-2c57fc9e.mp3",
-      "sha256": "2c57fc9e29202950b8b09fefb9c7e46868016e832f4c57f7dc2eddd473244cf4",
-      "byteLength": 35832,
-      "durationSeconds": 3.4946031746031747,
-      "rms": 0.1152900181605537,
-      "peak": 0.9499197602272034,
-      "sourceUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "proofUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "modelUrl": "https://huggingface.co/rhasspy/piper-voices/resolve/main/el/el_GR/rapunzelina/medium/el_GR-rapunzelina-medium.onnx",
-      "modelKey": "el_GR-rapunzelina-medium",
-      "modelSha256": "3ca9fb3092215ee92edfc019b43feb0115ff4dfe638eb34474833ab1de840952",
-      "license": "CC0",
-      "dataset": "https://www.kaggle.com/datasets/bryanpark/greek-single-speaker-speech-dataset",
-      "attribution": "Generated locally with Piper el_GR-rapunzelina-medium; CC0",
+      "voiceGroup": "el",
+      "locales": [
+        "el-CY"
+      ],
+      "provider": "supertonic",
+      "appliesToLocales": [
+        "el-CY"
+      ],
+      "url": "/assets/audio/el/please-159e621a6313-f8c03b86.mp3",
+      "sha256": "f8c03b86feb329e9a51d40ff69fd805561fc55f0849d7ace18890aee151160ad",
+      "byteLength": 16124,
+      "durationSeconds": 1.584,
+      "rms": 0.05561869591474533,
+      "rawDurationSeconds": 1.4329024943310658,
       "generated": true,
-      "sourceVerified": true,
       "nativeReview": false,
-      "verification": "exact transcript/model-language/licence and media checks; not native-speaker review",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "licenseScope": "Model-card dataset licence; generated speech, not an exclusive human recording",
-      "provider": "piper",
+      "sourceVerified": true,
+      "voice": "F1",
+      "model": "Supertonic 3",
+      "attribution": "Generated locally with Supertonic 3 (Supertone), built-in F1; model OpenRAIL-M",
+      "license": "OpenRAIL-M",
+      "licenseUrl": "https://huggingface.co/Supertone/supertonic-3/blob/724fb5abbf5502583fb520898d45929e62f02c0b/LICENSE",
+      "licenseAppliesTo": "model",
+      "sourceUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+      "modelHashes": {
+        "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+        "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+        "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+        "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+      },
+      "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2",
+      "verification": "Exact native text, supported language, licensed preset; decoding and nonzero signal checked. No independent native-speaker review.",
+      "generationSettings": {
+        "steps": 8,
+        "speed": 1,
+        "seed": 7,
+        "preset": "F1",
+        "paddingSeconds": 0.05
+      },
       "sourceManifest": "manifest.json",
-      "sourceAssetUrl": "/assets/audio/el-GR/please-159e621a6313.mp3"
+      "sourceAssetUrl": "/assets/audio/el/please-159e621a6313.mp3"
     },
     {
       "key": "62e3aee18148bcf9576f20846a3aad83cd49a0648271549be16f1d633facb39b",
       "id": "please",
       "native": "Παρακαλώ",
       "languageCode": "el",
-      "voiceGroup": "el",
-      "locale": "el-GR",
-      "appliesToLocales": [
-        "el-GR"
-      ],
+      "locale": "el",
       "bindings": [
         {
           "countryCode": "GR",
@@ -7171,40 +7422,55 @@
           "locale": "el-GR"
         }
       ],
-      "url": "/assets/audio/el-GR/please-62e3aee18148-3b7796d6.mp3",
-      "sha256": "3b7796d68c05cbf2db45e2361722981224a9e039a893c4535017f1dde8239400",
-      "byteLength": 41579,
-      "durationSeconds": 4.0751020408163265,
-      "rms": 0.10665294537620638,
-      "peak": 0.9496462941169739,
-      "sourceUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "proofUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "modelUrl": "https://huggingface.co/rhasspy/piper-voices/resolve/main/el/el_GR/rapunzelina/medium/el_GR-rapunzelina-medium.onnx",
-      "modelKey": "el_GR-rapunzelina-medium",
-      "modelSha256": "3ca9fb3092215ee92edfc019b43feb0115ff4dfe638eb34474833ab1de840952",
-      "license": "CC0",
-      "dataset": "https://www.kaggle.com/datasets/bryanpark/greek-single-speaker-speech-dataset",
-      "attribution": "Generated locally with Piper el_GR-rapunzelina-medium; CC0",
+      "voiceGroup": "el",
+      "locales": [
+        "el-GR"
+      ],
+      "provider": "supertonic",
+      "appliesToLocales": [
+        "el-GR"
+      ],
+      "url": "/assets/audio/el/please-62e3aee18148-472c1715.mp3",
+      "sha256": "472c1715174983151685d82d1d8b953cec1f20576124a1d62397778e906af12e",
+      "byteLength": 16124,
+      "durationSeconds": 1.584,
+      "rms": 0.05692240968346596,
+      "rawDurationSeconds": 1.4183219954648527,
       "generated": true,
-      "sourceVerified": true,
       "nativeReview": false,
-      "verification": "exact transcript/model-language/licence and media checks; not native-speaker review",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "licenseScope": "Model-card dataset licence; generated speech, not an exclusive human recording",
-      "provider": "piper",
+      "sourceVerified": true,
+      "voice": "F1",
+      "model": "Supertonic 3",
+      "attribution": "Generated locally with Supertonic 3 (Supertone), built-in F1; model OpenRAIL-M",
+      "license": "OpenRAIL-M",
+      "licenseUrl": "https://huggingface.co/Supertone/supertonic-3/blob/724fb5abbf5502583fb520898d45929e62f02c0b/LICENSE",
+      "licenseAppliesTo": "model",
+      "sourceUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+      "modelHashes": {
+        "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+        "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+        "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+        "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+      },
+      "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2",
+      "verification": "Exact native text, supported language, licensed preset; decoding and nonzero signal checked. No independent native-speaker review.",
+      "generationSettings": {
+        "steps": 8,
+        "speed": 1,
+        "seed": 7,
+        "preset": "F1",
+        "paddingSeconds": 0.05
+      },
       "sourceManifest": "manifest.json",
-      "sourceAssetUrl": "/assets/audio/el-GR/please-62e3aee18148.mp3"
+      "sourceAssetUrl": "/assets/audio/el/please-62e3aee18148.mp3"
     },
     {
       "key": "3d6bc71e0a6093f5f3374186c76f86feacb379ac8f4ff567593f5371bb5c013e",
       "id": "thank_you_very_much",
       "native": "ευχαριστώ πολύ",
       "languageCode": "el",
-      "voiceGroup": "el",
-      "locale": "el-GR",
-      "appliesToLocales": [
-        "el-CY"
-      ],
+      "locale": "el",
       "bindings": [
         {
           "countryCode": "CY",
@@ -7213,40 +7479,55 @@
           "locale": "el-CY"
         }
       ],
-      "url": "/assets/audio/el-GR/thank-you-very-much-3d6bc71e0a60-5c316dae.mp3",
-      "sha256": "5c316dae189a0772658ad30a190ad1389b9d3425c634f8babcd45c1b2b22415a",
-      "byteLength": 35048,
-      "durationSeconds": 3.4133333333333336,
-      "rms": 0.14132443637789496,
-      "peak": 0.9525237679481506,
-      "sourceUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "proofUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "modelUrl": "https://huggingface.co/rhasspy/piper-voices/resolve/main/el/el_GR/rapunzelina/medium/el_GR-rapunzelina-medium.onnx",
-      "modelKey": "el_GR-rapunzelina-medium",
-      "modelSha256": "3ca9fb3092215ee92edfc019b43feb0115ff4dfe638eb34474833ab1de840952",
-      "license": "CC0",
-      "dataset": "https://www.kaggle.com/datasets/bryanpark/greek-single-speaker-speech-dataset",
-      "attribution": "Generated locally with Piper el_GR-rapunzelina-medium; CC0",
+      "voiceGroup": "el",
+      "locales": [
+        "el-CY"
+      ],
+      "provider": "supertonic",
+      "appliesToLocales": [
+        "el-CY"
+      ],
+      "url": "/assets/audio/el/thank-you-very-much-3d6bc71e0a60-43d6098c.mp3",
+      "sha256": "43d6098c4bfd66179de8660099a1d7befbef67ed8726f36f3eff4e2c074e3020",
+      "byteLength": 19484,
+      "durationSeconds": 1.92,
+      "rms": 0.05125867947936058,
+      "rawDurationSeconds": 1.7667573696145125,
       "generated": true,
-      "sourceVerified": true,
       "nativeReview": false,
-      "verification": "exact transcript/model-language/licence and media checks; not native-speaker review",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "licenseScope": "Model-card dataset licence; generated speech, not an exclusive human recording",
-      "provider": "piper",
+      "sourceVerified": true,
+      "voice": "F1",
+      "model": "Supertonic 3",
+      "attribution": "Generated locally with Supertonic 3 (Supertone), built-in F1; model OpenRAIL-M",
+      "license": "OpenRAIL-M",
+      "licenseUrl": "https://huggingface.co/Supertone/supertonic-3/blob/724fb5abbf5502583fb520898d45929e62f02c0b/LICENSE",
+      "licenseAppliesTo": "model",
+      "sourceUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+      "modelHashes": {
+        "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+        "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+        "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+        "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+      },
+      "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2",
+      "verification": "Exact native text, supported language, licensed preset; decoding and nonzero signal checked. No independent native-speaker review.",
+      "generationSettings": {
+        "steps": 8,
+        "speed": 1,
+        "seed": 7,
+        "preset": "F1",
+        "paddingSeconds": 0.05
+      },
       "sourceManifest": "manifest.json",
-      "sourceAssetUrl": "/assets/audio/el-GR/thank-you-very-much-3d6bc71e0a60.mp3"
+      "sourceAssetUrl": "/assets/audio/el/thank-you-very-much-3d6bc71e0a60.mp3"
     },
     {
       "key": "91d5e931abf289a36a6748295015507db903a318816af598287c5cc314ca7451",
       "id": "thank_you_very_much",
       "native": "Ευχαριστώ πολύ",
       "languageCode": "el",
-      "voiceGroup": "el",
-      "locale": "el-GR",
-      "appliesToLocales": [
-        "el-GR"
-      ],
+      "locale": "el",
       "bindings": [
         {
           "countryCode": "GR",
@@ -7255,40 +7536,55 @@
           "locale": "el-GR"
         }
       ],
-      "url": "/assets/audio/el-GR/thank-you-very-much-91d5e931abf2-5db9aacb.mp3",
-      "sha256": "5db9aacb14c7f2c2a985656244a3d6d65eeb5b4560d2c1bdeadf7669998bb5e9",
-      "byteLength": 43146,
-      "durationSeconds": 4.2260317460317465,
-      "rms": 0.12156915404978402,
-      "peak": 0.953026294708252,
-      "sourceUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "proofUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "modelUrl": "https://huggingface.co/rhasspy/piper-voices/resolve/main/el/el_GR/rapunzelina/medium/el_GR-rapunzelina-medium.onnx",
-      "modelKey": "el_GR-rapunzelina-medium",
-      "modelSha256": "3ca9fb3092215ee92edfc019b43feb0115ff4dfe638eb34474833ab1de840952",
-      "license": "CC0",
-      "dataset": "https://www.kaggle.com/datasets/bryanpark/greek-single-speaker-speech-dataset",
-      "attribution": "Generated locally with Piper el_GR-rapunzelina-medium; CC0",
+      "voiceGroup": "el",
+      "locales": [
+        "el-GR"
+      ],
+      "provider": "supertonic",
+      "appliesToLocales": [
+        "el-GR"
+      ],
+      "url": "/assets/audio/el/thank-you-very-much-91d5e931abf2-6f922b88.mp3",
+      "sha256": "6f922b889ad12036b61100c97860b193d2dc74f2fc3e2320567a8304aea0f6c9",
+      "byteLength": 19004,
+      "durationSeconds": 1.872,
+      "rms": 0.04837203398346901,
+      "rawDurationSeconds": 1.7142857142857142,
       "generated": true,
-      "sourceVerified": true,
       "nativeReview": false,
-      "verification": "exact transcript/model-language/licence and media checks; not native-speaker review",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "licenseScope": "Model-card dataset licence; generated speech, not an exclusive human recording",
-      "provider": "piper",
+      "sourceVerified": true,
+      "voice": "F1",
+      "model": "Supertonic 3",
+      "attribution": "Generated locally with Supertonic 3 (Supertone), built-in F1; model OpenRAIL-M",
+      "license": "OpenRAIL-M",
+      "licenseUrl": "https://huggingface.co/Supertone/supertonic-3/blob/724fb5abbf5502583fb520898d45929e62f02c0b/LICENSE",
+      "licenseAppliesTo": "model",
+      "sourceUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+      "modelHashes": {
+        "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+        "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+        "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+        "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+      },
+      "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2",
+      "verification": "Exact native text, supported language, licensed preset; decoding and nonzero signal checked. No independent native-speaker review.",
+      "generationSettings": {
+        "steps": 8,
+        "speed": 1,
+        "seed": 7,
+        "preset": "F1",
+        "paddingSeconds": 0.05
+      },
       "sourceManifest": "manifest.json",
-      "sourceAssetUrl": "/assets/audio/el-GR/thank-you-very-much-91d5e931abf2.mp3"
+      "sourceAssetUrl": "/assets/audio/el/thank-you-very-much-91d5e931abf2.mp3"
     },
     {
       "key": "085d0d4c6275d87fe37a2a7fe86a0b64821df240b5bed3bd6a340383db1b5abc",
       "id": "thank_you",
       "native": "ευχαριστώ",
       "languageCode": "el",
-      "voiceGroup": "el",
-      "locale": "el-GR",
-      "appliesToLocales": [
-        "el-CY"
-      ],
+      "locale": "el",
       "bindings": [
         {
           "countryCode": "CY",
@@ -7297,40 +7593,55 @@
           "locale": "el-CY"
         }
       ],
-      "url": "/assets/audio/el-GR/thank-you-085d0d4c6275-09129d6c.mp3",
-      "sha256": "09129d6cfdc1c7cb53b32f49b61165f2a8483f8bc158c9e9e7903f260bee6f33",
-      "byteLength": 35309,
-      "durationSeconds": 3.436553287981859,
-      "rms": 0.14148392888403777,
-      "peak": 0.946045994758606,
-      "sourceUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "proofUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "modelUrl": "https://huggingface.co/rhasspy/piper-voices/resolve/main/el/el_GR/rapunzelina/medium/el_GR-rapunzelina-medium.onnx",
-      "modelKey": "el_GR-rapunzelina-medium",
-      "modelSha256": "3ca9fb3092215ee92edfc019b43feb0115ff4dfe638eb34474833ab1de840952",
-      "license": "CC0",
-      "dataset": "https://www.kaggle.com/datasets/bryanpark/greek-single-speaker-speech-dataset",
-      "attribution": "Generated locally with Piper el_GR-rapunzelina-medium; CC0",
+      "voiceGroup": "el",
+      "locales": [
+        "el-CY"
+      ],
+      "provider": "supertonic",
+      "appliesToLocales": [
+        "el-CY"
+      ],
+      "url": "/assets/audio/el/thank-you-085d0d4c6275-441f458b.mp3",
+      "sha256": "441f458ba6e9dc52b4f112e5ee9152f902e019d3890a78092a8244619af49514",
+      "byteLength": 16604,
+      "durationSeconds": 1.632,
+      "rms": 0.042201220989227295,
+      "rawDurationSeconds": 1.4834920634920634,
       "generated": true,
-      "sourceVerified": true,
       "nativeReview": false,
-      "verification": "exact transcript/model-language/licence and media checks; not native-speaker review",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "licenseScope": "Model-card dataset licence; generated speech, not an exclusive human recording",
-      "provider": "piper",
+      "sourceVerified": true,
+      "voice": "F1",
+      "model": "Supertonic 3",
+      "attribution": "Generated locally with Supertonic 3 (Supertone), built-in F1; model OpenRAIL-M",
+      "license": "OpenRAIL-M",
+      "licenseUrl": "https://huggingface.co/Supertone/supertonic-3/blob/724fb5abbf5502583fb520898d45929e62f02c0b/LICENSE",
+      "licenseAppliesTo": "model",
+      "sourceUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+      "modelHashes": {
+        "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+        "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+        "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+        "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+      },
+      "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2",
+      "verification": "Exact native text, supported language, licensed preset; decoding and nonzero signal checked. No independent native-speaker review.",
+      "generationSettings": {
+        "steps": 8,
+        "speed": 1,
+        "seed": 7,
+        "preset": "F1",
+        "paddingSeconds": 0.05
+      },
       "sourceManifest": "manifest.json",
-      "sourceAssetUrl": "/assets/audio/el-GR/thank-you-085d0d4c6275.mp3"
+      "sourceAssetUrl": "/assets/audio/el/thank-you-085d0d4c6275.mp3"
     },
     {
       "key": "61adf23a1b3f08c618d92c7e7b74078ab7e43c90f485cecbd504c326123a00cb",
       "id": "thank_you",
       "native": "Ευχαριστώ",
       "languageCode": "el",
-      "voiceGroup": "el",
-      "locale": "el-GR",
-      "appliesToLocales": [
-        "el-GR"
-      ],
+      "locale": "el",
       "bindings": [
         {
           "countryCode": "GR",
@@ -7339,40 +7650,55 @@
           "locale": "el-GR"
         }
       ],
-      "url": "/assets/audio/el-GR/thank-you-61adf23a1b3f-01b71908.mp3",
-      "sha256": "01b719082efce1dae32af925b3ada34875aabbeaeb257252737f12aeb138e23b",
-      "byteLength": 32958,
-      "durationSeconds": 3.1927437641723357,
-      "rms": 0.14547053762130388,
-      "peak": 0.9464582800865173,
-      "sourceUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "proofUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "modelUrl": "https://huggingface.co/rhasspy/piper-voices/resolve/main/el/el_GR/rapunzelina/medium/el_GR-rapunzelina-medium.onnx",
-      "modelKey": "el_GR-rapunzelina-medium",
-      "modelSha256": "3ca9fb3092215ee92edfc019b43feb0115ff4dfe638eb34474833ab1de840952",
-      "license": "CC0",
-      "dataset": "https://www.kaggle.com/datasets/bryanpark/greek-single-speaker-speech-dataset",
-      "attribution": "Generated locally with Piper el_GR-rapunzelina-medium; CC0",
+      "voiceGroup": "el",
+      "locales": [
+        "el-GR"
+      ],
+      "provider": "supertonic",
+      "appliesToLocales": [
+        "el-GR"
+      ],
+      "url": "/assets/audio/el/thank-you-61adf23a1b3f-b873d380.mp3",
+      "sha256": "b873d380e924f6f8ccc16d312c5a45850bf1503024b97daa4b9926ef1cfdae0b",
+      "byteLength": 16364,
+      "durationSeconds": 1.608,
+      "rms": 0.046331409364938736,
+      "rawDurationSeconds": 1.4582766439909296,
       "generated": true,
-      "sourceVerified": true,
       "nativeReview": false,
-      "verification": "exact transcript/model-language/licence and media checks; not native-speaker review",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "licenseScope": "Model-card dataset licence; generated speech, not an exclusive human recording",
-      "provider": "piper",
+      "sourceVerified": true,
+      "voice": "F1",
+      "model": "Supertonic 3",
+      "attribution": "Generated locally with Supertonic 3 (Supertone), built-in F1; model OpenRAIL-M",
+      "license": "OpenRAIL-M",
+      "licenseUrl": "https://huggingface.co/Supertone/supertonic-3/blob/724fb5abbf5502583fb520898d45929e62f02c0b/LICENSE",
+      "licenseAppliesTo": "model",
+      "sourceUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+      "modelHashes": {
+        "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+        "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+        "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+        "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+      },
+      "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2",
+      "verification": "Exact native text, supported language, licensed preset; decoding and nonzero signal checked. No independent native-speaker review.",
+      "generationSettings": {
+        "steps": 8,
+        "speed": 1,
+        "seed": 7,
+        "preset": "F1",
+        "paddingSeconds": 0.05
+      },
       "sourceManifest": "manifest.json",
-      "sourceAssetUrl": "/assets/audio/el-GR/thank-you-61adf23a1b3f.mp3"
+      "sourceAssetUrl": "/assets/audio/el/thank-you-61adf23a1b3f.mp3"
     },
     {
       "key": "04adfb1c0c5301cc7cda613601f66f776606115a0a7d7b49fed8de13987327fe",
       "id": "where_is_the_toilet",
       "native": "Πού είναι η τουαλέτα;",
       "languageCode": "el",
-      "voiceGroup": "el",
-      "locale": "el-GR",
-      "appliesToLocales": [
-        "el-GR"
-      ],
+      "locale": "el",
       "bindings": [
         {
           "countryCode": "GR",
@@ -7381,40 +7707,55 @@
           "locale": "el-GR"
         }
       ],
-      "url": "/assets/audio/el-GR/where-is-the-toilet-04adfb1c0c53-f44fb837.mp3",
-      "sha256": "f44fb837ad4630c70e6b961698483bf78247b121750aa436d910618c62205c69",
-      "byteLength": 11538,
-      "durationSeconds": 1.0681179138321995,
-      "rms": 0.1435063923153841,
-      "peak": 0.9510524272918701,
-      "sourceUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "proofUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "modelUrl": "https://huggingface.co/rhasspy/piper-voices/resolve/main/el/el_GR/rapunzelina/medium/el_GR-rapunzelina-medium.onnx",
-      "modelKey": "el_GR-rapunzelina-medium",
-      "modelSha256": "3ca9fb3092215ee92edfc019b43feb0115ff4dfe638eb34474833ab1de840952",
-      "license": "CC0",
-      "dataset": "https://www.kaggle.com/datasets/bryanpark/greek-single-speaker-speech-dataset",
-      "attribution": "Generated locally with Piper el_GR-rapunzelina-medium; CC0",
+      "voiceGroup": "el",
+      "locales": [
+        "el-GR"
+      ],
+      "provider": "supertonic",
+      "appliesToLocales": [
+        "el-GR"
+      ],
+      "url": "/assets/audio/el/where-is-the-toilet-04adfb1c0c53-b0ff66fc.mp3",
+      "sha256": "b0ff66fc79ccc8e9e886e40988329ce4a63357f4c53da4ce2061c504f9dafa3a",
+      "byteLength": 22604,
+      "durationSeconds": 2.232,
+      "rms": 0.041501235216856,
+      "rawDurationSeconds": 2.070249433106576,
       "generated": true,
-      "sourceVerified": true,
       "nativeReview": false,
-      "verification": "exact transcript/model-language/licence and media checks; not native-speaker review",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "licenseScope": "Model-card dataset licence; generated speech, not an exclusive human recording",
-      "provider": "piper",
+      "sourceVerified": true,
+      "voice": "F1",
+      "model": "Supertonic 3",
+      "attribution": "Generated locally with Supertonic 3 (Supertone), built-in F1; model OpenRAIL-M",
+      "license": "OpenRAIL-M",
+      "licenseUrl": "https://huggingface.co/Supertone/supertonic-3/blob/724fb5abbf5502583fb520898d45929e62f02c0b/LICENSE",
+      "licenseAppliesTo": "model",
+      "sourceUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+      "modelHashes": {
+        "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+        "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+        "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+        "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+      },
+      "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2",
+      "verification": "Exact native text, supported language, licensed preset; decoding and nonzero signal checked. No independent native-speaker review.",
+      "generationSettings": {
+        "steps": 8,
+        "speed": 1,
+        "seed": 7,
+        "preset": "F1",
+        "paddingSeconds": 0.05
+      },
       "sourceManifest": "manifest.json",
-      "sourceAssetUrl": "/assets/audio/el-GR/where-is-the-toilet-04adfb1c0c53.mp3"
+      "sourceAssetUrl": "/assets/audio/el/where-is-the-toilet-04adfb1c0c53.mp3"
     },
     {
       "key": "fcfd2c45ee0b1637dfbd19f981d49ed4b07d310077b83196b675b47f3de26afe",
       "id": "where_is_the_toilet",
       "native": "πού είναι η τουαλέτα;",
       "languageCode": "el",
-      "voiceGroup": "el",
-      "locale": "el-GR",
-      "appliesToLocales": [
-        "el-CY"
-      ],
+      "locale": "el",
       "bindings": [
         {
           "countryCode": "CY",
@@ -7423,40 +7764,55 @@
           "locale": "el-CY"
         }
       ],
-      "url": "/assets/audio/el-GR/where-is-the-toilet-fcfd2c45ee0b-8b7a3c34.mp3",
-      "sha256": "8b7a3c342f9e2a215c4da73d9c1cc0379b6c04b87fb660c10581e35b6efbc6d6",
-      "byteLength": 12583,
-      "durationSeconds": 1.1609977324263039,
-      "rms": 0.15199184120627007,
-      "peak": 0.9503496289253235,
-      "sourceUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "proofUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "modelUrl": "https://huggingface.co/rhasspy/piper-voices/resolve/main/el/el_GR/rapunzelina/medium/el_GR-rapunzelina-medium.onnx",
-      "modelKey": "el_GR-rapunzelina-medium",
-      "modelSha256": "3ca9fb3092215ee92edfc019b43feb0115ff4dfe638eb34474833ab1de840952",
-      "license": "CC0",
-      "dataset": "https://www.kaggle.com/datasets/bryanpark/greek-single-speaker-speech-dataset",
-      "attribution": "Generated locally with Piper el_GR-rapunzelina-medium; CC0",
+      "voiceGroup": "el",
+      "locales": [
+        "el-CY"
+      ],
+      "provider": "supertonic",
+      "appliesToLocales": [
+        "el-CY"
+      ],
+      "url": "/assets/audio/el/where-is-the-toilet-fcfd2c45ee0b-0b0f7e9d.mp3",
+      "sha256": "0b0f7e9d3f9388cc8a273b24eaf64d15b352bb8ae49ba3dac7578066d4c40904",
+      "byteLength": 23084,
+      "durationSeconds": 2.28,
+      "rms": 0.04508190229535103,
+      "rawDurationSeconds": 2.109795918367347,
       "generated": true,
-      "sourceVerified": true,
       "nativeReview": false,
-      "verification": "exact transcript/model-language/licence and media checks; not native-speaker review",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "licenseScope": "Model-card dataset licence; generated speech, not an exclusive human recording",
-      "provider": "piper",
+      "sourceVerified": true,
+      "voice": "F1",
+      "model": "Supertonic 3",
+      "attribution": "Generated locally with Supertonic 3 (Supertone), built-in F1; model OpenRAIL-M",
+      "license": "OpenRAIL-M",
+      "licenseUrl": "https://huggingface.co/Supertone/supertonic-3/blob/724fb5abbf5502583fb520898d45929e62f02c0b/LICENSE",
+      "licenseAppliesTo": "model",
+      "sourceUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+      "modelHashes": {
+        "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+        "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+        "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+        "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+      },
+      "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2",
+      "verification": "Exact native text, supported language, licensed preset; decoding and nonzero signal checked. No independent native-speaker review.",
+      "generationSettings": {
+        "steps": 8,
+        "speed": 1,
+        "seed": 7,
+        "preset": "F1",
+        "paddingSeconds": 0.05
+      },
       "sourceManifest": "manifest.json",
-      "sourceAssetUrl": "/assets/audio/el-GR/where-is-the-toilet-fcfd2c45ee0b.mp3"
+      "sourceAssetUrl": "/assets/audio/el/where-is-the-toilet-fcfd2c45ee0b.mp3"
     },
     {
       "key": "b315e32d0d117bbb59b551d1ece3a61a332cc4519e0cd9cdfaa714cb1e710eea",
       "id": "yes",
       "native": "Ναι",
       "languageCode": "el",
-      "voiceGroup": "el",
-      "locale": "el-GR",
-      "appliesToLocales": [
-        "el-GR"
-      ],
+      "locale": "el",
       "bindings": [
         {
           "countryCode": "GR",
@@ -7465,40 +7821,55 @@
           "locale": "el-GR"
         }
       ],
-      "url": "/assets/audio/el-GR/yes-b315e32d0d11-2becb0bf.mp3",
-      "sha256": "2becb0bfafd46cc4ae780509d5f790d448eaf9c858db3b8a0095be89477393c9",
-      "byteLength": 13889,
-      "durationSeconds": 1.2887074829931973,
-      "rms": 0.14914403462896159,
-      "peak": 0.9504173398017883,
-      "sourceUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "proofUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "modelUrl": "https://huggingface.co/rhasspy/piper-voices/resolve/main/el/el_GR/rapunzelina/medium/el_GR-rapunzelina-medium.onnx",
-      "modelKey": "el_GR-rapunzelina-medium",
-      "modelSha256": "3ca9fb3092215ee92edfc019b43feb0115ff4dfe638eb34474833ab1de840952",
-      "license": "CC0",
-      "dataset": "https://www.kaggle.com/datasets/bryanpark/greek-single-speaker-speech-dataset",
-      "attribution": "Generated locally with Piper el_GR-rapunzelina-medium; CC0",
+      "voiceGroup": "el",
+      "locales": [
+        "el-GR"
+      ],
+      "provider": "supertonic",
+      "appliesToLocales": [
+        "el-GR"
+      ],
+      "url": "/assets/audio/el/yes-b315e32d0d11-a308305e.mp3",
+      "sha256": "a308305e41da3c4faf389ce69bbf84e8a68720e9f8df8ca41c0d3929203fd170",
+      "byteLength": 15404,
+      "durationSeconds": 1.512,
+      "rms": 0.05619838088750839,
+      "rawDurationSeconds": 1.3507256235827665,
       "generated": true,
-      "sourceVerified": true,
       "nativeReview": false,
-      "verification": "exact transcript/model-language/licence and media checks; not native-speaker review",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "licenseScope": "Model-card dataset licence; generated speech, not an exclusive human recording",
-      "provider": "piper",
+      "sourceVerified": true,
+      "voice": "F1",
+      "model": "Supertonic 3",
+      "attribution": "Generated locally with Supertonic 3 (Supertone), built-in F1; model OpenRAIL-M",
+      "license": "OpenRAIL-M",
+      "licenseUrl": "https://huggingface.co/Supertone/supertonic-3/blob/724fb5abbf5502583fb520898d45929e62f02c0b/LICENSE",
+      "licenseAppliesTo": "model",
+      "sourceUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+      "modelHashes": {
+        "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+        "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+        "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+        "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+      },
+      "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2",
+      "verification": "Exact native text, supported language, licensed preset; decoding and nonzero signal checked. No independent native-speaker review.",
+      "generationSettings": {
+        "steps": 8,
+        "speed": 1,
+        "seed": 7,
+        "preset": "F1",
+        "paddingSeconds": 0.05
+      },
       "sourceManifest": "manifest.json",
-      "sourceAssetUrl": "/assets/audio/el-GR/yes-b315e32d0d11.mp3"
+      "sourceAssetUrl": "/assets/audio/el/yes-b315e32d0d11.mp3"
     },
     {
       "key": "fde78065424275d00d2ca190903667ebff276023605750b299e2c96f8a13528d",
       "id": "yes",
       "native": "ναι",
       "languageCode": "el",
-      "voiceGroup": "el",
-      "locale": "el-GR",
-      "appliesToLocales": [
-        "el-CY"
-      ],
+      "locale": "el",
       "bindings": [
         {
           "countryCode": "CY",
@@ -7507,29 +7878,48 @@
           "locale": "el-CY"
         }
       ],
-      "url": "/assets/audio/el-GR/yes-fde780654242-cda42b69.mp3",
-      "sha256": "cda42b69f73b2c14f50800d01b8a21a36d5cfd93df78122cc01b290480406a35",
-      "byteLength": 14150,
-      "durationSeconds": 1.3235374149659864,
-      "rms": 0.1669788355257872,
-      "peak": 0.9503641128540039,
-      "sourceUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "proofUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-      "modelUrl": "https://huggingface.co/rhasspy/piper-voices/resolve/main/el/el_GR/rapunzelina/medium/el_GR-rapunzelina-medium.onnx",
-      "modelKey": "el_GR-rapunzelina-medium",
-      "modelSha256": "3ca9fb3092215ee92edfc019b43feb0115ff4dfe638eb34474833ab1de840952",
-      "license": "CC0",
-      "dataset": "https://www.kaggle.com/datasets/bryanpark/greek-single-speaker-speech-dataset",
-      "attribution": "Generated locally with Piper el_GR-rapunzelina-medium; CC0",
+      "voiceGroup": "el",
+      "locales": [
+        "el-CY"
+      ],
+      "provider": "supertonic",
+      "appliesToLocales": [
+        "el-CY"
+      ],
+      "url": "/assets/audio/el/yes-fde780654242-fbbb1174.mp3",
+      "sha256": "fbbb1174d3cf3483053ef09151bef145e5e4918355a04ba3cf22e9bd61ba83f1",
+      "byteLength": 15404,
+      "durationSeconds": 1.512,
+      "rms": 0.054562829434871674,
+      "rawDurationSeconds": 1.3521768707482993,
       "generated": true,
-      "sourceVerified": true,
       "nativeReview": false,
-      "verification": "exact transcript/model-language/licence and media checks; not native-speaker review",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "licenseScope": "Model-card dataset licence; generated speech, not an exclusive human recording",
-      "provider": "piper",
+      "sourceVerified": true,
+      "voice": "F1",
+      "model": "Supertonic 3",
+      "attribution": "Generated locally with Supertonic 3 (Supertone), built-in F1; model OpenRAIL-M",
+      "license": "OpenRAIL-M",
+      "licenseUrl": "https://huggingface.co/Supertone/supertonic-3/blob/724fb5abbf5502583fb520898d45929e62f02c0b/LICENSE",
+      "licenseAppliesTo": "model",
+      "sourceUrl": "https://huggingface.co/Supertone/supertonic-3",
+      "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+      "modelHashes": {
+        "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+        "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+        "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+        "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+      },
+      "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2",
+      "verification": "Exact native text, supported language, licensed preset; decoding and nonzero signal checked. No independent native-speaker review.",
+      "generationSettings": {
+        "steps": 8,
+        "speed": 1,
+        "seed": 7,
+        "preset": "F1",
+        "paddingSeconds": 0.05
+      },
       "sourceManifest": "manifest.json",
-      "sourceAssetUrl": "/assets/audio/el-GR/yes-fde780654242.mp3"
+      "sourceAssetUrl": "/assets/audio/el/yes-fde780654242.mp3"
     },
     {
       "key": "3b77c89b1a239db9d744059bf9cb0778868275ce156770e0b5bc01955458068f",

@@ -186,6 +186,17 @@ test('Hebrew mobile: all thirteen Georgian recordings save automatically and sur
   assert.equal(range.range,range.expected);
 });
 
+test('Greek recordings play all thirteen exact phrases online and after an offline restart', async t => {
+  const {page, context, trip} = await openClient(t, {country:'יוון'});
+  assert.equal(await page.locator('[data-dg-speak]:visible').count(),13);
+  for (let index=0;index<13;index++) await assertRealPlayback(page,page.locator('[data-dg-speak]:visible').nth(index));
+  await assertPublicCaches(page,trip);
+  const offline=await reopenOffline(context,page);
+  assert.equal(await offline.locator('#selection').inputValue(),'GR:el');
+  assert.equal(await offline.locator('.dg-speak').count(),13);
+  for (let index=0;index<13;index++) await assertRealPlayback(offline,offline.locator('.dg-speak').nth(index));
+});
+
 test('English desktop: all thirteen US recordings save automatically and play after an offline restart', async t => {
   const {page, context, trip} = await openClient(t, {country:'ארצות הברית', language:'en', mobile:false});
   assert.equal(await page.locator('html').getAttribute('dir'), 'ltr');

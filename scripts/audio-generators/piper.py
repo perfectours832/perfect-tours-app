@@ -32,7 +32,7 @@ MANIFEST = OUT / 'manifest.json'
 ERRORS = OUT / 'errors.json'
 PROVENANCE = OUT / 'models.json'
 SKIP_KOKORO = {'en', 'fr', 'it', 'es', 'pt', 'zh', 'hi', 'ja'}
-SKIP_UNCLEARED = {'et_EE-news-medium', 'cy_GB-bu_tts-medium', 'lt_LT-reginute1-medium'}
+SKIP_UNCLEARED = {'et_EE-news-medium', 'cy_GB-bu_tts-medium', 'lt_LT-reginute1-medium', 'el_GR-rapunzelina-medium'}
 
 def atomic_json(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)

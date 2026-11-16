@@ -17,6 +17,9 @@ const ASSET = /^\/assets\/audio\/([a-z]{2,3}(?:-[a-z0-9]{2,8})*)\/([a-z0-9][a-z0
 const PROVIDERS = new Set(['kokoro', 'silero', 'piper', 'supertonic']);
 const SILERO_LANGUAGES = new Set(['ka', 'hy', 'az', 'ky', 'tg', 'uz', 'kk']);
 const KOKORO_LANGUAGES = new Set(['en', 'es', 'fr', 'it', 'pt', 'hi', 'ja', 'zh']);
+// This Greek release produced unrelated speech despite valid files and correct
+// text/locale metadata. See docs/GREEK-AUDIO-QUALITY-2026-11-16.md.
+const QUARANTINED_MODEL_HASHES = new Set(['3ca9fb3092215ee92edfc019b43feb0115ff4dfe638eb34474833ab1de840952']);
 const CATALOG = 'destination-recordings-generated.js';
 const PROVENANCE = 'docs/phrase-audio-generated-sources.json';
 const normalizeId = value => value === 'toilet' ? 'where_is_the_toilet' : String(value || '').replace(/-/g, '_');
@@ -148,6 +151,7 @@ async function importRecordings({sourceRoot = path.resolve(__dirname, '..'), man
   }
   const prepared = [];
   for (const entry of selected.values()) {
+    if (QUARANTINED_MODEL_HASHES.has(entry.modelSha256) || entry.modelKey === 'el_GR-rapunzelina-medium') fail(`Quarantined speech model failed content validation: ${entry.modelKey || entry.key}`);
     if (preferModels[entry.languageCode] === (entry.modelKey || entry.model || entry.speaker || entry.voice)) {
       // An explicit preferred voice also serves the other country bindings of
       // this identical phrase. Its actual voice locale remains unchanged, and

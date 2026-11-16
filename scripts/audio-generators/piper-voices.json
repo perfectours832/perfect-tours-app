@@ -70,20 +70,6 @@
     "eligible": true
   },
   {
-    "key": "el_GR-rapunzelina-medium",
-    "voice": "rapunzelina",
-    "locale": "el-GR",
-    "languageCode": "el",
-    "quality": "medium",
-    "license": "CC0",
-    "dataset": "https://www.kaggle.com/datasets/bryanpark/greek-single-speaker-speech-dataset",
-    "proofUrl": "https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/medium/MODEL_CARD",
-    "modelUrl": "https://huggingface.co/rhasspy/piper-voices/resolve/main/el/el_GR/rapunzelina/medium/el_GR-rapunzelina-medium.onnx",
-    "configUrl": "https://huggingface.co/rhasspy/piper-voices/resolve/main/el/el_GR/rapunzelina/medium/el_GR-rapunzelina-medium.onnx.json",
-    "modelSha256": "3ca9fb3092215ee92edfc019b43feb0115ff4dfe638eb34474833ab1de840952",
-    "eligible": true
-  },
-  {
     "key": "fa_IR-amir-medium",
     "voice": "amir",
     "locale": "fa-IR",

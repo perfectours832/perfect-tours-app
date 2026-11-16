@@ -26,3 +26,11 @@ Open parallel work reviewed during development: #38 (recorded speech), #39 (offl
 The existing Netlify production budget gate remains unchanged. GitHub merge and website publication are separate actions. No production publication, manual build hook, plan change or customer/database write was performed.
 
 Update this checkpoint after the next meaningful change or merge.
+
+## Greek audio follow-up — version 2026.11.16.2
+
+The Greek Piper files were playable but comparative Greek speech recognition found unrelated spoken content. All 26 generated Greek forms (Greece and generic/Cyprus) were replaced with pinned Supertonic 3/F1 output using explicit Greek. The failed Piper model name/hash is quarantined at import and removed from the generator list. Other languages and customer data are unchanged. See `docs/GREEK-AUDIO-QUALITY-2026-11-16.md` and its raw QA evidence.
+
+Checks actually run for this follow-up: one permanent Chromium test with 13/13 online and 13/13 offline-restart playback, 3 import tests, 5 coverage tests, 2 audio-asset tests, 1 release-version test, the 698-file public build and `git diff --check`; all passed. The full 340-test result above belongs to the earlier audio-code commit. Automated content recognition is not native-speaker accent certification; standalone recognition of the very short “Ναι” remains inconclusive in both candidate and human-control diagnostics.
+
+The correction stays on PR #41. Its next normal push may refresh the owner-authorized Deploy Preview; the production/branch-deploy skip gate is unchanged. Verify the preview's `release.json` and Greek catalogue before claiming it is updated. No production publication or merge is authorized by this check alone.

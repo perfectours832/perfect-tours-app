@@ -73,4 +73,7 @@ test('edited native text or corrupt input cannot alter the accepted catalogue',a
   const c=await f.manifest('silero',f.bytes,{sha256:'0'.repeat(64)});
   await assert.rejects(importRecordings({...f.options,manifests:['silero='+c.filename]}),/checksum/);
   assert.equal(await fs.readFile(filename,'utf8'),before);
+  const bad=await f.manifest('piper',f.bytes,{modelKey:'el_GR-rapunzelina-medium',modelSha256:'3ca9fb3092215ee92edfc019b43feb0115ff4dfe638eb34474833ab1de840952'});
+  await assert.rejects(importRecordings({...f.options,manifests:['piper='+bad.filename]}),/Quarantined speech model/);
+  assert.equal(await fs.readFile(filename,'utf8'),before,'A known content failure cannot replace accepted recordings');
 });

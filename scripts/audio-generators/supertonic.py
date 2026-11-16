@@ -22,7 +22,7 @@ def main():
     entries={r['key']:r for r in json.loads(manifest.read_text())} if manifest.exists() else {}
     corpus=json.loads(Path(args.corpus).read_text())['unique']; failures=[]
     for group in args.groups:
-        assert group in ['et','hr','id','ko','tr','lt','ar'], 'Only explicitly supported, reviewed language groups'
+        assert group in ['et','hr','id','ko','tr','lt','ar','el'], 'Only explicitly supported, reviewed language groups'
         rows=[r for r in corpus if r['voiceGroup']==group]; started=time.time()
         for row in rows:
             if row['key'] in entries and Path(entries[row['key']]['localPath']).exists(): continue

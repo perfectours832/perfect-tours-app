@@ -13,3 +13,5 @@ Used tools: Kokoro-ONNX 0.6.1 (Apache-2.0 source model), Piper-TTS 1.8.0 (each v
 Kokoro and Piper require ONNX Runtime, NumPy and SoundFile. Kokoro additionally uses its documented native-language phonemizers for Japanese/Mandarin. Silero requires CPU PyTorch. Supertonic uses the official `supertonic` SDK with ONNX Runtime. All encodings use FFmpeg. Full model/voice identity is retained per output; model licences and generated-output rights are separate.
 
 Technical decoding and signal checks are not a native-speaker pronunciation certificate. Do not change a source's country/voice identity or bypass Arabic/Cantonese/Spanish guards to increase a count. Unknown-language autodetection is not treated as verified support for another language.
+
+Greek uses Supertonic with explicit `--groups el`. The former Piper `el_GR-rapunzelina-medium` release is quarantined after comparative content checks found unrelated speech; do not restore it to the voice list. See `docs/GREEK-AUDIO-QUALITY-2026-11-16.md` for evidence, the model hash and the limits of automated recognition.
