@@ -40,6 +40,12 @@ These instructions apply to the **whole repository**. This project is edited by 
 
 ## Release coordination
 
+### Owner authorization when AI usage credits run low (2026-11-16)
+
+The owner instructed: “כשאתה רואה שהקרדיטים נמוכים מיד תמזג בgithub שנוכל להמשיך בערוצים אחרים”. This authorizes merging completed, tested work through its PR when an actual ChatGPT/Codex quota warning appears, without asking the owner for the same merge permission again. Preserve the existing checks and concurrent contributors' work; do not merge broken work or overwrite conflicts to meet a quota deadline.
+
+Keep meaningful progress pushed and update `docs/HANDOFF.md` with the branch/PR, verified commit, actual checks, remaining gaps and deployment state so another channel can continue. If the remaining quota or a merge blocker prevents safe completion, immediately push the work and record the precise blocker rather than losing it. There is no live usage-credit meter available to this agent; act on an observable warning, not an invented balance. This instruction concerns AI-session continuity, and does not authorize Netlify publication, deployment credits or billing changes.
+
 Batch related changes into reviewed PRs and only deploy production when the owner requests it and the Netlify deployment budget allows. Never promise a live deployment based only on a GitHub merge. If a concurrent PR lands while you work, **recheck `origin/main` and reconcile again before merging**.
 
 When instructions and implementation disagree, investigate the live code and ask the owner about product behavior instead of discarding a newer feature. Keep changes small, additive, and reviewable.
