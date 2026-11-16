@@ -59,3 +59,7 @@ Production release is separate. Preserve Netlify's budget gate and parallel PRs 
 Five real-browser cases verify automatic saving, all 13 Georgian/English phrases, offline restart, removal/opt-out, language changes, media decoding, byte ranges and public-cache boundaries. Source voice variants remain explicitly labelled when shared across countries.
 
 Final verification: `npm test` passed all **340 tests**, with zero failures or skips. `npm run build` produced 698 public runtime files. No production deployment was performed.
+
+## Owner Preview QA — 16 Nov 2026
+
+This draft PR is being tested by the owner in a Netlify Deploy Preview only. Confirm Georgian 13/13 playback, the language switch, automatic public audio saving, relaunch in airplane mode, and removal/retry. CI and human audio pronunciation review are independent acceptance steps. **No production publishing, merge, customer data, or Supabase writes are authorized.**
