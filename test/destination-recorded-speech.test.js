@@ -5,7 +5,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const {webcrypto} = require('node:crypto');
-const Registry = require('../destination-recordings');
+const Catalog = require('../destination-recordings');
+// Keep playback lifecycle tests independent of additions to the real library.
+// Full catalogue coverage and newly generated locales are tested separately.
+const initialUrls = new Set(['/assets/audio/ka-GE/no.wav', '/assets/audio/ru-RU/no.ogg',
+  ...['hello', 'good-morning', 'goodbye', 'please', 'yes', 'no'].map(id => `/assets/audio/en-US/${id}.ogg`)]);
+const Registry = Catalog.create(Catalog.entries.filter(entry => initialUrls.has(entry.url)));
 const DeviceSpeech = require('../destination-speech');
 const RecordedSpeech = require('../destination-recorded-speech');
 const phrase = {id:'no',native:'არა',languageCode:'ka'};

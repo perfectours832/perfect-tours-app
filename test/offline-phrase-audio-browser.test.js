@@ -68,15 +68,18 @@ function mediaEvidence() {
   };
 }
 
-async function openClient(t, {country='גיאורגיה', language='he', mobile=true} = {}) {
+async function openClient(t, {country='גיאורגיה', language='he', mobile=true, waitForReady=true, audioGate} = {}) {
   const context = await browser.newContext({viewport:mobile ? {width:393,height:851} : {width:1280,height:900},
     isMobile:mobile, hasTouch:mobile, serviceWorkers:'allow'});
   await context.addInitScript(mediaEvidence);
   const trip = {...structuredClone(structuredTrip), destination:country, language};
   const errors = [], realAPIs = [];
-  await context.route('**/*', route => {
+  await context.route('**/*', async route => {
     const url = new URL(route.request().url());
-    if (url.origin === baseURL) return route.continue();
+    if (url.origin === baseURL) {
+      if (audioGate && url.pathname.startsWith('/assets/audio/')) await audioGate();
+      return route.continue();
+    }
     if (url.hostname === 'cdn.jsdelivr.net' && url.pathname.startsWith('/npm/@supabase/supabase-js@')) {
       return route.fulfill({status:200, contentType:'application/javascript', body:mockScript({trips:[trip]})});
     }
@@ -94,7 +97,8 @@ async function openClient(t, {country='גיאורגיה', language='he', mobile=
   await page.goto(`${baseURL}/?trip=${structuredTrip.public_id}#destination`);
   await page.locator('[data-client-tab="destination"]').click();
   await page.locator('.dg-dictionary > summary').click();
-  await page.locator('[data-dg-audio-download]').waitFor({state:'visible'});
+  await page.locator('[data-dg-audio-pack]').waitFor({state:'visible'});
+  if (waitForReady) await page.locator('[data-dg-audio-open]').waitFor({state:'visible', timeout:20000});
   assert.equal(await page.evaluate(() => speechSynthesis.getVoices().length), 0);
   return {page, context, trip};
 }
@@ -154,46 +158,50 @@ async function reopenOffline(context, page) {
   return offline;
 }
 
-test('Hebrew mobile: a sourced WAV plays without a device voice and survives closing and reopening offline', async t => {
+test('Hebrew mobile: all thirteen Georgian recordings save automatically and survive an offline restart', async t => {
   const {page, context, trip} = await openClient(t);
   assert.equal(await page.locator('.dg-phrase').count(), 13);
-  assert.equal(await page.locator('[data-dg-speak]:visible').count(), 1);
-  assert.match(await page.locator('[data-dg-audio-pack]').innerText(), /1 מתוך 13/);
-  await assertRealPlayback(page, page.locator('[data-dg-speak]:visible'));
-  await page.locator('[data-dg-audio-download]').click();
-  await page.locator('[data-dg-audio-open]').waitFor({state:'visible'});
+  assert.equal(await page.locator('[data-dg-speak]:visible').count(), 13);
+  assert.match(await page.locator('[data-dg-audio-pack]').innerText(), /13 הביטויים/);
+  await assertRealPlayback(page, page.locator('[data-dg-speak]:visible').first());
   await assertPublicCaches(page, trip);
   assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
   const offline = await reopenOffline(context, page);
   assert.equal(await offline.locator('.dg-phrase').count(), 13);
-  assert.equal(await offline.locator('.dg-speak').count(), 1);
-  assert.match(await offline.locator('#status').innerText(), /1 מתוך 13/);
-  await assertRealPlayback(offline, offline.locator('.dg-speak'));
+  assert.equal(await offline.locator('.dg-speak').count(), 13);
+  assert.match(await offline.locator('#status').innerText(), /13 מתוך 13/);
+  await assertRealPlayback(offline, offline.locator('[data-offline-speak="hello"]'));
+  await assertRealPlayback(offline, offline.locator('[data-offline-speak="no"]'));
   assert.equal(await offline.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
   await offline.screenshot({path:'/tmp/perfect-tours-offline-audio-he.png', fullPage:true});
-  // The licensed recording remains directly available, including byte ranges.
+  // The selected saved recording remains directly available with byte ranges.
   const range = await offline.evaluate(async () => {
-    const response = await fetch('/assets/audio/ka-GE/no.wav', {headers:{Range:'bytes=0-15'}});
-    return {status:response.status, length:(await response.arrayBuffer()).byteLength, range:response.headers.get('Content-Range')};
+    const recording = DestinationRecordings.find({id:'no',native:'არა'}, {languageCode:'ka',locale:'ka-GE'});
+    const response = await fetch(recording.url, {headers:{Range:'bytes=0-15'}});
+    return {status:response.status, length:(await response.arrayBuffer()).byteLength, range:response.headers.get('Content-Range'), expected:`bytes 0-15/${recording.byteLength}`};
   });
-  assert.deepEqual(range, {status:206, length:16, range:'bytes 0-15/78100'});
+  assert.equal(range.status,206);
+  assert.equal(range.length,16);
+  assert.equal(range.range,range.expected);
 });
 
-test('English desktop: the six US recordings remain playable as OGG after an offline restart', async t => {
+test('English desktop: all thirteen US recordings save automatically and play after an offline restart', async t => {
   const {page, context, trip} = await openClient(t, {country:'ארצות הברית', language:'en', mobile:false});
   assert.equal(await page.locator('html').getAttribute('dir'), 'ltr');
-  assert.equal(await page.locator('[data-dg-speak]:visible').count(), 6);
-  assert.match(await page.locator('[data-dg-audio-pack]').innerText(), /6 of 13/);
-  await page.locator('[data-dg-audio-download]').click();
-  await page.locator('[data-dg-audio-open]').waitFor({state:'visible'});
+  assert.equal(await page.locator('[data-dg-speak]:visible').count(), 13);
+  assert.match(await page.locator('[data-dg-audio-pack]').innerText(), /13 of 13/);
   await assertPublicCaches(page, trip);
   const offline = await reopenOffline(context, page);
-  await offline.locator('#language').click();
   await offline.waitForFunction(() => document.documentElement.lang === 'en' &&
-    document.querySelectorAll('.dg-speak').length === 6 && /6 of 13/.test(document.querySelector('#status').textContent));
+    document.querySelectorAll('.dg-speak').length === 13 && /13 of 13/.test(document.querySelector('#status').textContent));
   assert.equal(await offline.locator('html').getAttribute('dir'), 'ltr');
-  assert.match(await offline.locator('#status').innerText(), /6 of 13/);
+  assert.match(await offline.locator('#status').innerText(), /13 of 13/);
+  assert.equal(await offline.locator('#selection').inputValue(),'US:en');
+  await offline.locator('#language').click();
+  await offline.waitForFunction(() => document.documentElement.lang === 'he');
+  await offline.locator('#language').click();
+  await offline.waitForFunction(() => document.documentElement.lang === 'en' && /13 of 13/.test(document.querySelector('#status').textContent));
   await assertRealPlayback(offline, offline.locator('.dg-speak').first());
   assert.equal(await offline.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
   await offline.screenshot({path:'/tmp/perfect-tours-offline-audio-en.png', fullPage:true});
@@ -214,9 +222,46 @@ test('the real browser decodes every shipped recording and the public build excl
       return result;
     } finally { await context.close(); }
   });
-  assert.equal(decoded.length, 8, 'Eight independently sourced audio files ship');
-  assert.ok(decoded.every(item => item.duration > 0.2 && item.duration < 5 && item.channels >= 1));
+  const expected = await page.evaluate(() => new Set(DestinationRecordings.entries.map(item => item.url)).size);
+  assert.equal(decoded.length, expected, 'Every registered audio file decodes in the actual browser');
+  assert.ok(decoded.length >= 34, 'Full Georgian and US phrase packs accompany the original recordings');
+  assert.ok(decoded.every(item => item.duration > 0.15 && item.duration < 20 && item.channels >= 1));
   for (const filename of ['/docs/phrase-audio-sources.json', '/test/fixtures.js', '/.env', '/package.json', '/scripts/build-public-site.js']) {
     assert.equal((await page.request.get(`${baseURL}${filename}`)).status(), 404, filename);
   }
+});
+
+test('removing an automatic dictionary pauses it across reloads until explicit saving is requested', async t => {
+  const {page} = await openClient(t);
+  await page.locator('[data-dg-audio-remove]').click();
+  await page.waitForFunction(() => document.querySelector('.dg-audio-pack-status')?.textContent.includes('הופסקה'));
+  assert.equal(await page.locator('[data-dg-audio-open]').isVisible(), false);
+  await page.reload();
+  await page.locator('[data-client-tab="destination"]').click();
+  await page.locator('.dg-dictionary > summary').click();
+  await page.waitForFunction(() => document.querySelector('.dg-audio-pack-status')?.textContent.includes('הופסקה'));
+  assert.equal(await page.locator('[data-dg-audio-download]').isVisible(), true);
+  assert.equal(await page.locator('[data-dg-audio-open]').isVisible(), false);
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('perfect-tours-public-audio-paused-v1'))), ['GE:ka']);
+  await page.locator('[data-dg-audio-download]').click();
+  await page.locator('[data-dg-audio-open]').waitFor({state:'visible'});
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('perfect-tours-public-audio-paused-v1'))), []);
+});
+
+test('automatic public download survives rebuilding the guide during a language change', async t => {
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  const {page} = await openClient(t, {waitForReady:false, audioGate:() => gate});
+  try {
+    await page.locator('#langBtn').click();
+    await page.locator('.dg-dictionary > summary').click();
+    assert.equal(await page.locator('[data-dg-audio-open]').isVisible(), false);
+    release();
+    await page.locator('[data-dg-audio-open]').waitFor({state:'visible', timeout:20000});
+    assert.match(await page.locator('[data-dg-audio-pack]').innerText(), /13 of 13/);
+    const packs = await page.evaluate(() => DestinationAudioPacks.list());
+    assert.equal(packs.length, 1);
+    assert.equal(packs[0].countryCode, 'GE');
+    assert.equal(packs[0].files.length, 13);
+  } finally { release(); }
 });

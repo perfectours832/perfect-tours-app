@@ -1,6 +1,6 @@
 /* A separate scope for public, explicitly downloaded dictionary packs. */
 'use strict';
-importScripts('/offline-dictionary/config.js', '/destination-recordings.js');
+importScripts('/offline-dictionary/config.js', '/destination-recordings-generated.js', '/destination-recordings.js');
 const config = self.DestinationAudioConfig;
 const shell = new Set(config.shell);
 const recordings = new Set(self.DestinationRecordings.entries.map(item => item.url));

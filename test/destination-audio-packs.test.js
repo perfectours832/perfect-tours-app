@@ -47,6 +47,18 @@ test('a failed file download never marks the pack ready and a later retry comple
  h.broken='';assert.equal((await h.api.download(selection)).ready,true);
 });
 
+test('a pending dictionary worker update activates before a new pack can be marked ready',async()=>{
+ const h=harness();let stateChanged;
+ const worker={state:'installing',addEventListener(type,listener){assert.equal(type,'statechange');stateChanged=listener;},removeEventListener(){}};
+ h.platform.navigator.serviceWorker.register=async()=>({active:{state:'activated'},installing:worker});
+ const downloading=h.api.download(selection);
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(h.requests.length,0,'An old active worker cannot stand in for the pending update');
+ assert.equal((await h.api.status(selection)).ready,false);
+ worker.state='activated';stateChanged();
+ assert.equal((await downloading).ready,true);
+});
+
 test('recording bytes and SHA-256 are verified before storage, including subsequent corruption checks',async()=>{
  const h=harness();h.wrongBytes=true;await assert.rejects(h.api.download(selection),/file check/);
  assert.equal((await h.api.status(selection)).downloaded,0);assert.deepEqual(await h.api.list(),[]);

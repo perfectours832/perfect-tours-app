@@ -4,16 +4,16 @@
   const $ = id => document.getElementById(id);
   const words = {
     he: {eyebrow:'המילון שלכם, גם ללא אינטרנט',title:'מדברים מקומית',select:'מילון שנשמר במכשיר',
-      empty:'עדיין לא נשמר כאן מילון. פתחו את היעד באפליקציה עם אינטרנט ולחצו על הורדת המילון.',
-      ready:(n,total)=>`${n} מתוך ${total} ביטויים עם הקלטה שמורה לאופליין. יתר הביטויים מוצגים לקריאה.`,
+      empty:'עדיין לא נשמר כאן מילון. פתחו את היעד באפליקציה עם אינטרנט כדי לשמור את המילון והשמע אוטומטית.',
+      ready:(n,total)=>n===total?`${n} מתוך ${total} ביטויים מוכנים להשמעה ללא אינטרנט.`:`${n} מתוך ${total} ביטויים עם הקלטה שמורה לאופליין. יתר הביטויים מוצגים לקריאה.`,
       incomplete:'חלק מקובצי המילון חסרים. הורידו אותו שוב באפליקציה כשיש אינטרנט.',
       noAudio:'אין הקלטה שמורה',error:'לא הצלחנו להשמיע את הביטוי. נסו שוב.',playing:'משמיע…',
       phonetic:'תעתיק עברי טרם זמין',missing:'התרגום עדיין אינו זמין',credits:'מקורות ההקלטות ורישיונות',
       privacy:'כאן נשמר רק מילון ציבורי. פרטי החופשה והמסמכים אינם נשמרים במילון.',back:'חזרה לאפליקציה',
       source:'מקור ההקלטה',license:'רישיון',speak:meaning=>`השמעת ${meaning}`,stop:'עצירת ההשמעה'},
     en: {eyebrow:'Your phrasebook, even without internet',title:'Speak like a local',select:'Dictionary saved on this device',
-      empty:'No dictionary is saved yet. Open your destination in the app while online and download its dictionary.',
-      ready:(n,total)=>`${n} of ${total} phrases have a saved offline recording. The other phrases are available to read.`,
+      empty:'No dictionary is saved yet. Open your destination in the app while online to save its dictionary and audio automatically.',
+      ready:(n,total)=>n===total?`${n} of ${total} phrases are ready to play without internet.`:`${n} of ${total} phrases have a saved offline recording. The other phrases are available to read.`,
       incomplete:'Some dictionary files are missing. Download it again in the app while online.',
       noAudio:'No saved recording',error:'The phrase could not be played. Please try again.',playing:'Playing…',
       phonetic:'Hebrew pronunciation not available',missing:'Translation not available yet',credits:'Recording sources and licences',
@@ -28,6 +28,14 @@
   };
   const speaker = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Zm4 3a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   let language = 'he', saved = [], controller = null, current = null, renderRun = 0;
+  try { if (localStorage.getItem('perfect-tours-offline-ui-language') === 'en') language = 'en'; } catch (_) {}
+  function rememberSelection() {
+    try {
+      const key = $('selection').value;
+      if (/^[A-Z]{2}:[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(key)) localStorage.setItem('perfect-tours-offline-selection', key);
+      localStorage.setItem('perfect-tours-offline-ui-language', language);
+    } catch (_) {}
+  }
   const text = (tag, value, className) => { const el=document.createElement(tag);el.textContent=value;if(className)el.className=className;return el; };
   function rows(guide, code) {
     if (guide.languages[0]?.code === code && guide.phrases?.length) return guide.phrases;
@@ -69,6 +77,10 @@
     if(!status?.ready)return;
     const recorded=DestinationRecordings.listForPhrases(choice.options.phrases,choice.options);
     const byNative=new Map(recorded.map(item=>[item.native,item]));
+    const otherVoices=[...new Set(recorded.filter(item=>item.locale?.toLowerCase()!==choice.options.locale?.toLowerCase()).map(item=>{
+      try{return new Intl.DisplayNames([language],{type:'language'}).of(item.locale);}catch(_){return '';}
+    }).filter(Boolean))];
+    if(otherVoices.length)$('dictionary').append(text('p',(language==='he'?'קול ההקלטות: ':'Recording voice: ')+otherVoices.join(' · '),'voice-variant'));
     controller=DestinationRecordedSpeech.create({...choice.options,onChange:state=>{
       if(run!==renderRun)return;
       $('status').textContent=state.phase==='error'?w.error:state.busy?w.playing:w.ready(status.downloaded,status.total);
@@ -96,7 +108,7 @@
     $('dictionary').append(list);
     for(const clip of recorded) {
       const item=document.createElement('p');item.append(text('strong',clip.native+' · '),document.createTextNode(clip.attribution+' · '));
-      for(const [label,url] of [[w.source,clip.sourceUrl],[clip.license,clip.licenseUrl]]) {
+      for(const [label,url] of [[w.source,clip.sourceUrl],[clip.generated?(language==='he'?'רישיון המודל':'Model licence'):clip.license,clip.licenseUrl]]) {
         if(!/^https:\/\//.test(url))continue;
         const link=text('a',label);link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.referrerPolicy='no-referrer';item.append(link,document.createTextNode(' · '));
       }
@@ -111,10 +123,11 @@
   async function load() {
     updateWords();saved=await DestinationAudioPacks.list().catch(()=>[]);saved=saved.filter(pack=>choices(pack));
     $('selection').replaceChildren();for(const pack of saved){const {guide,selected}=choices(pack);const option=document.createElement('option');option.value=`${pack.countryCode}:${pack.languageCode}`;option.textContent=`${guide.names[language]} · ${selected.names[language]}`;$('selection').append(option);}
+    try { const preferred=localStorage.getItem('perfect-tours-offline-selection');if([...$('selection').options].some(option=>option.value===preferred))$('selection').value=preferred; } catch (_) {}
     $('selection').hidden=!saved.length;$('selection-label').hidden=!saved.length;await render();
   }
-  $('selection').addEventListener('change',render);
-  $('language').addEventListener('click',async()=>{const selected=$('selection').value;language=language==='he'?'en':'he';await load();if([...$('selection').options].some(o=>o.value===selected)){$('selection').value=selected;await render();}});
+  $('selection').addEventListener('change',()=>{rememberSelection();void render();});
+  $('language').addEventListener('click',()=>{language=language==='he'?'en':'he';rememberSelection();void load();});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)controller?.stop();});
   window.addEventListener('pagehide',()=>controller?.destroy());
   window.addEventListener('pageshow',event=>{if(event.persisted)render();});

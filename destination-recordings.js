@@ -1,10 +1,11 @@
 /* Reusable public phrase recordings. The recordings retain their own licences. */
 (function (root, factory) {
   'use strict';
-  const api = factory();
+  const api = factory(root,
+    typeof module === 'object' && module.exports ? require('./destination-recordings-generated') : null);
   if (typeof module === 'object' && module.exports) module.exports = api;
   if (root) root.DestinationRecordings = api;
-})(typeof globalThis === 'object' ? globalThis : this, function () {
+})(typeof globalThis === 'object' ? globalThis : this, function (root, defaultGenerated) {
   'use strict';
 
   // Source transcript and licence were verified against Commons imageinfo.
@@ -38,7 +39,7 @@
     });
   }
 
-  const entries = Object.freeze([Object.freeze({
+  const sourceEntries = [Object.freeze({
     id: 'no', languageCode: 'ka', locale: 'ka-GE', native: 'არა',
     url: '/assets/audio/ka-GE/no.wav',
     sha256: '7ac03168b4b0a3ed7fa3d2efede38b87e47d433ba76846fceb8eaf188ec48077',
@@ -62,7 +63,7 @@
   english('no', 'No', 'no',
     '065b7c161ca69af82eda6bf7190a69d18f647bc0c608264ee89ea3993bfaf9f6', 14141),
   // The two exact text spellings share one unchanged source recording.
-  russianNo('нет'), russianNo('Нет')]);
+  russianNo('нет'), russianNo('Нет')];
 
   function locale(value) {
     if (typeof value !== 'string') return '';
@@ -70,38 +71,72 @@
     return /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/.test(normalized) ? normalized : '';
   }
   const primary = value => locale(value).split('-')[0];
-  const phraseId = value => typeof value === 'string' ? value.replace(/-/g, '_') : '';
+  // The existing device speech engine treats generic Norwegian and Bokmål as
+  // interoperable. Nynorsk has its own reading and must retain its own voice.
+  const languageKey = value => primary(value) === 'no' ? 'nb' : primary(value);
+  const phraseId = value => {
+    const id = typeof value === 'string' ? value.replace(/-/g, '_') : '';
+    return id === 'toilet' ? 'where_is_the_toilet' : id;
+  };
 
   function localeMatches(entry, options = {}) {
     const requested = locale(options.locale || options.languageCode);
-    const language = primary(options.languageCode || requested);
-    if (!language || language !== primary(entry.languageCode)) return false;
-    // A country/dialect-specific request never silently borrows another region.
-    if (requested.includes('-') && requested !== locale(entry.locale)) return false;
+    const language = languageKey(options.languageCode || requested);
+    if (!language || language !== languageKey(entry.languageCode)) return false;
+    const actual = locale(entry.locale);
+    if (!actual) return false;
+    const isCantoneseLocale = value => language === 'yue' && ['zh-hk', 'zh-mo'].includes(value);
+    if (languageKey(actual) !== language && !isCantoneseLocale(actual)) return false;
+    if (requested && languageKey(requested) !== language && !isCantoneseLocale(requested)) return false;
+    // Every shared country binding is explicitly listed by the importer after
+    // matching the actual native text. Merely sharing a language never grants
+    // a recording an unlisted regional/dialect binding.
+    if (requested.includes('-') && requested !== actual &&
+        !(Array.isArray(entry.appliesToLocales) &&
+          entry.appliesToLocales.some(value => locale(value) === requested))) return false;
+    // The source voice keeps its real locale. An alias cannot bypass a strict
+    // Castilian, Arabic-dialect, Cantonese or Mandarin voice restriction.
     if (Array.isArray(options.allowedVoiceLocales) &&
-        !options.allowedVoiceLocales.some(value => locale(value) === locale(entry.locale))) return false;
+        !options.allowedVoiceLocales.some(value => locale(value) === actual)) return false;
     return true;
   }
 
-  function find(phrase, options = {}) {
-    if (!phrase || typeof phrase !== 'object' || typeof phrase.native !== 'string') return null;
-    const taggedLanguage = phrase.languageCode || phrase.locale;
-    if (taggedLanguage && primary(taggedLanguage) !== primary(options.languageCode || options.locale)) return null;
-    return entries.find(entry => entry.sourceVerified === true &&
-      entry.native === phrase.native && localeMatches(entry, options) &&
-      (!phrase.id || phraseId(phrase.id) === phraseId(entry.id))) || null;
-  }
-
-  function listForPhrases(phrases, options = {}) {
-    const found = new Map();
-    for (const phrase of Array.isArray(phrases) ? phrases : []) {
-      const recording = find(phrase, options);
-      if (recording) found.set(recording.url, recording);
+  function create(values = []) {
+    const entries = Object.freeze(values.filter(entry => entry && typeof entry === 'object').map(entry => {
+      const copy = {...entry};
+      if (Array.isArray(entry.appliesToLocales)) copy.appliesToLocales = Object.freeze([...entry.appliesToLocales]);
+      return Object.freeze(copy);
+    }));
+    function find(phrase, options = {}) {
+      if (!phrase || typeof phrase !== 'object' || typeof phrase.native !== 'string') return null;
+      const taggedLanguage = phrase.languageCode || phrase.locale;
+      if (taggedLanguage && languageKey(taggedLanguage) !== languageKey(options.languageCode || options.locale)) return null;
+      let fallback = null;
+      for (const entry of entries) {
+        if (entry.sourceVerified !== true || entry.native !== phrase.native ||
+            !localeMatches(entry, options) ||
+            (phrase.id && phraseId(phrase.id) !== phraseId(entry.id))) continue;
+        // A completed pack can explicitly keep one consistent voice. Priority
+        // never relaxes the text, language, country or dialect checks above.
+        if (entry.preferred === true) return entry;
+        fallback ||= entry;
+      }
+      return fallback;
     }
-    return [...found.values()];
+
+    function listForPhrases(phrases, options = {}) {
+      const found = new Map();
+      for (const phrase of Array.isArray(phrases) ? phrases : []) {
+        const recording = find(phrase, options);
+        if (recording) found.set(recording.url, recording);
+      }
+      return [...found.values()];
+    }
+    return Object.freeze({entries, find, listForPhrases, create,
+      forLocale: value => entries.filter(entry => entry.sourceVerified === true && localeMatches(entry,
+        typeof value === 'string' ? {locale: value} : value || {}))});
   }
 
-  return Object.freeze({entries, find, listForPhrases,
-    forLocale: value => entries.filter(entry => localeMatches(entry,
-      typeof value === 'string' ? {locale: value} : value || {}))});
+  const generated = root?.DestinationGeneratedRecordings || defaultGenerated;
+  return create([...sourceEntries, ...(Array.isArray(generated?.entries) ? generated.entries : [])]);
 });

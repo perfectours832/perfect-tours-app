@@ -93,8 +93,10 @@
     }
     async function activateWorker() {
       const registration = await platform.navigator.serviceWorker.register(config.worker, {scope: config.scope});
-      if (registration.active) return;
       const worker = registration.installing || registration.waiting;
+      // An older active worker may not recognise newly added recording URLs.
+      // Wait for a pending public-dictionary update before promising readiness.
+      if (!worker && registration.active) return;
       if (!worker) fail('worker-unavailable');
       await new Promise((resolve, reject) => {
         const timer = platform.setTimeout(() => done(new Error('Offline worker activation timed out')), 20000);

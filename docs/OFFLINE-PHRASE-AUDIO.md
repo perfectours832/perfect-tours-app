@@ -1,49 +1,61 @@
-# Public phrase recordings and offline dictionary
+# Offline phrase audio
 
-This first increment uses source-transcript-verified recordings, not an assertion of native-speaker linguistic QA. It does not promise recorded coverage for every phrase or language. Device speech remains a separate fallback in the online destination guide. The standalone offline dictionary exposes speakers only for recorded clips downloaded in the selected pack.
+The destination guide uses reusable audio files matched to the exact native phrase, language and voice variant. Complete generated packs use one consistent voice; original Commons recordings remain fallback sources. A matching audio file plays without an installed device voice. Existing correctly matched device speech still serves phrases without an audio file.
 
-## Public boundary
+## Customer behavior
 
-`destination-audio-packs.js` downloads an allowlisted public dictionary shell and recordings matched by exact native text, language, locale and dialect guards. It stores only country/language codes, file paths, content hashes, phrase count and a save date. It never stores trip names, personal links, customer data, documents, authentication tokens or Supabase responses.
+- Opening a supported destination online automatically saves its public dictionary and available audio. It does not download every country's audio.
+- The guide displays the actual saved/total count. Failed downloads retain a retry control and cannot report ready.
+- The offline dictionary opens after closing/reopening the app. The main app's public connection notice links to saved dictionaries.
+- Hebrew/English and the last public country/language selection are preserved. Meaning and Hebrew pronunciation remain on the right, speaker above native text on the left.
+- Removing a download pauses automatic saving of that public pack; a manual download re-enables it. Deleted/evicted files are not falsely reported ready.
 
-The worker at `/offline-dictionary/sw.js` owns only `/offline-dictionary/`. The existing root worker's request handling and personal PWA manifest are preserved. Its comment changes so an installed worker refreshes `offline.html`, which now links to a saved public dictionary when pack metadata exists. Review this small overlap with parallel PR #39 before merging. A new offline page can be opened after closing the main app. It has no authenticated API dependencies and does not read a trip token from its URL.
+Only public language content is stored. Holiday details, personal trip URLs, documents, authentication and Supabase responses remain outside these caches. This feature does not provide offline private holiday documents or bookings.
 
-Caches:
+## Implementation
 
-- `perfect-tours-phrase-shell-v1`: exact static public paths in `offline-dictionary/config.js`.
-- `perfect-tours-phrase-audio-v1`: verified recording bytes, shared by packs that need the same clip.
-- `perfect-tours-phrase-packs-v1`: sanitized public pack metadata, committed after all required resources pass checks.
+- `destination-recordings.js`: exact-text registry and voice selection, including `destination-recordings-generated.js`.
+- `destination-recorded-speech.js`: recording playback, verified cached bytes, cancellation and existing device-speech fallback.
+- `destination-audio-packs.js`: worker activation, validated download, readiness, retry and shared-file removal.
+- `destination-audio-controls.js`: automatic saving, public opt-out preferences, source information and readiness UI.
+- `offline-dictionary/`: independent public page and worker scoped to `/offline-dictionary/`. Root worker request handling and personal PWA manifests remain intact.
+- `scripts/import-phrase-audio.js`: imports completed generation manifests after corpus, hash, size, format and provenance checks; no synthesis, paid service call or deployment.
+- `scripts/audit-phrase-audio.js`: exact coverage across country/language/phrase combinations. Current counts and gaps: [PHRASE-AUDIO-COVERAGE.md](PHRASE-AUDIO-COVERAGE.md) and its JSON companion.
 
-Downloads omit credentials and referrers, reject redirects and incorrect MIME types, and verify each recording's length and SHA-256. A missing file, offline failure, abort, storage error or corrupt audio leaves an incomplete state and permits retry. Status rechecks the files before promising readiness. Removing a pack retains clips used by another saved pack. Change the config version when changing the public shell and preserve cache-family boundaries.
+## Cache and update boundaries
 
-## Scope and limitations
+The shell is allowlisted in `offline-dictionary/config.js`. Its worker imports the generated catalogue before the registry, so its recording allowlist includes generated files. Personal links, private documents and unknown URLs are never cached.
 
-- The initial library has **8 original recordings**: Georgian “No”; US English “Hello”, “Good morning”, “Goodbye”, “Please”, “Yes”, “No”; Russian “No”. They use explicit exact-text bindings, including the two source-checked capitalization variants `Нет` and `нет` sharing one file. Each language/locale must match; an American recording is not presented as a British voice.
-- Georgian `არა` is spoken by Jana / recorded by Guilhelma, Lingua Libre / Wikimedia Commons, CC BY-SA 4.0. English recordings are by Dvortygirl (one public-domain recording and five CC BY-SA 3.0). Russian `нет` is by Pogrebnoj-Alexandroff (CC BY 3.0). Full source paths, licences and hashes are in `destination-recordings.js` and `docs/phrase-audio-sources.json`. Original media bytes are unchanged.
-- Attribution and source links remain accessible offline. The original recordings retain their licences; no copy restrictions are applied to the public dictionary or audio assets. These freely licensed clips are not exclusive Perfect Tours intellectual property. Share-alike conditions apply to any adaptations of the relevant recordings, not automatically to the surrounding application code.
-- A phrase count such as `1 / 13` means **one recorded phrase** is saved; it does not mean all 13 have recorded audio.
-- Browser storage can be cleared or evicted. The UI checks readiness, and download can be repeated.
-- A real phone audio check is still useful. Browser media-event tests verify file decoding and lifecycle; synthetic voice tests do not certify native pronunciation.
-- This does not provide offline access to holiday details, bookings or private documents.
-- No paid generation provider, billing change, database migration or production release is part of this increment.
+- `perfect-tours-phrase-shell-v1`: public static dictionary files only.
+- `perfect-tours-phrase-audio-v1`: verified shared audio bytes.
+- `perfect-tours-phrase-packs-v1`: sanitized public country/language identifiers, paths, hashes, counts and save dates.
 
-## Checks before release
+Downloads omit credentials/referrers, reject redirects and wrong file types, and verify SHA-256 and size. Readiness checks the whole shell and audio. An old active worker cannot stand in for a pending update. Content-hashed filenames prevent silent replacement. Update the shell version when changing its files.
 
-1. Download an available dictionary with an internet connection; confirm the recorded/total count.
-2. Open `/offline-dictionary/`, close it, disable the network, and reopen it. Read the dictionary and play its recorded phrase.
-3. Check Hebrew RTL and English on a small Android screen, including speaker-above-native positioning.
-4. Remove the pack, verify it is no longer promised ready, then download again.
-5. Check source attribution and licence links. External pages naturally need a connection.
-6. Verify personal-trip login, itinerary, documents and the original PWA installation still work online.
+## Sources and licensing
 
-Development only: do not publish production or change the Netlify budget gate without the owner's release instruction.
+Original Commons recordings retain their public-domain / CC BY / CC BY-SA terms, attribution and source links. Their metadata is in `docs/phrase-audio-sources.json`. These assets are not exclusive Perfect Tours property; the public dictionary imposes no copy restriction on them.
 
-## Implemented files and verification
+Generated audio is produced locally using permitted model releases and their provided voices; no customer recording, customer voice clone, paid inference or API key is required. Model licences are distinguished from generated-output rights in the UI and manifest. Full model hashes, source links and generation provenance: `docs/phrase-audio-generated-sources.json`. Do not substitute noncommercial or unknown model terms merely because its code is permissively licensed.
 
-- Shared source registry and player: `destination-recordings.js`, `destination-recorded-speech.js`, eight original files under `assets/audio/`.
-- Download, readiness and main-guide controls: `destination-audio-packs.js`, `destination-audio-controls.js`, additive integration in `destination-guide.js`, `destination-guide.css`, `index.html`.
-- Public offline entry: `offline-dictionary/`, public fallback link in `offline.html`, comment-only refresh of the root `sw.js`.
-- Build/headers/version: `scripts/build-public-site.js`, `_headers`, synchronized `index.html` / `release.json` marker `2026.11.15.1`; 66 public output files.
-- Verification completed 2026-11-16: full `npm test` **329 passed, 0 failed, 0 skipped**; focused integration 49 passed. Three browser cases use actual Chromium audio decoding/playback events and offline restart, not mocked playback. Hebrew mobile 393×851 and English desktop 1280×900 were checked. Physical-phone audio and native-speaker review remain pending.
+Source/text, licence, decoding and signal checks do not constitute independent native-speaker review. Exact text and locale guards stay in force even when they leave a gap. Regional Arabic, Cantonese and Spanish restrictions must not be bypassed to inflate coverage. Missing translations are not invented.
 
-No production deployment was performed.
+## Development and release
+
+`npm run audio:coverage` reports current coverage. Export the current corpus with `node scripts/audit-phrase-audio.js --check --export-corpus /tmp/phrase-corpus.json`; import completed manifests with `npm run audio:import -- --corpus /tmp/phrase-corpus.json --manifest provider=/path/to/manifest.json`. Supported provider names and optional model preferences are defined in the importer. Customers do not need to supply audio or run these developer commands.
+
+Run the full tests and public build after integration. Browser cases use actual media events and offline restart with synthetic trips; no customer database writes.
+
+Production release is separate. Preserve Netlify's budget gate and parallel PRs #38–#40; do not merge or publish without release authorization.
+
+## Completed library
+
+- 639 verified audio files: 631 locally generated files and 8 original source recordings.
+- 44 generated languages; 211 of 251 destinations have all 13 recordings in their primary language.
+- 271 of 366 country/language dictionaries have all 13 recorded phrases; 3,523 phrase positions resolve to recorded audio.
+- 40 primary-country dictionaries still lack a complete permitted source. Other language choices and device voices remain usable when available. The coverage report identifies those gaps explicitly; 58 pre-existing missing translations were not invented or changed.
+- Public build: 698 runtime files. Source models, scripts, customer documents and developer reports are not part of that output.
+
+Five real-browser cases verify automatic saving, all 13 Georgian/English phrases, offline restart, removal/opt-out, language changes, media decoding, byte ranges and public-cache boundaries. Source voice variants remain explicitly labelled when shared across countries.
+
+Final verification: `npm test` passed all **340 tests**, with zero failures or skips. `npm run build` produced 698 public runtime files. No production deployment was performed.

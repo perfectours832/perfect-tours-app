@@ -22,7 +22,12 @@ test('all sourced recordings retain their exact bytes, checksum, language and at
     const actual = await fs.readFile(path.join(result.outputRoot, relative));
     assert.equal(actual.length, entry.byteLength, entry.url + ' byte count');
     assert.equal(crypto.createHash('sha256').update(actual).digest('hex'), entry.sha256, entry.url + ' content checksum');
-    assert.match(entry.sourceUrl, /^https:\/\/commons\.wikimedia\.org\//);
+    assert.match(entry.sourceUrl, /^https:\/\//);
+    if (!entry.generated) assert.match(entry.sourceUrl, /^https:\/\/commons\.wikimedia\.org\//);
+    else {
+      assert.ok(entry.provider && entry.modelLicense, 'Generated audio retains its provider and model licence');
+      assert.equal(entry.licenseScope, 'model', 'A model licence is not presented as the copyright licence of its generated output');
+    }
     assert.ok(entry.attribution && entry.license && entry.licenseUrl);
     assert.equal(entry.nativeReview, false, 'Source verification must not imply a native-speaker review');
     if (relative.endsWith('.wav')) assert.equal(actual.subarray(0, 4).toString(), 'RIFF');

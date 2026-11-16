@@ -1,6 +1,6 @@
 {
-  "release": "2026.11.15.1",
-  "date": "2026-11-15",
+  "release": "2026.11.16.1",
+  "date": "2026-11-16",
   "changes": [
     "Install the personal holiday app from the website with its existing icons",
     "Preserve the personal holiday link when opening the installed app",
@@ -12,7 +12,10 @@
     "Add Hebrew phonetic reading aids for 13 phrases in Italian, French and Arabic",
     "Add offline quality report to identify missing dictionaries and pronunciation coverage",
     "Add eight sourced phrase recordings with licence and attribution information",
-    "Download public dictionaries and available recordings for offline playback without caching customer data"
+    "Download public dictionaries and available recordings for offline playback without caching customer data",
+    "Add complete locally generated phrase audio packs with explicit language and source-voice bindings",
+    "Save the current public destination dictionary and audio automatically for offline use",
+    "Keep one consistent generated voice per completed pack and retain original source recordings as fallback"
   ],
   "deploy_note": "This describes repository code, not proof of a completed Netlify deployment."
 }

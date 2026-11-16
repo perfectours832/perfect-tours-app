@@ -7,7 +7,7 @@
 })(typeof globalThis === 'object' ? globalThis : this, function () {
   'use strict';
   return Object.freeze({
-    version: '2026-11-15.1',
+    version: '2026-11-16.1',
     shellCache: 'perfect-tours-phrase-shell-v1',
     audioCache: 'perfect-tours-phrase-audio-v1',
     packsCache: 'perfect-tours-phrase-packs-v1',
@@ -19,7 +19,7 @@
       '/destination-guides-data.js', '/destination-content-engine.js',
       '/destination-country-reference.js', '/destination-catalog.js',
       '/destination-hebrew-pronunciation.js', '/destination-phrase-library.js',
-      '/destination-recordings.js', '/destination-speech.js',
+      '/destination-recordings-generated.js', '/destination-recordings.js', '/destination-speech.js',
       '/destination-recorded-speech.js', '/destination-audio-packs.js'
     ])
   });
