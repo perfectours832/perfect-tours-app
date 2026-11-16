@@ -193,6 +193,15 @@
       // once, retaining the exact incoming URL and query string on top.
       // The marker survives reload, preventing duplicate Home entries.
       const initialPanel = currentPanel();
+      // Normalize a new personal Home link to one explicit Home anchor so
+      // Android/browser Back does not return to a blank hash from a utility tab.
+      // Leave legacy #trip-details and explicit deep links untouched.
+      if (!state.preview && initialPanel === 'home' && !location.hash &&
+          history.state?.[historyMarker] !== 'home') {
+        const homeUrl = new URL(location.href);
+        homeUrl.hash = 'home';
+        history.replaceState(markedState('home', 'home'), '', homeUrl);
+      }
       if (!state.preview && initialPanel !== 'home' && history.state?.[historyMarker] !== initialPanel) {
         const enteredUrl = new URL(location.href);
         const homeUrl = new URL(enteredUrl);
