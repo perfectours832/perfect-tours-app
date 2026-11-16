@@ -271,26 +271,77 @@ test('deep links and Home/Back preserve scroll, feedback drafts, expanded cards 
   await assertActivePanel(page, 'home');
 });
 
-test('Android Back skips the intermediate tabs and Forward returns to the latest one', async t => {
+test('Android Back skips utility tabs and returns to the most recently used Home or Itinerary', async t => {
   const page = await openFixture(t);
   const initialHistory = await page.evaluate(() => history.length);
   for (const name of ['destination', 'itinerary', 'documents', 'contact']) {
     await chooseTab(page, name);
     await assertActivePanel(page, name);
   }
-  assert.equal(await page.evaluate(() => history.length), initialHistory + 1, 'Only one in-app Back step is created');
+  assert.equal(await page.evaluate(() => history.length), initialHistory + 2,
+    'Home and Itinerary anchor entries are kept, but utility tabs do not accumulate');
   assert.equal(new URL(page.url()).searchParams.get('trip'), 'synthetic-test-token');
   assert.equal(new URL(page.url()).hash, '#contact');
   await page.goBack();
-  await assertActivePanel(page, 'home');
-  assert.equal(new URL(page.url()).searchParams.get('trip'), 'synthetic-test-token', 'Back does not lose the personal link');
+  await assertActivePanel(page, 'itinerary');
+  assert.equal(new URL(page.url()).searchParams.get('trip'), 'synthetic-test-token', 'Back keeps the personal trip link');
   await page.goForward();
   await assertActivePanel(page, 'contact');
+
+  // Visiting Home makes Home the new anchor; only one step is needed back.
   await chooseTab(page, 'home');
-  await assertActivePanel(page, 'home');
   await chooseTab(page, 'documents');
+  await chooseTab(page, 'destination');
   await page.goBack();
   await assertActivePanel(page, 'home');
+
+  // Re-enter Itinerary; after changing multiple utility tabs Back picks it.
+  await chooseTab(page, 'itinerary');
+  await chooseTab(page, 'destination');
+  await chooseTab(page, 'contact');
+  await page.goBack();
+  await assertActivePanel(page, 'itinerary');
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.length), 0);
+});
+
+test('the anchor button returns via Back without duplicating Home or Itinerary, and Forward keeps the last anchor', async t => {
+  const page = await openFixture(t);
+  const initialLength = await page.evaluate(() => history.length);
+  await chooseTab(page, 'destination');
+  assert.equal(await page.evaluate(() => history.length), initialLength + 1);
+  await chooseTab(page, 'home');
+  await assertActivePanel(page, 'home');
+  assert.equal(new URL(page.url()).hash, '#home');
+  // Returning via the home button has not inserted a duplicate Home entry.
+  await chooseTab(page, 'itinerary');
+  await chooseTab(page, 'documents');
+  const beforeReturn = await page.evaluate(() => history.length);
+  await chooseTab(page, 'itinerary');
+  await assertActivePanel(page, 'itinerary');
+  assert.equal(await page.evaluate(() => history.length), beforeReturn,
+    'Anchor button consumes history Back rather than pushing another anchor');
+  await page.goForward();
+  await assertActivePanel(page, 'documents');
+  // A restored Forward entry still remembers Itinerary as its anchor.
+  await chooseTab(page, 'itinerary');
+  await assertActivePanel(page, 'itinerary');
+  assert.equal(new URL(page.url()).searchParams.get('trip'), 'synthetic-test-token');
+});
+
+test('deep-link and reload keep the most recent anchor instead of walking intermediate utility tabs', async t => {
+  const page = await openFixture(t, {hash:'#docs'});
+  await assertActivePanel(page, 'documents');
+  await page.goBack();
+  await assertActivePanel(page, 'home');
+  await chooseTab(page, 'itinerary');
+  await chooseTab(page, 'contact');
+  await chooseTab(page, 'destination');
+  await page.reload();
+  await assertActivePanel(page, 'destination');
+  await page.goBack();
+  await assertActivePanel(page, 'itinerary');
+  assert.equal(new URL(page.url()).searchParams.get('trip'), 'synthetic-test-token');
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.length), 0);
 });
 
 test('tab and Android Back transitions are subtle, interruptible and respect reduced motion', async t => {
