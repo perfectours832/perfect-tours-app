@@ -124,6 +124,8 @@
     const guide = root.DestinationCatalog?.resolve?.(trip) || null;
     const city = guide ? root.DestinationCatalog?.city?.(guide, trip) : null;
     let destroyed = false, isActive = false, timer = null, speech = null, currentPhrase = null, speechRun = 0;
+    let audioControls = null;
+    const speechEngine = root.DestinationRecordedSpeech || root.DestinationSpeech;
     host.classList.add('destination-guide');
     host.setAttribute('lang', lang);
     host.setAttribute('dir', lang === 'he' ? 'rtl' : 'ltr');
@@ -503,14 +505,15 @@
         dialectNote.hidden = !message;
       }
       const language = dictionaryLanguages.find(item => item.code === target);
-      if (speechPhrases.some(Boolean) && root.DestinationSpeech?.create) {
-        speech = root.DestinationSpeech.create({
+      if (speechPhrases.some(Boolean) && speechEngine?.create) {
+        speech = speechEngine.create({
           languageCode: target,
           locale: str(language?.locale),
           allowedVoiceLocales: dialectVoiceLocales(target),
           onChange: syncSpeech
         });
       }
+      updateAudioControls(target);
       syncSpeech();
     };
     host.addEventListener('change', onDictionaryLanguageChange);
@@ -530,14 +533,25 @@
       }
     }
 
-    if (guide && speechPhrases.some(Boolean) && root.DestinationSpeech?.create) {
+    function updateAudioControls(selected) {
+      if (!guide || !root.DestinationAudioControls?.mount) return;
+      const language = dictionaryLanguages.find(item => item.code === selected);
+      const options = {countryCode: guide.code, languageCode: selected,
+        locale: str(language?.locale), allowedVoiceLocales: dialectVoiceLocales(selected),
+        phrases: speechPhrases, uiLanguage: lang};
+      if (audioControls) audioControls.update(options);
+      else audioControls = root.DestinationAudioControls.mount(host, options);
+    }
+
+    if (guide && speechPhrases.some(Boolean) && speechEngine?.create) {
       const selected = fallbackDictionary ? fallbackLanguage : targetLanguage;
       const language = dictionaryLanguages.find(item => item.code === selected);
-      if (selected) speech = root.DestinationSpeech.create({
+      if (selected) speech = speechEngine.create({
         languageCode: selected, locale: str(language?.locale),
         allowedVoiceLocales: dialectVoiceLocales(selected), onChange: syncSpeech
       });
     }
+    updateAudioControls(fallbackDictionary ? fallbackLanguage : targetLanguage);
     syncSpeech();
     updateClock();
     doc.addEventListener('visibilitychange', refreshActivity);
@@ -555,6 +569,7 @@
         if (timer !== null) root.clearInterval(timer);
         timer = null;
         speech?.destroy?.();
+        audioControls?.destroy?.();
         host.removeEventListener('change', onDictionaryLanguageChange);
         host.removeEventListener('click', onClick);
         doc.removeEventListener('visibilitychange', refreshActivity);

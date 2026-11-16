@@ -1,0 +1,222 @@
+'use strict';
+
+// Actual Chromium media decoding/playback events, with no device TTS voices.
+// This verifies browser playback, not the physical speaker or native-speaker QA.
+const {test, before, after} = require('node:test');
+const assert = require('node:assert/strict');
+const http = require('node:http');
+const fs = require('node:fs/promises');
+const {existsSync} = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const {chromium} = require('playwright');
+const {buildPublicSite} = require('../scripts/build-public-site');
+const {structuredTrip, mockScript} = require('./fixtures');
+
+const root = path.resolve(__dirname, '..');
+const mime = {'.html':'text/html', '.js':'application/javascript', '.css':'text/css',
+  '.json':'application/json', '.webmanifest':'application/manifest+json',
+  '.png':'image/png', '.jpg':'image/jpeg', '.svg':'image/svg+xml',
+  '.wav':'audio/wav', '.ogg':'audio/ogg', '.mp3':'audio/mpeg'};
+let temporary, output, server, browser, baseURL;
+
+before(async () => {
+  temporary = await fs.mkdtemp(path.join(os.tmpdir(), 'pt-offline-audio-browser-'));
+  output = path.join(temporary, 'public');
+  await buildPublicSite({sourceRoot:root, outputRoot:output});
+  server = http.createServer(async (request, response) => {
+    const url = new URL(request.url, 'http://localhost');
+    if (url.pathname === '/.netlify/functions/app-manifest') {
+      const {handler} = require('../netlify/functions/app-manifest');
+      const result = await handler({httpMethod:request.method, queryStringParameters:Object.fromEntries(url.searchParams)});
+      response.writeHead(result.statusCode, result.headers).end(result.body);
+      return;
+    }
+    const pathname = url.pathname.endsWith('/') ? `${url.pathname}index.html` : url.pathname;
+    const file = path.resolve(output, `.${decodeURIComponent(pathname)}`);
+    if (!file.startsWith(`${output}${path.sep}`)) { response.writeHead(403).end(); return; }
+    try {
+      const bytes = await fs.readFile(file);
+      response.writeHead(200, {'Content-Type':mime[path.extname(file)] || 'application/octet-stream',
+        'Cache-Control':'no-store', 'X-Content-Type-Options':'nosniff'}).end(bytes);
+    } catch (_) { response.writeHead(404).end('Not published'); }
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  baseURL = `http://127.0.0.1:${server.address().port}`;
+  const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined);
+  browser = await chromium.launch({executablePath, headless:true, args:['--no-sandbox']});
+});
+
+after(async () => {
+  await browser?.close();
+  if (server) await new Promise(resolve => server.close(resolve));
+  if (temporary) await fs.rm(temporary, {recursive:true, force:true});
+});
+
+function mediaEvidence() {
+  // Only device availability is synthetic. Audio and media events stay native.
+  Object.defineProperty(window.speechSynthesis, 'getVoices', {configurable:true, value:() => []});
+  window.__recordedMedia = [];
+  const original = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function (...args) {
+    const result = {src:this.currentSrc || this.src, events:[], error:null};
+    window.__recordedMedia.push(result);
+    this.addEventListener('playing', () => result.events.push('playing'), {once:true});
+    this.addEventListener('ended', () => result.events.push('ended'), {once:true});
+    this.addEventListener('error', () => { result.error = this.error?.code || 'media-error'; }, {once:true});
+    return original.apply(this, args);
+  };
+}
+
+async function openClient(t, {country='גיאורגיה', language='he', mobile=true} = {}) {
+  const context = await browser.newContext({viewport:mobile ? {width:393,height:851} : {width:1280,height:900},
+    isMobile:mobile, hasTouch:mobile, serviceWorkers:'allow'});
+  await context.addInitScript(mediaEvidence);
+  const trip = {...structuredClone(structuredTrip), destination:country, language};
+  const errors = [], realAPIs = [];
+  await context.route('**/*', route => {
+    const url = new URL(route.request().url());
+    if (url.origin === baseURL) return route.continue();
+    if (url.hostname === 'cdn.jsdelivr.net' && url.pathname.startsWith('/npm/@supabase/supabase-js@')) {
+      return route.fulfill({status:200, contentType:'application/javascript', body:mockScript({trips:[trip]})});
+    }
+    if (url.hostname.endsWith('.supabase.co')) realAPIs.push(url.href);
+    return route.abort();
+  });
+  context.on('page', page => page.on('pageerror', error => errors.push(error.message)));
+  const page = await context.newPage();
+  t.after(async () => {
+    try {
+      assert.deepEqual(errors, [], 'No uncaught client/offline dictionary exceptions');
+      assert.deepEqual(realAPIs, [], 'No real customer API is contacted');
+    } finally { await context.close(); }
+  });
+  await page.goto(`${baseURL}/?trip=${structuredTrip.public_id}#destination`);
+  await page.locator('[data-client-tab="destination"]').click();
+  await page.locator('.dg-dictionary > summary').click();
+  await page.locator('[data-dg-audio-download]').waitFor({state:'visible'});
+  assert.equal(await page.evaluate(() => speechSynthesis.getVoices().length), 0);
+  return {page, context, trip};
+}
+
+async function assertRealPlayback(page, button) {
+  const before = await page.evaluate(() => window.__recordedMedia.length);
+  await button.click();
+  await page.waitForFunction(index => window.__recordedMedia[index]?.events.includes('ended'), before, {timeout:12000});
+  const evidence = await page.evaluate(index => window.__recordedMedia[index], before);
+  assert.deepEqual(evidence.events, ['playing','ended']);
+  assert.equal(evidence.error, null);
+  assert.match(evidence.src, /^(?:blob:|http:\/\/127\.0\.0\.1:)/);
+}
+
+async function assertPublicCaches(page, trip) {
+  const snapshot = await page.evaluate(async () => {
+    const result = [];
+    for (const name of await caches.keys()) {
+      const cache = await caches.open(name);
+      for (const request of await cache.keys()) {
+        const response = await cache.match(request);
+        result.push({name, url:request.url, body:name === 'perfect-tours-phrase-packs-v1' ? await response.text() : ''});
+      }
+    }
+    return result;
+  });
+  assert.ok(snapshot.length > 10, 'Dictionary shell, recording and metadata are saved');
+  for (const item of snapshot) {
+    const url = new URL(item.url);
+    assert.equal(url.origin, baseURL);
+    assert.equal(url.search, '', 'No personal query or bearer token is cached');
+    assert.equal(url.hash, '');
+    assert.ok(!['/', '/index.html', '/app.js', '/client-view.js'].includes(url.pathname), 'Private trip entry point is outside the dictionary cache');
+    assert.doesNotMatch(url.pathname, /\.pdf$|\/auth\/|\/rest\/|\.netlify\/|password/);
+  }
+  const serialized = JSON.stringify(snapshot);
+  for (const privateValue of [trip.public_id, trip.client_name, trip.booking_number, trip.hotel_name, 'documents.example.test']) {
+    assert.equal(serialized.includes(privateValue), false, `Customer data is not stored: ${privateValue}`);
+  }
+}
+
+async function reopenOffline(context, page) {
+  await page.waitForFunction(async () => Boolean((await navigator.serviceWorker.getRegistration('/'))?.active));
+  await page.close();
+  await context.setOffline(true);
+  const offline = await context.newPage();
+  await offline.goto(`${baseURL}/?trip=${structuredTrip.public_id}#destination`);
+  await offline.locator('#savedDictionary').waitFor({state:'visible'});
+  assert.match(await offline.locator('body').innerText(), /פרטי החופשה אינם מוצגים/);
+  assert.equal((await offline.locator('body').innerText()).includes(structuredTrip.client_name), false);
+  await offline.locator('#savedDictionary').click();
+  await offline.locator('#dictionary .dg-speak').first().waitFor({state:'visible'});
+  assert.equal(new URL(offline.url()).pathname, '/offline-dictionary/');
+  assert.equal(new URL(offline.url()).search, '');
+  assert.equal(await offline.evaluate(() => speechSynthesis.getVoices().length), 0);
+  assert.match(await offline.evaluate(() => navigator.serviceWorker.controller?.scriptURL || ''), /\/offline-dictionary\/sw\.js$/);
+  return offline;
+}
+
+test('Hebrew mobile: a sourced WAV plays without a device voice and survives closing and reopening offline', async t => {
+  const {page, context, trip} = await openClient(t);
+  assert.equal(await page.locator('.dg-phrase').count(), 13);
+  assert.equal(await page.locator('[data-dg-speak]:visible').count(), 1);
+  assert.match(await page.locator('[data-dg-audio-pack]').innerText(), /1 מתוך 13/);
+  await assertRealPlayback(page, page.locator('[data-dg-speak]:visible'));
+  await page.locator('[data-dg-audio-download]').click();
+  await page.locator('[data-dg-audio-open]').waitFor({state:'visible'});
+  await assertPublicCaches(page, trip);
+  assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+  const offline = await reopenOffline(context, page);
+  assert.equal(await offline.locator('.dg-phrase').count(), 13);
+  assert.equal(await offline.locator('.dg-speak').count(), 1);
+  assert.match(await offline.locator('#status').innerText(), /1 מתוך 13/);
+  await assertRealPlayback(offline, offline.locator('.dg-speak'));
+  assert.equal(await offline.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+  await offline.screenshot({path:'/tmp/perfect-tours-offline-audio-he.png', fullPage:true});
+  // The licensed recording remains directly available, including byte ranges.
+  const range = await offline.evaluate(async () => {
+    const response = await fetch('/assets/audio/ka-GE/no.wav', {headers:{Range:'bytes=0-15'}});
+    return {status:response.status, length:(await response.arrayBuffer()).byteLength, range:response.headers.get('Content-Range')};
+  });
+  assert.deepEqual(range, {status:206, length:16, range:'bytes 0-15/78100'});
+});
+
+test('English desktop: the six US recordings remain playable as OGG after an offline restart', async t => {
+  const {page, context, trip} = await openClient(t, {country:'ארצות הברית', language:'en', mobile:false});
+  assert.equal(await page.locator('html').getAttribute('dir'), 'ltr');
+  assert.equal(await page.locator('[data-dg-speak]:visible').count(), 6);
+  assert.match(await page.locator('[data-dg-audio-pack]').innerText(), /6 of 13/);
+  await page.locator('[data-dg-audio-download]').click();
+  await page.locator('[data-dg-audio-open]').waitFor({state:'visible'});
+  await assertPublicCaches(page, trip);
+  const offline = await reopenOffline(context, page);
+  await offline.locator('#language').click();
+  await offline.waitForFunction(() => document.documentElement.lang === 'en' &&
+    document.querySelectorAll('.dg-speak').length === 6 && /6 of 13/.test(document.querySelector('#status').textContent));
+  assert.equal(await offline.locator('html').getAttribute('dir'), 'ltr');
+  assert.match(await offline.locator('#status').innerText(), /6 of 13/);
+  await assertRealPlayback(offline, offline.locator('.dg-speak').first());
+  assert.equal(await offline.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+  await offline.screenshot({path:'/tmp/perfect-tours-offline-audio-en.png', fullPage:true});
+});
+
+test('the real browser decodes every shipped recording and the public build excludes development files', async t => {
+  const {page} = await openClient(t);
+  const decoded = await page.evaluate(async () => {
+    const unique = [...new Map(DestinationRecordings.entries.map(item => [item.url,item])).values()];
+    const context = new AudioContext();
+    try {
+      const result = [];
+      for (const item of unique) {
+        const response = await fetch(item.url);
+        const buffer = await context.decodeAudioData(await response.arrayBuffer());
+        result.push({url:item.url, duration:buffer.duration, channels:buffer.numberOfChannels});
+      }
+      return result;
+    } finally { await context.close(); }
+  });
+  assert.equal(decoded.length, 8, 'Eight independently sourced audio files ship');
+  assert.ok(decoded.every(item => item.duration > 0.2 && item.duration < 5 && item.channels >= 1));
+  for (const filename of ['/docs/phrase-audio-sources.json', '/test/fixtures.js', '/.env', '/package.json', '/scripts/build-public-site.js']) {
+    assert.equal((await page.request.get(`${baseURL}${filename}`)).status(), 404, filename);
+  }
+});
