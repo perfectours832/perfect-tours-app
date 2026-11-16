@@ -1,4 +1,5 @@
-/* Installation support only. No trip HTML, API data or documents are cached. */
+/* Installation support and a public fallback linking saved dictionaries.
+   No trip HTML, API data or documents are cached. */
 'use strict';
 
 const OFFLINE_CACHE = 'perfect-tours-offline-v1';
