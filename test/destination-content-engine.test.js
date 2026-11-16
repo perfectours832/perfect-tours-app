@@ -33,22 +33,30 @@ test('reference-based enrichment expands all generic country tips and facts with
     }
   }
 });
-test('official Israeli travel resources are available in all generic country guides without pretending a local mission exists',()=>{
+test('official Israeli travel resources are linked for all overseas generic guides, never for Israel or Antarctica',()=>{
   const generic=guides.filter(g=>g.generic);
   assert.equal(generic.length,251);
   const mission='https://www.gov.il/he/departments/dynamiccollectors/israeli-consular-services';
   const warning='https://www.gov.il/he/departments/dynamiccollectors/travel-warnings-nsc';
+  let overseas=0;
   for(const g of generic){
     const entries=(g.embassy||[]);
+    assert.ok(!entries.some(e=>/google.com\/search/.test(e.url)),g.code+' no unofficial embassy Google search');
+    if(['IL','AQ'].includes(g.code)){
+      assert.equal(entries.some(e=>e.url===mission),false,g.code+' is not an overseas destination');
+      assert.equal(g.tips.some(t=>t.sourceId==='israel-nsc-travel-warnings'),false,g.code+' no outbound travel warnings');
+      continue;
+    }
+    overseas++;
     const found=entries.find(e=>e.url===mission);
     assert.ok(found,g.code+' should link the real MFA mission directory');
     assert.ok(/לא בכל יעד/.test(found.text.he),g.code+' must not promise an in-country mission');
-    assert.ok(!entries.some(e=>/google.com\/search/.test(e.url)),g.code+' no unofficial embassy Google search');
     assert.ok(g.sources.some(s=>s.id==='israel-missions-directory'&&s.url===mission),g.code+' MFA attribution');
     assert.ok(g.sources.some(s=>s.id==='israel-nsc-travel-warnings'&&s.url===warning),g.code+' advisory attribution');
     assert.ok(g.tips.some(item=>item.sourceId==='israel-nsc-travel-warnings'),g.code+' official travel warnings linked from tips');
     assert.equal(g.contentQuality.lastVerified,null,g.code+' source links do not certify live accuracy');
   }
+  assert.equal(overseas,249);
 });
 
 test('only 27 EU member states receive sourced 112; non-EU emergency numbers are never guessed',()=>{
