@@ -1,0 +1,5 @@
+# Reproducible data and media remain in Git; collapse them in code review.
+destination-recordings-generated.js linguist-generated=true
+docs/phrase-audio-generated-sources.json linguist-generated=true
+docs/PHRASE-AUDIO-COVERAGE.json linguist-generated=true
+assets/audio/** binary linguist-generated=true

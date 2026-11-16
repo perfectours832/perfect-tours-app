@@ -18,6 +18,7 @@ These instructions apply to the **whole repository**. This project is edited by 
 - **“מדברים מקומית” phrasebooks:** The dictionary is **inline**, matching the Greek guide: localized meaning, native phrase, approximate pronunciation **only if sourced**, and a round **in-app speaker** if a matching device voice exists. **Never replace a dictionary row with an external Google Translate link.** If a translation or voice is not available, indicate that honestly; never fabricate pronunciation or play speech in the wrong language. Respect multilingual destinations. A separate general language/translation shortcut elsewhere in the destination guide is not part of the dictionary and may remain.
   - **Mandatory phrase layout:** two columns in a fixed RTL row. **Right:** Hebrew meaning, with Hebrew phonetic pronunciation directly beneath it. **Left:** in-app speaker button ABOVE the actual local-language translation. Do not move the audio next to the Hebrew heading, or put phonetics below the foreign text. Do not replace Hebrew phonetics with Latin romanization; show a clearly marked unavailable state where necessary. Preserve this layout across both curated and generic dictionaries and on small mobile screens.
 - **Customer/agent boundaries:** Only the owning agent edits a trip. Preserve public link behavior, client feedback and RLS boundaries. Never modify actual customer trips, credentials or the production Supabase schema just to test a PR.
+- **Recorded phrase audio:** The owner authorized sourced recordings and offline playback, without asking the owner to upload audio. Preserve `DestinationRecordedSpeech` and the exact-text/locale recording registry; a verified recording may enable its speaker even without an installed device voice. The public dictionary worker has its own `/offline-dictionary/` scope. Cache only its allowlisted public files and recordings, never personal trip URLs or documents. Preserve source licences/attribution and honest recorded/total counts. Source verification is not native-speaker quality approval. Do not start paid generation or publish as part of an audio data addition.
 - **i18n/mobile:** Both Hebrew RTL and English must keep working on small Android screens; do not break the bottom navigation or client/agent separation.
 - **Licensing:** Retain attribution and CC BY-SA notices for the sourced multilingual dictionary in `docs/dictionary-attribution.md`.
 
@@ -38,6 +39,12 @@ These instructions apply to the **whole repository**. This project is edited by 
 5. In PR descriptions report: base commit, other open PRs reviewed, overlapping files, results of tests **actually run**, deployment/preview status, risks and any unverified behavior.
 
 ## Release coordination
+
+### Owner authorization when AI usage credits run low (2026-11-16)
+
+The owner instructed: “כשאתה רואה שהקרדיטים נמוכים מיד תמזג בgithub שנוכל להמשיך בערוצים אחרים”. This authorizes merging completed, tested work through its PR when an actual ChatGPT/Codex quota warning appears, without asking the owner for the same merge permission again. Preserve the existing checks and concurrent contributors' work; do not merge broken work or overwrite conflicts to meet a quota deadline.
+
+Keep meaningful progress pushed and update `docs/HANDOFF.md` with the branch/PR, verified commit, actual checks, remaining gaps and deployment state so another channel can continue. If the remaining quota or a merge blocker prevents safe completion, immediately push the work and record the precise blocker rather than losing it. There is no live usage-credit meter available to this agent; act on an observable warning, not an invented balance. This instruction concerns AI-session continuity, and does not authorize Netlify publication, deployment credits or billing changes.
 
 Batch related changes into reviewed PRs and only deploy production when the owner requests it and the Netlify deployment budget allows. Never promise a live deployment based only on a GitHub merge. If a concurrent PR lands while you work, **recheck `origin/main` and reconcile again before merging**.
 

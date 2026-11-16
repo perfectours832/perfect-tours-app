@@ -568,7 +568,7 @@ test('country guide cards and phrasebook fit narrow Android and desktop viewport
   await screenshot(page, 'destination-guide-desktop.png');
 });
 
-test('phrase playback appears only for an installed matching voice, handles late voices and stops when leaving the guide', async t => {
+test('an unrecorded language rejects an English default, discovers its matching voice and stops when leaving', async t => {
   const initScript = () => {
     const events = new EventTarget();
     let voices = [{name: 'English TEST ONLY', lang: 'en-US', voiceURI: 'test-en', default: true, localService: true}];
@@ -586,24 +586,25 @@ test('phrase playback appears only for an installed matching voice, handles late
     };
     Object.defineProperty(window, 'speechSynthesis', {configurable: true, value: synthesis});
     Object.defineProperty(window, 'SpeechSynthesisUtterance', {configurable: true, value: class {constructor(text) {this.text = text;}}});
-    window.__installGeorgianVoice = () => {
-      voices = [...voices, {name: 'Georgian TEST ONLY', lang: 'ka-GE', voiceURI: 'test-ka', localService: true}];
+    window.__installNauruanVoice = () => {
+      voices = [...voices, {name: 'Nauruan TEST ONLY', lang: 'na-NR', voiceURI: 'test-na', localService: true}];
       events.dispatchEvent(new Event('voiceschanged'));
     };
   };
-  const page = await openFixture(t, {trips: [georgiaTrip()], hash: '#destination', initScript});
+  const page = await openFixture(t, {trips: [{...georgiaTrip(), destination:'נאורו'}], hash: '#destination', initScript});
   await page.locator('.dg-dictionary > summary').click();
-  assert.equal(await page.locator('[data-guide-speak]:visible').count(), 0, 'An English default voice is never used for Georgian');
-  assert.match(await page.locator('.dg-speech-status').innerText(), /אינה זמינה/);
-  await page.evaluate(() => window.__installGeorgianVoice());
-  await page.waitForFunction(() => [...document.querySelectorAll('[data-guide-speak]')].filter(item => !item.hidden).length === 13);
+  await page.locator('[data-dg-language]').selectOption('na');
+  assert.equal(await page.locator('[data-guide-speak]:visible').count(), 0, 'An English default cannot pronounce an unrecorded Nauruan phrase');
+  assert.deepEqual(await page.evaluate(() => window.__testSpeech.spoken), [], 'No unrelated device voice is invoked');
+  await page.evaluate(() => window.__installNauruanVoice());
+  await page.waitForFunction(() => [...document.querySelectorAll('[data-guide-speak]')].filter(item => !item.hidden).length === 10);
   const first = page.locator('[data-guide-speak]').first();
   await first.click();
   await page.waitForFunction(() => window.__testSpeech.spoken.length === 1);
   const spoken = await page.evaluate(() => window.__testSpeech.spoken[0]);
-  assert.equal(spoken.lang, 'ka-GE');
-  assert.equal(spoken.voice, 'ka-GE');
-  assert.equal(spoken.text, 'გამარჯობა');
+  assert.equal(spoken.lang, 'na-NR');
+  assert.equal(spoken.voice, 'na-NR');
+  assert.equal(spoken.text, 'Ekamowir omo');
   assert.equal(await first.getAttribute('aria-pressed'), 'true');
   await screenshot(page, 'destination-phrasebook-android.png');
   await chooseTab(page, 'home');
@@ -614,20 +615,21 @@ test('phrase playback appears only for an installed matching voice, handles late
   await page.waitForFunction(() => document.querySelector('[data-guide-speak]').getAttribute('aria-pressed') === 'false');
   await page.locator('#langBtn').click();
   await page.locator('.dg-dictionary > summary').click();
+  await page.locator('[data-dg-language]').selectOption('na');
   await page.locator('[data-guide-speak]').first().click();
-  assert.equal((await page.evaluate(() => window.__testSpeech.spoken)).at(-1).voice, 'ka-GE');
+  assert.equal((await page.evaluate(() => window.__testSpeech.spoken)).at(-1).voice, 'na-NR');
   await assertNoOverflow(page);
 });
 
-test('a device without speech APIs keeps the phrasebook and translation link usable', async t => {
+test('a device without speech APIs keeps sourced audio, the phrasebook and general translation link usable', async t => {
   const page = await openFixture(t, {trips: [georgiaTrip()], hash: '#destination', initScript: () => {
     Object.defineProperty(window, 'speechSynthesis', {configurable: true, value: undefined});
     Object.defineProperty(window, 'SpeechSynthesisUtterance', {configurable: true, value: undefined});
   }});
   await page.locator('.dg-dictionary > summary').click();
   assert.equal(await page.locator('[data-guide-phrase]').count(), 13);
-  assert.equal(await page.locator('[data-guide-speak]:visible').count(), 0);
-  assert.match(await page.locator('.dg-speech-status').innerText(), /אינה זמינה/);
+  assert.equal(await page.locator('[data-guide-speak]:visible').count(), 13);
+  assert.equal(await page.locator('[data-guide-speak="hello"]').isVisible(), true);
   assert.match(await page.locator('.dg-phrases').innerText(), /გამარჯობა/);
   assert.equal(await page.locator('[data-guide-card="language"]').getAttribute('target'), '_blank');
 });

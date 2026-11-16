@@ -162,3 +162,16 @@
   .destination-guide .dg-phrase-meaning > strong { font-size: 14px; }
   .destination-guide .dg-phrase-phonetic { font-size: 12px; }
 }
+.dg-audio-pack { margin: 12px 0; padding: 12px; border: 1px solid #ded7c7; border-radius: 12px; background: #f8f5ee; color: #17374a; }
+.dg-audio-pack[hidden], .dg-audio-pack [hidden] { display: none !important; }
+.dg-audio-pack p { margin: 0 0 8px; font-size: 13px; line-height: 1.6; }
+.dg-audio-pack-status { color: #526771; }
+.dg-audio-pack-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.dg-audio-pack-actions button, .dg-audio-pack-actions > a { min-height: 44px; padding: 9px 12px; border: 1px solid #17374a; border-radius: 9px; background: #17374a; color: #fff; font: inherit; font-size: 13px; text-decoration: none; cursor: pointer; }
+.dg-audio-pack-actions .dg-audio-pack-remove { border-color: #d6d0c4; background: transparent; color: #526771; }
+.dg-audio-pack-actions button:disabled { opacity: .65; cursor: wait; }
+.dg-audio-pack-actions :focus-visible { outline: 3px solid #b28a48; outline-offset: 3px; }
+.dg-audio-credits { margin-top: 10px; font-size: 12px; line-height: 1.6; }
+.dg-audio-credits summary { cursor: pointer; }
+.dg-audio-credits ul { margin: 6px 0 0; padding-inline-start: 18px; overflow-wrap: anywhere; }
+.dg-audio-credits a { color: #17374a; margin-inline: 3px; }
