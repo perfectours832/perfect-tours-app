@@ -99,13 +99,21 @@
       // The browser otherwise restores the outgoing panel's document offset
       // after popstate, overriding the offset saved for the newly shown panel.
       if (!options.preview && 'scrollRestoration' in history) history.scrollRestoration = 'manual';
-      // Keep one browser-history step between Home and the current client tab.
-      // Replacing internal-tab entries makes Android Back return straight Home,
-      // without rebuilding feedback forms or changing the personal trip URL.
+      // Home and Itinerary are the two navigation anchors. From any other
+      // client tab, browser/Android Back returns directly to the anchor most
+      // recently visited, without stepping through other utility tabs.
+      // The anchor is recorded in history.state to survive reload and Forward.
       const historyMarker = '__perfectToursClientPanel';
-      const markedState = key => {
+      const anchorMarker = '__perfectToursClientAnchor';
+      const isAnchor = key => key === 'home' || key === 'itinerary';
+      state.anchor = isAnchor(history.state?.[anchorMarker])
+        ? history.state[anchorMarker] : isAnchor(currentPanel()) ? currentPanel() : 'home';
+      const markedState = (key, anchor = state.anchor) => {
         const previous = history.state;
-        return {...(previous && typeof previous === 'object' && !Array.isArray(previous) ? previous : {}), [historyMarker]: key};
+        return {
+          ...(previous && typeof previous === 'object' && !Array.isArray(previous) ? previous : {}),
+          [historyMarker]: key, [anchorMarker]: anchor
+        };
       };
       state.show = (key, {focus = false, initial = false} = {}) => {
         if (!panels.includes(key) || (!initial && state.active === key)) return;
@@ -116,6 +124,8 @@
         state.motion?.cancel();
         state.motion = null;
         state.active = key;
+        if (isAnchor(key)) state.anchor = key;
+        else if (isAnchor(history.state?.[anchorMarker])) state.anchor = history.state[anchorMarker];
         page.dataset.clientActive = key;
         destinationGuides.get(page)?.setActive(key === 'destination');
         page.querySelectorAll('[data-client-panel]').forEach(panel => { panel.hidden = panel.dataset.clientPanel !== key; });
@@ -149,25 +159,33 @@
         const key = button.dataset.clientTab;
         if (!panels.includes(key) || state.active === key) return;
         if (!state.preview) {
-          if (key === 'home') {
-            // The previous history entry is always Home, including for direct
-            // links to #documents / #itinerary. Browser Back and this button agree.
-            history.back();
-            return;
-          }
           const url = new URL(location.href);
           url.hash = key;
-          if (state.active === 'home') {
-            history.replaceState(markedState('home'), '', location.href);
-            history.pushState(markedState(key), '', url);
+          if (isAnchor(state.active)) {
+            // Keep the current anchor immediately beneath the next tab.
+            // Moving between Home and Itinerary preserves the former anchor.
+            history.replaceState(markedState(state.active, state.active), '', location.href);
+            history.pushState(markedState(key, isAnchor(key) ? key : state.active), '', url);
+          } else if (isAnchor(key) && key === state.anchor) {
+            // The preceding entry is already the requested anchor. Going back
+            // avoids duplicate Home/Home or Itinerary/Itinerary history entries.
+            history.back();
+            return;
           } else {
-            history.replaceState(markedState(key), '', url);
+            // Replace the utility tab, or promote a different anchor into its
+            // slot; the preceding anchor remains available to Android Back.
+            history.replaceState(markedState(key, isAnchor(key) ? key : state.anchor), '', url);
           }
         }
         state.show(key, {focus: true});
       });
       const restore = () => {
-        if (!state.preview && !page.classList.contains('hidden')) state.show(currentPanel(), {focus: true});
+        if (state.preview || page.classList.contains('hidden')) return;
+        // A Forward navigation must restore the anchor attached to that tab;
+        // otherwise clicking the anchor afterward can go to the wrong screen.
+        const storedAnchor = history.state?.[anchorMarker];
+        if (isAnchor(storedAnchor)) state.anchor = storedAnchor;
+        state.show(currentPanel(), {focus: true});
       };
       window.addEventListener('popstate', restore);
       window.addEventListener('hashchange', restore);
@@ -179,8 +197,8 @@
         const enteredUrl = new URL(location.href);
         const homeUrl = new URL(enteredUrl);
         homeUrl.hash = 'home';
-        history.replaceState(markedState('home'), '', homeUrl);
-        history.pushState(markedState(initialPanel), '', enteredUrl);
+        history.replaceState(markedState('home', 'home'), '', homeUrl);
+        history.pushState(markedState(initialPanel, isAnchor(initialPanel) ? initialPanel : 'home'), '', enteredUrl);
       }
     }
     if (state.tripKey !== tripKey || options.resetNavigation || state.preview !== Boolean(options.preview)) {
