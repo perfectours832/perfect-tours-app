@@ -4,12 +4,20 @@ These instructions apply to the **whole repository**. This project is edited by 
 
 ## Source of truth and branch discipline
 
-1. The canonical source of truth is the latest remote `origin/main`, **not** a prior chat, preview, stale branch, or locally cached copy.
+1. **Active integration exception (owner-approved 2026-11-16):** Until the consolidated changes are reviewed/merged, the current working development base is `origin/integration/owner-unified-preview-20261116`, **not stale `origin/main` or the separate #34/#39/#41 previews**. Fetch this integration branch and inspect its latest commit before every follow-up. `main` remains the protected production target and must not be deployed or modified without owner approval.
 2. Before modifying anything, run `git fetch origin`, inspect `git status`, the current branch and the latest `origin/main`. If the worktree contains unrelated changes, preserve them; never reset, clean, or overwrite them.
-3. Start changes on a **new, task-specific branch from fresh `origin/main`**. Avoid pushing directly to `main`. One task = one PR unless a deliberate integration PR is required.
+3. For ongoing client UI/audio work, start a **new task branch from fresh `origin/integration/owner-unified-preview-20261116`**, or propose changes against that integration branch. Keep changes as separate PRs targeting that integration base, rather than recreating old UI from `main`. Never write directly to `main`, and do not overwrite another agent's work.
 4. Before merging a branch, fetch `origin/main` again and merge/rebase it into the task branch. Inspect each conflict in context and preserve **both** sets of behavior. Never resolve conflicts by blindly taking `--ours`, `--theirs`, `git checkout -- <file>`, or by copying an older entire file over the newer one.
 5. Look for other **open PRs that modify the same paths** before beginning and immediately before merging; explain the overlap in the PR and coordinate via an integration branch where necessary. An open draft PR must not be mistaken for already-published code.
 6. A PR merge does **not** prove that Netlify's **Production** deployment succeeded. Preview URLs are not production URLs. Do not trigger an extra production deployment or change the Netlify plan/billing without explicit owner approval; deployment credits have been a constraint.
+
+
+### Temporary owner-approved unified development base — 2026-11-16
+
+- **Integration branch:** `integration/owner-unified-preview-20261116`. This merges the latest Greek corrected phrase audio in #41, the newer cream-colored PWA installation row/dialog from #39, and Android/Browser Back navigation from #34. The #39 WhatsApp no-prefill fix is included.
+- **Deliberately NOT imported from #39:** automatic device-local copies of itineraries/activities and old encrypted flight-trip flows. The owner chose **public destination knowledge only** for offline; personal itineraries, booking details, documents and private content must never be newly stored by this work. The existing scoped `/offline-dictionary/` offline system from #41 is preserved. Do not accidentally reinstate `auto-offline.js`, `offline-trip.js`, root worker pre-caching of personalized client pages, or unrelated old PR content during reconciliation.
+- Keep the non-blue installation UI in `pwa-install.{js,css}`, the two-anchor Home/Itinerary back behavior in `client-view.js`, and Greek corrected Supertonic audio. **No resetting to older branches**; review and merge both sides of each conflict. Re-run tests and include a single integrated Deploy Preview for owner QA.
+- The older open PRs are sources of reviewed changes, not separate canonical previews. Coordinate follow-up commits to the integration branch; link to this branch/PR in any Codex task. Do not merge to `main`, trigger Production, touch customer data, or change Netlify billing without separate owner authorization.
 
 ## Preserve these existing behaviors
 

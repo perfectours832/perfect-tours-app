@@ -217,7 +217,7 @@ test('the client starts on home and switches explicitly between five accessible 
   await assertActivePanel(unknownHash, 'home');
 });
 
-test('hash links and Back restore the selected panel without rebuilding itinerary cards or losing drafts', async t => {
+test('deep links and Home/Back preserve scroll, feedback drafts, expanded cards and language', async t => {
   const trip = navigationTrip();
   trip.welcome_message = 'הודעת בדיקה ארוכה לצורך בדיקת שמירת גלילה. '.repeat(80);
   const page = await openFixture(t, { trips: [trip], hash: '#documents' });
@@ -231,12 +231,14 @@ test('hash links and Back restore the selected panel without rebuilding itinerar
   await form.locator('[name="comment"]').fill('טיוטת משוב TEST ONLY שלא נשמרה');
   await card.evaluate(element => { window.__navigationCard = element; });
   await page.evaluate(() => window.scrollTo({ top: 380, behavior: 'instant' }));
-  // Let the browser finish anchoring after the unsaved-feedback message changes
-  // layout; the position we preserve is the one visible when leaving the panel.
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   const itineraryScroll = await page.evaluate(() => window.scrollY);
   assert.ok(itineraryScroll > 50, 'Itinerary is scrollable for the restoration check');
+
+  // The Home tab and Android Back use the same single history step.
   await chooseTab(page, 'home');
+  await assertActivePanel(page, 'home');
+  assert.equal(new URL(page.url()).hash, '#home', 'Direct deep links keep a dedicated Home history entry');
   await openDetailsAncestors(page.locator('#welcome'));
   await page.evaluate(() => window.scrollTo({ top: 300, behavior: 'instant' }));
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
@@ -247,9 +249,9 @@ test('hash links and Back restore the selected panel without rebuilding itinerar
   await panel(page, 'home').waitFor({ state: 'visible' });
   await assertActivePanel(page, 'home');
   await page.waitForFunction(expected => Math.abs(window.scrollY - expected) < 3, detailsScroll, { timeout: 3000 });
-  await page.goBack();
-  await panel(page, 'itinerary').waitFor({ state: 'visible' });
-  await assertActivePanel(page, 'itinerary');
+
+  // Opening the itinerary again restores its existing DOM and unsaved form.
+  await chooseTab(page, 'itinerary');
   await page.waitForFunction(expected => Math.abs(window.scrollY - expected) < 3, itineraryScroll, { timeout: 3000 }).catch(async () => {
     assert.fail(`Itinerary scroll was not restored: expected ${itineraryScroll}, actual ${await page.evaluate(() => window.scrollY)}`);
   });
@@ -265,6 +267,158 @@ test('hash links and Back restore the selected panel without rebuilding itinerar
   await openDetailsAncestors(card.locator('.cf-activity-form'));
   assert.equal(await card.locator('.cf-activity-form [name="comment"]').inputValue(), 'טיוטת משוב TEST ONLY שלא נשמרה');
   assert.equal(await page.evaluate(() => window.__testRpcWrites.length), 0);
+  await page.goBack();
+  await assertActivePanel(page, 'home');
+});
+
+test('Android Back skips utility tabs and returns to the most recently used Home or Itinerary', async t => {
+  const page = await openFixture(t);
+  const initialHistory = await page.evaluate(() => history.length);
+  for (const name of ['destination', 'itinerary', 'documents', 'contact']) {
+    await chooseTab(page, name);
+    await assertActivePanel(page, name);
+  }
+  assert.equal(await page.evaluate(() => history.length), initialHistory + 2,
+    'Home and Itinerary anchor entries are kept, but utility tabs do not accumulate');
+  assert.equal(new URL(page.url()).searchParams.get('trip'), 'synthetic-test-token');
+  assert.equal(new URL(page.url()).hash, '#contact');
+  await page.goBack();
+  await assertActivePanel(page, 'itinerary');
+  assert.equal(new URL(page.url()).searchParams.get('trip'), 'synthetic-test-token', 'Back keeps the personal trip link');
+  await page.goForward();
+  await assertActivePanel(page, 'contact');
+
+  // Visiting Home makes Home the new anchor; only one step is needed back.
+  await chooseTab(page, 'home');
+  await chooseTab(page, 'documents');
+  await chooseTab(page, 'destination');
+  await page.goBack();
+  await assertActivePanel(page, 'home');
+
+  // Re-enter Itinerary; after changing multiple utility tabs Back picks it.
+  await chooseTab(page, 'itinerary');
+  await chooseTab(page, 'destination');
+  await chooseTab(page, 'contact');
+  await page.goBack();
+  await assertActivePanel(page, 'itinerary');
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.length), 0);
+});
+
+test('the anchor button returns via Back without duplicating Home or Itinerary, and Forward keeps the last anchor', async t => {
+  const page = await openFixture(t);
+  const initialLength = await page.evaluate(() => history.length);
+  await chooseTab(page, 'destination');
+  assert.equal(await page.evaluate(() => history.length), initialLength + 1);
+  await chooseTab(page, 'home');
+  await assertActivePanel(page, 'home');
+  assert.equal(new URL(page.url()).hash, '#home');
+  // Returning via the home button has not inserted a duplicate Home entry.
+  await chooseTab(page, 'itinerary');
+  await chooseTab(page, 'documents');
+  const beforeReturn = await page.evaluate(() => history.length);
+  await chooseTab(page, 'itinerary');
+  await assertActivePanel(page, 'itinerary');
+  assert.equal(await page.evaluate(() => history.length), beforeReturn,
+    'Anchor button consumes history Back rather than pushing another anchor');
+  await page.goForward();
+  await assertActivePanel(page, 'documents');
+  // A restored Forward entry still remembers Itinerary as its anchor.
+  await chooseTab(page, 'itinerary');
+  await assertActivePanel(page, 'itinerary');
+  assert.equal(new URL(page.url()).searchParams.get('trip'), 'synthetic-test-token');
+});
+
+test('deep-link and reload keep the most recent anchor instead of walking intermediate utility tabs', async t => {
+  const page = await openFixture(t, {hash:'#docs'});
+  await assertActivePanel(page, 'documents');
+  await page.goBack();
+  await assertActivePanel(page, 'home');
+  await chooseTab(page, 'itinerary');
+  await chooseTab(page, 'contact');
+  await chooseTab(page, 'destination');
+  await page.reload();
+  await assertActivePanel(page, 'destination');
+  await page.goBack();
+  await assertActivePanel(page, 'itinerary');
+  assert.equal(new URL(page.url()).searchParams.get('trip'), 'synthetic-test-token');
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.length), 0);
+});
+
+test('tab and Android Back transitions are subtle, interruptible and respect reduced motion', async t => {
+  const recordTransitions = () => {
+    window.__panelTransitions = [];
+    const nativeAnimate = Element.prototype.animate;
+    Element.prototype.animate = function (frames, timing) {
+      if (this.matches?.('[data-client-panel]')) {
+        window.__panelTransitions.push({panel: this.dataset.clientPanel, frames, timing});
+      }
+      return nativeAnimate.call(this, frames, timing);
+    };
+  };
+  const page = await openFixture(t, {initScript: recordTransitions});
+  const transitions = () => page.evaluate(() => window.__panelTransitions);
+  assert.equal((await transitions()).length, 0, 'Initial home load is not animated');
+
+  await chooseTab(page, 'destination');
+  await chooseTab(page, 'itinerary');
+  let seen = await transitions();
+  assert.deepEqual(seen.map(item => item.panel), ['destination', 'itinerary']);
+  for (const item of seen) {
+    assert.equal(item.timing.duration, 220, 'Transition is short enough to feel responsive');
+    assert.equal(item.frames[0].opacity, 0.55, 'Entrance fades in instead of appearing abruptly');
+    assert.equal(item.frames[0].transform, 'translateY(8px)', 'Entrance moves only eight pixels');
+    assert.equal(item.frames[1].opacity, 1);
+  }
+  await page.goBack();
+  await assertActivePanel(page, 'home');
+  seen = await transitions();
+  assert.deepEqual(seen.map(item => item.panel), ['destination', 'itinerary', 'home'],
+    'System Back uses the same smooth transition');
+
+  await page.locator('#langBtn').click();
+  assert.equal((await transitions()).length, 3, 'Language re-render does not replay the transition');
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await chooseTab(page, 'documents');
+  await chooseTab(page, 'contact');
+  await page.goBack();
+  await assertActivePanel(page, 'home');
+  assert.equal((await transitions()).length, 3, 'Reduced-motion preference suppresses both tabs and Back animation');
+  assert.equal(new URL(page.url()).searchParams.get('trip'), 'synthetic-test-token');
+
+  await page.emulateMedia({reducedMotion: 'no-preference'});
+  await chooseTab(page, 'destination');
+  await chooseTab(page, 'itinerary');
+  await assertActivePanel(page, 'itinerary');
+  assert.equal((await transitions()).length, 5, 'Quick successive tab changes can replace an in-progress animation');
+
+  const deepLink = await openFixture(t, {hash: '#documents', initScript: recordTransitions});
+  assert.equal((await deepLink.evaluate(() => window.__panelTransitions.length)), 0,
+    'Opening a deep link does not flash or slide the initial panel');
+});
+
+test('direct and legacy deep links return Home once after reload and then exit normally', async t => {
+  const page = await openFixture(t);
+  await page.goto(`${baseURL}/offline.html`);
+  await page.goto(`${baseURL}/?trip=synthetic-test-token#docs`);
+  await panel(page, 'documents').waitFor({state: 'visible'});
+  await page.reload();
+  await panel(page, 'documents').waitFor({state: 'visible'});
+  await page.goBack();
+  await assertActivePanel(page, 'home');
+  assert.equal(new URL(page.url()).searchParams.get('trip'), 'synthetic-test-token', 'Direct links keep the same trip on Home');
+  await page.goBack();
+  assert.equal(new URL(page.url()).pathname, '/offline.html', 'Reload must not add a second Home history entry');
+  const alias = await openFixture(t, {hash: '#schedule'});
+  await assertActivePanel(alias, 'itinerary');
+  await alias.goBack();
+  await assertActivePanel(alias, 'home');
+  const details = await openFixture(t, {hash: '#trip-details'});
+  await assertActivePanel(details, 'home');
+  assert.equal(await details.locator('#homeTripDetails').getAttribute('open'), '', 'Legacy trip-details deep link opens Home details');
+  await chooseTab(details, 'itinerary');
+  await details.goBack();
+  await assertActivePanel(details, 'home');
+  assert.equal(await details.locator('#homeTripDetails').getAttribute('open'), '', 'Return preserves expanded Home details');
 });
 
 for (const scenario of [
@@ -319,7 +473,8 @@ test('contact methods are real phone, WhatsApp and email links, with an honest e
   const page = await openFixture(t);
   await chooseTab(page, 'contact');
   assert.equal(await page.locator('#client-contact a[href="tel:0500000000"]').count(), 1);
-  assert.equal(await page.locator('#client-contact a[href^="https://wa.me/972500000000"]').count(), 1);
+  assert.equal(await page.locator('#contactWa').getAttribute('href'), 'https://wa.me/972500000000',
+    'Contact must open an empty WhatsApp chat without a prefilled greeting or query string');
   assert.equal(await page.locator('#client-contact a[href="mailto:travel@example.test"]').count(), 1);
   assert.equal(await page.locator('#client-contact a[href="#"]').count(), 0);
   assert.equal(await page.locator('#contactEmpty').isVisible(), false);
@@ -639,7 +794,7 @@ test('the configured business number keeps working call and WhatsApp links witho
   await chooseTab(page, 'contact');
   assert.equal(await page.locator('#contactPhoneDisplay').count(), 0);
   assert.equal(await page.locator('#callBtn').getAttribute('href'), 'tel:+972583283262');
-  assert.match(await page.locator('#contactWa').getAttribute('href'), /^https:\/\/wa.me\/972583283262\?/);
+  assert.equal(await page.locator('#contactWa').getAttribute('href'), 'https://wa.me/972583283262');
   assert.doesNotMatch(await page.locator('#client-contact').innerText(), /05-832-832-62|0583283262|\+972583283262/);
 });
 

@@ -99,10 +99,33 @@
       // The browser otherwise restores the outgoing panel's document offset
       // after popstate, overriding the offset saved for the newly shown panel.
       if (!options.preview && 'scrollRestoration' in history) history.scrollRestoration = 'manual';
-      state.show = (key, {historyEntry = false, focus = false, initial = false} = {}) => {
+      // Home and Itinerary are the two navigation anchors. From any other
+      // client tab, browser/Android Back returns directly to the anchor most
+      // recently visited, without stepping through other utility tabs.
+      // The anchor is recorded in history.state to survive reload and Forward.
+      const historyMarker = '__perfectToursClientPanel';
+      const anchorMarker = '__perfectToursClientAnchor';
+      const isAnchor = key => key === 'home' || key === 'itinerary';
+      state.anchor = isAnchor(history.state?.[anchorMarker])
+        ? history.state[anchorMarker] : isAnchor(currentPanel()) ? currentPanel() : 'home';
+      const markedState = (key, anchor = state.anchor) => {
+        const previous = history.state;
+        return {
+          ...(previous && typeof previous === 'object' && !Array.isArray(previous) ? previous : {}),
+          [historyMarker]: key, [anchorMarker]: anchor
+        };
+      };
+      state.show = (key, {focus = false, initial = false} = {}) => {
         if (!panels.includes(key) || (!initial && state.active === key)) return;
-        if (state.active) state.scroll.set(state.active, window.scrollY);
+        const previous = state.active;
+        if (previous) state.scroll.set(previous, window.scrollY);
+        // Cancel an interrupted transition before showing another panel.
+        // Existing panels stay mounted, preserving drafts and expanded cards.
+        state.motion?.cancel();
+        state.motion = null;
         state.active = key;
+        if (isAnchor(key)) state.anchor = key;
+        else if (isAnchor(history.state?.[anchorMarker])) state.anchor = history.state[anchorMarker];
         page.dataset.clientActive = key;
         destinationGuides.get(page)?.setActive(key === 'destination');
         page.querySelectorAll('[data-client-panel]').forEach(panel => { panel.hidden = panel.dataset.clientPanel !== key; });
@@ -110,10 +133,18 @@
           if (button.dataset.clientTab === key) button.setAttribute('aria-current', 'page');
           else button.removeAttribute('aria-current');
         });
-        if (historyEntry && !state.preview) {
-          const url = new URL(location.href);
-          url.hash = key;
-          history.pushState(null, '', url);
+        // A subtle compositor-only entrance softens tab and Back transitions.
+        // Never animate initial load, agent preview, a language re-render, or
+        // when the system requests reduced motion.
+        const reducedMotion = typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const incoming = page.querySelector(`[data-client-panel="${key}"]`);
+        if (previous && previous !== key && !initial && !state.preview &&
+            !reducedMotion && typeof incoming?.animate === 'function') {
+          state.motion = incoming.animate([
+            {opacity: 0.55, transform: 'translateY(8px)'},
+            {opacity: 1, transform: 'translateY(0)'}
+          ], {duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)'});
         }
         const epoch = ++state.epoch;
         requestAnimationFrame(() => {
@@ -125,13 +156,50 @@
       page.addEventListener('click', event => {
         const button = event.target.closest('[data-client-tab]');
         if (!button || !page.contains(button)) return;
-        state.show(button.dataset.clientTab, {historyEntry: true, focus: true});
+        const key = button.dataset.clientTab;
+        if (!panels.includes(key) || state.active === key) return;
+        if (!state.preview) {
+          const url = new URL(location.href);
+          url.hash = key;
+          if (isAnchor(state.active)) {
+            // Keep the current anchor immediately beneath the next tab.
+            // Moving between Home and Itinerary preserves the former anchor.
+            history.replaceState(markedState(state.active, state.active), '', location.href);
+            history.pushState(markedState(key, isAnchor(key) ? key : state.active), '', url);
+          } else if (isAnchor(key) && key === state.anchor) {
+            // The preceding entry is already the requested anchor. Going back
+            // avoids duplicate Home/Home or Itinerary/Itinerary history entries.
+            history.back();
+            return;
+          } else {
+            // Replace the utility tab, or promote a different anchor into its
+            // slot; the preceding anchor remains available to Android Back.
+            history.replaceState(markedState(key, isAnchor(key) ? key : state.anchor), '', url);
+          }
+        }
+        state.show(key, {focus: true});
       });
       const restore = () => {
-        if (!state.preview && !page.classList.contains('hidden')) state.show(currentPanel(), {focus: true});
+        if (state.preview || page.classList.contains('hidden')) return;
+        // A Forward navigation must restore the anchor attached to that tab;
+        // otherwise clicking the anchor afterward can go to the wrong screen.
+        const storedAnchor = history.state?.[anchorMarker];
+        if (isAnchor(storedAnchor)) state.anchor = storedAnchor;
+        state.show(currentPanel(), {focus: true});
       };
       window.addEventListener('popstate', restore);
       window.addEventListener('hashchange', restore);
+      // A newly opened deep link has no preceding in-app Home entry. Insert it
+      // once, retaining the exact incoming URL and query string on top.
+      // The marker survives reload, preventing duplicate Home entries.
+      const initialPanel = currentPanel();
+      if (!state.preview && initialPanel !== 'home' && history.state?.[historyMarker] !== initialPanel) {
+        const enteredUrl = new URL(location.href);
+        const homeUrl = new URL(enteredUrl);
+        homeUrl.hash = 'home';
+        history.replaceState(markedState('home', 'home'), '', homeUrl);
+        history.pushState(markedState(initialPanel, isAnchor(initialPanel) ? initialPanel : 'home'), '', enteredUrl);
+      }
     }
     if (state.tripKey !== tripKey || options.resetNavigation || state.preview !== Boolean(options.preview)) {
       state.tripKey = tripKey;
@@ -406,7 +474,7 @@
     };
     const phone = normalizePhone(settings.whatsapp_phone) || normalizePhone(settings.contact_phone);
     const callPhone = normalizePhone(settings.contact_phone);
-    const whatsapp = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(w.help)}` : '';
+    const whatsapp = phone ? `https://wa.me/${phone}` : '';
     setLink('contactWa', whatsapp);
     setLink('callBtn', callPhone ? `tel:${String(settings.contact_phone).trim().startsWith('+') ? '+' : ''}${callPhone}` : '', true);
     const email = typeof settings.email === 'string' ? settings.email.trim() : '';
