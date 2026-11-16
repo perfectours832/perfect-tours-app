@@ -9,6 +9,19 @@
 })(typeof globalThis==='object'?globalThis:this,function(){
   'use strict';
   const text=(he,en,sourceId='country-reference')=>Object.freeze({text:{he,en},sourceId});
+  // Official, country-independent travel reference pages. Neither service
+  // promises that a mission, appointment or warning status exists locally.
+  const ISRAELI_MISSIONS='https://www.gov.il/he/departments/dynamiccollectors/israeli-consular-services';
+  const ISRAEL_TRAVEL_WARNINGS='https://www.gov.il/he/departments/dynamiccollectors/travel-warnings-nsc';
+  const EU_EMERGENCY_SOURCE='https://digital-strategy.ec.europa.eu/en/policies/112';
+  // Explicit EU member-state allowlist, NOT the broad European continent.
+  // Never imply that 112 is the correct local number in all 252 destinations.
+  const EU_112=new Set([
+    'AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE',
+    'IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE'
+  ]);
+  const source=(id,title,url)=>Object.freeze({id,title,url});
+
   function enrich(guide,metadata={}){
     if(!guide?.generic||!guide.code) return guide;
     const facts=Array.isArray(guide.facts)?guide.facts.slice():[];
@@ -49,9 +62,48 @@
         'אם משלבים כמה ערים בחופשה, כדאי לוודא מראש זמני נסיעה, מיקום תחנות ודרכי מעבר.',
         'For a multi-city itinerary, confirm transfer times, station locations and travel options in advance.'));
     }
+    // Every generic destination gets links to actual public authorities,
+    // rather than a Google query which may lead to outdated third parties.
+    // Existing curated mission records and any verified future entries survive.
+    const sources=Array.isArray(guide.sources)?guide.sources.slice():[];
+    const addSource=item=>{
+      if(!sources.some(existing=>existing.id===item.id))sources.push(item);
+    };
+    addSource(source('israel-missions-directory','Israel Ministry of Foreign Affairs — Worldwide Israeli Missions',ISRAELI_MISSIONS));
+    addSource(source('israel-nsc-travel-warnings','Israel National Security Council — Official Travel Warnings',ISRAEL_TRAVEL_WARNINGS));
+    tips.push(text(
+      'לפני היציאה ובמהלך הנסיעה כדאי לבדוק אזהרות מסע עדכניות באתר המטה לביטחון לאומי.',
+      'Before departure and while travelling, check Israel’s official National Security Council travel warnings.',
+      'israel-nsc-travel-warnings'
+    ));
+    const missionDirectory={
+      name:{he:'איתור נציגות ישראל המטפלת ביעד',en:'Find the Israeli mission responsible for this destination'},
+      text:{he:'בחרו מדינה במאגר משרד החוץ. לא בכל יעד יש נציגות מקומית; ייתכן שירות ממדינה אחרת.',
+        en:'Choose your destination in the official MFA directory. Some countries are served by a mission based elsewhere.'},
+      url:ISRAELI_MISSIONS,sourceId:'israel-missions-directory'
+    };
+    const embassy=Array.isArray(guide.embassy)?guide.embassy.map(item=>{
+      const current=typeof item?.url==='string'?item.url:'';
+      return /^https:\/\/www\.google\.com\/search\?/i.test(current)?missionDirectory:item;
+    }):[];
+    if(!embassy.length)embassy.push(missionDirectory);
+
+    // EU 112 is confirmed by the European Commission in all 27 member states.
+    // Do not infer coverage from continent labels, and do not invent numbers
+    // for non-EU countries. Georgia's separate curated 112 remains untouched.
+    const emergency=Array.isArray(guide.emergency)?guide.emergency.slice():[];
+    if(EU_112.has(guide.code)){
+      addSource(source('eu-emergency-112','European Commission — 112, the EU Emergency Number',EU_EMERGENCY_SOURCE));
+      if(!emergency.some(item=>String(item?.number).replace(/\s/g,'')==='112')){
+        emergency.unshift({
+          label:{he:'חירום — משטרה, אמבולנס וכיבוי אש',en:'Emergency — police, ambulance and fire'},
+          number:'112',sourceId:'eu-emergency-112'
+        });
+      }
+    }
     // Explicitly flag the absence of source-verified local advice. Country
     // reference metadata is not a substitute for official entry requirements.
-    return {...guide,facts,tips,contentQuality:{
+    return {...guide,facts,tips,embassy,emergency,sources,contentQuality:{
       kind:'structured-reference',sourceId:'country-reference',
       lastVerified:null,requiresLiveVerification:['entry','visa','safety','kosher','opening-hours']
     }};
