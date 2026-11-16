@@ -3,7 +3,7 @@
 Repository: `perfectours832/perfect-tours-app`.
 
 - Work branch: `codex/offline-phrase-audio`.
-- Ready PR: https://github.com/perfectours832/perfect-tours-app/pull/41
+- PR: https://github.com/perfectours832/perfect-tours-app/pull/41 (check its current review state before continuing).
 - Verified audio-code commit: `e9a5adf5ccc827e0b160bcca097aef42c25d8eec`; later documentation commits follow it, including parallel preview-review documentation `7c0c01d`.
 - Last checked `origin/main`: `2234053`. The audio PR has **not been merged or published to production** at this checkpoint. Parallel documentation commit `7c0c01d` enabled owner review through a PR Deploy Preview; its deployment completion is not verified in this checkpoint. Fetch current refs before continuing; do not assume this snapshot is still the latest main branch.
 
