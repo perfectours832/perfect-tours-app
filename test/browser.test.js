@@ -245,6 +245,35 @@ test('structured editing preserves multiline text, unknown metadata and order th
   assert.equal(await page.locator('[data-day-index="0"][data-activity-index="1"][data-field="duration_minutes"]').inputValue(), '135');
 });
 
+test('a Hebrew agent can generate all dated itinerary days without replacing any existing work', async t => {
+  const page = await openFixture(t, {trips: [], authenticated: true, pathname: '/'});
+  await page.locator('[data-new-trip]').first().click();
+  const generate = page.locator('[data-action="create-days-from-dates"]');
+  assert.equal(await generate.isVisible(), true);
+  // An incomplete date range must not create any partial itinerary.
+  await generate.click();
+  assert.equal(await page.locator('.editor-day').count(), 0);
+  await page.locator('#clientName').fill('לקוח פיילוט לבדיקה TEST ONLY');
+  await chooseCountry(page, 'יוון');
+  await page.locator('#startDate').fill('2026-11-29');
+  await page.locator('#endDate').fill('2026-12-02');
+  await generate.click();
+  assert.equal(await page.locator('.editor-day').count(), 4);
+  assert.equal(await page.locator('[data-action="create-days-from-dates"]').count(), 0,
+    'Never expose an overwrite action once a route has been started');
+  const dates = await page.locator('.editor-day [data-field="date"]').evaluateAll(nodes => nodes.map(n => n.value));
+  assert.deepEqual(dates, ['2026-11-29','2026-11-30','2026-12-01','2026-12-02']);
+  assert.equal(await page.locator('.editor-day [data-field="label"]').first().inputValue(), 'יום 1');
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.length), 0,
+    'Scaffolding changes only the local draft, never the published trip');
+  await page.locator('#saveDraftBtn').click();
+  await page.waitForFunction(() => window.__testRpcWrites.some(write => write.rpc === 'pt_trip_save_draft'));
+  const saved = await draftPayload(page);
+  assert.deepEqual(saved.itinerary.map(row => row.day_date), dates);
+  assert.ok(saved.itinerary.every(row => row.kind === 'day'));
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.some(write => write.rpc === 'pt_trip_publish_draft')), false);
+});
+
 test('a new draft trip saves an empty day and a moved activity, then reloads both', async t => {
   const page = await openFixture(t, { trips: [], authenticated: true, pathname: '/' });
   await page.locator('[data-new-trip]').first().click();

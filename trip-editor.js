@@ -224,7 +224,7 @@
     }
 
     render(focusSelector) {
-      this.host.innerHTML = `<div class="editor-header"><div><h3>ימים ופעילויות</h3><p>בונים את המסלול כאן ושומרים יחד עם פרטי החופשה.</p></div>${this.kind === 'structured' ? `<div class="editor-buttons">${this.needsFeedbackIds ? this.button('prepare-feedback-ids', 'הפעלת דיווחים למסלול') : ''}${this.button('add-day', '＋ הוספת יום', 'class="editor-primary"')}</div>` : ''}</div>
+      this.host.innerHTML = `<div class="editor-header"><div><h3>ימים ופעילויות</h3><p>בונים את המסלול כאן ושומרים יחד עם פרטי החופשה.</p></div>${this.kind === 'structured' ? `<div class="editor-buttons">${this.needsFeedbackIds ? this.button('prepare-feedback-ids', 'הפעלת דיווחים למסלול') : ''}${!this.days.length ? this.button('create-days-from-dates', 'יצירת ימים לפי תאריכים') : ''}${this.button('add-day', '＋ הוספת יום', 'class="editor-primary"')}</div>` : ''}</div>
         ${this.feedbackIdsPrepared ? '<p class="editor-notice" role="status">המזהים מוכנים. יש לשמור את החופשה כדי להפעיל דיווחים.</p>' : ''}
         ${this.kind === 'structured' ? `<p class="editor-hint">בתצוגת הלקוח הפעילויות ממוינות לפי השעה המומלצת. לשינוי זמן הפעילות יש לעדכן גם את השעה; סדר ידני קובע בין פעילויות באותה שעה.</p>${this.days.length ? this.days.map((day, di) => this.dayMarkup(day, di)).join('') : '<div class="editor-empty">הוסיפו יום ראשון כדי להתחיל לבנות את המסלול.</div>'}${this.converted ? `<div class="editor-notice">ההמרה הוחלה בעורך בלבד. יש לבדוק את כל הפרטים לפני שמירת החופשה.${this.button('restore-original', 'ביטול ההמרה וחזרה למקור')}</div>${this.originalMarkup()}` : ''}` : `<div class="editor-notice"><strong>המסלול נשמר בפורמט ישן או לא מוכר.</strong><p>ניתן לשמור שינויים בפרטי החופשה בלי לשנות אותו. כדי לערוך ימים ופעילויות יש לבצע המרה מבוקרת.</p></div>${this.originalMarkup()}${this.importMarkup()}`}`;
       if (focusSelector) this.host.querySelector(focusSelector)?.focus();
@@ -280,6 +280,38 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
+    createDaysFromDates() {
+      // Build a draft-only skeleton; never overwrite a hand-edited itinerary.
+      if (this.kind !== 'structured' || this.days.length) return;
+      const parseDate = value => {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return null;
+        const date = new Date(value + 'T00:00:00.000Z');
+        return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
+          ? date.getTime() : null;
+      };
+      const startInput = document.getElementById('startDate');
+      const endInput = document.getElementById('endDate');
+      const start = parseDate(startInput?.value), end = parseDate(endInput?.value);
+      if (start === null || end === null) {
+        window.alert('יש לבחור קודם תאריכי יציאה וחזרה תקינים.');
+        (start === null ? startInput : endInput)?.focus();
+        return;
+      }
+      const dayCount = Math.round((end - start) / 86400000) + 1;
+      if (dayCount < 1 || dayCount > 60) {
+        window.alert('תאריך החזרה חייב להיות אחרי היציאה, וניתן ליצור עד 60 ימים בבת אחת.');
+        endInput?.focus();
+        return;
+      }
+      this.days = Array.from({length: dayCount}, (_, index) => ({
+        id: this.model.createId(), label: `יום ${index + 1}`,
+        date: new Date(start + index * 86400000).toISOString().slice(0, 10),
+        activities: []
+      }));
+      this.dirty = true;
+      this.render();
+    }
+
     handleAction(event) {
       const button = event.target.closest('button[data-action]');
       if (!button || !this.host.contains(button)) return;
@@ -289,6 +321,7 @@
       const day = this.days[di];
       if (action === 'download-original') return this.downloadOriginal();
       if (action === 'prepare-feedback-ids') return this.prepareFeedbackIds();
+      if (action === 'create-days-from-dates') return this.createDaysFromDates();
       if (action === 'preview-import') {
         this.importPreview = this.model.previewImport(this.importText);
         this.render();
