@@ -259,26 +259,6 @@ test('standalone launches hide installation controls and the agent preview never
   assert.equal(record.prevented, false, 'An agent preview does not capture a client installation prompt');
 });
 
-async function assertFlightUnlock(page, expectedForm = false) {
-  // Fast, self-contained diagnostics on the actual offline page instead of a 30s
-  // blind timeout. Only synthetic fixture data may appear in CI logs.
-  try {
-    await page.locator(expectedForm ? '#loading .pt-offline-unlock form' : '#loading .pt-offline-unlock')
-      .waitFor({timeout: 9000});
-  } catch (error) {
-    const diagnostic = await page.evaluate(() => ({
-      path:location.pathname, search:location.search, online:navigator.onLine,
-      controller: Boolean(navigator.serviceWorker?.controller),
-      body: document.body?.innerText?.slice(0,500),
-      loading:document.getElementById('loading')?.outerHTML?.slice(0,650),
-      app:Boolean(window.ClientView), offlineModule:Boolean(window.PerfectToursAutoOffline),
-      sdk:Boolean(window.supabase),
-      scriptCount: document.scripts.length
-    }));
-    throw new Error('Flight unlock unavailable: ' + JSON.stringify(diagnostic) + ' | ' + error.message);
-  }
-}
-
 test('public worker shell never caches private URLs and missing automatic data fails safely offline', async t => {
   const {page,context}=await openFixture(t,{serviceWorkers:'allow'});
   await page.waitForFunction(() => document.querySelector('#clientOffline [data-auto-status]')?.dataset.autoStatus === 'ready', null, {timeout:20000});
@@ -300,9 +280,11 @@ test('public worker shell never caches private URLs and missing automatic data f
   await page.evaluate(async token=>window.PerfectToursAutoOffline.remove(token),token);
   await context.setOffline(true);
   await page.goto(baseURL+'/?trip='+token+'&flight-missing=1#home',{waitUntil:'domcontentloaded'});
-  await assertFlightUnlock(page);
+  await page.locator('#loading').waitFor({state:'visible'});
   assert.equal(await page.locator('#clientPage').isVisible(),false);
   assert.match(await page.locator('#loading').innerText(),/פעם אחת עם אינטרנט|טרם נשמר/);
+  assert.equal(await page.locator('#loading form').count(),0,'No password or editable form is exposed offline');
+  assert.doesNotMatch(await page.locator('#loading').innerText(),/synthetic-test-token/);
 });
 
 test('first online visit automatically saves the destination and opens offline with no password or button',async t=>{

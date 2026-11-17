@@ -131,7 +131,15 @@ async function assertPublicCaches(page, trip) {
     assert.equal(url.origin, baseURL);
     assert.equal(url.search, '', 'No personal query or bearer token is cached');
     assert.equal(url.hash, '');
-    assert.ok(!['/', '/index.html', '/app.js', '/client-view.js'].includes(url.pathname), 'Private trip entry point is outside the dictionary cache');
+    // The root worker may cache a generic public app shell for airplane-mode
+    // itineraries. Only the separately scoped dictionary caches must exclude it.
+    if (!item.name.startsWith('perfect-tours-public-shell-')) {
+      assert.ok(!['/', '/index.html', '/app.js', '/client-view.js'].includes(url.pathname),
+        'The dictionary cache never stores the client app shell');
+    }
+    if (item.name.startsWith('perfect-tours-public-shell-')) {
+      assert.notEqual(url.pathname, '/', 'Never cache the personal trip entry URL');
+    }
     assert.doesNotMatch(url.pathname, /\.pdf$|\/auth\/|\/rest\/|\.netlify\/|password/);
   }
   const serialized = JSON.stringify(snapshot);
@@ -141,15 +149,24 @@ async function assertPublicCaches(page, trip) {
 }
 
 async function reopenOffline(context, page) {
-  await page.waitForFunction(async () => Boolean((await navigator.serviceWorker.getRegistration('/'))?.active));
+  // Wait for BOTH independent preparations: the local encrypted itinerary and
+  // the saved public dictionary/audio pack. Closing earlier would race IndexedDB.
+  await page.waitForFunction(async () =>
+    Boolean((await navigator.serviceWorker.getRegistration('/'))?.active) &&
+    document.querySelector('#clientOffline [data-auto-status]')?.dataset.autoStatus === 'ready',
+    null, {timeout:20000});
   await page.close();
   await context.setOffline(true);
   const offline = await context.newPage();
   await offline.goto(`${baseURL}/?trip=${structuredTrip.public_id}#destination`);
-  await offline.locator('#savedDictionary').waitFor({state:'visible'});
-  assert.match(await offline.locator('body').innerText(), /פרטי החופשה אינם מוצגים/);
+  await offline.locator('#clientNav').waitFor({state:'visible'});
+  assert.equal(await offline.locator('#clientOfflineBanner').isVisible(),true,
+    'The saved itinerary, not a generic offline error screen, opens on a plane');
   assert.equal((await offline.locator('body').innerText()).includes(structuredTrip.client_name), false);
-  await offline.locator('#savedDictionary').click();
+  assert.equal(await offline.locator('#docs a').count(), 0, 'No private documents appear offline');
+  // The dictionary has an independent scoped worker and its own saved pack.
+  // Enter its public offline page directly; it must never require a personal link.
+  await offline.goto(`${baseURL}/offline-dictionary/`);
   await offline.locator('#dictionary .dg-speak').first().waitFor({state:'visible'});
   assert.equal(new URL(offline.url()).pathname, '/offline-dictionary/');
   assert.equal(new URL(offline.url()).search, '');

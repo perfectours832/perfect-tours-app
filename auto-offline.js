@@ -141,7 +141,8 @@
   async function metadata(token) {
     if (!supported() || !validToken(token)) return null;
     const record = await storage('readonly',await recordId(token));
-    if (!record || record.version !== 1 || !Number.isFinite(record.savedAt)) return null;
+    if (!record || record.version !== 2 || !record.iv || !record.ciphertext ||
+        !Number.isFinite(record.savedAt)) return null;
     return {savedAt:record.savedAt,expired:Date.now()-record.savedAt>MAX_AGE};
   }
   async function open(token) {
