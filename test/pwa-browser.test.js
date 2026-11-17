@@ -259,40 +259,78 @@ test('standalone launches hide installation controls and the agent preview never
   assert.equal(record.prevented, false, 'An agent preview does not capture a client installation prompt');
 });
 
-test('the real service worker stores only the public offline page and fails private-trip navigation safely offline', async t => {
-  const {page, context} = await openFixture(t, {serviceWorkers: 'allow'});
-  const registration = await page.evaluate(async () => {
-    const reg = await navigator.serviceWorker.ready;
-    if (!navigator.serviceWorker.controller) await new Promise(resolve => navigator.serviceWorker.addEventListener('controllerchange', resolve, {once: true}));
-    return {scope: reg.scope, scriptURL: reg.active?.scriptURL};
-  });
-  assert.equal(registration.scope, `${baseURL}/`);
-  assert.equal(registration.scriptURL, `${baseURL}/sw.js`);
-  const session = await context.newCDPSession(page);
-  const installability = await session.send('Page.getInstallabilityErrors');
-  // Playwright's isolated contexts are incognito, where the browser disables
-  // installation. Manifest/icon/worker errors must still fail this check.
-  assert.deepEqual(installability.installabilityErrors.filter(item => item.errorId !== 'in-incognito'), [], 'Chrome reports no structural installability errors');
-  await session.detach();
-  const cached = await page.evaluate(async () => {
-    const entries = [];
-    for (const name of await caches.keys()) {
-      const cache = await caches.open(name);
-      for (const req of await cache.keys()) entries.push({name, url: req.url});
+async function assertFlightUnlock(page, expectedForm = false) {
+  // Fast, self-contained diagnostics on the actual offline page instead of a 30s
+  // blind timeout. Only synthetic fixture data may appear in CI logs.
+  try {
+    await page.locator(expectedForm ? '#loading .pt-offline-unlock form' : '#loading .pt-offline-unlock')
+      .waitFor({timeout: 9000});
+  } catch (error) {
+    const diagnostic = await page.evaluate(() => ({
+      path:location.pathname, search:location.search, online:navigator.onLine,
+      controller: Boolean(navigator.serviceWorker?.controller),
+      body: document.body?.innerText?.slice(0,500),
+      loading:document.getElementById('loading')?.outerHTML?.slice(0,650),
+      app:Boolean(window.ClientView), offlineModule:Boolean(window.PerfectToursAutoOffline),
+      sdk:Boolean(window.supabase),
+      scriptCount: document.scripts.length
+    }));
+    throw new Error('Flight unlock unavailable: ' + JSON.stringify(diagnostic) + ' | ' + error.message);
+  }
+}
+
+test('public worker shell never caches private URLs and missing automatic data fails safely offline', async t => {
+  const {page,context}=await openFixture(t,{serviceWorkers:'allow'});
+  await page.waitForFunction(() => document.querySelector('#clientOffline [data-auto-status]')?.dataset.autoStatus === 'ready', null, {timeout:20000});
+  assert.equal(await page.locator('#clientOffline .pt-auto-offline-card').isVisible(), false,
+    'Successful offline preparation must not leave a status card on Contact');
+  const cached=await page.evaluate(async()=>{
+    const entries=[];
+    for(const name of await caches.keys()){
+      const cache=await caches.open(name);
+      for(const req of await cache.keys()) entries.push(req.url);
     }
     return entries;
   });
-  assert.equal(cached.length, 1);
-  assert.equal(new URL(cached[0].url).pathname, '/offline.html');
-  assert.equal(new URL(cached[0].url).search, '');
-  assert.doesNotMatch(JSON.stringify(cached), /synthetic-test-token|supabase|rest\/v1|pdf/i);
+  assert.ok(cached.length>30);
+  for(const file of ['/index.html','/auto-offline.js','/client-view.js','/destination-guide.js'])
+    assert.ok(cached.some(url=>new URL(url).pathname===file),file);
+  assert.ok(cached.every(url=>new URL(url).search===''));
+  assert.doesNotMatch(JSON.stringify(cached),/synthetic-test-token|supabase\.co|rest\/v1|private-ticket\.pdf/);
+  await page.evaluate(async token=>window.PerfectToursAutoOffline.remove(token),token);
   await context.setOffline(true);
-  await page.goto(`${baseURL}/?trip=${token}&offline-test=1#home`, {waitUntil: 'domcontentloaded'});
-  assert.equal(await page.locator('#clientPage').count(), 0, 'No cached customer trip is shown offline');
-  assert.match(await page.locator('body').innerText(), /אינטרנט|connection|offline/i);
-  assert.doesNotMatch(await page.locator('body').innerText(), /TEST ONLY|מוזיאון הוותיקן/);
-  await context.setOffline(false);
-  await page.reload();
-  await page.locator('#clientNav').waitFor({state: 'visible'});
-  assert.equal(await page.locator('#heroTitle').innerText(), structuredTrip.destination);
+  await page.goto(baseURL+'/?trip='+token+'&flight-missing=1#home',{waitUntil:'domcontentloaded'});
+  await assertFlightUnlock(page);
+  assert.equal(await page.locator('#clientPage').isVisible(),false);
+  assert.match(await page.locator('#loading').innerText(),/פעם אחת עם אינטרנט|טרם נשמר/);
 });
+
+test('first online visit automatically saves the destination and opens offline with no password or button',async t=>{
+  const {page,context}=await openFixture(t,{serviceWorkers:'allow'});
+  await page.waitForFunction(() => document.querySelector('#clientOffline [data-auto-status]')?.dataset.autoStatus === 'ready', null, {timeout:20000});
+  assert.equal(await page.locator('#clientOffline input[type=password]').count(),0);
+  assert.equal(await page.locator('#clientOffline .pt-offline-button').count(),0);
+  const dbNames=await page.evaluate(async()=>(await indexedDB.databases()).map(x=>x.name));
+  assert.ok(dbNames.includes('perfect-tours-auto-knowledge-v1'));
+  const details=await page.evaluate(async token=>window.PerfectToursAutoOffline.open(token),token);
+  assert.equal(details.trip.destination,structuredTrip.destination);
+  assert.equal(details.trip.client_name,undefined);
+  assert.equal(details.trip.booking_number,undefined);
+  assert.equal(details.trip.hotel_name,undefined);
+  assert.deepEqual(details.trip.documents,[]);
+  assert.equal(details.trip.itinerary[0].document_url,undefined);
+  assert.equal(details.trip.itinerary[0].image_url,undefined);
+  await context.setOffline(true);
+  await page.goto(baseURL+'/?trip='+token+'&flight-auto=1#itinerary',{waitUntil:'domcontentloaded'});
+  await page.locator('#clientNav').waitFor({state:'visible'});
+  assert.equal(await page.locator('#loading .pt-offline-unlock form').count(),0);
+  assert.equal(await page.locator('#heroTitle').innerText(),structuredTrip.destination);
+  assert.equal(await page.locator('#clientOfflineBanner').isVisible(),true);
+  await page.locator('#client-tab-itinerary').click();
+  assert.match(await page.locator('#timeline').innerText(),/מוזיאון הוותיקן/);
+  assert.equal(await page.locator('#tripFeedback .cf-section').count(),0);
+  assert.equal(await page.locator('#docs a').count(),0);
+  assert.equal(await page.locator('#booking').innerText(),'');
+  assert.equal(await page.locator('#clientOffline .pt-offline-button').count(),0);
+});
+

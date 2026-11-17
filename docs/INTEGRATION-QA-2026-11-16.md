@@ -13,12 +13,18 @@ Relevant source heads: #39 `4ff25c31445a7d84a38dfbdc9c20abdd5fd3ab90`; #34 `00ab
 - Home / Itinerary history anchors and Android Back handling from #34, including regression tests, merged with #41's updated unrecorded-language test.
 - #39 WhatsApp deep link opens the blank chat rather than adding a prefilled greeting; its contact tests are merged.
 
-## Intentional privacy exclusion
+## Owner clarification — airplane itinerary reading (2026-11-17)
 
-The additional #39 code for automatic IndexedDB storage of a published client itinerary was **not** copied. `auto-offline.js`, `offline-trip.js`, its private itinerary data, and its root worker precache were **not** integrated. Saving activity names/dates in device-local unencrypted storage may violate the owner's public-knowledge-only offline rule. The existing *public phrase dictionary* offline feature from #41 remains available. Do not silently re-add personal offline storage.
+The owner clarified that the customer **must be able to study the published itinerary on a flight**. It was incorrect to exclude the entire itinerary from offline mode.
+
+- **Automatic save after an online visit:** approved public destination knowledge plus the client's published route with day/activity labels, timing, descriptions and addresses. No special preparation button.
+- **At rest:** store an AES-GCM-encrypted, allowlisted/redacted route snapshot in device-local IndexedDB. Key derives from the personal trip-link token, which is not written into the local store. This does **not** protect an already compromised link.
+- **Exclude:** passports, client/partner names, invoices, tickets, check-in codes, PNR/booking identifiers, personal documents, private links, contact details, private RPC responses and unapproved/draft routes. Free-text detection is best-effort; no personal secrets should be written in activity descriptions.
+- **In airplane mode:** route is read-only, no feedback/updates/documents, and no network dependency for the local app shell. Root worker caches **only explicit static public assets**, never personal trip URLs. The separate phrase dictionary worker retains its public audio cache.
+- **Legacy exclusion:** do not import the old password-based flight-trip module or offline change-request queue.
 
 ## Verification and release
 
-The original #34 PR had a failed GitHub test run. This integration requires a **fresh complete test run and browser QA**: installation UI, tab switching, Android Back, existing unsaved drafts, Greek 13/13 audio with offline restart, and no personal-data offline cache.
+The original #34 PR had a failed GitHub test run. This integration requires a **fresh complete test run and browser QA**: installation UI, tab switching, Android Back, existing unsaved drafts, Greek 13/13 audio with offline restart, and no private documents/booking data in offline storage; verify encrypted route-only snapshot.
 
 Draft PR / Deploy Preview only. No merge to `main`, no production deployment, no user data or Supabase writes. An AI agent must use this integration branch as its starting development base rather than older `main` until the owner signs off.
