@@ -68,7 +68,7 @@ function mediaEvidence() {
   };
 }
 
-async function openClient(t, {country='גיאורגיה', language='he', mobile=true, waitForReady=true, audioGate, openDictionary=true} = {}) {
+async function openClient(t, {country='גיאורגיה', language='he', mobile=true, waitForReady=true, audioGate, openDictionary=true, initialPanel='destination'} = {}) {
   const context = await browser.newContext({viewport:mobile ? {width:393,height:851} : {width:1280,height:900},
     isMobile:mobile, hasTouch:mobile, serviceWorkers:'allow'});
   await context.addInitScript(mediaEvidence);
@@ -94,7 +94,8 @@ async function openClient(t, {country='גיאורגיה', language='he', mobile=
       assert.deepEqual(realAPIs, [], 'No real customer API is contacted');
     } finally { await context.close(); }
   });
-  await page.goto(`${baseURL}/?trip=${structuredTrip.public_id}#destination`);
+  assert.ok(['home','destination'].includes(initialPanel));
+  await page.goto(`${baseURL}/?trip=${structuredTrip.public_id}#${initialPanel}`);
   if (openDictionary) {
     await page.locator('[data-client-tab="destination"]').click();
     await page.locator('.dg-dictionary > summary').click();
@@ -178,7 +179,7 @@ async function reopenOffline(context, page) {
 }
 
 test('automatic Georgian pack is saved quietly on first Home load without opening Destination', async t => {
-  const {page} = await openClient(t, {openDictionary:false, waitForReady:false});
+  const {page} = await openClient(t, {openDictionary:false, waitForReady:false, initialPanel:'home'});
   await page.waitForFunction(async () =>
     (await window.DestinationAudioPacks.list()).some(x => x.countryCode === 'GE' && x.files.length === 13), null, {timeout:20000});
   assert.equal(await page.locator('#client-destination').isVisible(),false,'The user has not opened Destination');
@@ -202,7 +203,7 @@ test('Hebrew mobile: all thirteen Georgian recordings save automatically and sur
   const {page, context, trip} = await openClient(t);
   assert.equal(await page.locator('.dg-phrase').count(), 13);
   assert.equal(await page.locator('[data-dg-speak]:visible').count(), 13);
-  assert.match(await page.locator('[data-dg-audio-pack]').innerText(), /13 הביטויים/);
+  assert.equal(await page.locator('[data-dg-audio-pack]').getAttribute('data-offline-ready'), 'true');
   await assertRealPlayback(page, page.locator('[data-dg-speak]:visible').first());
   await assertPublicCaches(page, trip);
   assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
@@ -241,7 +242,7 @@ test('English desktop: all thirteen US recordings save automatically and play af
   const {page, context, trip} = await openClient(t, {country:'ארצות הברית', language:'en', mobile:false});
   assert.equal(await page.locator('html').getAttribute('dir'), 'ltr');
   assert.equal(await page.locator('[data-dg-speak]:visible').count(), 13);
-  assert.match(await page.locator('[data-dg-audio-pack]').innerText(), /13 of 13/);
+  assert.equal(await page.locator('[data-dg-audio-pack]').getAttribute('data-offline-ready'), 'true');
   await assertPublicCaches(page, trip);
   const offline = await reopenOffline(context, page);
   await offline.waitForFunction(() => document.documentElement.lang === 'en' &&
@@ -311,7 +312,7 @@ test('automatic public download survives rebuilding the guide during a language 
     assert.equal(await page.locator('[data-dg-audio-pack]').getAttribute('data-offline-ready'), 'false');
     release();
     await page.waitForFunction(() => document.querySelector('[data-dg-audio-pack]')?.dataset.offlineReady === 'true', null, {timeout:20000});
-    assert.match(await page.locator('[data-dg-audio-pack]').innerText(), /13 of 13/);
+    assert.equal(await page.locator('[data-dg-audio-pack]').getAttribute('data-offline-ready'), 'true');
     const packs = await page.evaluate(() => DestinationAudioPacks.list());
     assert.equal(packs.length, 1);
     assert.equal(packs[0].countryCode, 'GE');

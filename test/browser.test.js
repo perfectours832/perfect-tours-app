@@ -333,6 +333,42 @@ test('a new draft trip saves an empty day and a moved activity, then reloads bot
   assert.deepEqual(await page.evaluate(() => window.__testTrips[0].itinerary), savedDraft.itinerary);
 });
 
+test('duplicate a booked attraction without copying ticket, document, supplier reference or old activity ID', async t => {
+  const page = await openFixture(t, {trips:[structuredClone(structuredTrip)], authenticated:true, pathname:'/'});
+  await editTrip(page);
+  const original = page.locator('.editor-activity').filter({hasText:'מוזיאון הוותיקן'}).first();
+  const previousId = await original.getAttribute('data-activity-id');
+  const panel = await original.getAttribute('data-activity-panel');
+  await original.locator(':scope > summary').click();
+  await original.locator('[data-action="duplicate-activity"]').click();
+  const [di,ai] = panel.split('-').map(Number);
+  const clone = page.locator(`[data-activity-panel="${di}-${ai + 1}"]`);
+  assert.equal(await clone.count(), 1);
+  assert.notEqual(await clone.getAttribute('data-activity-id'), previousId);
+  assert.equal(await clone.locator('[data-field="title"]').inputValue(), 'מוזיאון הוותיקן · בדיקה');
+  assert.equal(await clone.locator('[data-field="time"]').inputValue(), '10:00');
+  assert.equal(await clone.locator('[data-field="address"]').inputValue(), 'כתובת בדיקה, רומא');
+  assert.equal(await clone.locator('[data-field="ticket_purchased"]').isChecked(), false);
+  assert.equal(await clone.locator('[data-field="entry_time"]').inputValue(), '');
+  assert.equal(await clone.locator('[data-field="reservation_status"]').inputValue(), '');
+  assert.equal(await clone.locator('[data-field="document_url"]').inputValue(), '');
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.length), 0,
+    'A duplicate is a local draft change, not a server write');
+  await clone.locator('[data-field="title"]').fill('סיור נוסף · ללא כרטיס');
+  assert.equal(await page.locator(`[data-activity-panel="${di}-${ai}"] [data-field="title"]`).inputValue(), 'מוזיאון הוותיקן · בדיקה');
+  await page.locator('#saveDraftBtn').click();
+  await page.waitForFunction(() => window.__testRpcWrites.some(x => x.rpc === 'pt_trip_save_draft'));
+  const draft = await draftPayload(page);
+  const copied = draft.itinerary.find(x => x.title === 'סיור נוסף · ללא כרטיס');
+  assert.ok(copied);
+  assert.notEqual(copied.activity_id, previousId);
+  assert.equal(copied.ticket_purchased, false);
+  assert.ok(!copied.entry_time && !copied.document_url && !copied.supplier_reference);
+  assert.ok(!copied.reservation_status || copied.reservation_status === 'none');
+  assert.equal(await page.evaluate(() =>
+    window.__testRpcWrites.some(x => x.rpc === 'pt_trip_publish_draft')), false);
+});
+
 test('legacy import requires a valid preview and explicit apply, and leaves the source available', async t => {
   const page = await openFixture(t, { trips: [legacyTrip], authenticated: true, pathname: '/' });
   await editTrip(page);

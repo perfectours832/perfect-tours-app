@@ -149,8 +149,14 @@
         const epoch = ++state.epoch;
         requestAnimationFrame(() => {
           if (epoch !== state.epoch) return;
-          window.scrollTo({top: state.scroll.get(key) || 0, behavior: 'instant'});
+          const target = state.scroll.get(key) || 0;
+          window.scrollTo({top: target, behavior: 'instant'});
           if (focus) page.querySelector(`[data-client-panel="${key}"] h1, [data-client-panel="${key}"] h2`)?.focus({preventScroll: true});
+          // A second paint corrects late scroll anchoring when a hidden
+          // panel becomes visible after a mobile tab/Back transition.
+          requestAnimationFrame(() => {
+            if (epoch === state.epoch) window.scrollTo({top: target, behavior: 'instant'});
+          });
         });
       };
       page.addEventListener('click', event => {

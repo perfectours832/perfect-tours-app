@@ -181,6 +181,7 @@
             <div class="editor-buttons">
               ${this.button('move-activity-up', '↑ למעלה', `data-day-index="${di}" data-activity-index="${ai}" ${ai === 0 ? 'disabled' : ''} aria-label="העבר את ${this.escape(title)} למעלה"`)}
               ${this.button('move-activity-down', '↓ למטה', `data-day-index="${di}" data-activity-index="${ai}" ${ai === this.days[di].activities.length - 1 ? 'disabled' : ''} aria-label="העבר את ${this.escape(title)} למטה"`)}
+              ${this.button('duplicate-activity', 'שכפול פעילות', `data-day-index="${di}" data-activity-index="${ai}" aria-label="שכפל את ${this.escape(title)} ללא פרטי הזמנה"`)}
             </div>
             ${this.days.length > 1 ? `<label class="editor-move-label">העברה ליום אחר<select data-move-to data-day-index="${di}" data-activity-index="${ai}"><option value="">בחירת יום</option>${this.days.map((day, index) => index === di ? '' : `<option value="${index}">${this.escape(day.label)}</option>`).join('')}</select></label>` : ''}
             ${this.button('remove-activity', 'מחיקת פעילות', `class="editor-danger" data-day-index="${di}" data-activity-index="${ai}"`)}
@@ -360,6 +361,20 @@
           day.activities.push({activity_id: this.model.createId(), time: '', title: '', description: '', ticket_purchased: false});
           this.openActivities.add(day.activities[day.activities.length - 1].activity_id);
           break;
+        case 'duplicate-activity': {
+          const source = day?.activities[ai];
+          if (!source) return;
+          // Reuse only itinerary content, never ticket/booking/feedback state,
+          // a supplier reference, personal document or old activity identity.
+          const fields = ['title', 'time', 'duration_minutes', 'description',
+            'address', 'image_url', 'map_url'];
+          const duplicate = {activity_id: this.model.createId(),
+            ticket_purchased: false, entry_time: '', reservation_status: ''};
+          for (const key of fields) if (Object.hasOwn(source, key)) duplicate[key] = source[key];
+          day.activities.splice(ai + 1, 0, duplicate);
+          this.openActivities.add(duplicate.activity_id);
+          break;
+        }
         case 'remove-activity':
           if (!day || !window.confirm(`למחוק את הפעילות "${day.activities[ai]?.title || 'ללא שם'}"?`)) return;
           day.activities.splice(ai, 1);
@@ -374,7 +389,7 @@
         default: return;
       }
       this.dirty = true;
-      this.render(action === 'add-day' ? `[data-day-index="${this.days.length - 1}"][data-field="label"]` : action === 'add-activity' ? `[data-day-index="${di}"][data-activity-index="${day.activities.length - 1}"][data-field="title"]` : undefined);
+      this.render(action === 'add-day' ? `[data-day-index="${this.days.length - 1}"][data-field="label"]` : action === 'add-activity' ? `[data-day-index="${di}"][data-activity-index="${day.activities.length - 1}"][data-field="title"]` : action === 'duplicate-activity' ? `[data-day-index="${di}"][data-activity-index="${ai + 1}"][data-field="title"]` : undefined);
     }
   }
 
