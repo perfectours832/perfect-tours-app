@@ -839,3 +839,25 @@ test('discarding a stale draft requires confirmation that the server draft is ac
   assert.equal(await page.locator('#destination').inputValue(), structuredTrip.destination);
   assert.doesNotMatch(await page.locator('#draftState').innerText(), /הטיוטה הישנה הוסרה/);
 });
+
+
+// Genuine browser screenshots: the app's own client-view renderer populated
+// with the existing synthetic Rome fixture. No production data, Supabase calls
+// or AI-generated interface is involved. Only included in pull-request QA.
+test('capture real demo screenshots of the synthetic Rome itinerary and its actual attraction card', async t => {
+  const page = await openFixture(t, {trips:[structuredClone(structuredTrip)]});
+  await page.setViewportSize({width:393,height:852});
+  await openClientItinerary(page);
+  await page.locator('#timeline .pt-day-button').first().click();
+  const museum=page.locator('#timeline details').filter({hasText:'מוזיאון הוותיקן'});
+  await museum.locator('summary').waitFor({state:'visible'});
+  const folder=path.join(root,'artifacts');
+  await fs.mkdir(folder,{recursive:true});
+  await page.screenshot({path:path.join(folder,'demo-itinerary.jpg'),type:'jpeg',quality:82,fullPage:true,animations:'disabled'});
+  await museum.locator('summary').click();
+  assert.equal(await museum.getAttribute('open'),'');
+  assert.match(await museum.innerText(),/כניסה|כרטיס|10:15/);
+  await page.screenshot({path:path.join(folder,'demo-attraction.jpg'),type:'jpeg',quality:82,fullPage:true,animations:'disabled'});
+  assert.ok((await fs.stat(path.join(folder,'demo-itinerary.jpg'))).size>3000);
+  assert.ok((await fs.stat(path.join(folder,'demo-attraction.jpg'))).size>3000);
+});
