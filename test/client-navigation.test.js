@@ -544,7 +544,10 @@ test('a pending report survives panel changes, hidden panels stay out of focus a
   assert.equal(await form.locator('[name="comment"]').inputValue(), 'דיווח בדיקה שנשמר בזמן מעבר בין מסכים');
   assert.equal(await form.locator('button[type="submit"]').isDisabled(), false);
   assert.equal(await page.evaluate(() => window.__testRpcWrites.filter(write => write.rpc === 'pt_feedback_save_activity').length), 1);
-  const review = page.locator('.cf-trip-form');
+  // The vacation/service review now belongs to the Contact tab, not Itinerary.
+  assert.equal(await page.locator('#client-itinerary .cf-trip-form').count(), 0);
+  await chooseTab(page, 'contact');
+  const review = page.locator('#client-contact .cf-trip-form');
   await openDetailsAncestors(review);
   for (const width of [360, 393]) {
     await page.setViewportSize({ width, height: 851 });
