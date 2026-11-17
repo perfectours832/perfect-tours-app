@@ -141,6 +141,12 @@ test('foreign/private API, documents, unknown assets and non-GET requests bypass
   ]) assert.equal(h.request(path,options).intercepted,false,path);
   const known = h.request('/app.js',{mode:'no-cors'});
   assert.equal(known.intercepted,true);
-  assert.equal(await (await known.response).text(),'PUBLIC STATIC ASSET');
-  assert.equal(h.requests.length,0);
+  assert.equal(await (await known.response).text(),'CURRENT NETWORK PAGE',
+    'Online static assets must be refreshed instead of serving stale code');
+  assert.equal(h.requests.length,1);
+  const offline = harness({offline:true});
+  await offline.lifecycle('install');
+  const saved = offline.request('/app.js',{mode:'no-cors'});
+  assert.equal(await (await saved.response).text(),'PUBLIC STATIC ASSET',
+    'Airplane mode still serves the cached public app shell');
 });

@@ -1,7 +1,7 @@
 /* Public application shell for automatic offline destination knowledge.
  * Personal URLs, auth, Supabase, documents and any user data are NEVER cached. */
 'use strict';
-const CACHE = 'perfect-tours-public-shell-v9';
+const CACHE = 'perfect-tours-public-shell-v10';
 const OFFLINE_PATH = '/offline.html';
 // Explicit allowlist: every file is public static code, never a trip-specific URL.
 const SHELL = Object.freeze([
@@ -95,8 +95,18 @@ self.addEventListener('fetch', event => {
   if (url.search || !STATIC.has(url.pathname)) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
+    // Network-first for allowlisted PUBLIC static files fixes stale app code
+    // after a Preview update. Offline still works from the last complete shell.
+    // Never store personal URLs, query strings, API data, or documents.
+    try {
+      const fresh = await fetch(request, {cache: 'no-store'});
+      if (fresh.ok && !fresh.redirected) {
+        try { await cache.put(url.pathname, fresh.clone()); } catch (_) { /* Storage quota: use live response. */ }
+        return fresh;
+      }
+    } catch (_) { /* Airplane mode: use previously verified public assets. */ }
     const cached = await cache.match(url.pathname);
     if (cached) return cached;
-    return fetch(request); // Do not store runtime data.
+    return fetch(request);
   })());
 });

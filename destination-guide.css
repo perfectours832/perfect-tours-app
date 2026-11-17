@@ -162,17 +162,4 @@
   .destination-guide .dg-phrase-meaning > strong { font-size: 14px; }
   .destination-guide .dg-phrase-phonetic { font-size: 12px; }
 }
-.dg-audio-pack { margin: 8px 0 12px; padding: 0; border: 0; background: transparent; color: #526771; font-size: 12px; }
-.dg-audio-pack[hidden], .dg-audio-pack [hidden] { display: none !important; }
-.dg-audio-pack p { margin: 0 0 6px; font-size: 12px; line-height: 1.5; }
-.dg-audio-pack-status { color: #557165; }
-.dg-audio-pack-manage { margin-top: 5px; }
-.dg-audio-pack-manage > summary { display: inline-block; color: #66777c; cursor: pointer; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
-.dg-audio-pack-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
-.dg-audio-pack-actions button, .dg-audio-pack-actions > a { min-height: 40px; padding: 8px 10px; border: 1px solid #d6d0c4; border-radius: 9px; background: #fffefa; color: #17374a; font: inherit; font-size: 12px; text-decoration: none; cursor: pointer; }
-.dg-audio-pack-actions button:disabled { opacity: .65; cursor: wait; }
-.dg-audio-pack-actions :focus-visible, .dg-audio-pack-manage > summary:focus-visible { outline: 3px solid #b28a48; outline-offset: 3px; }
-.dg-audio-credits { margin-top: 10px; font-size: 12px; line-height: 1.6; }
-.dg-audio-credits summary { cursor: pointer; }
-.dg-audio-credits ul { margin: 6px 0 0; padding-inline-start: 18px; overflow-wrap: anywhere; }
-.dg-audio-credits a { color: #17374a; margin-inline: 3px; }
+/* Phrasebook audio downloads operate silently, without an inline manager. */

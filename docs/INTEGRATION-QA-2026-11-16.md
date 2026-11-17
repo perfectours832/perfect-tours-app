@@ -28,3 +28,11 @@ The owner clarified that the customer **must be able to study the published itin
 The original #34 PR had a failed GitHub test run. This integration requires a **fresh complete test run and browser QA**: installation UI, tab switching, Android Back, existing unsaved drafts, Greek 13/13 audio with offline restart, and no private documents/booking data in offline storage; verify encrypted route-only snapshot.
 
 Draft PR / Deploy Preview only. No merge to `main`, no production deployment, no user data or Supabase writes. An AI agent must use this integration branch as its starting development base rather than older `main` until the owner signs off.
+
+## Silent offline phrasebook and deployment refresh (2026-11-18)
+
+The owner rejected the inline offline audio download/status/management card. **Zero visible offline UI belongs inside the inline dictionary**: no ready badge, no save button, no remove button, no settings accordion. The existing public recordings should be silently saved and verified after opening a trip; all 13 Georgian/Greek/US pilot clips must still play offline. Audio licensing remains accessible via the standalone offline dictionary's credits.
+
+The root service worker previously served version 9 static app JavaScript and CSS cache-first, causing old UI to persist even after updating Netlify's Preview. Bump the shell to v10 in both `sw.js` and `auto-offline.js`, use network-first for **allowlisted public static files**, and retain cached public shell fallback in airplane mode. Personal trip navigations, documents, query strings and API responses must remain uncached. Never force-reload the UI during an unsaved agent edit.
+
+Browser regressions should verify the offline pack is saved from Home without opening Destination, that there is **no offline management DOM**, and that the separate offline dictionary can still play Georgian and Greek clips with network disabled.

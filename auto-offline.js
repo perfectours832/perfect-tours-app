@@ -12,7 +12,7 @@
 })(typeof globalThis === 'object' ? globalThis : this, function (root) {
   'use strict';
   const DB = 'perfect-tours-auto-knowledge-v1', STORE = 'published-knowledge';
-  const CACHE = 'perfect-tours-public-shell-v9', MAX_AGE = 90 * 86400000;
+  const CACHE = 'perfect-tours-public-shell-v10', MAX_AGE = 90 * 86400000;
   const MAX_SIZE = 750000, encoder = new TextEncoder(), decoder = new TextDecoder();
   const safe = v => typeof v === 'string' ? v : '';
   const supported = () => Boolean(root.indexedDB && root.crypto?.subtle && root.crypto?.getRandomValues && root.caches);
