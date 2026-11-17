@@ -49,8 +49,12 @@
     status.className = 'dg-audio-pack-status';
     status.setAttribute('role', 'status');
     status.setAttribute('aria-live', 'polite');
+    const manage = doc.createElement('details');
+    manage.className = 'dg-audio-pack-manage';
+    const manageTitle = doc.createElement('summary');
     const actions = doc.createElement('div');
     actions.className = 'dg-audio-pack-actions';
+    manage.append(manageTitle, actions);
     const download = doc.createElement('button');
     download.type = 'button';
     download.setAttribute('data-dg-audio-download', '');
@@ -72,12 +76,13 @@
     const creditList = doc.createElement('ul');
     credits.append(creditTitle, creditList);
     actions.append(download, open, remove);
-    panel.append(description, voiceVariant, status, actions, credits);
+    panel.append(status, description, voiceVariant, manage, credits);
     parent.insertBefore(panel, parent.querySelector('.dg-phrases'));
 
     const en = () => options.uiLanguage === 'en';
     function labels() {
-      download.textContent = en() ? 'Save dictionary & audio' : 'שמירת מילון ושמע לאופליין';
+      manageTitle.textContent = en() ? 'Offline storage settings' : 'ניהול אחסון אופליין';
+      download.textContent = en() ? 'Retry offline download' : 'הורדה חוזרת לאופליין';
       open.textContent = en() ? 'Open offline dictionary' : 'פתיחת מילון האופליין';
       remove.textContent = en() ? 'Remove download' : 'מחיקת ההורדה';
       creditTitle.textContent = en() ? 'Recording credits & licences' : 'מקורות ורישיונות ההקלטות';
@@ -108,6 +113,8 @@
     }
     function paint(value, message) {
       panel.hidden = !value.available;
+      panel.dataset.offlineReady = value.ready ? 'true' : 'false';
+      description.hidden = Boolean(value.ready);
       description.textContent = value.available === value.total
         ? en() ? `${value.total} of ${value.total} phrases have recordings.` : `לכל ${value.total} הביטויים יש הקלטה.`
         : en() ? `${value.available} of ${value.total} phrases have recordings. Other audio depends on this device's voices.`
@@ -120,7 +127,7 @@
       if (value.ready) rememberSelection(options);
       if (busy && !message) return;
       status.textContent = message || (value.ready
-        ? en() ? 'Saved on this device. The offline dictionary is ready.' : 'נשמר במכשיר. מילון האופליין מוכן לשימוש.'
+        ? en() ? '✓ Available offline automatically' : '✓ זמין גם ללא אינטרנט — נשמר אוטומטית'
         : !value.supported
           ? en() ? 'Offline downloads are not supported in this browser.' : 'הורדה לאופליין אינה נתמכת בדפדפן הזה.'
           : paused.has(packKey(options))
@@ -163,14 +170,14 @@
         attempted.add(selectedKey);
         if (!automatic) setPaused(selectedKey, false);
       }
-      status.textContent = en() ? 'Preparing download…' : 'מכין הורדה…';
+      status.textContent = en() ? 'Saving for offline use in the background…' : 'שומר מילון ושמע ברקע…';
       let message;
       try {
         if (kind === 'remove') {
           await packs.remove(selected);
           setPaused(selectedKey, true);
         } else await packs.download(selected, {signal, onProgress() {
-          if (!destroyed && run === epoch) status.textContent = en() ? 'Downloading dictionary & audio…' : 'מוריד מילון ושמע…';
+          if (!destroyed && run === epoch) status.textContent = en() ? 'Saving public audio in the background…' : 'שומר הקלטות ברקע…';
         }});
       } catch (_) {
         message = kind === 'remove'

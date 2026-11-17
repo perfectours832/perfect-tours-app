@@ -68,7 +68,7 @@ function mediaEvidence() {
   };
 }
 
-async function openClient(t, {country='גיאורגיה', language='he', mobile=true, waitForReady=true, audioGate} = {}) {
+async function openClient(t, {country='גיאורגיה', language='he', mobile=true, waitForReady=true, audioGate, openDictionary=true} = {}) {
   const context = await browser.newContext({viewport:mobile ? {width:393,height:851} : {width:1280,height:900},
     isMobile:mobile, hasTouch:mobile, serviceWorkers:'allow'});
   await context.addInitScript(mediaEvidence);
@@ -95,10 +95,12 @@ async function openClient(t, {country='גיאורגיה', language='he', mobile=
     } finally { await context.close(); }
   });
   await page.goto(`${baseURL}/?trip=${structuredTrip.public_id}#destination`);
-  await page.locator('[data-client-tab="destination"]').click();
-  await page.locator('.dg-dictionary > summary').click();
-  await page.locator('[data-dg-audio-pack]').waitFor({state:'visible'});
-  if (waitForReady) await page.locator('[data-dg-audio-open]').waitFor({state:'visible', timeout:20000});
+  if (openDictionary) {
+    await page.locator('[data-client-tab="destination"]').click();
+    await page.locator('.dg-dictionary > summary').click();
+    await page.locator('[data-dg-audio-pack]').waitFor({state:'visible'});
+    if (waitForReady) await page.waitForFunction(() => document.querySelector('[data-dg-audio-pack]')?.dataset.offlineReady === 'true', null, {timeout:20000});
+  }
   assert.equal(await page.evaluate(() => speechSynthesis.getVoices().length), 0);
   return {page, context, trip};
 }
@@ -174,6 +176,27 @@ async function reopenOffline(context, page) {
   assert.match(await offline.evaluate(() => navigator.serviceWorker.controller?.scriptURL || ''), /\/offline-dictionary\/sw\.js$/);
   return offline;
 }
+
+test('automatic Georgian pack is saved quietly on first Home load without opening Destination', async t => {
+  const {page} = await openClient(t, {openDictionary:false, waitForReady:false});
+  await page.waitForFunction(async () =>
+    (await window.DestinationAudioPacks.list()).some(x => x.countryCode === 'GE' && x.files.length === 13), null, {timeout:20000});
+  assert.equal(await page.locator('#client-destination').isVisible(),false,'The user has not opened Destination');
+  assert.equal(await page.locator('[data-dg-audio-pack]').getAttribute('data-offline-ready'),'true');
+  await page.locator('[data-client-tab="destination"]').click();
+  await page.locator('.dg-dictionary > summary').click();
+  const panel=page.locator('[data-dg-audio-pack]');
+  assert.match(await panel.locator('.dg-audio-pack-status').innerText(),/נשמר אוטומטית/);
+  assert.equal(await panel.locator('[data-dg-audio-download]').isVisible(),false,
+    'No prominent manual download button in the default dictionary view');
+  assert.equal(await panel.locator('[data-dg-audio-remove]').isVisible(),false,
+    'Storage maintenance options start collapsed');
+  const ready = await page.evaluate(async () => {
+    const entries = await DestinationAudioPacks.list();
+    return entries.some(x => x.countryCode === 'GE' && x.files.length === 13);
+  });
+  assert.equal(ready,true);
+});
 
 test('Hebrew mobile: all thirteen Georgian recordings save automatically and survive an offline restart', async t => {
   const {page, context, trip} = await openClient(t);
@@ -261,6 +284,7 @@ test('the real browser decodes every shipped recording and the public build excl
 
 test('removing an automatic dictionary pauses it across reloads until explicit saving is requested', async t => {
   const {page} = await openClient(t);
+  await page.locator('.dg-audio-pack-manage > summary').click();
   await page.locator('[data-dg-audio-remove]').click();
   await page.waitForFunction(() => document.querySelector('.dg-audio-pack-status')?.textContent.includes('הופסקה'));
   assert.equal(await page.locator('[data-dg-audio-open]').isVisible(), false);
@@ -268,11 +292,12 @@ test('removing an automatic dictionary pauses it across reloads until explicit s
   await page.locator('[data-client-tab="destination"]').click();
   await page.locator('.dg-dictionary > summary').click();
   await page.waitForFunction(() => document.querySelector('.dg-audio-pack-status')?.textContent.includes('הופסקה'));
+  await page.locator('.dg-audio-pack-manage > summary').click();
   assert.equal(await page.locator('[data-dg-audio-download]').isVisible(), true);
   assert.equal(await page.locator('[data-dg-audio-open]').isVisible(), false);
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('perfect-tours-public-audio-paused-v1'))), ['GE:ka']);
   await page.locator('[data-dg-audio-download]').click();
-  await page.locator('[data-dg-audio-open]').waitFor({state:'visible'});
+  await page.waitForFunction(() => document.querySelector('[data-dg-audio-pack]')?.dataset.offlineReady === 'true', null, {timeout:20000});
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('perfect-tours-public-audio-paused-v1'))), []);
 });
 
@@ -283,9 +308,9 @@ test('automatic public download survives rebuilding the guide during a language 
   try {
     await page.locator('#langBtn').click();
     await page.locator('.dg-dictionary > summary').click();
-    assert.equal(await page.locator('[data-dg-audio-open]').isVisible(), false);
+    assert.equal(await page.locator('[data-dg-audio-pack]').getAttribute('data-offline-ready'), 'false');
     release();
-    await page.locator('[data-dg-audio-open]').waitFor({state:'visible', timeout:20000});
+    await page.waitForFunction(() => document.querySelector('[data-dg-audio-pack]')?.dataset.offlineReady === 'true', null, {timeout:20000});
     assert.match(await page.locator('[data-dg-audio-pack]').innerText(), /13 of 13/);
     const packs = await page.evaluate(() => DestinationAudioPacks.list());
     assert.equal(packs.length, 1);
