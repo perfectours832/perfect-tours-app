@@ -69,18 +69,24 @@ function mediaEvidence() {
 }
 
 async function waitForSavedAudio(page,country,timeout=20000) {
-  await page.waitForFunction(async destination=>{
-    const guide=DestinationCatalog.resolve({destination});
-    if (!guide) return false;
-    const selected=(await DestinationAudioPacks.list()).find(x=>
-      x.countryCode===guide.code&&x.languageCode===guide.languages[0]?.code&&x.files.length===13);
-    if(!selected)return false;
-    const state=await DestinationAudioPacks.status({
-      countryCode:guide.code,languageCode:selected.languageCode,
-      locale:guide.languages[0].locale,phrases:guide.phrases
-    });
-    return state.ready;
-  },country,{timeout});
+  // Poll from Node, not a page.waitForFunction async predicate: an unresolved
+  // promise must never count as a truthy "ready" result. This checks the actual
+  // committed public metadata, including generic countries such as the US,
+  // whose 13 phrases come from the fallback library, not guide.phrases.
+  const started=Date.now();
+  while(Date.now()-started<timeout) {
+    const ready=await page.evaluate(async destination=>{
+      const guide=DestinationCatalog.resolve({destination});
+      if(!guide)return false;
+      const packs=await DestinationAudioPacks.list();
+      const first=guide.languages?.[0]?.code;
+      return packs.some(x=>x.countryCode===guide.code&&x.languageCode===first&&x.files.length===13);
+    },country);
+    if(ready)return;
+    await new Promise(resolve=>setTimeout(resolve,200));
+  }
+  const diagnostic=await diagnosticPublicPacks(page).catch(e=>({error:String(e)}));
+  throw new Error('Audio pack was not saved and verified: '+JSON.stringify(diagnostic));
 }
 
 async function openClient(t, {country='גיאורגיה', language='he', mobile=true, waitForReady=true, audioGate, openDictionary=true, initialPanel='destination'} = {}) {
