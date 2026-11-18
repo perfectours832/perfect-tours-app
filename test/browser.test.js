@@ -359,6 +359,12 @@ test('duplicate a booked attraction without copying ticket, document, supplier r
   await page.locator('#saveDraftBtn').click();
   await page.waitForFunction(() => window.__testRpcWrites.some(x => x.rpc === 'pt_trip_save_draft'));
   const draft = await draftPayload(page);
+  // Legacy unsafe links on unrelated activities must not block a normal
+  // itinerary edit or leak into a newly persisted structured itinerary.
+  const older = draft.itinerary.find(x => x.activity_id === 'test-breakfast');
+  assert.equal(older.map_url, '');
+  assert.equal(older.image_url, '');
+  assert.equal(older.document_url, '');
   const copied = draft.itinerary.find(x => x.title === 'סיור נוסף · ללא כרטיס');
   assert.ok(copied);
   assert.notEqual(copied.activity_id, previousId);
