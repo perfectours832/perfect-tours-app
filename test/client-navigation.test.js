@@ -217,7 +217,7 @@ test('the client starts on home and switches explicitly between five accessible 
   await assertActivePanel(unknownHash, 'home');
 });
 
-test('hash links and Back restore the selected panel without rebuilding itinerary cards or losing drafts', async t => {
+test('deep links and Home/Back preserve scroll, feedback drafts, expanded cards and language', async t => {
   const trip = navigationTrip();
   trip.welcome_message = 'הודעת בדיקה ארוכה לצורך בדיקת שמירת גלילה. '.repeat(80);
   const page = await openFixture(t, { trips: [trip], hash: '#documents' });
@@ -231,12 +231,14 @@ test('hash links and Back restore the selected panel without rebuilding itinerar
   await form.locator('[name="comment"]').fill('טיוטת משוב TEST ONLY שלא נשמרה');
   await card.evaluate(element => { window.__navigationCard = element; });
   await page.evaluate(() => window.scrollTo({ top: 380, behavior: 'instant' }));
-  // Let the browser finish anchoring after the unsaved-feedback message changes
-  // layout; the position we preserve is the one visible when leaving the panel.
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   const itineraryScroll = await page.evaluate(() => window.scrollY);
   assert.ok(itineraryScroll > 50, 'Itinerary is scrollable for the restoration check');
+
+  // The Home tab and Android Back use the same single history step.
   await chooseTab(page, 'home');
+  await assertActivePanel(page, 'home');
+  assert.equal(new URL(page.url()).hash, '#home', 'Direct deep links keep a dedicated Home history entry');
   await openDetailsAncestors(page.locator('#welcome'));
   await page.evaluate(() => window.scrollTo({ top: 300, behavior: 'instant' }));
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
@@ -247,9 +249,9 @@ test('hash links and Back restore the selected panel without rebuilding itinerar
   await panel(page, 'home').waitFor({ state: 'visible' });
   await assertActivePanel(page, 'home');
   await page.waitForFunction(expected => Math.abs(window.scrollY - expected) < 3, detailsScroll, { timeout: 3000 });
-  await page.goBack();
-  await panel(page, 'itinerary').waitFor({ state: 'visible' });
-  await assertActivePanel(page, 'itinerary');
+
+  // Opening the itinerary again restores its existing DOM and unsaved form.
+  await chooseTab(page, 'itinerary');
   await page.waitForFunction(expected => Math.abs(window.scrollY - expected) < 3, itineraryScroll, { timeout: 3000 }).catch(async () => {
     assert.fail(`Itinerary scroll was not restored: expected ${itineraryScroll}, actual ${await page.evaluate(() => window.scrollY)}`);
   });
@@ -265,6 +267,158 @@ test('hash links and Back restore the selected panel without rebuilding itinerar
   await openDetailsAncestors(card.locator('.cf-activity-form'));
   assert.equal(await card.locator('.cf-activity-form [name="comment"]').inputValue(), 'טיוטת משוב TEST ONLY שלא נשמרה');
   assert.equal(await page.evaluate(() => window.__testRpcWrites.length), 0);
+  await page.goBack();
+  await assertActivePanel(page, 'home');
+});
+
+test('Android Back skips utility tabs and returns to the most recently used Home or Itinerary', async t => {
+  const page = await openFixture(t);
+  const initialHistory = await page.evaluate(() => history.length);
+  for (const name of ['destination', 'itinerary', 'documents', 'contact']) {
+    await chooseTab(page, name);
+    await assertActivePanel(page, name);
+  }
+  assert.equal(await page.evaluate(() => history.length), initialHistory + 2,
+    'Home and Itinerary anchor entries are kept, but utility tabs do not accumulate');
+  assert.equal(new URL(page.url()).searchParams.get('trip'), 'synthetic-test-token');
+  assert.equal(new URL(page.url()).hash, '#contact');
+  await page.goBack();
+  await assertActivePanel(page, 'itinerary');
+  assert.equal(new URL(page.url()).searchParams.get('trip'), 'synthetic-test-token', 'Back keeps the personal trip link');
+  await page.goForward();
+  await assertActivePanel(page, 'contact');
+
+  // Visiting Home makes Home the new anchor; only one step is needed back.
+  await chooseTab(page, 'home');
+  await chooseTab(page, 'documents');
+  await chooseTab(page, 'destination');
+  await page.goBack();
+  await assertActivePanel(page, 'home');
+
+  // Re-enter Itinerary; after changing multiple utility tabs Back picks it.
+  await chooseTab(page, 'itinerary');
+  await chooseTab(page, 'destination');
+  await chooseTab(page, 'contact');
+  await page.goBack();
+  await assertActivePanel(page, 'itinerary');
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.length), 0);
+});
+
+test('the anchor button returns via Back without duplicating Home or Itinerary, and Forward keeps the last anchor', async t => {
+  const page = await openFixture(t);
+  const initialLength = await page.evaluate(() => history.length);
+  await chooseTab(page, 'destination');
+  assert.equal(await page.evaluate(() => history.length), initialLength + 1);
+  await chooseTab(page, 'home');
+  await assertActivePanel(page, 'home');
+  assert.equal(new URL(page.url()).hash, '#home');
+  // Returning via the home button has not inserted a duplicate Home entry.
+  await chooseTab(page, 'itinerary');
+  await chooseTab(page, 'documents');
+  const beforeReturn = await page.evaluate(() => history.length);
+  await chooseTab(page, 'itinerary');
+  await assertActivePanel(page, 'itinerary');
+  assert.equal(await page.evaluate(() => history.length), beforeReturn,
+    'Anchor button consumes history Back rather than pushing another anchor');
+  await page.goForward();
+  await assertActivePanel(page, 'documents');
+  // A restored Forward entry still remembers Itinerary as its anchor.
+  await chooseTab(page, 'itinerary');
+  await assertActivePanel(page, 'itinerary');
+  assert.equal(new URL(page.url()).searchParams.get('trip'), 'synthetic-test-token');
+});
+
+test('deep-link and reload keep the most recent anchor instead of walking intermediate utility tabs', async t => {
+  const page = await openFixture(t, {hash:'#docs'});
+  await assertActivePanel(page, 'documents');
+  await page.goBack();
+  await assertActivePanel(page, 'home');
+  await chooseTab(page, 'itinerary');
+  await chooseTab(page, 'contact');
+  await chooseTab(page, 'destination');
+  await page.reload();
+  await assertActivePanel(page, 'destination');
+  await page.goBack();
+  await assertActivePanel(page, 'itinerary');
+  assert.equal(new URL(page.url()).searchParams.get('trip'), 'synthetic-test-token');
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.length), 0);
+});
+
+test('tab and Android Back transitions are subtle, interruptible and respect reduced motion', async t => {
+  const recordTransitions = () => {
+    window.__panelTransitions = [];
+    const nativeAnimate = Element.prototype.animate;
+    Element.prototype.animate = function (frames, timing) {
+      if (this.matches?.('[data-client-panel]')) {
+        window.__panelTransitions.push({panel: this.dataset.clientPanel, frames, timing});
+      }
+      return nativeAnimate.call(this, frames, timing);
+    };
+  };
+  const page = await openFixture(t, {initScript: recordTransitions});
+  const transitions = () => page.evaluate(() => window.__panelTransitions);
+  assert.equal((await transitions()).length, 0, 'Initial home load is not animated');
+
+  await chooseTab(page, 'destination');
+  await chooseTab(page, 'itinerary');
+  let seen = await transitions();
+  assert.deepEqual(seen.map(item => item.panel), ['destination', 'itinerary']);
+  for (const item of seen) {
+    assert.equal(item.timing.duration, 220, 'Transition is short enough to feel responsive');
+    assert.equal(item.frames[0].opacity, 0.55, 'Entrance fades in instead of appearing abruptly');
+    assert.equal(item.frames[0].transform, 'translateY(8px)', 'Entrance moves only eight pixels');
+    assert.equal(item.frames[1].opacity, 1);
+  }
+  await page.goBack();
+  await assertActivePanel(page, 'home');
+  seen = await transitions();
+  assert.deepEqual(seen.map(item => item.panel), ['destination', 'itinerary', 'home'],
+    'System Back uses the same smooth transition');
+
+  await page.locator('#langBtn').click();
+  assert.equal((await transitions()).length, 3, 'Language re-render does not replay the transition');
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await chooseTab(page, 'documents');
+  await chooseTab(page, 'contact');
+  await page.goBack();
+  await assertActivePanel(page, 'home');
+  assert.equal((await transitions()).length, 3, 'Reduced-motion preference suppresses both tabs and Back animation');
+  assert.equal(new URL(page.url()).searchParams.get('trip'), 'synthetic-test-token');
+
+  await page.emulateMedia({reducedMotion: 'no-preference'});
+  await chooseTab(page, 'destination');
+  await chooseTab(page, 'itinerary');
+  await assertActivePanel(page, 'itinerary');
+  assert.equal((await transitions()).length, 5, 'Quick successive tab changes can replace an in-progress animation');
+
+  const deepLink = await openFixture(t, {hash: '#documents', initScript: recordTransitions});
+  assert.equal((await deepLink.evaluate(() => window.__panelTransitions.length)), 0,
+    'Opening a deep link does not flash or slide the initial panel');
+});
+
+test('direct and legacy deep links return Home once after reload and then exit normally', async t => {
+  const page = await openFixture(t);
+  await page.goto(`${baseURL}/offline.html`);
+  await page.goto(`${baseURL}/?trip=synthetic-test-token#docs`);
+  await panel(page, 'documents').waitFor({state: 'visible'});
+  await page.reload();
+  await panel(page, 'documents').waitFor({state: 'visible'});
+  await page.goBack();
+  await assertActivePanel(page, 'home');
+  assert.equal(new URL(page.url()).searchParams.get('trip'), 'synthetic-test-token', 'Direct links keep the same trip on Home');
+  await page.goBack();
+  assert.equal(new URL(page.url()).pathname, '/offline.html', 'Reload must not add a second Home history entry');
+  const alias = await openFixture(t, {hash: '#schedule'});
+  await assertActivePanel(alias, 'itinerary');
+  await alias.goBack();
+  await assertActivePanel(alias, 'home');
+  const details = await openFixture(t, {hash: '#trip-details'});
+  await assertActivePanel(details, 'home');
+  assert.equal(await details.locator('#homeTripDetails').getAttribute('open'), '', 'Legacy trip-details deep link opens Home details');
+  await chooseTab(details, 'itinerary');
+  await details.goBack();
+  await assertActivePanel(details, 'home');
+  assert.equal(await details.locator('#homeTripDetails').getAttribute('open'), '', 'Return preserves expanded Home details');
 });
 
 for (const scenario of [
@@ -319,7 +473,8 @@ test('contact methods are real phone, WhatsApp and email links, with an honest e
   const page = await openFixture(t);
   await chooseTab(page, 'contact');
   assert.equal(await page.locator('#client-contact a[href="tel:0500000000"]').count(), 1);
-  assert.equal(await page.locator('#client-contact a[href^="https://wa.me/972500000000"]').count(), 1);
+  assert.equal(await page.locator('#contactWa').getAttribute('href'), 'https://wa.me/972500000000',
+    'Contact must open an empty WhatsApp chat without a prefilled greeting or query string');
   assert.equal(await page.locator('#client-contact a[href="mailto:travel@example.test"]').count(), 1);
   assert.equal(await page.locator('#client-contact a[href="#"]').count(), 0);
   assert.equal(await page.locator('#contactEmpty').isVisible(), false);
@@ -389,7 +544,10 @@ test('a pending report survives panel changes, hidden panels stay out of focus a
   assert.equal(await form.locator('[name="comment"]').inputValue(), 'דיווח בדיקה שנשמר בזמן מעבר בין מסכים');
   assert.equal(await form.locator('button[type="submit"]').isDisabled(), false);
   assert.equal(await page.evaluate(() => window.__testRpcWrites.filter(write => write.rpc === 'pt_feedback_save_activity').length), 1);
-  const review = page.locator('.cf-trip-form');
+  // The vacation/service review now belongs to the Contact tab, not Itinerary.
+  assert.equal(await page.locator('#client-itinerary .cf-trip-form').count(), 0);
+  await chooseTab(page, 'contact');
+  const review = page.locator('#client-contact .cf-trip-form');
   await openDetailsAncestors(review);
   for (const width of [360, 393]) {
     await page.setViewportSize({ width, height: 851 });
@@ -568,7 +726,7 @@ test('country guide cards and phrasebook fit narrow Android and desktop viewport
   await screenshot(page, 'destination-guide-desktop.png');
 });
 
-test('phrase playback appears only for an installed matching voice, handles late voices and stops when leaving the guide', async t => {
+test('an unrecorded language rejects an English default, discovers its matching voice and stops when leaving', async t => {
   const initScript = () => {
     const events = new EventTarget();
     let voices = [{name: 'English TEST ONLY', lang: 'en-US', voiceURI: 'test-en', default: true, localService: true}];
@@ -586,24 +744,25 @@ test('phrase playback appears only for an installed matching voice, handles late
     };
     Object.defineProperty(window, 'speechSynthesis', {configurable: true, value: synthesis});
     Object.defineProperty(window, 'SpeechSynthesisUtterance', {configurable: true, value: class {constructor(text) {this.text = text;}}});
-    window.__installGeorgianVoice = () => {
-      voices = [...voices, {name: 'Georgian TEST ONLY', lang: 'ka-GE', voiceURI: 'test-ka', localService: true}];
+    window.__installNauruanVoice = () => {
+      voices = [...voices, {name: 'Nauruan TEST ONLY', lang: 'na-NR', voiceURI: 'test-na', localService: true}];
       events.dispatchEvent(new Event('voiceschanged'));
     };
   };
-  const page = await openFixture(t, {trips: [georgiaTrip()], hash: '#destination', initScript});
+  const page = await openFixture(t, {trips: [{...georgiaTrip(), destination:'נאורו'}], hash: '#destination', initScript});
   await page.locator('.dg-dictionary > summary').click();
-  assert.equal(await page.locator('[data-guide-speak]:visible').count(), 0, 'An English default voice is never used for Georgian');
-  assert.match(await page.locator('.dg-speech-status').innerText(), /אינה זמינה/);
-  await page.evaluate(() => window.__installGeorgianVoice());
-  await page.waitForFunction(() => [...document.querySelectorAll('[data-guide-speak]')].filter(item => !item.hidden).length === 13);
+  await page.locator('[data-dg-language]').selectOption('na');
+  assert.equal(await page.locator('[data-guide-speak]:visible').count(), 0, 'An English default cannot pronounce an unrecorded Nauruan phrase');
+  assert.deepEqual(await page.evaluate(() => window.__testSpeech.spoken), [], 'No unrelated device voice is invoked');
+  await page.evaluate(() => window.__installNauruanVoice());
+  await page.waitForFunction(() => [...document.querySelectorAll('[data-guide-speak]')].filter(item => !item.hidden).length === 10);
   const first = page.locator('[data-guide-speak]').first();
   await first.click();
   await page.waitForFunction(() => window.__testSpeech.spoken.length === 1);
   const spoken = await page.evaluate(() => window.__testSpeech.spoken[0]);
-  assert.equal(spoken.lang, 'ka-GE');
-  assert.equal(spoken.voice, 'ka-GE');
-  assert.equal(spoken.text, 'გამარჯობა');
+  assert.equal(spoken.lang, 'na-NR');
+  assert.equal(spoken.voice, 'na-NR');
+  assert.equal(spoken.text, 'Ekamowir omo');
   assert.equal(await first.getAttribute('aria-pressed'), 'true');
   await screenshot(page, 'destination-phrasebook-android.png');
   await chooseTab(page, 'home');
@@ -614,20 +773,21 @@ test('phrase playback appears only for an installed matching voice, handles late
   await page.waitForFunction(() => document.querySelector('[data-guide-speak]').getAttribute('aria-pressed') === 'false');
   await page.locator('#langBtn').click();
   await page.locator('.dg-dictionary > summary').click();
+  await page.locator('[data-dg-language]').selectOption('na');
   await page.locator('[data-guide-speak]').first().click();
-  assert.equal((await page.evaluate(() => window.__testSpeech.spoken)).at(-1).voice, 'ka-GE');
+  assert.equal((await page.evaluate(() => window.__testSpeech.spoken)).at(-1).voice, 'na-NR');
   await assertNoOverflow(page);
 });
 
-test('a device without speech APIs keeps the phrasebook and translation link usable', async t => {
+test('a device without speech APIs keeps sourced audio, the phrasebook and general translation link usable', async t => {
   const page = await openFixture(t, {trips: [georgiaTrip()], hash: '#destination', initScript: () => {
     Object.defineProperty(window, 'speechSynthesis', {configurable: true, value: undefined});
     Object.defineProperty(window, 'SpeechSynthesisUtterance', {configurable: true, value: undefined});
   }});
   await page.locator('.dg-dictionary > summary').click();
   assert.equal(await page.locator('[data-guide-phrase]').count(), 13);
-  assert.equal(await page.locator('[data-guide-speak]:visible').count(), 0);
-  assert.match(await page.locator('.dg-speech-status').innerText(), /אינה זמינה/);
+  assert.equal(await page.locator('[data-guide-speak]:visible').count(), 13);
+  assert.equal(await page.locator('[data-guide-speak="hello"]').isVisible(), true);
   assert.match(await page.locator('.dg-phrases').innerText(), /გამარჯობა/);
   assert.equal(await page.locator('[data-guide-card="language"]').getAttribute('target'), '_blank');
 });
@@ -637,7 +797,7 @@ test('the configured business number keeps working call and WhatsApp links witho
   await chooseTab(page, 'contact');
   assert.equal(await page.locator('#contactPhoneDisplay').count(), 0);
   assert.equal(await page.locator('#callBtn').getAttribute('href'), 'tel:+972583283262');
-  assert.match(await page.locator('#contactWa').getAttribute('href'), /^https:\/\/wa.me\/972583283262\?/);
+  assert.equal(await page.locator('#contactWa').getAttribute('href'), 'https://wa.me/972583283262');
   assert.doesNotMatch(await page.locator('#client-contact').innerText(), /05-832-832-62|0583283262|\+972583283262/);
 });
 

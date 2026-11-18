@@ -245,6 +245,35 @@ test('structured editing preserves multiline text, unknown metadata and order th
   assert.equal(await page.locator('[data-day-index="0"][data-activity-index="1"][data-field="duration_minutes"]').inputValue(), '135');
 });
 
+test('a Hebrew agent can generate all dated itinerary days without replacing any existing work', async t => {
+  const page = await openFixture(t, {trips: [], authenticated: true, pathname: '/'});
+  await page.locator('[data-new-trip]').first().click();
+  const generate = page.locator('[data-action="create-days-from-dates"]');
+  assert.equal(await generate.isVisible(), true);
+  // An incomplete date range must not create any partial itinerary.
+  await generate.click();
+  assert.equal(await page.locator('.editor-day').count(), 0);
+  await page.locator('#clientName').fill('לקוח פיילוט לבדיקה TEST ONLY');
+  await chooseCountry(page, 'יוון');
+  await page.locator('#startDate').fill('2026-11-29');
+  await page.locator('#endDate').fill('2026-12-02');
+  await generate.click();
+  assert.equal(await page.locator('.editor-day').count(), 4);
+  assert.equal(await page.locator('[data-action="create-days-from-dates"]').count(), 0,
+    'Never expose an overwrite action once a route has been started');
+  const dates = await page.locator('.editor-day [data-field="date"]').evaluateAll(nodes => nodes.map(n => n.value));
+  assert.deepEqual(dates, ['2026-11-29','2026-11-30','2026-12-01','2026-12-02']);
+  assert.equal(await page.locator('.editor-day [data-field="label"]').first().inputValue(), 'יום 1');
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.length), 0,
+    'Scaffolding changes only the local draft, never the published trip');
+  await page.locator('#saveDraftBtn').click();
+  await page.waitForFunction(() => window.__testRpcWrites.some(write => write.rpc === 'pt_trip_save_draft'));
+  const saved = await draftPayload(page);
+  assert.deepEqual(saved.itinerary.map(row => row.day_date), dates);
+  assert.ok(saved.itinerary.every(row => row.kind === 'day'));
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.some(write => write.rpc === 'pt_trip_publish_draft')), false);
+});
+
 test('a new draft trip saves an empty day and a moved activity, then reloads both', async t => {
   const page = await openFixture(t, { trips: [], authenticated: true, pathname: '/' });
   await page.locator('[data-new-trip]').first().click();
@@ -302,6 +331,48 @@ test('a new draft trip saves an empty day and a moved activity, then reloads bot
   await waitPublication(page);
   assert.deepEqual((await draftPayload(page, 1)).itinerary, savedDraft.itinerary);
   assert.deepEqual(await page.evaluate(() => window.__testTrips[0].itinerary), savedDraft.itinerary);
+});
+
+test('duplicate a booked attraction without copying ticket, document, supplier reference or old activity ID', async t => {
+  const page = await openFixture(t, {trips:[structuredClone(structuredTrip)], authenticated:true, pathname:'/'});
+  await editTrip(page);
+  const original = page.locator('.editor-activity').filter({hasText:'מוזיאון הוותיקן'}).first();
+  const previousId = await original.getAttribute('data-activity-id');
+  const panel = await original.getAttribute('data-activity-panel');
+  await original.locator(':scope > summary').click();
+  await original.locator('[data-action="duplicate-activity"]').click();
+  const [di,ai] = panel.split('-').map(Number);
+  const clone = page.locator(`[data-activity-panel="${di}-${ai + 1}"]`);
+  assert.equal(await clone.count(), 1);
+  assert.notEqual(await clone.getAttribute('data-activity-id'), previousId);
+  assert.equal(await clone.locator('[data-field="title"]').inputValue(), 'מוזיאון הוותיקן · בדיקה');
+  assert.equal(await clone.locator('[data-field="time"]').inputValue(), '10:00');
+  assert.equal(await clone.locator('[data-field="address"]').inputValue(), 'כתובת בדיקה, רומא');
+  assert.equal(await clone.locator('[data-field="ticket_purchased"]').isChecked(), false);
+  assert.equal(await clone.locator('[data-field="entry_time"]').inputValue(), '');
+  assert.equal(await clone.locator('[data-field="reservation_status"]').inputValue(), '');
+  assert.equal(await clone.locator('[data-field="document_url"]').inputValue(), '');
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.length), 0,
+    'A duplicate is a local draft change, not a server write');
+  await clone.locator('[data-field="title"]').fill('סיור נוסף · ללא כרטיס');
+  assert.equal(await page.locator(`[data-activity-panel="${di}-${ai}"] [data-field="title"]`).inputValue(), 'מוזיאון הוותיקן · בדיקה');
+  await page.locator('#saveDraftBtn').click();
+  await page.waitForFunction(() => window.__testRpcWrites.some(x => x.rpc === 'pt_trip_save_draft'));
+  const draft = await draftPayload(page);
+  // Legacy unsafe links on unrelated activities must not block a normal
+  // itinerary edit or leak into a newly persisted structured itinerary.
+  const older = draft.itinerary.find(x => x.activity_id === 'test-breakfast');
+  assert.equal(older.map_url, '');
+  assert.equal(older.image_url, '');
+  assert.equal(older.document_url, '');
+  const copied = draft.itinerary.find(x => x.title === 'סיור נוסף · ללא כרטיס');
+  assert.ok(copied);
+  assert.notEqual(copied.activity_id, previousId);
+  assert.equal(copied.ticket_purchased, false);
+  assert.ok(!copied.entry_time && !copied.document_url && !copied.supplier_reference);
+  assert.ok(!copied.reservation_status || copied.reservation_status === 'none');
+  assert.equal(await page.evaluate(() =>
+    window.__testRpcWrites.some(x => x.rpc === 'pt_trip_publish_draft')), false);
 });
 
 test('legacy import requires a valid preview and explicit apply, and leaves the source available', async t => {
@@ -809,4 +880,26 @@ test('discarding a stale draft requires confirmation that the server draft is ac
   assert.equal(await page.locator('#discardDraftBtn').isVisible(), true, 'A contradictory response does not claim that the stale draft was removed');
   assert.equal(await page.locator('#destination').inputValue(), structuredTrip.destination);
   assert.doesNotMatch(await page.locator('#draftState').innerText(), /הטיוטה הישנה הוסרה/);
+});
+
+
+// Genuine browser screenshots: the app's own client-view renderer populated
+// with the existing synthetic Rome fixture. No production data, Supabase calls
+// or AI-generated interface is involved. Only included in pull-request QA.
+test('capture real demo screenshots of the synthetic Rome itinerary and its actual attraction card', async t => {
+  const page = await openFixture(t, {trips:[structuredClone(structuredTrip)]});
+  await page.setViewportSize({width:393,height:852});
+  await openClientItinerary(page);
+  await page.locator('#timeline .pt-day-button').first().click();
+  const museum=page.locator('#timeline details').filter({hasText:'מוזיאון הוותיקן'});
+  await museum.locator('summary').waitFor({state:'visible'});
+  const folder=path.join(root,'artifacts');
+  await fs.mkdir(folder,{recursive:true});
+  await page.screenshot({path:path.join(folder,'demo-itinerary.jpg'),type:'jpeg',quality:82,fullPage:true,animations:'disabled'});
+  await museum.locator('summary').click();
+  assert.equal(await museum.getAttribute('open'),'');
+  assert.match(await museum.innerText(),/כניסה|כרטיס|10:15/);
+  await page.screenshot({path:path.join(folder,'demo-attraction.jpg'),type:'jpeg',quality:82,fullPage:true,animations:'disabled'});
+  assert.ok((await fs.stat(path.join(folder,'demo-itinerary.jpg'))).size>3000);
+  assert.ok((await fs.stat(path.join(folder,'demo-attraction.jpg'))).size>3000);
 });
