@@ -152,7 +152,12 @@
     async function remove(input) {
       if (!supported()) fail('unsupported');
       const selected = options(input);
-      if (running.has(selected.key)) fail('busy', 'Wait for the current download to finish');
+      // A silent background save may still be finalizing after its metadata
+      // becomes visible. Serialize removal behind it so a user action does
+      // not fail with a spurious "busy" error or leave a half-removed pack.
+      if (running.has(selected.key)) {
+        try { await running.get(selected.key); } catch (_) { /* Remove any partial pack too. */ }
+      }
       const metadata = await readMetadata(selected.key);
       const cache = await platform.caches.open(config.packsCache);
       await cache.delete(absolute(selected.key));
