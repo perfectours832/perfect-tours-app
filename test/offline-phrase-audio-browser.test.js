@@ -166,6 +166,24 @@ async function assertPublicCaches(page, trip) {
   }
 }
 
+async function diagnosticPublicPacks(page) {
+  return page.evaluate(async () => {
+    const cache = await caches.open('perfect-tours-phrase-packs-v1');
+    const keys = await cache.keys();
+    const metadata = await Promise.all(keys.map(async request => {
+      let value;
+      try { value = await (await cache.match(request)).json(); } catch (error) { return {path:new URL(request.url).pathname, error:String(error)}; }
+      return {path:new URL(request.url).pathname, version:value.version,
+        countryCode:value.countryCode, languageCode:value.languageCode,
+        total:value.total, files:value.files?.length,
+        registered:value.files?.filter(url => DestinationRecordings.entries.some(item => item.url===url)).length};
+    }));
+    return {configuredVersion:DestinationAudioConfig.version, stored:metadata,
+      list:await DestinationAudioPacks.list(), registration:navigator.serviceWorker.controller?.scriptURL||'none',
+      storage:await navigator.storage.estimate().then(x=>({usage:x.usage,quota:x.quota})).catch(()=>null)};
+  });
+}
+
 async function reopenOffline(context, page) {
   // Wait for BOTH independent preparations: the local encrypted itinerary and
   // the saved public dictionary/audio pack. Closing earlier would race IndexedDB.
@@ -195,6 +213,14 @@ async function reopenOffline(context, page) {
       locale:document.documentElement.lang,
       controlledBy:navigator.serviceWorker.controller?.scriptURL||null,
       packs:typeof DestinationAudioPacks==='undefined'?'missing library':await DestinationAudioPacks.list().catch(e=>String(e)),
+      metadata:await Promise.all((await (await caches.open('perfect-tours-phrase-packs-v1')).keys()).map(async request => {
+        const raw=await (await (await caches.open('perfect-tours-phrase-packs-v1')).match(request)).json();
+        return {path:new URL(request.url).pathname,version:raw.version,countryCode:raw.countryCode,
+          languageCode:raw.languageCode,total:raw.total,files:raw.files?.length,
+          registered:raw.files?.filter(url=>DestinationRecordings.entries.some(entry=>entry.url===url)).length};
+      })),
+      config:typeof DestinationAudioConfig==='undefined'?'missing':DestinationAudioConfig.version,
+      recorded:typeof DestinationRecordings==='undefined'?'missing':DestinationRecordings.entries.length,
       caches:await caches.keys()
     })).catch(e=>({diagnosticError:String(e)}));
     throw new Error(error.message+'; offline phrasebook diagnostic: '+JSON.stringify(diagnostic));
@@ -314,8 +340,9 @@ test('legacy pause preferences cannot block silent saving', async t => {
   await page.reload();
   await waitForSavedAudio(page,'גיאורגיה');
   assert.equal(await page.locator('[data-dg-audio-pack]').count(),0);
-  assert.deepEqual(await page.evaluate(async()=> (await DestinationAudioPacks.list())
-    .filter(x=>x.countryCode==='GE').map(x=>x.files.length)),[13]);
+  const after=await diagnosticPublicPacks(page);
+  assert.deepEqual(after.list.filter(x=>x.countryCode==='GE').map(x=>x.files.length),[13],
+    'Legacy pause recovery: '+JSON.stringify(after));
 });
 
 test('automatic public download survives rebuilding the guide during a language change', async t => {
@@ -330,8 +357,9 @@ test('automatic public download survives rebuilding the guide during a language 
     release();
     await waitForSavedAudio(page,'גיאורגיה');
     assert.equal(await page.locator('[data-dg-audio-pack]').count(),0);
-    const packs = await page.evaluate(() => DestinationAudioPacks.list());
-    assert.equal(packs.length, 1);
+    const after=await diagnosticPublicPacks(page);
+    const packs=after.list;
+    assert.equal(packs.length,1,'Language change: '+JSON.stringify(after));
     assert.equal(packs[0].countryCode, 'GE');
     assert.equal(packs[0].files.length, 13);
   } finally { release(); }
