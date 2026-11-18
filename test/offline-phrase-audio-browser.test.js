@@ -72,7 +72,14 @@ async function waitForSavedAudio(page,country,timeout=20000) {
   await page.waitForFunction(async destination=>{
     const guide=DestinationCatalog.resolve({destination});
     if (!guide) return false;
-    return (await DestinationAudioPacks.list()).some(x=>x.countryCode===guide.code&&x.files.length===13);
+    const selected=(await DestinationAudioPacks.list()).find(x=>
+      x.countryCode===guide.code&&x.languageCode===guide.languages[0]?.code&&x.files.length===13);
+    if(!selected)return false;
+    const state=await DestinationAudioPacks.status({
+      countryCode:guide.code,languageCode:selected.languageCode,
+      locale:guide.languages[0].locale,phrases:guide.phrases
+    });
+    return state.ready;
   },country,{timeout});
 }
 
@@ -178,7 +185,20 @@ async function reopenOffline(context, page) {
   // The dictionary has an independent scoped worker and its own saved pack.
   // Enter its public offline page directly; it must never require a personal link.
   await offline.goto(`${baseURL}/offline-dictionary/`);
-  await offline.locator('#dictionary .dg-speak').first().waitFor({state:'visible'});
+  try {
+    await offline.locator('#dictionary .dg-speak').first().waitFor({state:'visible'});
+  } catch(error) {
+    const diagnostic=await offline.evaluate(async()=>({
+      status:document.getElementById('status')?.textContent,
+      text:document.getElementById('dictionary')?.textContent?.slice(0,250),
+      selection:document.getElementById('selection')?.value,
+      locale:document.documentElement.lang,
+      controlledBy:navigator.serviceWorker.controller?.scriptURL||null,
+      packs:typeof DestinationAudioPacks==='undefined'?'missing library':await DestinationAudioPacks.list().catch(e=>String(e)),
+      caches:await caches.keys()
+    })).catch(e=>({diagnosticError:String(e)}));
+    throw new Error(error.message+'; offline phrasebook diagnostic: '+JSON.stringify(diagnostic));
+  }
   assert.equal(new URL(offline.url()).pathname, '/offline-dictionary/');
   assert.equal(new URL(offline.url()).search, '');
   assert.equal(await offline.evaluate(() => speechSynthesis.getVoices().length), 0);
