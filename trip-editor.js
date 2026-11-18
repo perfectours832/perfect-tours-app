@@ -42,6 +42,17 @@
       this.original = clone(value);
       this.days = clone(decoded.days);
       this.kind = decoded.kind;
+      // Legacy itineraries may contain unsafe links. Keep the original record
+      // untouched until the agent edits, but never seed editable fields with
+      // javascript:/data: URLs that would block saving unrelated changes.
+      // Newly typed unsafe links are still rejected by validate().
+      if (this.kind === 'structured') {
+        for (const day of this.days) for (const activity of day.activities) {
+          for (const field of ['image_url', 'map_url', 'document_url']) {
+            if (activity[field] && !this.model.safeUrl(activity[field])) activity[field] = '';
+          }
+        }
+      }
       this.dirty = false;
       this.converted = false;
       this.importText = '';
