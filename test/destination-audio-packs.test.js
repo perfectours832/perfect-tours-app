@@ -84,6 +84,26 @@ test('removal keeps shared recordings needed by another saved public dictionary'
  assert.equal(h.stores.get(config.audioCache).has(origin+clip.url),false);assert.equal(h.stores.has(config.shellCache),false);
 });
 
+test('deleting during a silent save waits for the in-flight write then removes the completed pack',async()=>{
+ const h=harness(),originalFetch=h.platform.fetch;
+ let unblock,started;
+ const gate=new Promise(resolve=>{unblock=resolve});
+ const first=new Promise(resolve=>{started=resolve});
+ let once=false;
+ h.platform.fetch=async(...args)=>{
+  if(!once){once=true;started();await gate;}
+  return originalFetch(...args);
+ };
+ const download=h.api.download(selection);
+ await first;
+ const remove=h.api.remove(selection);
+ unblock();
+ assert.equal((await download).ready,true);
+ const removed=await remove;
+ assert.equal(removed.installed,false);
+ assert.deepEqual(await h.api.list(),[]);
+});
+
 test('invalid destinations, private-looking paths and dictionaries without a recording are rejected',async()=>{
  const h=harness();await assert.rejects(h.api.download({...selection,countryCode:'GE?trip=PRIVATE'}),/Invalid/);
  await assert.rejects(h.api.download({...selection,languageCode:'ka/../../secret'}),/Invalid/);
