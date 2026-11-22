@@ -34,3 +34,15 @@ The Greek Piper files were playable but comparative Greek speech recognition fou
 Checks actually run for this follow-up: one permanent Chromium test with 13/13 online and 13/13 offline-restart playback, 3 import tests, 5 coverage tests, 2 audio-asset tests, 1 release-version test, the 698-file public build and `git diff --check`; all passed. The full 340-test result above belongs to the earlier audio-code commit. Automated content recognition is not native-speaker accent certification; standalone recognition of the very short “Ναι” remains inconclusive in both candidate and human-control diagnostics.
 
 The correction stays on PR #41. Its next normal push may refresh the owner-authorized Deploy Preview; the production/branch-deploy skip gate is unchanged. Verify the preview's `release.json` and Greek catalogue before claiming it is updated. No production publication or merge is authorized by this check alone.
+
+## Foundation pass — 2026-11-23: offline public agency contact
+
+**New task branch (from integration PR #44 at `77bd5ea6`):** `fix/offline-business-contact-20261123`. Do not start from older `main`.
+
+**Bug confirmed by code inspection:** `auto-offline.js` passed `settings.contact_phone`, `whatsapp_phone`, `email` and `website` through `publicText`. That sanitizer intentionally deletes phone numbers, email addresses, and URLs in customer itinerary free text; consequently the public agency contact section became empty on airplane-mode reopen.
+
+**Fix:** preserve only explicitly allowed public agency contact properties after strict field-specific validation (7–15 digit telephone; client-compatible email; http(s)-only site with no URL credentials). Keep the existing free-text redactor for itinerary prose and the agency name. All preserved contact values remain within the encrypted IndexedDB itinerary payload, not a public cache. Do not copy logo data, client private notes, booking codes or documents. Add regressions for valid values, invalid/injected values, encrypted storage and airplane re-entry.
+
+**Status:** PR is development-only and targets `integration/owner-unified-preview-20261116`, with no merge and no Netlify production deployment. Test outcome must be recorded after running it; do not inherit PR #44's 362/362 result as proof of this new change. The existing `.github/workflows/regression.yml` only auto-runs on PRs targeting `main`, so CI may not auto-run for the narrow integration-targeted PR.
+
+**Remaining release gates unchanged:** physical Android/iPhone offline entry, native-speaker phrase audio checks, actual agent/client RLS testing on synthetic data, private document access review, destination information completion, final owner's pilot acceptance. Do not declare Hebrew Complete, touch live Supabase customer records or publish production.
