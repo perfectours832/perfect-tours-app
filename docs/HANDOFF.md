@@ -46,3 +46,14 @@ The correction stays on PR #41. Its next normal push may refresh the owner-autho
 **Status:** PR is development-only and targets `integration/owner-unified-preview-20261116`, with no merge and no Netlify production deployment. Test outcome must be recorded after running it; do not inherit PR #44's 362/362 result as proof of this new change. The existing `.github/workflows/regression.yml` only auto-runs on PRs targeting `main`, so CI may not auto-run for the narrow integration-targeted PR.
 
 **Remaining release gates unchanged:** physical Android/iPhone offline entry, native-speaker phrase audio checks, actual agent/client RLS testing on synthetic data, private document access review, destination information completion, final owner's pilot acceptance. Do not declare Hebrew Complete, touch live Supabase customer records or publish production.
+
+### Read-only Supabase foundation audit — 2026-11-23
+
+Checked the connected **production project** metadata only; **no SQL writes, migrations, customer-row reads, token retrieval or permission changes**.
+
+- All seven tables in the public schema have RLS enabled.
+- Advisor flags five RLS-enabled feedback/draft tables with no direct policies. These may be intentionally RPC-only; do not create permissive direct table policies to silence the notice.
+- Advisor also flags public execution of SECURITY DEFINER functions (8 callable by `anon`, 14 by `authenticated`). Many are part of the intentional private-link client access flow. **Warnings alone do not prove an exploitable issue.**
+- Reviewed function definitions: `get_public_trip` restricts to published active/done trips and exact private link ID; `_pt_feedback_public_trip` checks token length (16–256), active/done status and a non-null owner; `pt_feedback_resolve_request` verifies `auth.uid()` owns the associated trip. The client generates 16 cryptographically random bytes (32 hex characters) for a public link.
+- **Remaining security release gate:** test revoked/wrong links and cross-owner reads/writes, feedback RPC access and document access in a disposable dataset. Review callable functions, service grants and auth/session edge cases before marking security complete. Never test with customer rows or alter live SQL without owner authorization.
+- Relevant advisor references: https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy ; https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable ; https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable .
