@@ -35,7 +35,7 @@ function fixture(){
     addEventListener(){},removeEventListener(){}};
   const navigator={onLine:true,serviceWorker:sw};
   const global={crypto:webcrypto,indexedDB,caches,navigator,TextEncoder,
-    module:{exports:{}},Uint8Array,Date,Array,Map,Set,Promise,console,TextDecoder};
+    module:{exports:{}},Uint8Array,Date,Array,Map,Set,Promise,console,TextDecoder,URL};
   global.globalThis=global;
   vm.runInNewContext(script,global,{filename:'auto-offline.js'});
   return {api:global.module.exports,root:global,rows,navigator,setShell:value=>{shell=value;}};
@@ -68,6 +68,55 @@ test('automatic projection contains destination knowledge but never private book
   for(const forbidden of ['PRIVATE CUSTOMER','SECRET-PNR','PRIVATE HOTEL','SECRET FLIGHT','PRIVATE BOARDING PASS',
     'documents.test','images.test','123ABC','info@example.test','SECRET_LOGO','+972-50-123-4567','supplier_reference'])
     assert.equal(raw.includes(forbidden),false,forbidden);
+});
+test('public agent contact survives offline redaction while customer details stay excluded', async()=>{
+  const {api,rows,navigator}=fixture();
+  const agency={
+    business_name:'Perfect Tours',contact_phone:'03-555-1212',
+    whatsapp_phone:'+972 58 328 3262',email:'office@example.com',
+    website:'https://perfecttours.co.il/contact',
+    logo_data:'data:image/png;base64,DO-NOT-PERSIST',
+    private_note:'SECRET CUSTOMER DATA'
+  };
+  const projected=api.project(trip(),agency);
+  assert.deepEqual(Object.keys(projected.settings).sort(),
+    ['business_name','contact_phone','email','website','whatsapp_phone']);
+  assert.equal(projected.settings.contact_phone,agency.contact_phone);
+  assert.equal(projected.settings.whatsapp_phone,agency.whatsapp_phone);
+  assert.equal(projected.settings.email,agency.email);
+  assert.equal(projected.settings.website,agency.website);
+  await api.save(trip().public_id,trip(),agency);
+  navigator.onLine=false;
+  const result=await api.open(trip().public_id);
+  assert.equal(result.settings.contact_phone,agency.contact_phone);
+  assert.equal(result.settings.email,agency.email);
+  assert.equal(result.settings.website,agency.website);
+  assert.equal(result.trip.booking_number,undefined);
+  const raw=JSON.stringify([...rows]);
+  assert.ok(!raw.includes('office@example.com'),'Contact is encrypted at rest');
+  assert.ok(!raw.includes('SECRET CUSTOMER DATA'),'Private agency notes are never retained');
+});
+test('unsafe agency contacts cannot be embedded in offline itinerary',()=>{
+  const {api}=fixture();
+  const payload=api.project(trip(),{
+    contact_phone:'0501234567\nמספר הזמנה 1234',
+    whatsapp_phone:'javascript:alert(1234567)',
+    email:'name@example.com\nextra',
+    website:'https://user:secret@company.test/private',
+    business_name:'Perfect Tours\nמספר הזמנה 99',
+    private_note:'NEVER STORE'
+  });
+  assert.equal(payload.settings.contact_phone,'');
+  assert.equal(payload.settings.whatsapp_phone,'');
+  assert.equal(payload.settings.email,'');
+  assert.equal(payload.settings.website,'');
+  assert.equal(payload.settings.business_name,'Perfect Tours');
+  const other=api.project(trip(),{
+    website:'javascript:alert(1)',contact_phone:'12345',email:'not-an-email'
+  });
+  assert.equal(other.settings.website,'');
+  assert.equal(other.settings.contact_phone,'');
+  assert.equal(other.settings.email,'');
 });
 test('saving requires no PIN and returns a readable trip without an Internet connection',async()=>{
   const {api,rows,navigator}=fixture();
