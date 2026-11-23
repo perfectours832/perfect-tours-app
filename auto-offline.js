@@ -52,6 +52,31 @@
     return value.split(/\r?\n/).filter(line => !privateLine.test(line) && !email.test(line) &&
       !phone.test(line) && !url.test(line)).join('\n').slice(0, max);
   }
+  // The public agency contact details are intentionally allowed offline. They
+  // are NOT traveller or booking fields; do not run generic free-text redaction
+  // on them (which removes every legitimate phone, email and website).
+  // Reject malformed values instead of allowing arbitrary URLs or markup.
+  function publicAgencyContact(field, value) {
+    if (typeof value !== 'string') return '';
+    const input=value.trim();
+    if (!input || input.length > 150 || /[\r\n]/.test(input)) return '';
+    if (field === 'contact_phone' || field === 'whatsapp_phone') {
+      const digits=input.replace(/\D/g,'');
+      return /^[+\d\s().-]+$/.test(input) && digits.length >= 7 && digits.length <= 15 ? input : '';
+    }
+    if (field === 'email') {
+      return /^[^\s@<>?&#%:;,"\\]+@[a-z\d](?:[a-z\d.-]*[a-z\d])?\.[a-z]{2,63}$/i.test(input)
+        ? input : '';
+    }
+    if (field === 'website') {
+      try {
+        const parsed=new URL(input);
+        return ['https:', 'http:'].includes(parsed.protocol) && !parsed.username && !parsed.password &&
+          parsed.href.length <= 150 ? parsed.href : '';
+      } catch (_) { return ''; }
+    }
+    return '';
+  }
   function itinerary(input) {
     if (typeof input === 'string') return publicText(input, 100000);
     if (input == null) return [];
@@ -86,8 +111,11 @@
     };
     if (!saved.destination) throw Error('שם יעד לא תקין לשמירה.');
     const brand = {};
-    for (const field of ['business_name','contact_phone','whatsapp_phone','email','website'])
-      if (typeof settings[field] === 'string') brand[field] = publicText(settings[field],150);
+    if (typeof settings.business_name === 'string')
+      brand.business_name = publicText(settings.business_name,150);
+    for (const field of ['contact_phone','whatsapp_phone','email','website'])
+      if (typeof settings[field] === 'string')
+        brand[field] = publicAgencyContact(field,settings[field]);
     const payload = {trip:saved,settings:brand};
     if (encoder.encode(JSON.stringify(payload)).length > MAX_SIZE)
       throw Error('המסלול גדול מדי לשמירה אוטומטית במכשיר.');

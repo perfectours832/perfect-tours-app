@@ -34,3 +34,29 @@ The Greek Piper files were playable but comparative Greek speech recognition fou
 Checks actually run for this follow-up: one permanent Chromium test with 13/13 online and 13/13 offline-restart playback, 3 import tests, 5 coverage tests, 2 audio-asset tests, 1 release-version test, the 698-file public build and `git diff --check`; all passed. The full 340-test result above belongs to the earlier audio-code commit. Automated content recognition is not native-speaker accent certification; standalone recognition of the very short “Ναι” remains inconclusive in both candidate and human-control diagnostics.
 
 The correction stays on PR #41. Its next normal push may refresh the owner-authorized Deploy Preview; the production/branch-deploy skip gate is unchanged. Verify the preview's `release.json` and Greek catalogue before claiming it is updated. No production publication or merge is authorized by this check alone.
+
+## Foundation pass — 2026-11-23: offline public agency contact
+
+**New task branch (from integration PR #44 at `77bd5ea6`):** `fix/offline-business-contact-20261123`. Do not start from older `main`.
+
+**Bug confirmed by code inspection:** `auto-offline.js` passed `settings.contact_phone`, `whatsapp_phone`, `email` and `website` through `publicText`. That sanitizer intentionally deletes phone numbers, email addresses, and URLs in customer itinerary free text; consequently the public agency contact section became empty on airplane-mode reopen.
+
+**Fix:** preserve only explicitly allowed public agency contact properties after strict field-specific validation (7–15 digit telephone; client-compatible email; http(s)-only site with no URL credentials). Keep the existing free-text redactor for itinerary prose and the agency name. All preserved contact values remain within the encrypted IndexedDB itinerary payload, not a public cache. Do not copy logo data, client private notes, booking codes or documents. Add regressions for valid values, invalid/injected values, encrypted storage and airplane re-entry.
+
+**Status:** PR is development-only and targets `integration/owner-unified-preview-20261116`, with no merge and no Netlify production deployment. Test outcome must be recorded after running it; do not inherit PR #44's 362/362 result as proof of this new change. The existing `.github/workflows/regression.yml` only auto-runs on PRs targeting `main`, so CI may not auto-run for the narrow integration-targeted PR.
+
+**Remaining release gates unchanged:** physical Android/iPhone offline entry, native-speaker phrase audio checks, actual agent/client RLS testing on synthetic data, private document access review, destination information completion, final owner's pilot acceptance. Do not declare Hebrew Complete, touch live Supabase customer records or publish production.
+
+### Read-only Supabase foundation audit — 2026-11-23
+
+Checked the connected **production project** metadata only; **no SQL writes, migrations, customer-row reads, token retrieval or permission changes**.
+
+- All seven tables in the public schema have RLS enabled.
+- Advisor flags five RLS-enabled feedback/draft tables with no direct policies. These may be intentionally RPC-only; do not create permissive direct table policies to silence the notice.
+- Advisor also flags public execution of SECURITY DEFINER functions (8 callable by `anon`, 14 by `authenticated`). Many are part of the intentional private-link client access flow. **Warnings alone do not prove an exploitable issue.**
+- Reviewed function definitions: `get_public_trip` restricts to published active/done trips and exact private link ID; `_pt_feedback_public_trip` checks token length (16–256), active/done status and a non-null owner; `pt_feedback_resolve_request` verifies `auth.uid()` owns the associated trip. The client generates 16 cryptographically random bytes (32 hex characters) for a public link.
+- **Remaining security release gate:** test revoked/wrong links and cross-owner reads/writes, feedback RPC access and document access in a disposable dataset. Review callable functions, service grants and auth/session edge cases before marking security complete. Never test with customer rows or alter live SQL without owner authorization.
+- Relevant advisor references: https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy ; https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable ; https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable .
+
+### Focused smoke check (2026-11-23)
+Executed the actual updated `auto-offline.js` module in an isolated V8 project-only harness: **10/10 projection/sanitizer assertions passed** (valid agency contact, invalid agency inputs, private booking-text redaction, exclusion of private settings). Encoder/URL were mocked for the harness. **This is not `npm test`, CI or real-device proof**; the committed Node/browser test suite must still run before integration approval.
