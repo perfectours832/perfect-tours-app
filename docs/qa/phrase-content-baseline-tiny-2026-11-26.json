@@ -1,0 +1,5045 @@
+{
+  "schema": 1,
+  "generatedAt": "2026-11-26T19:56:34.325365+00:00",
+  "method": "Local faster-whisper CPU int8, explicit language, 16kHz PCM; automated text comparison only",
+  "limitation": "Neither machine matches nor successful playback certify native pronunciation; review mismatches with controls before replacement.",
+  "recognizer": {
+    "name": "whisper-tiny",
+    "filesSha256": {
+      "config.json": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8",
+      "model.bin": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1",
+      "tokenizer.json": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab",
+      "vocabulary.txt": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+    }
+  },
+  "catalogueSha256": "874580f766dea493c5750e775aa8b4689e5c8cf71f795eaf933063e42bdbb9ef",
+  "selection": {
+    "languages": null,
+    "ids": null,
+    "samplePerLanguageSourceVoice": 3
+  },
+  "records": [
+    {
+      "key": "7faa264aadd4efd9b1c793494e502422484b4e2f0d2b5f81f63188395b787932",
+      "id": "good_morning",
+      "languageCode": "ar",
+      "voiceGroup": "ar",
+      "url": "/assets/audio/ar/good-morning-7faa264aadd4-babb7eea.mp3",
+      "expected": "صباح الخير",
+      "registeredSha256": "babb7eea4098321ae354e0bda3b832fa8c830b2f5d1a27f6c2498037d8065824",
+      "source": {
+        "provider": "supertonic",
+        "model": "Supertonic 3",
+        "modelHashes": {
+          "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+          "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+          "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+          "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+        },
+        "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+        "voice": "F1",
+        "locale": "ar",
+        "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "babb7eea4098321ae354e0bda3b832fa8c830b2f5d1a27f6c2498037d8065824",
+      "byteLength": 18044,
+      "recognizerLanguage": "ar",
+      "decodedDurationSeconds": 1.7121,
+      "recognized": "سباح الخير",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " سباح الخير",
+          "avgLogprob": -0.3892
+        }
+      ],
+      "reportedRecognizerLanguage": "ar",
+      "normalizedExpected": "صباح الخير",
+      "normalizedRecognized": "سباح الخير",
+      "characterSimilarity": 0.9,
+      "status": "inconclusive",
+      "reason": "possible-spelling-or-recognition-variant"
+    },
+    {
+      "key": "4ec4eb24d1efa72e46ee222f8adf98e8d730cee0bff3f3a701f69058528a2ce6",
+      "id": "thank_you",
+      "languageCode": "ar",
+      "voiceGroup": "ar",
+      "url": "/assets/audio/ar/thank-you-4ec4eb24d1ef-c3239edc.mp3",
+      "expected": "شكرا",
+      "registeredSha256": "c3239edc0e03808da36a89afdfdd3872c61e97162434d83d422eeb2ff5002ca0",
+      "source": {
+        "provider": "supertonic",
+        "model": "Supertonic 3",
+        "modelHashes": {
+          "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+          "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+          "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+          "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+        },
+        "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+        "voice": "F1",
+        "locale": "ar",
+        "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "c3239edc0e03808da36a89afdfdd3872c61e97162434d83d422eeb2ff5002ca0",
+      "byteLength": 15404,
+      "recognizerLanguage": "ar",
+      "decodedDurationSeconds": 1.449,
+      "recognized": "شكرا",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " شكرا",
+          "avgLogprob": -0.6138
+        }
+      ],
+      "reportedRecognizerLanguage": "ar",
+      "normalizedExpected": "شكرا",
+      "normalizedRecognized": "شكرا",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "accd80b022be0d017da210f6958ab5babfe5bba6a0e54d7aa4fdf83100424471",
+      "id": "where_is_the_toilet",
+      "languageCode": "ar",
+      "voiceGroup": "ar",
+      "url": "/assets/audio/ar/where-is-the-toilet-accd80b022be-7a10d6b5.mp3",
+      "expected": "أين الحمام؟",
+      "registeredSha256": "7a10d6b553fdabf758fdef79fdf2897bb3d63ad37f4e2bd3b1867fdf709f1665",
+      "source": {
+        "provider": "supertonic",
+        "model": "Supertonic 3",
+        "modelHashes": {
+          "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+          "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+          "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+          "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+        },
+        "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+        "voice": "F1",
+        "locale": "ar",
+        "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "7a10d6b553fdabf758fdef79fdf2897bb3d63ad37f4e2bd3b1867fdf709f1665",
+      "byteLength": 18284,
+      "recognizerLanguage": "ar",
+      "decodedDurationSeconds": 1.7509,
+      "recognized": "اين الحمام",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " اين الحمام",
+          "avgLogprob": -0.3981
+        }
+      ],
+      "reportedRecognizerLanguage": "ar",
+      "normalizedExpected": "أين الحمام",
+      "normalizedRecognized": "اين الحمام",
+      "characterSimilarity": 0.9,
+      "status": "inconclusive",
+      "reason": "possible-spelling-or-recognition-variant"
+    },
+    {
+      "key": "a01f835d8cc14e6223baeeb835ee3ff1c1ff46462da42caea347f005a267de19",
+      "id": "good_morning",
+      "languageCode": "az",
+      "voiceGroup": "az",
+      "url": "/assets/audio/az-AZ/good-morning-a01f835d8cc1-239b7320.mp3",
+      "expected": "sabahınız xeyir!",
+      "registeredSha256": "239b7320700b5607d589215bf69cd887cfdb919f05bf9ea0a85caf03e8c3ed10",
+      "source": {
+        "provider": "silero",
+        "modelSha256": "0405777e332906f0644e08a680f7cfdc2137ea864090079c1fdd30a43c1b8761",
+        "speaker": "aze_gamat",
+        "locale": "az-AZ"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "239b7320700b5607d589215bf69cd887cfdb919f05bf9ea0a85caf03e8c3ed10",
+      "byteLength": 17900,
+      "recognizerLanguage": "az",
+      "decodedDurationSeconds": 1.4125,
+      "recognized": "Sabahınız həyir.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.32,
+          "text": " Sabahınız həyir.",
+          "avgLogprob": -0.8094
+        }
+      ],
+      "reportedRecognizerLanguage": "az",
+      "normalizedExpected": "sabahınız xeyir",
+      "normalizedRecognized": "sabahınız həyir",
+      "characterSimilarity": 0.8667,
+      "status": "inconclusive",
+      "reason": "possible-spelling-or-recognition-variant"
+    },
+    {
+      "key": "a12c45b158f303a9bcb53fd0d928cea5a06cf0cee1cfdfd9be6e6cc7b9289efe",
+      "id": "thank_you",
+      "languageCode": "az",
+      "voiceGroup": "az",
+      "url": "/assets/audio/az-AZ/thank-you-a12c45b158f3-5c1a5e02.mp3",
+      "expected": "təşəkkür edirəm",
+      "registeredSha256": "5c1a5e0236e6269736340011f0b6b28c5e05b73c950b25f9d1ef1fee2a4f101c",
+      "source": {
+        "provider": "silero",
+        "modelSha256": "0405777e332906f0644e08a680f7cfdc2137ea864090079c1fdd30a43c1b8761",
+        "speaker": "aze_gamat",
+        "locale": "az-AZ"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "5c1a5e0236e6269736340011f0b6b28c5e05b73c950b25f9d1ef1fee2a4f101c",
+      "byteLength": 18188,
+      "recognizerLanguage": "az",
+      "decodedDurationSeconds": 1.425,
+      "recognized": "Təşək yürüyədirəm.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.32,
+          "text": " Təşək yürüyədirəm.",
+          "avgLogprob": -0.7817
+        }
+      ],
+      "reportedRecognizerLanguage": "az",
+      "normalizedExpected": "təşəkkür edirəm",
+      "normalizedRecognized": "təşək yürüyədirəm",
+      "characterSimilarity": 0.75,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "63aaa0721637a6aa48fbf4719faf14b81083a609c62a974e9659a5ed6381a5ab",
+      "id": "where_is_the_toilet",
+      "languageCode": "az",
+      "voiceGroup": "az",
+      "url": "/assets/audio/az-AZ/where-is-the-toilet-63aaa0721637-8fddb4e8.mp3",
+      "expected": "tualet haradadır?",
+      "registeredSha256": "8fddb4e8bb09f190c743dc28e80423dad59d5fd398f678d6059046c7d7e5b842",
+      "source": {
+        "provider": "silero",
+        "modelSha256": "0405777e332906f0644e08a680f7cfdc2137ea864090079c1fdd30a43c1b8761",
+        "speaker": "aze_gamat",
+        "locale": "az-AZ"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "8fddb4e8bb09f190c743dc28e80423dad59d5fd398f678d6059046c7d7e5b842",
+      "byteLength": 19052,
+      "recognizerLanguage": "az",
+      "decodedDurationSeconds": 1.5,
+      "recognized": "Tuvalit haradadır.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.32,
+          "text": " Tuvalit haradadır.",
+          "avgLogprob": -0.7502
+        }
+      ],
+      "reportedRecognizerLanguage": "az",
+      "normalizedExpected": "tualet haradadır",
+      "normalizedRecognized": "tuvalit haradadır",
+      "characterSimilarity": 0.9091,
+      "status": "inconclusive",
+      "reason": "possible-spelling-or-recognition-variant"
+    },
+    {
+      "key": "f4a5f17d91cce7608e502e06afe0c6fa5c87cb70ae8aa441bef8f1d1dfcb0fab",
+      "id": "good_morning",
+      "languageCode": "bg",
+      "voiceGroup": "bg",
+      "url": "/assets/audio/bg-BG/good-morning-f4a5f17d91cc-ec6efc51.mp3",
+      "expected": "добро утро",
+      "registeredSha256": "ec6efc51c98e0d24ac436d8e8043babc10e83113d389517820f740cfce625619",
+      "source": {
+        "provider": "piper",
+        "modelKey": "bg_BG-dimitar-medium",
+        "modelSha256": "2305bc55def71c799fbfc866d15415f57a3465097b7bf9be41a14a26574ad6f3",
+        "locale": "bg-BG"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "ec6efc51c98e0d24ac436d8e8043babc10e83113d389517820f740cfce625619",
+      "byteLength": 11799,
+      "recognizerLanguage": "bg",
+      "decodedDurationSeconds": 1.0797,
+      "recognized": "Доброго тро!",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Доброго тро!",
+          "avgLogprob": -0.7596
+        }
+      ],
+      "reportedRecognizerLanguage": "bg",
+      "normalizedExpected": "добро утро",
+      "normalizedRecognized": "доброго тро",
+      "characterSimilarity": 0.8571,
+      "status": "inconclusive",
+      "reason": "possible-spelling-or-recognition-variant"
+    },
+    {
+      "key": "0e40336dc3e0117b1bc510fbe261e97953b9347ca55755dee21b209aaf1be833",
+      "id": "thank_you",
+      "languageCode": "bg",
+      "voiceGroup": "bg",
+      "url": "/assets/audio/bg-BG/thank-you-0e40336dc3e0-5356aa09.mp3",
+      "expected": "благодаря",
+      "registeredSha256": "5356aa097bd97a8b88d31128a168ccd2c01e5a15be9b192d625ee6f1d6df4e4f",
+      "source": {
+        "provider": "piper",
+        "modelKey": "bg_BG-dimitar-medium",
+        "modelSha256": "2305bc55def71c799fbfc866d15415f57a3465097b7bf9be41a14a26574ad6f3",
+        "locale": "bg-BG"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "5356aa097bd97a8b88d31128a168ccd2c01e5a15be9b192d625ee6f1d6df4e4f",
+      "byteLength": 11277,
+      "recognizerLanguage": "bg",
+      "decodedDurationSeconds": 1.0449,
+      "recognized": "Богодаря!",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Богодаря!",
+          "avgLogprob": -0.765
+        }
+      ],
+      "reportedRecognizerLanguage": "bg",
+      "normalizedExpected": "благодаря",
+      "normalizedRecognized": "богодаря",
+      "characterSimilarity": 0.8235,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "067cd4cbd828d417bbfed7e404d3e228554a5089ce9fa40398db61f468189131",
+      "id": "where_is_the_toilet",
+      "languageCode": "bg",
+      "voiceGroup": "bg",
+      "url": "/assets/audio/bg-BG/where-is-the-toilet-067cd4cbd828-4b0d08ef.mp3",
+      "expected": "къде е тоалетната?",
+      "registeredSha256": "4b0d08efd3ad26d02a30b1fffba258868b78ead38c34c009c61321925b6a6d4f",
+      "source": {
+        "provider": "piper",
+        "modelKey": "bg_BG-dimitar-medium",
+        "modelSha256": "2305bc55def71c799fbfc866d15415f57a3465097b7bf9be41a14a26574ad6f3",
+        "locale": "bg-BG"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "4b0d08efd3ad26d02a30b1fffba258868b78ead38c34c009c61321925b6a6d4f",
+      "byteLength": 16762,
+      "recognizerLanguage": "bg",
+      "decodedDurationSeconds": 1.579,
+      "recognized": "Кабето, алешното?",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " Кабето, алешното?",
+          "avgLogprob": -0.9933
+        }
+      ],
+      "reportedRecognizerLanguage": "bg",
+      "normalizedExpected": "къде е тоалетната",
+      "normalizedRecognized": "кабето алешното",
+      "characterSimilarity": 0.5,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "49ca66360a47b622ab232a9e45b42f43036991503ac1405afa2c1064a18a3a55",
+      "id": "good_morning",
+      "languageCode": "ca",
+      "voiceGroup": "ca",
+      "url": "/assets/audio/ca-ES/good-morning-49ca66360a47-78c4fd4d.mp3",
+      "expected": "bon dia",
+      "registeredSha256": "78c4fd4d332294fec6e082e1f5c4666590a72036577cd34665c0da554e261ca3",
+      "source": {
+        "provider": "piper",
+        "modelKey": "ca_ES-upc_ona-medium",
+        "modelSha256": "fdb652db8c11a4475527346cf3241cb064d1ba393cf370f3f2ec09a872d118fd",
+        "locale": "ca-ES"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "78c4fd4d332294fec6e082e1f5c4666590a72036577cd34665c0da554e261ca3",
+      "byteLength": 9448,
+      "recognizerLanguage": "ca",
+      "decodedDurationSeconds": 0.8476,
+      "recognized": "Bon dia.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Bon dia.",
+          "avgLogprob": -0.574
+        }
+      ],
+      "reportedRecognizerLanguage": "ca",
+      "normalizedExpected": "bon dia",
+      "normalizedRecognized": "bon dia",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "fd0c58dcc38175717d737f0d823a6e9b3fa772de0076b98fcc1bfca67007a86e",
+      "id": "thank_you",
+      "languageCode": "ca",
+      "voiceGroup": "ca",
+      "url": "/assets/audio/ca-ES/thank-you-fd0c58dcc381-fead8ec6.mp3",
+      "expected": "gràcies",
+      "registeredSha256": "fead8ec665d19050fa0d5fc2947cbf3ec96189bd7f722175996b3ab8bb9e0ff9",
+      "source": {
+        "provider": "piper",
+        "modelKey": "ca_ES-upc_ona-medium",
+        "modelSha256": "fdb652db8c11a4475527346cf3241cb064d1ba393cf370f3f2ec09a872d118fd",
+        "locale": "ca-ES"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "fead8ec665d19050fa0d5fc2947cbf3ec96189bd7f722175996b3ab8bb9e0ff9",
+      "byteLength": 10232,
+      "recognizerLanguage": "ca",
+      "decodedDurationSeconds": 0.9173,
+      "recognized": "Gràcies.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Gràcies.",
+          "avgLogprob": -0.8372
+        }
+      ],
+      "reportedRecognizerLanguage": "ca",
+      "normalizedExpected": "gràcies",
+      "normalizedRecognized": "gràcies",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "151e9c8700130943f47785217be0eafefcedc7a2e7d8240b1a89529196506a57",
+      "id": "where_is_the_toilet",
+      "languageCode": "ca",
+      "voiceGroup": "ca",
+      "url": "/assets/audio/ca-ES/where-is-the-toilet-151e9c870013-edcc222e.mp3",
+      "expected": "on és el lavabo?",
+      "registeredSha256": "edcc222e2242e79b5e69baf30ba4d71ae7d71591c9229cc61a256993fb9bee02",
+      "source": {
+        "provider": "piper",
+        "modelKey": "ca_ES-upc_ona-medium",
+        "modelSha256": "fdb652db8c11a4475527346cf3241cb064d1ba393cf370f3f2ec09a872d118fd",
+        "locale": "ca-ES"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "edcc222e2242e79b5e69baf30ba4d71ae7d71591c9229cc61a256993fb9bee02",
+      "byteLength": 10754,
+      "recognizerLanguage": "ca",
+      "decodedDurationSeconds": 0.9869,
+      "recognized": "Bon és el lavabo.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Bon és el lavabo.",
+          "avgLogprob": -0.7581
+        }
+      ],
+      "reportedRecognizerLanguage": "ca",
+      "normalizedExpected": "on és el lavabo",
+      "normalizedRecognized": "bon és el lavabo",
+      "characterSimilarity": 0.9677,
+      "status": "inconclusive",
+      "reason": "possible-spelling-or-recognition-variant"
+    },
+    {
+      "key": "137a6abd9aab1fe3fb6c1139b6edfcf3c0e9e20a322d2147b7c6c63a87536ab9",
+      "id": "good_morning",
+      "languageCode": "cs",
+      "voiceGroup": "cs",
+      "url": "/assets/audio/cs-CZ/good-morning-137a6abd9aab-c9910112.mp3",
+      "expected": "dobré ráno",
+      "registeredSha256": "c99101126ef3ae9eb7e961a597e06810290806023e451fa0e0e9336787b1b3bd",
+      "source": {
+        "provider": "piper",
+        "modelKey": "cs_CZ-jirka-medium",
+        "modelSha256": "9bc0b76bb8f26e1d542bf7ed2ce8a6c764605a5f6edcc7663bd637d0b684c5d9",
+        "locale": "cs-CZ"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "c99101126ef3ae9eb7e961a597e06810290806023e451fa0e0e9336787b1b3bd",
+      "byteLength": 17285,
+      "recognizerLanguage": "cs",
+      "decodedDurationSeconds": 1.6254,
+      "recognized": "Dobrej rano.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.48,
+          "text": " Dobrej rano.",
+          "avgLogprob": -0.7605
+        }
+      ],
+      "reportedRecognizerLanguage": "cs",
+      "normalizedExpected": "dobré ráno",
+      "normalizedRecognized": "dobrej rano",
+      "characterSimilarity": 0.7619,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "6266e612c3757a8dbcec46b1a648baa0fc654583aa055114c68d513272c2e48b",
+      "id": "thank_you",
+      "languageCode": "cs",
+      "voiceGroup": "cs",
+      "url": "/assets/audio/cs-CZ/thank-you-6266e612c375-1e39d2c7.mp3",
+      "expected": "děkuji",
+      "registeredSha256": "1e39d2c71688d35780dff3ff26d57e57a9e0101f1095d9da066b057d7b29fc1d",
+      "source": {
+        "provider": "piper",
+        "modelKey": "cs_CZ-jirka-medium",
+        "modelSha256": "9bc0b76bb8f26e1d542bf7ed2ce8a6c764605a5f6edcc7663bd637d0b684c5d9",
+        "locale": "cs-CZ"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "1e39d2c71688d35780dff3ff26d57e57a9e0101f1095d9da066b057d7b29fc1d",
+      "byteLength": 12583,
+      "recognizerLanguage": "cs",
+      "decodedDurationSeconds": 1.161,
+      "recognized": "Čekuj!",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Čekuj!",
+          "avgLogprob": -0.8952
+        }
+      ],
+      "reportedRecognizerLanguage": "cs",
+      "normalizedExpected": "děkuji",
+      "normalizedRecognized": "čekuj",
+      "characterSimilarity": 0.5455,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "2167e1805b1f301d744e7966db88a090eb678c8fe92f37dce29f11191029299d",
+      "id": "where_is_the_toilet",
+      "languageCode": "cs",
+      "voiceGroup": "cs",
+      "url": "/assets/audio/cs-CZ/where-is-the-toilet-2167e1805b1f-25d1b8a7.mp3",
+      "expected": "kde je záchod?",
+      "registeredSha256": "25d1b8a7ab6c4256c7f385ce40d1ff013bb85c34d0c39bc93f90af20e176bba9",
+      "source": {
+        "provider": "piper",
+        "modelKey": "cs_CZ-jirka-medium",
+        "modelSha256": "9bc0b76bb8f26e1d542bf7ed2ce8a6c764605a5f6edcc7663bd637d0b684c5d9",
+        "locale": "cs-CZ"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "25d1b8a7ab6c4256c7f385ce40d1ff013bb85c34d0c39bc93f90af20e176bba9",
+      "byteLength": 17285,
+      "recognizerLanguage": "cs",
+      "decodedDurationSeconds": 1.6371,
+      "recognized": "Kde je záchod?",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.44,
+          "text": " Kde je záchod?",
+          "avgLogprob": -0.6039
+        }
+      ],
+      "reportedRecognizerLanguage": "cs",
+      "normalizedExpected": "kde je záchod",
+      "normalizedRecognized": "kde je záchod",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "95345377bfe321dd80790de246526631a5b2907d20fdef8c4fb6ef9404eeba31",
+      "id": "good_morning",
+      "languageCode": "da",
+      "voiceGroup": "da",
+      "url": "/assets/audio/da-DK/good-morning-95345377bfe3-3a3743a6.mp3",
+      "expected": "godmorgen",
+      "registeredSha256": "3a3743a68f2af09a97c0c55230036263c41b74d6317a2b3550efe1c35d7b1dce",
+      "source": {
+        "provider": "piper",
+        "modelKey": "da_DK-talesyntese-medium",
+        "modelSha256": "b9271efd25f7b8494bbd28d48dd675c8c119daa284f3ee488008935f515f1241",
+        "locale": "da-DK"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "3a3743a68f2af09a97c0c55230036263c41b74d6317a2b3550efe1c35d7b1dce",
+      "byteLength": 6313,
+      "recognizerLanguage": "da",
+      "decodedDurationSeconds": 0.5341,
+      "recognized": "Come on.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Come on.",
+          "avgLogprob": -0.9097
+        }
+      ],
+      "reportedRecognizerLanguage": "da",
+      "normalizedExpected": "godmorgen",
+      "normalizedRecognized": "come on",
+      "characterSimilarity": 0.5,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "da851360d1291f08c0d973396086d98eab2965638474728591234577b0ec4f95",
+      "id": "thank_you",
+      "languageCode": "da",
+      "voiceGroup": "da",
+      "url": "/assets/audio/da-DK/thank-you-da851360d129-c98df61b.mp3",
+      "expected": "tak",
+      "registeredSha256": "c98df61ba756fc7c3fe69eda4c8f434b62799b70d7efe22cff6ca3075bc0f637",
+      "source": {
+        "provider": "piper",
+        "modelKey": "da_DK-talesyntese-medium",
+        "modelSha256": "b9271efd25f7b8494bbd28d48dd675c8c119daa284f3ee488008935f515f1241",
+        "locale": "da-DK"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "c98df61ba756fc7c3fe69eda4c8f434b62799b70d7efe22cff6ca3075bc0f637",
+      "byteLength": 6052,
+      "recognizerLanguage": "da",
+      "decodedDurationSeconds": 0.4993,
+      "recognized": "Det tænker.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Det tænker.",
+          "avgLogprob": -0.8638
+        }
+      ],
+      "reportedRecognizerLanguage": "da",
+      "normalizedExpected": "tak",
+      "normalizedRecognized": "det tænker",
+      "characterSimilarity": 0.3077,
+      "status": "inconclusive",
+      "reason": "short-utterance-needs-independent-review"
+    },
+    {
+      "key": "241fff5a5ea61e0a8ebec071f0e5646d944218b896aca047aef8403aaeb145f9",
+      "id": "where_is_the_toilet",
+      "languageCode": "da",
+      "voiceGroup": "da",
+      "url": "/assets/audio/da-DK/where-is-the-toilet-241fff5a5ea6-c491fccc.mp3",
+      "expected": "hvor er toilettet?",
+      "registeredSha256": "c491fccc9e01dc8243d7f666c68bf0e82f8629e11c9de4ff974c17b6f55c2fac",
+      "source": {
+        "provider": "piper",
+        "modelKey": "da_DK-talesyntese-medium",
+        "modelSha256": "b9271efd25f7b8494bbd28d48dd675c8c119daa284f3ee488008935f515f1241",
+        "locale": "da-DK"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "c491fccc9e01dc8243d7f666c68bf0e82f8629e11c9de4ff974c17b6f55c2fac",
+      "byteLength": 12060,
+      "recognizerLanguage": "da",
+      "decodedDurationSeconds": 1.103,
+      "recognized": "Hvor er tjejledet?",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Hvor er tjejledet?",
+          "avgLogprob": -0.9447
+        }
+      ],
+      "reportedRecognizerLanguage": "da",
+      "normalizedExpected": "hvor er toilettet",
+      "normalizedRecognized": "hvor er tjejledet",
+      "characterSimilarity": 0.7647,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "d5eed00b9275c0dbfca346de707c0536b47e941278e96d41bbd2d35eb29aadbe",
+      "id": "good_morning",
+      "languageCode": "de",
+      "voiceGroup": "de",
+      "url": "/assets/audio/de-DE/good-morning-d5eed00b9275-e38dd0fc.mp3",
+      "expected": "guten Morgen",
+      "registeredSha256": "e38dd0fc048444be9624a392930c5897ea91ef34b97cbf1c8f63d1e53c7dd904",
+      "source": {
+        "provider": "piper",
+        "modelKey": "de_DE-thorsten-high",
+        "modelSha256": "9df1c43c61149ef9b39e618e2b861fbe41e1fcea9390b2dac62e8761573ea4f1",
+        "locale": "de-DE"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "e38dd0fc048444be9624a392930c5897ea91ef34b97cbf1c8f63d1e53c7dd904",
+      "byteLength": 10493,
+      "recognizerLanguage": "de",
+      "decodedDurationSeconds": 0.9521,
+      "recognized": "guten Morgen!",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " guten Morgen!",
+          "avgLogprob": -0.8388
+        }
+      ],
+      "reportedRecognizerLanguage": "de",
+      "normalizedExpected": "guten morgen",
+      "normalizedRecognized": "guten morgen",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "b154a642dffed8223338b7f5fe97b397ff6b531c50bf0d206f42237d3c52d7ed",
+      "id": "thank_you",
+      "languageCode": "de",
+      "voiceGroup": "de",
+      "url": "/assets/audio/de-DE/thank-you-b154a642dffe-d06d1040.mp3",
+      "expected": "danke",
+      "registeredSha256": "d06d1040b948e08a1d38e76499279bc030e7184fb27449c6b491cffe8e16549c",
+      "source": {
+        "provider": "piper",
+        "modelKey": "de_DE-thorsten-high",
+        "modelSha256": "9df1c43c61149ef9b39e618e2b861fbe41e1fcea9390b2dac62e8761573ea4f1",
+        "locale": "de-DE"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "d06d1040b948e08a1d38e76499279bc030e7184fb27449c6b491cffe8e16549c",
+      "byteLength": 5007,
+      "recognizerLanguage": "de",
+      "decodedDurationSeconds": 0.418,
+      "recognized": "Danke.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Danke.",
+          "avgLogprob": -0.6888
+        }
+      ],
+      "reportedRecognizerLanguage": "de",
+      "normalizedExpected": "danke",
+      "normalizedRecognized": "danke",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "ee519339a9a781f531de50c1023241862ed05c02a7f57fb5742650c7a2b989a6",
+      "id": "where_is_the_toilet",
+      "languageCode": "de",
+      "voiceGroup": "de",
+      "url": "/assets/audio/de-DE/where-is-the-toilet-ee519339a9a7-4483675d.mp3",
+      "expected": "wo ist die Toilette?",
+      "registeredSha256": "4483675dc30b0c5750aa2916e68bf964a73646e3567a3ecfbba8ff065561b301",
+      "source": {
+        "provider": "piper",
+        "modelKey": "de_DE-thorsten-high",
+        "modelSha256": "9df1c43c61149ef9b39e618e2b861fbe41e1fcea9390b2dac62e8761573ea4f1",
+        "locale": "de-DE"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "4483675dc30b0c5750aa2916e68bf964a73646e3567a3ecfbba8ff065561b301",
+      "byteLength": 12322,
+      "recognizerLanguage": "de",
+      "decodedDurationSeconds": 1.1378,
+      "recognized": "Wo ist die Toilette?",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Wo ist die Toilette?",
+          "avgLogprob": -0.4532
+        }
+      ],
+      "reportedRecognizerLanguage": "de",
+      "normalizedExpected": "wo ist die toilette",
+      "normalizedRecognized": "wo ist die toilette",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "3e6fbeb2d1077a28bc63c93c74293f364cb1c7b2b337599ebf66fd5e10cd2ba8",
+      "id": "good_morning",
+      "languageCode": "el",
+      "voiceGroup": "el",
+      "url": "/assets/audio/el/good-morning-3e6fbeb2d107-c8a04f2a.mp3",
+      "expected": "Καλημέρα",
+      "registeredSha256": "c8a04f2a0741635c6ac815b53b6d2089405c0fee5a22f3d1d10b0e02d4d94fd5",
+      "source": {
+        "provider": "supertonic",
+        "model": "Supertonic 3",
+        "modelHashes": {
+          "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+          "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+          "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+          "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+        },
+        "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+        "voice": "F1",
+        "locale": "el",
+        "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "c8a04f2a0741635c6ac815b53b6d2089405c0fee5a22f3d1d10b0e02d4d94fd5",
+      "byteLength": 16124,
+      "recognizerLanguage": "el",
+      "decodedDurationSeconds": 1.5206,
+      "recognized": "Καλήμερα",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.08,
+          "text": " Καλήμερα",
+          "avgLogprob": -0.6304
+        }
+      ],
+      "reportedRecognizerLanguage": "el",
+      "normalizedExpected": "καλημέρα",
+      "normalizedRecognized": "καλήμερα",
+      "characterSimilarity": 0.75,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "61adf23a1b3f08c618d92c7e7b74078ab7e43c90f485cecbd504c326123a00cb",
+      "id": "thank_you",
+      "languageCode": "el",
+      "voiceGroup": "el",
+      "url": "/assets/audio/el/thank-you-61adf23a1b3f-b873d380.mp3",
+      "expected": "Ευχαριστώ",
+      "registeredSha256": "b873d380e924f6f8ccc16d312c5a45850bf1503024b97daa4b9926ef1cfdae0b",
+      "source": {
+        "provider": "supertonic",
+        "model": "Supertonic 3",
+        "modelHashes": {
+          "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+          "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+          "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+          "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+        },
+        "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+        "voice": "F1",
+        "locale": "el",
+        "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "b873d380e924f6f8ccc16d312c5a45850bf1503024b97daa4b9926ef1cfdae0b",
+      "byteLength": 16364,
+      "recognizerLanguage": "el",
+      "decodedDurationSeconds": 1.5583,
+      "recognized": "Ευχαριστώ.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.2,
+          "text": " Ευχαριστώ.",
+          "avgLogprob": -0.5459
+        }
+      ],
+      "reportedRecognizerLanguage": "el",
+      "normalizedExpected": "ευχαριστώ",
+      "normalizedRecognized": "ευχαριστώ",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "04adfb1c0c5301cc7cda613601f66f776606115a0a7d7b49fed8de13987327fe",
+      "id": "where_is_the_toilet",
+      "languageCode": "el",
+      "voiceGroup": "el",
+      "url": "/assets/audio/el/where-is-the-toilet-04adfb1c0c53-b0ff66fc.mp3",
+      "expected": "Πού είναι η τουαλέτα;",
+      "registeredSha256": "b0ff66fc79ccc8e9e886e40988329ce4a63357f4c53da4ce2061c504f9dafa3a",
+      "source": {
+        "provider": "supertonic",
+        "model": "Supertonic 3",
+        "modelHashes": {
+          "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+          "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+          "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+          "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+        },
+        "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+        "voice": "F1",
+        "locale": "el",
+        "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "b0ff66fc79ccc8e9e886e40988329ce4a63357f4c53da4ce2061c504f9dafa3a",
+      "byteLength": 22604,
+      "recognizerLanguage": "el",
+      "decodedDurationSeconds": 2.1702,
+      "recognized": "Πού είναι η Τουαλέτα.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " Πού είναι η Τουαλέτα.",
+          "avgLogprob": -0.6952
+        }
+      ],
+      "reportedRecognizerLanguage": "el",
+      "normalizedExpected": "πού είναι η τουαλέτα",
+      "normalizedRecognized": "πού είναι η τουαλέτα",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "7b4c6a52ac9838888190819baa274bd4d921574c8d941643dab3bb3b0e9164bb",
+      "id": "good_morning",
+      "languageCode": "en",
+      "voiceGroup": "en-GB",
+      "url": "/assets/audio/en-GB/good-morning-7b4c6a52ac98-b641f302.mp3",
+      "expected": "Good morning",
+      "registeredSha256": "b641f3024aca911c0fb569639db1f3efb6dfa73888262225896462c4f0819467",
+      "source": {
+        "provider": "kokoro",
+        "model": "Kokoro-82M v1.0",
+        "modelSha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
+        "voice": "bf_emma",
+        "locale": "en-GB"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "b641f3024aca911c0fb569639db1f3efb6dfa73888262225896462c4f0819467",
+      "byteLength": 12284,
+      "recognizerLanguage": "en",
+      "decodedDurationSeconds": 1.152,
+      "recognized": "Good mornings.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Good mornings.",
+          "avgLogprob": -0.8196
+        }
+      ],
+      "reportedRecognizerLanguage": "en",
+      "normalizedExpected": "good morning",
+      "normalizedRecognized": "good mornings",
+      "characterSimilarity": 0.96,
+      "status": "inconclusive",
+      "reason": "possible-spelling-or-recognition-variant"
+    },
+    {
+      "key": "a8705568813f77a15939937d0bc81df4bf6c472c75310a32da77b2c233501b67",
+      "id": "thank_you",
+      "languageCode": "en",
+      "voiceGroup": "en-GB",
+      "url": "/assets/audio/en-GB/thank-you-a8705568813f-6b9f892d.mp3",
+      "expected": "Thank you",
+      "registeredSha256": "6b9f892d05ce727aa52e3887e622898d8e636ef10aa18473410d4adcfd885df4",
+      "source": {
+        "provider": "kokoro",
+        "model": "Kokoro-82M v1.0",
+        "modelSha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
+        "voice": "bf_emma",
+        "locale": "en-GB"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "6b9f892d05ce727aa52e3887e622898d8e636ef10aa18473410d4adcfd885df4",
+      "byteLength": 9404,
+      "recognizerLanguage": "en",
+      "decodedDurationSeconds": 0.8534,
+      "recognized": "Thank you.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Thank you.",
+          "avgLogprob": -0.7166
+        }
+      ],
+      "reportedRecognizerLanguage": "en",
+      "normalizedExpected": "thank you",
+      "normalizedRecognized": "thank you",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "ae362552a70e606df4e2119e53edacd64a748c23bfb0c480b3d136502bb0ac47",
+      "id": "where_is_the_toilet",
+      "languageCode": "en",
+      "voiceGroup": "en-GB",
+      "url": "/assets/audio/en-GB/where-is-the-toilet-ae362552a70e-bd8dc6b7.mp3",
+      "expected": "Where is the toilet?",
+      "registeredSha256": "bd8dc6b76895579a4b82861a31271fff85259acd81bd0c46ae0cd4c65ea1191e",
+      "source": {
+        "provider": "kokoro",
+        "model": "Kokoro-82M v1.0",
+        "modelSha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
+        "voice": "bf_emma",
+        "locale": "en-GB"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "bd8dc6b76895579a4b82861a31271fff85259acd81bd0c46ae0cd4c65ea1191e",
+      "byteLength": 16364,
+      "recognizerLanguage": "en",
+      "decodedDurationSeconds": 1.5534,
+      "recognized": "Where is the toilet?",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " Where is the toilet?",
+          "avgLogprob": -0.4683
+        }
+      ],
+      "reportedRecognizerLanguage": "en",
+      "normalizedExpected": "where is the toilet",
+      "normalizedRecognized": "where is the toilet",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "3184a214b5b6948e1f1fc5d860227eebf49e6d4633bf695853f6aca075239a61",
+      "id": "good_morning",
+      "languageCode": "en",
+      "voiceGroup": "en-US",
+      "url": "/assets/audio/en-US/good-morning-3184a214b5b6-9119ffd6.mp3",
+      "expected": "Good morning",
+      "registeredSha256": "9119ffd68c02363d37478a60cb0aec2db66f5f7a759e70bdf24a8ae7ac5b7900",
+      "source": {
+        "provider": "kokoro",
+        "model": "Kokoro-82M v1.0",
+        "modelSha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
+        "voice": "af_heart",
+        "locale": "en-US"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "9119ffd68c02363d37478a60cb0aec2db66f5f7a759e70bdf24a8ae7ac5b7900",
+      "byteLength": 11324,
+      "recognizerLanguage": "en",
+      "decodedDurationSeconds": 1.0454,
+      "recognized": "Good morning.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " Good morning.",
+          "avgLogprob": -0.5654
+        }
+      ],
+      "reportedRecognizerLanguage": "en",
+      "normalizedExpected": "good morning",
+      "normalizedRecognized": "good morning",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "b4f4b17219b8f65d66d2f79dd43320e5a82b005c42b7cd6e3ced1cfa3eeff931",
+      "id": "thank_you",
+      "languageCode": "en",
+      "voiceGroup": "en-US",
+      "url": "/assets/audio/en-US/thank-you-b4f4b17219b8-33b87016.mp3",
+      "expected": "Thank you",
+      "registeredSha256": "33b87016285f3cdc5998a68f874c53a2f8b5c0e1474251a4f25ae00fe05a3675",
+      "source": {
+        "provider": "kokoro",
+        "model": "Kokoro-82M v1.0",
+        "modelSha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
+        "voice": "af_heart",
+        "locale": "en-US"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "33b87016285f3cdc5998a68f874c53a2f8b5c0e1474251a4f25ae00fe05a3675",
+      "byteLength": 10124,
+      "recognizerLanguage": "en",
+      "decodedDurationSeconds": 0.9174,
+      "recognized": "Thank you.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " Thank you.",
+          "avgLogprob": -0.5704
+        }
+      ],
+      "reportedRecognizerLanguage": "en",
+      "normalizedExpected": "thank you",
+      "normalizedRecognized": "thank you",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "8777ffdb9b3fe6d38e2ef69f7549743bcd32ee745381cbb724ae51871c0582a7",
+      "id": "where_is_the_toilet",
+      "languageCode": "en",
+      "voiceGroup": "en-US",
+      "url": "/assets/audio/en-US/where-is-the-toilet-8777ffdb9b3f-1d0f8bc9.mp3",
+      "expected": "Where is the toilet?",
+      "registeredSha256": "1d0f8bc9ac4479ab92333e5b55518f2df7db1cd24c810b8b92bcd2081a80a190",
+      "source": {
+        "provider": "kokoro",
+        "model": "Kokoro-82M v1.0",
+        "modelSha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
+        "voice": "af_heart",
+        "locale": "en-US"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "1d0f8bc9ac4479ab92333e5b55518f2df7db1cd24c810b8b92bcd2081a80a190",
+      "byteLength": 13964,
+      "recognizerLanguage": "en",
+      "decodedDurationSeconds": 1.306,
+      "recognized": "Where is the toilet?",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Where is the toilet?",
+          "avgLogprob": -0.4834
+        }
+      ],
+      "reportedRecognizerLanguage": "en",
+      "normalizedExpected": "where is the toilet",
+      "normalizedRecognized": "where is the toilet",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "7f82c69cbbe9603be2f70ad9aaa6cb70ca1d46de388d13ee7f4d9db47efff4be",
+      "id": "good_morning",
+      "languageCode": "es",
+      "voiceGroup": "es",
+      "url": "/assets/audio/es-ES/good-morning-7f82c69cbbe9-0b9619b5.mp3",
+      "expected": "buenos días",
+      "registeredSha256": "0b9619b5d7392c333f68b1ebe9dda84140320b91d08027d45ff961795345e7b9",
+      "source": {
+        "provider": "kokoro",
+        "model": "Kokoro-82M v1.0",
+        "modelSha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
+        "voice": "ef_dora",
+        "locale": "es-ES"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "0b9619b5d7392c333f68b1ebe9dda84140320b91d08027d45ff961795345e7b9",
+      "byteLength": 10604,
+      "recognizerLanguage": "es",
+      "decodedDurationSeconds": 0.9814,
+      "recognized": "Buenos días.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Buenos días.",
+          "avgLogprob": -0.5797
+        }
+      ],
+      "reportedRecognizerLanguage": "es",
+      "normalizedExpected": "buenos días",
+      "normalizedRecognized": "buenos días",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "c3d956c8cbc933d5ab4580858da0253e7ec93eeeba86e2ee8bbc77e2b952a4d7",
+      "id": "thank_you",
+      "languageCode": "es",
+      "voiceGroup": "es",
+      "url": "/assets/audio/es-ES/thank-you-c3d956c8cbc9-28ed2ea6.mp3",
+      "expected": "gracias",
+      "registeredSha256": "28ed2ea60a3b57d7df53219035b5d7e89b275156508ada778199139210a3fcbe",
+      "source": {
+        "provider": "kokoro",
+        "model": "Kokoro-82M v1.0",
+        "modelSha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
+        "voice": "ef_dora",
+        "locale": "es-ES"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "28ed2ea60a3b57d7df53219035b5d7e89b275156508ada778199139210a3fcbe",
+      "byteLength": 8204,
+      "recognizerLanguage": "es",
+      "decodedDurationSeconds": 0.7254,
+      "recognized": "Gracias.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Gracias.",
+          "avgLogprob": -0.836
+        }
+      ],
+      "reportedRecognizerLanguage": "es",
+      "normalizedExpected": "gracias",
+      "normalizedRecognized": "gracias",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "19506e87f4717cc9fa19d7117ac3210fdaa520396c48268eedcbc666c41a8276",
+      "id": "where_is_the_toilet",
+      "languageCode": "es",
+      "voiceGroup": "es",
+      "url": "/assets/audio/es-ES/where-is-the-toilet-19506e87f471-1c0e8a0d.mp3",
+      "expected": "¿dónde está el baño?",
+      "registeredSha256": "1c0e8a0d3c1178e97774e867f215f610b5dba741b974235d73edf268f67c6dbf",
+      "source": {
+        "provider": "kokoro",
+        "model": "Kokoro-82M v1.0",
+        "modelSha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
+        "voice": "ef_dora",
+        "locale": "es-ES"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "1c0e8a0d3c1178e97774e867f215f610b5dba741b974235d73edf268f67c6dbf",
+      "byteLength": 16604,
+      "recognizerLanguage": "es",
+      "decodedDurationSeconds": 1.5654,
+      "recognized": "¿Donde está el baño?",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " ¿Donde está el baño?",
+          "avgLogprob": -0.4368
+        }
+      ],
+      "reportedRecognizerLanguage": "es",
+      "normalizedExpected": "dónde está el baño",
+      "normalizedRecognized": "donde está el baño",
+      "characterSimilarity": 0.9444,
+      "status": "inconclusive",
+      "reason": "possible-spelling-or-recognition-variant"
+    },
+    {
+      "key": "6c7f9b408f5461819940f4b96fb6d960050c35d090489cb5ce06f166c2866f49",
+      "id": "good_morning",
+      "languageCode": "es",
+      "voiceGroup": "es-ES",
+      "url": "/assets/audio/es-ES/good-morning-6c7f9b408f54-9fd5fbbd.mp3",
+      "expected": "Buenos días",
+      "registeredSha256": "9fd5fbbd39a2362f5231d5ed68624492ab8449820d4fa4f192ab3d013c5a3c8a",
+      "source": {
+        "provider": "kokoro",
+        "model": "Kokoro-82M v1.0",
+        "modelSha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
+        "voice": "ef_dora",
+        "locale": "es-ES"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "9fd5fbbd39a2362f5231d5ed68624492ab8449820d4fa4f192ab3d013c5a3c8a",
+      "byteLength": 10604,
+      "recognizerLanguage": "es",
+      "decodedDurationSeconds": 0.9814,
+      "recognized": "Buenos días.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Buenos días.",
+          "avgLogprob": -0.5799
+        }
+      ],
+      "reportedRecognizerLanguage": "es",
+      "normalizedExpected": "buenos días",
+      "normalizedRecognized": "buenos días",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "5537028784dfc5f6f5eb9d0495484a5b1254d72c98b401db2938cd933153255d",
+      "id": "thank_you",
+      "languageCode": "es",
+      "voiceGroup": "es-ES",
+      "url": "/assets/audio/es-ES/thank-you-5537028784df-2b327713.mp3",
+      "expected": "Gracias",
+      "registeredSha256": "2b32771398519e2ea4bc8fc306160e9347fe180d873f945a4dffa854dce3a0d8",
+      "source": {
+        "provider": "kokoro",
+        "model": "Kokoro-82M v1.0",
+        "modelSha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
+        "voice": "ef_dora",
+        "locale": "es-ES"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "2b32771398519e2ea4bc8fc306160e9347fe180d873f945a4dffa854dce3a0d8",
+      "byteLength": 8204,
+      "recognizerLanguage": "es",
+      "decodedDurationSeconds": 0.7254,
+      "recognized": "Gracias.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Gracias.",
+          "avgLogprob": -0.8252
+        }
+      ],
+      "reportedRecognizerLanguage": "es",
+      "normalizedExpected": "gracias",
+      "normalizedRecognized": "gracias",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "2796d4ce90b5efbef355e78ec57e6a2efbd43b56c547d259ae07539eb356fe98",
+      "id": "where_is_the_toilet",
+      "languageCode": "es",
+      "voiceGroup": "es-ES",
+      "url": "/assets/audio/es-ES/where-is-the-toilet-2796d4ce90b5-2d68ba8e.mp3",
+      "expected": "¿Dónde está el baño?",
+      "registeredSha256": "2d68ba8e5f9da1e7fa8c47e5c137903c9760785540e5e0c6484652c5d0a1da65",
+      "source": {
+        "provider": "kokoro",
+        "model": "Kokoro-82M v1.0",
+        "modelSha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
+        "voice": "ef_dora",
+        "locale": "es-ES"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "2d68ba8e5f9da1e7fa8c47e5c137903c9760785540e5e0c6484652c5d0a1da65",
+      "byteLength": 16604,
+      "recognizerLanguage": "es",
+      "decodedDurationSeconds": 1.5654,
+      "recognized": "¿Dónde está el baño?",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.4,
+          "text": " ¿Dónde está el baño?",
+          "avgLogprob": -0.4459
+        }
+      ],
+      "reportedRecognizerLanguage": "es",
+      "normalizedExpected": "dónde está el baño",
+      "normalizedRecognized": "dónde está el baño",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "c06a544d7eb9c3ff5d2fc082dcd0abf603c93c25192e42d6e07e3820da47b5ac",
+      "id": "good_morning",
+      "languageCode": "et",
+      "voiceGroup": "et",
+      "url": "/assets/audio/et/good-morning-c06a544d7eb9-dd3b7ee9.mp3",
+      "expected": "tere hommikust",
+      "registeredSha256": "dd3b7ee98fa38349627a1674899a876d9a53de058e4d03959eb7c652c5001bac",
+      "source": {
+        "provider": "supertonic",
+        "model": "Supertonic 3",
+        "modelHashes": {
+          "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+          "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+          "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+          "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+        },
+        "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+        "voice": "F1",
+        "locale": "et",
+        "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "dd3b7ee98fa38349627a1674899a876d9a53de058e4d03959eb7c652c5001bac",
+      "byteLength": 18524,
+      "recognizerLanguage": "et",
+      "decodedDurationSeconds": 1.761,
+      "recognized": "Te rahomikust.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.32,
+          "text": " Te rahomikust.",
+          "avgLogprob": -0.8024
+        }
+      ],
+      "reportedRecognizerLanguage": "et",
+      "normalizedExpected": "tere hommikust",
+      "normalizedRecognized": "te rahomikust",
+      "characterSimilarity": 0.8148,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "95381e0449b7370c57f371208784331eb2d6baa5473e5628d1298b1494f2c102",
+      "id": "thank_you",
+      "languageCode": "et",
+      "voiceGroup": "et",
+      "url": "/assets/audio/et/thank-you-95381e0449b7-856cc0df.mp3",
+      "expected": "aitäh",
+      "registeredSha256": "856cc0dfc130bffea65af4e2834a8c8dedb867884389e4c219200b8cb30de593",
+      "source": {
+        "provider": "supertonic",
+        "model": "Supertonic 3",
+        "modelHashes": {
+          "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+          "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+          "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+          "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+        },
+        "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+        "voice": "F1",
+        "locale": "et",
+        "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "856cc0dfc130bffea65af4e2834a8c8dedb867884389e4c219200b8cb30de593",
+      "byteLength": 15884,
+      "recognizerLanguage": "et",
+      "decodedDurationSeconds": 1.4939,
+      "recognized": "Aida?",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Aida?",
+          "avgLogprob": -0.6779
+        }
+      ],
+      "reportedRecognizerLanguage": "et",
+      "normalizedExpected": "aitäh",
+      "normalizedRecognized": "aida",
+      "characterSimilarity": 0.4444,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "46329ba80744e71b251fe63aa411bcccf64c1b318e06a972e55a2cafcb634b31",
+      "id": "where_is_the_toilet",
+      "languageCode": "et",
+      "voiceGroup": "et",
+      "url": "/assets/audio/et/where-is-the-toilet-46329ba80744-da4f9a2f.mp3",
+      "expected": "kus on tualett?",
+      "registeredSha256": "da4f9a2f388002740bc5f635a9a2d65b6edc2f89bad076908f483cc60a97bf25",
+      "source": {
+        "provider": "supertonic",
+        "model": "Supertonic 3",
+        "modelHashes": {
+          "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+          "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+          "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+          "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+        },
+        "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+        "voice": "F1",
+        "locale": "et",
+        "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "da4f9a2f388002740bc5f635a9a2d65b6edc2f89bad076908f483cc60a97bf25",
+      "byteLength": 18524,
+      "recognizerLanguage": "et",
+      "decodedDurationSeconds": 1.7585,
+      "recognized": "Kus on dualet?",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " Kus on dualet?",
+          "avgLogprob": -0.6604
+        }
+      ],
+      "reportedRecognizerLanguage": "et",
+      "normalizedExpected": "kus on tualett",
+      "normalizedRecognized": "kus on dualet",
+      "characterSimilarity": 0.8889,
+      "status": "inconclusive",
+      "reason": "possible-spelling-or-recognition-variant"
+    },
+    {
+      "key": "313eb7a431e37f17225d4fc20c7e762496e0e8f9d06e63f87bdb1b696d8356ad",
+      "id": "good_morning",
+      "languageCode": "fa",
+      "voiceGroup": "fa",
+      "url": "/assets/audio/fa-IR/good-morning-313eb7a431e3-a59cbae2.mp3",
+      "expected": "صبح بخیر",
+      "registeredSha256": "a59cbae274f7fa5491020a045c2b291d65b7c9193ef4802a4ed8ebc417323545",
+      "source": {
+        "provider": "piper",
+        "modelKey": "fa_IR-amir-medium",
+        "modelSha256": "fb815380d969ea372b0b21b0de14421f58fe481047e153e69685d079b6e1a9d1",
+        "locale": "fa-IR"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "a59cbae274f7fa5491020a045c2b291d65b7c9193ef4802a4ed8ebc417323545",
+      "byteLength": 11015,
+      "recognizerLanguage": "fa",
+      "decodedDurationSeconds": 1.0101,
+      "recognized": "سبهی بخیر",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " سبهی بخیر",
+          "avgLogprob": -1.1314
+        }
+      ],
+      "reportedRecognizerLanguage": "fa",
+      "normalizedExpected": "صبح بخیر",
+      "normalizedRecognized": "سبهی بخیر",
+      "characterSimilarity": 0.7059,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "61b26e58be5ae8cce0cd902041e4a9d1faaf6bab5bf1db13a78bfb24017df7cf",
+      "id": "thank_you",
+      "languageCode": "fa",
+      "voiceGroup": "fa",
+      "url": "/assets/audio/fa-IR/thank-you-61b26e58be5a-ad5e6b1e.mp3",
+      "expected": "مُتِشَکِرَم",
+      "registeredSha256": "ad5e6b1eec2d03dbae56e80ab7eb9c9adc14d2733a44c702264948f7fac3c7ab",
+      "source": {
+        "provider": "piper",
+        "modelKey": "fa_IR-amir-medium",
+        "modelSha256": "fb815380d969ea372b0b21b0de14421f58fe481047e153e69685d079b6e1a9d1",
+        "locale": "fa-IR"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "ad5e6b1eec2d03dbae56e80ab7eb9c9adc14d2733a44c702264948f7fac3c7ab",
+      "byteLength": 9448,
+      "recognizerLanguage": "fa",
+      "decodedDurationSeconds": 0.8476,
+      "recognized": "موتیش اکرام",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " موتیش اکرام",
+          "avgLogprob": -0.9641
+        }
+      ],
+      "reportedRecognizerLanguage": "fa",
+      "normalizedExpected": "مُتِشَکِرَم",
+      "normalizedRecognized": "موتیش اکرام",
+      "characterSimilarity": 0.5455,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "80baa9aa96c80e54fc9dc745e1a2c22594c053a3fe188ba6390208e34f8acc2a",
+      "id": "where_is_the_toilet",
+      "languageCode": "fa",
+      "voiceGroup": "fa",
+      "url": "/assets/audio/fa-IR/where-is-the-toilet-80baa9aa96c8-7ae3763e.mp3",
+      "expected": "دَسْتْشویی کُجاسْت؟",
+      "registeredSha256": "7ae3763e024bf884c78bbf964d5e4dccdd9f826f2c1e72ca22492238730cb792",
+      "source": {
+        "provider": "piper",
+        "modelKey": "fa_IR-amir-medium",
+        "modelSha256": "fb815380d969ea372b0b21b0de14421f58fe481047e153e69685d079b6e1a9d1",
+        "locale": "fa-IR"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "7ae3763e024bf884c78bbf964d5e4dccdd9f826f2c1e72ca22492238730cb792",
+      "byteLength": 24077,
+      "recognizerLanguage": "fa",
+      "decodedDurationSeconds": 2.3104,
+      "recognized": "تاستشوی کو جوز",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " تاستشوی کو جوز",
+          "avgLogprob": -1.1059
+        }
+      ],
+      "reportedRecognizerLanguage": "fa",
+      "normalizedExpected": "دَسْتْشویی کُجاسْت",
+      "normalizedRecognized": "تاستشوی کو جوز",
+      "characterSimilarity": 0.5,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "f98f793b5122f722778a5c0021b9f4e561172e20dacc07947cbe4b6c357255fb",
+      "id": "good_morning",
+      "languageCode": "fi",
+      "voiceGroup": "fi",
+      "url": "/assets/audio/fi-FI/good-morning-f98f793b5122-a803169e.mp3",
+      "expected": "hyvää huomenta",
+      "registeredSha256": "a803169e199885bcb49903fdf041f0a38dc99755cabdb5691543fe03565afd57",
+      "source": {
+        "provider": "piper",
+        "modelKey": "fi_FI-harri-medium",
+        "modelSha256": "315cd970fc5e3dbae98998cbe9926527196c0a3ebdc7e02e21bd9e7325fd085b",
+        "locale": "fi-FI"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "a803169e199885bcb49903fdf041f0a38dc99755cabdb5691543fe03565afd57",
+      "byteLength": 19375,
+      "recognizerLanguage": "fi",
+      "decodedDurationSeconds": 1.846,
+      "recognized": "Lukaan on huomienba.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " Lukaan on huomienba.",
+          "avgLogprob": -0.9469
+        }
+      ],
+      "reportedRecognizerLanguage": "fi",
+      "normalizedExpected": "hyvää huomenta",
+      "normalizedRecognized": "lukaan on huomienba",
+      "characterSimilarity": 0.4848,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "20243164f181d3cd0dcc21e6d9097f59aaf2488abf3bdf92679078220e0339cc",
+      "id": "thank_you",
+      "languageCode": "fi",
+      "voiceGroup": "fi",
+      "url": "/assets/audio/fi-FI/thank-you-20243164f181-88cdbf29.mp3",
+      "expected": "kiitos",
+      "registeredSha256": "88cdbf29d5159f3954554863b117f9430abaae8c1d76f83fc63950f1fb6b2915",
+      "source": {
+        "provider": "piper",
+        "modelKey": "fi_FI-harri-medium",
+        "modelSha256": "315cd970fc5e3dbae98998cbe9926527196c0a3ebdc7e02e21bd9e7325fd085b",
+        "locale": "fi-FI"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "88cdbf29d5159f3954554863b117f9430abaae8c1d76f83fc63950f1fb6b2915",
+      "byteLength": 11277,
+      "recognizerLanguage": "fi",
+      "decodedDurationSeconds": 1.0217,
+      "recognized": "Eiitos.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Eiitos.",
+          "avgLogprob": -0.9695
+        }
+      ],
+      "reportedRecognizerLanguage": "fi",
+      "normalizedExpected": "kiitos",
+      "normalizedRecognized": "eiitos",
+      "characterSimilarity": 0.8333,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "58a50371f97b7b308964eeac650510eed6ccd08fc6d992e2380c0d7b6d5491ad",
+      "id": "where_is_the_toilet",
+      "languageCode": "fi",
+      "voiceGroup": "fi",
+      "url": "/assets/audio/fi-FI/where-is-the-toilet-58a50371f97b-ed4bca75.mp3",
+      "expected": "missä on vessa?",
+      "registeredSha256": "ed4bca75b8326ba76f0b40955e160ff9716c1983ffd45d5b9e0e7c0e55bc4858",
+      "source": {
+        "provider": "piper",
+        "modelKey": "fi_FI-harri-medium",
+        "modelSha256": "315cd970fc5e3dbae98998cbe9926527196c0a3ebdc7e02e21bd9e7325fd085b",
+        "locale": "fi-FI"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "ed4bca75b8326ba76f0b40955e160ff9716c1983ffd45d5b9e0e7c0e55bc4858",
+      "byteLength": 15456,
+      "recognizerLanguage": "fi",
+      "decodedDurationSeconds": 1.4628,
+      "recognized": "Missä on väestää.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " Missä on väestää.",
+          "avgLogprob": -0.945
+        }
+      ],
+      "reportedRecognizerLanguage": "fi",
+      "normalizedExpected": "missä on vessa",
+      "normalizedRecognized": "missä on väestää",
+      "characterSimilarity": 0.8,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "b46bd6ac58026bf4dbc8b4e10466de93702da215b62c5bd33bb4a13c8db1bd2b",
+      "id": "good_morning",
+      "languageCode": "fr",
+      "voiceGroup": "fr",
+      "url": "/assets/audio/fr-FR/good-morning-b46bd6ac5802-1f615f5a.mp3",
+      "expected": "bonjour",
+      "registeredSha256": "1f615f5a030776eec001dc4586bc9076d32943983535346e055bb5a426a92bec",
+      "source": {
+        "provider": "kokoro",
+        "model": "Kokoro-82M v1.0",
+        "modelSha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
+        "voice": "ff_siwis",
+        "locale": "fr-FR"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "1f615f5a030776eec001dc4586bc9076d32943983535346e055bb5a426a92bec",
+      "byteLength": 8444,
+      "recognizerLanguage": "fr",
+      "decodedDurationSeconds": 0.768,
+      "recognized": "Bonjour !",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Bonjour !",
+          "avgLogprob": -0.7108
+        }
+      ],
+      "reportedRecognizerLanguage": "fr",
+      "normalizedExpected": "bonjour",
+      "normalizedRecognized": "bonjour",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "e4e96339819aee07bfc04960ee2f657e8960396f38cddb08053ba4cecffb7264",
+      "id": "thank_you",
+      "languageCode": "fr",
+      "voiceGroup": "fr",
+      "url": "/assets/audio/fr-FR/thank-you-e4e96339819a-015e5ac9.mp3",
+      "expected": "merci",
+      "registeredSha256": "015e5ac90c02ae059a9b74893e7ee714dbc8fb2cf3fd44694e40de4106f68ade",
+      "source": {
+        "provider": "kokoro",
+        "model": "Kokoro-82M v1.0",
+        "modelSha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
+        "voice": "ff_siwis",
+        "locale": "fr-FR"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "015e5ac90c02ae059a9b74893e7ee714dbc8fb2cf3fd44694e40de4106f68ade",
+      "byteLength": 8204,
+      "recognizerLanguage": "fr",
+      "decodedDurationSeconds": 0.7254,
+      "recognized": "Merci.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Merci.",
+          "avgLogprob": -0.7255
+        }
+      ],
+      "reportedRecognizerLanguage": "fr",
+      "normalizedExpected": "merci",
+      "normalizedRecognized": "merci",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "f4e98857756e5cba653073d6b87930f63d56b83e8e1c13502729c29f3e1a8479",
+      "id": "where_is_the_toilet",
+      "languageCode": "fr",
+      "voiceGroup": "fr",
+      "url": "/assets/audio/fr-FR/where-is-the-toilet-f4e98857756e-9b30e21e.mp3",
+      "expected": "où sont les toilettes?",
+      "registeredSha256": "9b30e21e615e6b333f5cd4fb1c9a3f3f95104099ffb5ce3ff446e1048a30cd38",
+      "source": {
+        "provider": "kokoro",
+        "model": "Kokoro-82M v1.0",
+        "modelSha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
+        "voice": "ff_siwis",
+        "locale": "fr-FR"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "9b30e21e615e6b333f5cd4fb1c9a3f3f95104099ffb5ce3ff446e1048a30cd38",
+      "byteLength": 14684,
+      "recognizerLanguage": "fr",
+      "decodedDurationSeconds": 1.3774,
+      "recognized": "ou sans l'étoilette.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.2,
+          "text": " ou sans l'étoilette.",
+          "avgLogprob": -0.5183
+        }
+      ],
+      "reportedRecognizerLanguage": "fr",
+      "normalizedExpected": "où sont les toilettes",
+      "normalizedRecognized": "ou sans l étoilette",
+      "characterSimilarity": 0.75,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "f8e58ba91e0b5619191efb2f3871dcb1243f25e20cad001dcc894de2118f98e1",
+      "id": "good_morning",
+      "languageCode": "hi",
+      "voiceGroup": "hi",
+      "url": "/assets/audio/hi-IN/good-morning-f8e58ba91e0b-8afdcd40.mp3",
+      "expected": "सुप्रभात",
+      "registeredSha256": "8afdcd406bb97ea67628bf27adee8d68811435688556986e4b095f7291c2f248",
+      "source": {
+        "provider": "kokoro",
+        "model": "Kokoro-82M v1.0",
+        "modelSha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
+        "voice": "hf_alpha",
+        "locale": "hi-IN"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "8afdcd406bb97ea67628bf27adee8d68811435688556986e4b095f7291c2f248",
+      "byteLength": 11084,
+      "recognizerLanguage": "hi",
+      "decodedDurationSeconds": 1.024,
+      "recognized": "Super Bhat.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Super Bhat.",
+          "avgLogprob": -0.8439
+        }
+      ],
+      "reportedRecognizerLanguage": "hi",
+      "normalizedExpected": "सुप्रभात",
+      "normalizedRecognized": "super bhat",
+      "characterSimilarity": 0.0,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "8a5156146bf2bb4836574fec7e2bd762ccf708f4faf338f437e28f9e02012814",
+      "id": "thank_you",
+      "languageCode": "hi",
+      "voiceGroup": "hi",
+      "url": "/assets/audio/hi-IN/thank-you-8a5156146bf2-9b1cd9f8.mp3",
+      "expected": "धन्यवाद",
+      "registeredSha256": "9b1cd9f89286cf4f3a01eaf719438204eaaa24ea41e21f7bf33f56eb5dbf5cf2",
+      "source": {
+        "provider": "kokoro",
+        "model": "Kokoro-82M v1.0",
+        "modelSha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
+        "voice": "hf_alpha",
+        "locale": "hi-IN"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "9b1cd9f89286cf4f3a01eaf719438204eaaa24ea41e21f7bf33f56eb5dbf5cf2",
+      "byteLength": 11804,
+      "recognizerLanguage": "hi",
+      "decodedDurationSeconds": 1.088,
+      "recognized": "Dhanyevaad",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Dhanyevaad",
+          "avgLogprob": -0.9437
+        }
+      ],
+      "reportedRecognizerLanguage": "hi",
+      "normalizedExpected": "धन्यवाद",
+      "normalizedRecognized": "dhanyevaad",
+      "characterSimilarity": 0.0,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "4aeba1d8accc64b5ff2443c80fb9abcf37f6e16951029bc18ac52adce2d3341f",
+      "id": "where_is_the_toilet",
+      "languageCode": "hi",
+      "voiceGroup": "hi",
+      "url": "/assets/audio/hi-IN/where-is-the-toilet-4aeba1d8accc-d644acd0.mp3",
+      "expected": "शौचालय कहाँ है?",
+      "registeredSha256": "d644acd051c0d361be77f478e01c0d192199654e94ad8a820fc71181c742ad12",
+      "source": {
+        "provider": "kokoro",
+        "model": "Kokoro-82M v1.0",
+        "modelSha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
+        "voice": "hf_alpha",
+        "locale": "hi-IN"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "d644acd051c0d361be77f478e01c0d192199654e94ad8a820fc71181c742ad12",
+      "byteLength": 17564,
+      "recognizerLanguage": "hi",
+      "decodedDurationSeconds": 1.672,
+      "recognized": "Shou chale ka ha ha ha.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.44,
+          "text": " Shou chale ka ha ha ha.",
+          "avgLogprob": -1.1224
+        }
+      ],
+      "reportedRecognizerLanguage": "hi",
+      "normalizedExpected": "शौचालय कहाँ है",
+      "normalizedRecognized": "shou chale ka ha ha ha",
+      "characterSimilarity": 0.1111,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "70c97cb6842184114ac3c09e4f291841c1f8104ac089d275bff099fce6677783",
+      "id": "good_morning",
+      "languageCode": "hr",
+      "voiceGroup": "hr",
+      "url": "/assets/audio/hr/good-morning-70c97cb68421-e84f16be.mp3",
+      "expected": "dobro jutro",
+      "registeredSha256": "e84f16be9ae509c8f8462b01f5ef5a8b24371118ab4efc53218655298559eab7",
+      "source": {
+        "provider": "supertonic",
+        "model": "Supertonic 3",
+        "modelHashes": {
+          "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+          "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+          "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+          "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+        },
+        "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+        "voice": "F1",
+        "locale": "hr",
+        "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "e84f16be9ae509c8f8462b01f5ef5a8b24371118ab4efc53218655298559eab7",
+      "byteLength": 16844,
+      "recognizerLanguage": "hr",
+      "decodedDurationSeconds": 1.5956,
+      "recognized": "Dobro jutro.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.32,
+          "text": " Dobro jutro.",
+          "avgLogprob": -0.7766
+        }
+      ],
+      "reportedRecognizerLanguage": "hr",
+      "normalizedExpected": "dobro jutro",
+      "normalizedRecognized": "dobro jutro",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "b3006d97ca7edb78cef67ac174321fb1bdf8c4c8caf123c7f1a107fa165d8a6c",
+      "id": "thank_you",
+      "languageCode": "hr",
+      "voiceGroup": "hr",
+      "url": "/assets/audio/hr/thank-you-b3006d97ca7e-ad5a16ef.mp3",
+      "expected": "hvala",
+      "registeredSha256": "ad5a16efd2f83338b718d80e259087949b0282ac12a24c216b6f16f39c8b4aa9",
+      "source": {
+        "provider": "supertonic",
+        "model": "Supertonic 3",
+        "modelHashes": {
+          "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+          "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+          "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+          "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+        },
+        "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+        "voice": "F1",
+        "locale": "hr",
+        "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "ad5a16efd2f83338b718d80e259087949b0282ac12a24c216b6f16f39c8b4aa9",
+      "byteLength": 15404,
+      "recognizerLanguage": "hr",
+      "decodedDurationSeconds": 1.4578,
+      "recognized": "Hvala?",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Hvala?",
+          "avgLogprob": -0.5953
+        }
+      ],
+      "reportedRecognizerLanguage": "hr",
+      "normalizedExpected": "hvala",
+      "normalizedRecognized": "hvala",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "4ffb0c8edc7f6bff489b6fc431d28df8c17a03197a9ebfa972166e9cceb3ff00",
+      "id": "where_is_the_toilet",
+      "languageCode": "hr",
+      "voiceGroup": "hr",
+      "url": "/assets/audio/hr/where-is-the-toilet-4ffb0c8edc7f-bb6e5570.mp3",
+      "expected": "gdje je toalet?",
+      "registeredSha256": "bb6e5570d1b9297856e3102f588245cd67b97b624149fa6d71314b92fd0f575a",
+      "source": {
+        "provider": "supertonic",
+        "model": "Supertonic 3",
+        "modelHashes": {
+          "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+          "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+          "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+          "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+        },
+        "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+        "voice": "F1",
+        "locale": "hr",
+        "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "bb6e5570d1b9297856e3102f588245cd67b97b624149fa6d71314b92fd0f575a",
+      "byteLength": 18284,
+      "recognizerLanguage": "hr",
+      "decodedDurationSeconds": 1.7372,
+      "recognized": "Gdjetu alet?",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " Gdjetu alet?",
+          "avgLogprob": -0.765
+        }
+      ],
+      "reportedRecognizerLanguage": "hr",
+      "normalizedExpected": "gdje je toalet",
+      "normalizedRecognized": "gdjetu alet",
+      "characterSimilarity": 0.72,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "931bf301d5462e025ae2f86e431854d231368aa09f8718285a990a06596040bf",
+      "id": "good_morning",
+      "languageCode": "hu",
+      "voiceGroup": "hu",
+      "url": "/assets/audio/hu-HU/good-morning-931bf301d546-5c37b5da.mp3",
+      "expected": "jó reggelt",
+      "registeredSha256": "5c37b5daa40d8e5f907d53d32bee61af9cb0afc1d16788e2282e592ebb0b0cdc",
+      "source": {
+        "provider": "piper",
+        "modelKey": "hu_HU-anna-medium",
+        "modelSha256": "134086669d0c0565672a4d9db812d8a8578d8dfc8f675a3f730456cf535bd1f2",
+        "locale": "hu-HU"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "5c37b5daa40d8e5f907d53d32bee61af9cb0afc1d16788e2282e592ebb0b0cdc",
+      "byteLength": 13105,
+      "recognizerLanguage": "hu",
+      "decodedDurationSeconds": 1.2075,
+      "recognized": "Jóra gát.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " Jóra gát.",
+          "avgLogprob": -0.7358
+        }
+      ],
+      "reportedRecognizerLanguage": "hu",
+      "normalizedExpected": "jó reggelt",
+      "normalizedRecognized": "jóra gát",
+      "characterSimilarity": 0.5556,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "76a895ea8ceaf3d5f9e47816c7d91abbb80b2db763f91e6500971f90238ebade",
+      "id": "thank_you",
+      "languageCode": "hu",
+      "voiceGroup": "hu",
+      "url": "/assets/audio/hu-HU/thank-you-76a895ea8cea-92624d53.mp3",
+      "expected": "köszönöm",
+      "registeredSha256": "92624d53c7366fe35acbd4f78d827a9c48eafdc77b57fc7e904b084fb18a488e",
+      "source": {
+        "provider": "piper",
+        "modelKey": "hu_HU-anna-medium",
+        "modelSha256": "134086669d0c0565672a4d9db812d8a8578d8dfc8f675a3f730456cf535bd1f2",
+        "locale": "hu-HU"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "92624d53c7366fe35acbd4f78d827a9c48eafdc77b57fc7e904b084fb18a488e",
+      "byteLength": 12060,
+      "recognizerLanguage": "hu",
+      "decodedDurationSeconds": 1.103,
+      "recognized": "Köszönöm.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Köszönöm.",
+          "avgLogprob": -0.6952
+        }
+      ],
+      "reportedRecognizerLanguage": "hu",
+      "normalizedExpected": "köszönöm",
+      "normalizedRecognized": "köszönöm",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "a3ecc4c97842a84ef6f0549f156c497569f4e77460e4b5df81097022f12422a4",
+      "id": "where_is_the_toilet",
+      "languageCode": "hu",
+      "voiceGroup": "hu",
+      "url": "/assets/audio/hu-HU/where-is-the-toilet-a3ecc4c97842-51b1bf3f.mp3",
+      "expected": "hol van a vécé?",
+      "registeredSha256": "51b1bf3f0648d23e55e210064d10f437e0322a0c0ad35ba66bc3e0ae7c2089e7",
+      "source": {
+        "provider": "piper",
+        "modelKey": "hu_HU-anna-medium",
+        "modelSha256": "134086669d0c0565672a4d9db812d8a8578d8dfc8f675a3f730456cf535bd1f2",
+        "locale": "hu-HU"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "51b1bf3f0648d23e55e210064d10f437e0322a0c0ad35ba66bc3e0ae7c2089e7",
+      "byteLength": 15456,
+      "recognizerLanguage": "hu",
+      "decodedDurationSeconds": 1.4512,
+      "recognized": "Hogy van a vécsé.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.32,
+          "text": " Hogy van a vécsé.",
+          "avgLogprob": -0.8677
+        }
+      ],
+      "reportedRecognizerLanguage": "hu",
+      "normalizedExpected": "hol van a vécé",
+      "normalizedRecognized": "hogy van a vécsé",
+      "characterSimilarity": 0.8667,
+      "status": "inconclusive",
+      "reason": "possible-spelling-or-recognition-variant"
+    },
+    {
+      "key": "6ef482abbfe376404e36d1504eabcf8995b2cec7c5af8904faf70c788de1bf80",
+      "id": "good_morning",
+      "languageCode": "hy",
+      "voiceGroup": "hy",
+      "url": "/assets/audio/hy-AM/good-morning-6ef482abbfe3-20b5e79d.mp3",
+      "expected": "բարի լույս",
+      "registeredSha256": "20b5e79d3457429f10c5bcafd22c1cee683aee3a33627d232286cc85eb674c07",
+      "source": {
+        "provider": "silero",
+        "modelSha256": "0405777e332906f0644e08a680f7cfdc2137ea864090079c1fdd30a43c1b8761",
+        "speaker": "hye_zara",
+        "locale": "hy-AM"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "20b5e79d3457429f10c5bcafd22c1cee683aee3a33627d232286cc85eb674c07",
+      "byteLength": 11276,
+      "recognizerLanguage": "hy",
+      "decodedDurationSeconds": 0.85,
+      "recognized": "Bariluis",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Bariluis",
+          "avgLogprob": -0.9819
+        }
+      ],
+      "reportedRecognizerLanguage": "hy",
+      "normalizedExpected": "բարի լույս",
+      "normalizedRecognized": "bariluis",
+      "characterSimilarity": 0.0,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "e262d710e2cd878fff62e10eb411bac8ea9346b00e8708c77562e10a840fcdac",
+      "id": "thank_you",
+      "languageCode": "hy",
+      "voiceGroup": "hy",
+      "url": "/assets/audio/hy-AM/thank-you-e262d710e2cd-4adecbf1.mp3",
+      "expected": "շնորհակալություն",
+      "registeredSha256": "4adecbf15e3db381f532c5965d748dbfd7233eb85004e15d190e465350b046dd",
+      "source": {
+        "provider": "silero",
+        "modelSha256": "0405777e332906f0644e08a680f7cfdc2137ea864090079c1fdd30a43c1b8761",
+        "speaker": "hye_zara",
+        "locale": "hy-AM"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "4adecbf15e3db381f532c5965d748dbfd7233eb85004e15d190e465350b046dd",
+      "byteLength": 15308,
+      "recognizerLanguage": "hy",
+      "decodedDurationSeconds": 1.1875,
+      "recognized": "Snerhaka al-Cion",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " Snerhaka al-Cion",
+          "avgLogprob": -1.3785
+        }
+      ],
+      "reportedRecognizerLanguage": "hy",
+      "normalizedExpected": "շնորհակալություն",
+      "normalizedRecognized": "snerhaka al cion",
+      "characterSimilarity": 0.0,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "1ba415125a532de5c5afe278a2ec36fcf4dfb45c73d628ec9c651716d479e633",
+      "id": "where_is_the_toilet",
+      "languageCode": "hy",
+      "voiceGroup": "hy",
+      "url": "/assets/audio/hy-AM/where-is-the-toilet-1ba415125a53-8c07315c.mp3",
+      "expected": "որտե՞ղ է զուգարանը։",
+      "registeredSha256": "8c07315cc7b274b88d10e01278980a0cf243da6cbca8994d4f5e110ebd4ec594",
+      "source": {
+        "provider": "silero",
+        "modelSha256": "0405777e332906f0644e08a680f7cfdc2137ea864090079c1fdd30a43c1b8761",
+        "speaker": "hye_zara",
+        "locale": "hy-AM"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "8c07315cc7b274b88d10e01278980a0cf243da6cbca8994d4f5e110ebd4ec594",
+      "byteLength": 17612,
+      "recognizerLanguage": "hy",
+      "decodedDurationSeconds": 1.375,
+      "recognized": "ґуртеф езугараны.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " ґуртеф езугараны.",
+          "avgLogprob": -1.1493
+        }
+      ],
+      "reportedRecognizerLanguage": "hy",
+      "normalizedExpected": "որտե ղ է զուգարանը",
+      "normalizedRecognized": "ґуртеф езугараны",
+      "characterSimilarity": 0.0588,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "8707342af7c128e3cfcf1476384a863ae250e066dc41182f4c59e2a3cd86be57",
+      "id": "good_morning",
+      "languageCode": "id",
+      "voiceGroup": "id",
+      "url": "/assets/audio/id/good-morning-8707342af7c1-341ae434.mp3",
+      "expected": "selamat pagi",
+      "registeredSha256": "341ae434bc40239f010b5e8c38be4fbf564913f3584172ec97982e1652c8eb1b",
+      "source": {
+        "provider": "supertonic",
+        "model": "Supertonic 3",
+        "modelHashes": {
+          "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+          "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+          "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+          "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+        },
+        "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+        "voice": "F1",
+        "locale": "id",
+        "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "341ae434bc40239f010b5e8c38be4fbf564913f3584172ec97982e1652c8eb1b",
+      "byteLength": 17804,
+      "recognizerLanguage": "id",
+      "decodedDurationSeconds": 1.6983,
+      "recognized": "selamat pagi",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " selamat pagi",
+          "avgLogprob": -0.3929
+        }
+      ],
+      "reportedRecognizerLanguage": "id",
+      "normalizedExpected": "selamat pagi",
+      "normalizedRecognized": "selamat pagi",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "9070f1d2ec0922c4c8db1d4fc59723ac2fee8b2f4234f56938bb0a0d9382f4b3",
+      "id": "thank_you",
+      "languageCode": "id",
+      "voiceGroup": "id",
+      "url": "/assets/audio/id/thank-you-9070f1d2ec09-3fb4f7f5.mp3",
+      "expected": "terima kasih",
+      "registeredSha256": "3fb4f7f594518a11f0fb014637237b8a1eb268debb722406830b0a916a86821a",
+      "source": {
+        "provider": "supertonic",
+        "model": "Supertonic 3",
+        "modelHashes": {
+          "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+          "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+          "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+          "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+        },
+        "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+        "voice": "F1",
+        "locale": "id",
+        "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "3fb4f7f594518a11f0fb014637237b8a1eb268debb722406830b0a916a86821a",
+      "byteLength": 17564,
+      "recognizerLanguage": "id",
+      "decodedDurationSeconds": 1.6764,
+      "recognized": "Trima kasih.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Trima kasih.",
+          "avgLogprob": -0.7477
+        }
+      ],
+      "reportedRecognizerLanguage": "id",
+      "normalizedExpected": "terima kasih",
+      "normalizedRecognized": "trima kasih",
+      "characterSimilarity": 0.9565,
+      "status": "inconclusive",
+      "reason": "possible-spelling-or-recognition-variant"
+    },
+    {
+      "key": "5f7e35251ef0412b911f46906d3b1f6d87dd672bb014b6666cad860d638f2239",
+      "id": "where_is_the_toilet",
+      "languageCode": "id",
+      "voiceGroup": "id",
+      "url": "/assets/audio/id/where-is-the-toilet-5f7e35251ef0-0d1afa40.mp3",
+      "expected": "di mana toilet?",
+      "registeredSha256": "0d1afa4016df29aeafa7be1c4d7ddffb6528cb3f654cf4907fc9aaf6af1ccc37",
+      "source": {
+        "provider": "supertonic",
+        "model": "Supertonic 3",
+        "modelHashes": {
+          "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+          "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+          "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+          "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+        },
+        "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+        "voice": "F1",
+        "locale": "id",
+        "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "0d1afa4016df29aeafa7be1c4d7ddffb6528cb3f654cf4907fc9aaf6af1ccc37",
+      "byteLength": 18044,
+      "recognizerLanguage": "id",
+      "decodedDurationSeconds": 1.7075,
+      "recognized": "di mana toilet?",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " di mana toilet?",
+          "avgLogprob": -0.7125
+        }
+      ],
+      "reportedRecognizerLanguage": "id",
+      "normalizedExpected": "di mana toilet",
+      "normalizedRecognized": "di mana toilet",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "87790376d6d5402981f95a3fca669df4e5f33a2fabc423f5143e76fefb0ab0d2",
+      "id": "good_morning",
+      "languageCode": "it",
+      "voiceGroup": "it",
+      "url": "/assets/audio/it-IT/good-morning-87790376d6d5-d1f2e26b.mp3",
+      "expected": "buon giorno",
+      "registeredSha256": "d1f2e26b7fd5d91738c8287374d9c0b871f70ac5aa2f71ec2849a83d5c4b0c1b",
+      "source": {
+        "provider": "kokoro",
+        "model": "Kokoro-82M v1.0",
+        "modelSha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
+        "voice": "if_sara",
+        "locale": "it-IT"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "d1f2e26b7fd5d91738c8287374d9c0b871f70ac5aa2f71ec2849a83d5c4b0c1b",
+      "byteLength": 11564,
+      "recognizerLanguage": "it",
+      "decodedDurationSeconds": 1.0667,
+      "recognized": "Buongiorno.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Buongiorno.",
+          "avgLogprob": -0.5538
+        }
+      ],
+      "reportedRecognizerLanguage": "it",
+      "normalizedExpected": "buon giorno",
+      "normalizedRecognized": "buongiorno",
+      "characterSimilarity": 0.9524,
+      "status": "inconclusive",
+      "reason": "possible-spelling-or-recognition-variant"
+    },
+    {
+      "key": "549a576a13c8461c95c022ed0964417c8c25e8dfe3323412655ac3a37d8ec9cc",
+      "id": "thank_you",
+      "languageCode": "it",
+      "voiceGroup": "it",
+      "url": "/assets/audio/it-IT/thank-you-549a576a13c8-9ec08336.mp3",
+      "expected": "grazie",
+      "registeredSha256": "9ec0833670ceb831d8400ec904fd689d858990339c9a24bdc350ba13c8293157",
+      "source": {
+        "provider": "kokoro",
+        "model": "Kokoro-82M v1.0",
+        "modelSha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
+        "voice": "if_sara",
+        "locale": "it-IT"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "9ec0833670ceb831d8400ec904fd689d858990339c9a24bdc350ba13c8293157",
+      "byteLength": 8924,
+      "recognizerLanguage": "it",
+      "decodedDurationSeconds": 0.8107,
+      "recognized": "Grazie!",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Grazie!",
+          "avgLogprob": -0.6061
+        }
+      ],
+      "reportedRecognizerLanguage": "it",
+      "normalizedExpected": "grazie",
+      "normalizedRecognized": "grazie",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "f971b52e4fb5e841ac956285377e8b572401f37243739cbafeb36095a2a37b0f",
+      "id": "where_is_the_toilet",
+      "languageCode": "it",
+      "voiceGroup": "it",
+      "url": "/assets/audio/it-IT/where-is-the-toilet-f971b52e4fb5-1df34db6.mp3",
+      "expected": "dov'è il bagno?",
+      "registeredSha256": "1df34db6f651adf9f646316a90d8d5e6ccf107fcde4bd406b13da434bc849ab1",
+      "source": {
+        "provider": "kokoro",
+        "model": "Kokoro-82M v1.0",
+        "modelSha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
+        "voice": "if_sara",
+        "locale": "it-IT"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "1df34db6f651adf9f646316a90d8d5e6ccf107fcde4bd406b13da434bc849ab1",
+      "byteLength": 15164,
+      "recognizerLanguage": "it",
+      "decodedDurationSeconds": 1.4286,
+      "recognized": "Dove il baño!",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.2,
+          "text": " Dove il baño!",
+          "avgLogprob": -0.6819
+        }
+      ],
+      "reportedRecognizerLanguage": "it",
+      "normalizedExpected": "dov è il bagno",
+      "normalizedRecognized": "dove il baño",
+      "characterSimilarity": 0.7692,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "21a3ecf46d2087431bd34770142b0d574fb5e4a9705f547fd44a8e7c2681359d",
+      "id": "good_morning",
+      "languageCode": "ja",
+      "voiceGroup": "ja",
+      "url": "/assets/audio/ja-JP/good-morning-21a3ecf46d20-5efe441b.mp3",
+      "expected": "おはようございます",
+      "registeredSha256": "5efe441bac06c8b1394bcce8565c8d3194c75c3a947cd3a6e81608fd959a2f8c",
+      "source": {
+        "provider": "kokoro",
+        "model": "Kokoro-82M v1.0",
+        "modelSha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
+        "voice": "jf_alpha",
+        "locale": "ja-JP"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "5efe441bac06c8b1394bcce8565c8d3194c75c3a947cd3a6e81608fd959a2f8c",
+      "byteLength": 13964,
+      "recognizerLanguage": "ja",
+      "decodedDurationSeconds": 1.3014,
+      "recognized": "おはようございます。",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": "おはようございます。",
+          "avgLogprob": -0.6875
+        }
+      ],
+      "reportedRecognizerLanguage": "ja",
+      "normalizedExpected": "おはようございます",
+      "normalizedRecognized": "おはようございます",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "1d0c03bee87e640da330c39889d8d96c0eeb4b83036470eaa4ad6a93ede1af16",
+      "id": "thank_you",
+      "languageCode": "ja",
+      "voiceGroup": "ja",
+      "url": "/assets/audio/ja-JP/thank-you-1d0c03bee87e-28f93f9f.mp3",
+      "expected": "ありがとうございます",
+      "registeredSha256": "28f93f9f5cf921a5f89b933bd2f206e0d5b4d0cc123983848c6498cea7aad115",
+      "source": {
+        "provider": "kokoro",
+        "model": "Kokoro-82M v1.0",
+        "modelSha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
+        "voice": "jf_alpha",
+        "locale": "ja-JP"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "28f93f9f5cf921a5f89b933bd2f206e0d5b4d0cc123983848c6498cea7aad115",
+      "byteLength": 14924,
+      "recognizerLanguage": "ja",
+      "decodedDurationSeconds": 1.408,
+      "recognized": "ありがとうご材います",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": "ありがとうご材います",
+          "avgLogprob": -1.1279
+        }
+      ],
+      "reportedRecognizerLanguage": "ja",
+      "normalizedExpected": "ありがとうございます",
+      "normalizedRecognized": "ありがとうご材います",
+      "characterSimilarity": 0.9,
+      "status": "inconclusive",
+      "reason": "possible-spelling-or-recognition-variant"
+    },
+    {
+      "key": "fb908332be4a8a31698ceaa0aa501a2608601f2a0890371fd6a4dd68aa48a80c",
+      "id": "where_is_the_toilet",
+      "languageCode": "ja",
+      "voiceGroup": "ja",
+      "url": "/assets/audio/ja-JP/where-is-the-toilet-fb908332be4a-dc633f24.mp3",
+      "expected": "トイレはどこですか",
+      "registeredSha256": "dc633f24c39eeb5a7e68ba49a7612c92cc3b3f25b60d5718e34f16f4b00a5449",
+      "source": {
+        "provider": "kokoro",
+        "model": "Kokoro-82M v1.0",
+        "modelSha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
+        "voice": "jf_alpha",
+        "locale": "ja-JP"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "dc633f24c39eeb5a7e68ba49a7612c92cc3b3f25b60d5718e34f16f4b00a5449",
+      "byteLength": 14924,
+      "recognizerLanguage": "ja",
+      "decodedDurationSeconds": 1.408,
+      "recognized": "といれはどこですか?",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": "といれはどこですか?",
+          "avgLogprob": -0.578
+        }
+      ],
+      "reportedRecognizerLanguage": "ja",
+      "normalizedExpected": "トイレはどこですか",
+      "normalizedRecognized": "といれはどこですか",
+      "characterSimilarity": 0.6667,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "e889c069ae431382b5e41d5ffd88d8f7c3381b1fcc96bbb76ce4c9fb07b414bf",
+      "id": "good_morning",
+      "languageCode": "ka",
+      "voiceGroup": "ka",
+      "url": "/assets/audio/ka-GE/good-morning-e889c069ae43-7c8af518.mp3",
+      "expected": "დილა მშვიდობისა",
+      "registeredSha256": "7c8af5181a025929fa8dbcf86076f1b13b94c0305d5d34125528d2997e70af73",
+      "source": {
+        "provider": "silero",
+        "modelSha256": "0405777e332906f0644e08a680f7cfdc2137ea864090079c1fdd30a43c1b8761",
+        "speaker": "kat_vika",
+        "locale": "ka-GE"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "7c8af5181a025929fa8dbcf86076f1b13b94c0305d5d34125528d2997e70af73",
+      "byteLength": 18476,
+      "recognizerLanguage": "ka",
+      "decodedDurationSeconds": 1.4625,
+      "recognized": "Делаем швиду обяса",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " Делаем швиду обяса",
+          "avgLogprob": -1.0514
+        }
+      ],
+      "reportedRecognizerLanguage": "ka",
+      "normalizedExpected": "დილა მშვიდობისა",
+      "normalizedRecognized": "делаем швиду обяса",
+      "characterSimilarity": 0.0606,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "d527a79777ad0c411dd111b7d6defaa37175960cf53bf2655fa1d67361718451",
+      "id": "thank_you",
+      "languageCode": "ka",
+      "voiceGroup": "ka",
+      "url": "/assets/audio/ka-GE/thank-you-d527a79777ad-981d9831.mp3",
+      "expected": "მადლობა",
+      "registeredSha256": "981d98315e5cde95ca65271dc3a96cfe0cf15356ab09be78a15c3c275070098e",
+      "source": {
+        "provider": "silero",
+        "modelSha256": "0405777e332906f0644e08a680f7cfdc2137ea864090079c1fdd30a43c1b8761",
+        "speaker": "kat_vika",
+        "locale": "ka-GE"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "981d98315e5cde95ca65271dc3a96cfe0cf15356ab09be78a15c3c275070098e",
+      "byteLength": 10124,
+      "recognizerLanguage": "ka",
+      "decodedDurationSeconds": 0.7625,
+      "recognized": "Madlaba",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Madlaba",
+          "avgLogprob": -1.0762
+        }
+      ],
+      "reportedRecognizerLanguage": "ka",
+      "normalizedExpected": "მადლობა",
+      "normalizedRecognized": "madlaba",
+      "characterSimilarity": 0.0,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "ec07f739b1d77a40e37e4afa7698aad7264647aeeea1d61cd73639a60a07b567",
+      "id": "where_is_the_toilet",
+      "languageCode": "ka",
+      "voiceGroup": "ka",
+      "url": "/assets/audio/ka-GE/where-is-the-toilet-ec07f739b1d7-6dc749de.mp3",
+      "expected": "სად არის ტუალეტი?",
+      "registeredSha256": "6dc749de893792573d8d4697af53e7477a38bea3406699afd98333acd4d42e34",
+      "source": {
+        "provider": "silero",
+        "modelSha256": "0405777e332906f0644e08a680f7cfdc2137ea864090079c1fdd30a43c1b8761",
+        "speaker": "kat_vika",
+        "locale": "ka-GE"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "6dc749de893792573d8d4697af53e7477a38bea3406699afd98333acd4d42e34",
+      "byteLength": 21068,
+      "recognizerLanguage": "ka",
+      "decodedDurationSeconds": 1.675,
+      "recognized": "Sadaristualeti",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.56,
+          "text": " Sadaristualeti",
+          "avgLogprob": -0.9432
+        }
+      ],
+      "reportedRecognizerLanguage": "ka",
+      "normalizedExpected": "სად არის ტუალეტი",
+      "normalizedRecognized": "sadaristualeti",
+      "characterSimilarity": 0.0,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "9692def8677a48aadecc5f01ee0d860483cb45011d36140651b81a0530e0a372",
+      "id": "good_morning",
+      "languageCode": "kk",
+      "voiceGroup": "kk",
+      "url": "/assets/audio/kk-KZ/good-morning-9692def8677a-52197701.mp3",
+      "expected": "қайырлы таң",
+      "registeredSha256": "521977013a06b58584385af26cdcd47639c35e8f56b92e812885a27c819ae649",
+      "source": {
+        "provider": "silero",
+        "modelSha256": "0405777e332906f0644e08a680f7cfdc2137ea864090079c1fdd30a43c1b8761",
+        "speaker": "kaz_zhadyra",
+        "locale": "kk-KZ"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "521977013a06b58584385af26cdcd47639c35e8f56b92e812885a27c819ae649",
+      "byteLength": 14156,
+      "recognizerLanguage": "kk",
+      "decodedDurationSeconds": 1.0875,
+      "recognized": "қайр лытан",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " қайр лытан",
+          "avgLogprob": -0.9356
+        }
+      ],
+      "reportedRecognizerLanguage": "kk",
+      "normalizedExpected": "қайырлы таң",
+      "normalizedRecognized": "қайр лытан",
+      "characterSimilarity": 0.7619,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "a2fb96ac129933bda126efbac424ad15549863b0cc843232e8882049782825f6",
+      "id": "thank_you",
+      "languageCode": "kk",
+      "voiceGroup": "kk",
+      "url": "/assets/audio/kk-KZ/thank-you-a2fb96ac1299-632809d2.mp3",
+      "expected": "Рақмет",
+      "registeredSha256": "632809d265ab3e32fe667ce43e4ea77b67cb83c773ca75a7cc8f93a738787dc6",
+      "source": {
+        "provider": "silero",
+        "modelSha256": "0405777e332906f0644e08a680f7cfdc2137ea864090079c1fdd30a43c1b8761",
+        "speaker": "kaz_zhadyra",
+        "locale": "kk-KZ"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "632809d265ab3e32fe667ce43e4ea77b67cb83c773ca75a7cc8f93a738787dc6",
+      "byteLength": 10124,
+      "recognizerLanguage": "kk",
+      "decodedDurationSeconds": 0.75,
+      "recognized": "Рахмет.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Рахмет.",
+          "avgLogprob": -0.7037
+        }
+      ],
+      "reportedRecognizerLanguage": "kk",
+      "normalizedExpected": "рақмет",
+      "normalizedRecognized": "рахмет",
+      "characterSimilarity": 0.8333,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "87fb7623774bdea3d5ef55251ef20caaad478b8e1e1ac7321e396ddeff11dc88",
+      "id": "where_is_the_toilet",
+      "languageCode": "kk",
+      "voiceGroup": "kk",
+      "url": "/assets/audio/kk-KZ/where-is-the-toilet-87fb7623774b-b339ed2d.mp3",
+      "expected": "Дәретхана қайда?",
+      "registeredSha256": "b339ed2deb801c3fd4de6183fa2ed0a85e7b611274b6ed37b5979643798d6034",
+      "source": {
+        "provider": "silero",
+        "modelSha256": "0405777e332906f0644e08a680f7cfdc2137ea864090079c1fdd30a43c1b8761",
+        "speaker": "kaz_zhadyra",
+        "locale": "kk-KZ"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "b339ed2deb801c3fd4de6183fa2ed0a85e7b611274b6ed37b5979643798d6034",
+      "byteLength": 17324,
+      "recognizerLanguage": "kk",
+      "decodedDurationSeconds": 1.3625,
+      "recognized": "Дерет ханакайда.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.32,
+          "text": " Дерет ханакайда.",
+          "avgLogprob": -0.628
+        }
+      ],
+      "reportedRecognizerLanguage": "kk",
+      "normalizedExpected": "дәретхана қайда",
+      "normalizedRecognized": "дерет ханакайда",
+      "characterSimilarity": 0.8,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "6096e16750bc140a753de25221bb1146226f4aff7579bd7a56e18781c517f8f1",
+      "id": "good_morning",
+      "languageCode": "ko",
+      "voiceGroup": "ko",
+      "url": "/assets/audio/ko/good-morning-6096e16750bc-07efca24.mp3",
+      "expected": "안녕하세요",
+      "registeredSha256": "07efca2425bcbd4f4ee63c77364d8ef875e4f2ab885a9588106f4883d01ed048",
+      "source": {
+        "provider": "supertonic",
+        "model": "Supertonic 3",
+        "modelHashes": {
+          "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+          "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+          "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+          "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+        },
+        "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+        "voice": "F1",
+        "locale": "ko",
+        "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "07efca2425bcbd4f4ee63c77364d8ef875e4f2ab885a9588106f4883d01ed048",
+      "byteLength": 16844,
+      "recognizerLanguage": "ko",
+      "decodedDurationSeconds": 1.6065,
+      "recognized": "안녕하세요",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " 안녕하세요",
+          "avgLogprob": -0.8474
+        }
+      ],
+      "reportedRecognizerLanguage": "ko",
+      "normalizedExpected": "안녕하세요",
+      "normalizedRecognized": "안녕하세요",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "d71eb7ce6e5f1fa564dd40d2df086bd1c0441c10e79c610a014e032bf2f31de2",
+      "id": "thank_you",
+      "languageCode": "ko",
+      "voiceGroup": "ko",
+      "url": "/assets/audio/ko/thank-you-d71eb7ce6e5f-c6424e3e.mp3",
+      "expected": "고맙습니다",
+      "registeredSha256": "c6424e3e26cbf5009653d125d7b62cde2d2d7e18c5fcdfd86691a26f911e2e9e",
+      "source": {
+        "provider": "supertonic",
+        "model": "Supertonic 3",
+        "modelHashes": {
+          "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+          "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+          "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+          "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+        },
+        "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+        "voice": "F1",
+        "locale": "ko",
+        "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "c6424e3e26cbf5009653d125d7b62cde2d2d7e18c5fcdfd86691a26f911e2e9e",
+      "byteLength": 16604,
+      "recognizerLanguage": "ko",
+      "decodedDurationSeconds": 1.5697,
+      "recognized": "고맙습니다.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 10.0,
+          "text": " 고맙습니다.",
+          "avgLogprob": -0.542
+        }
+      ],
+      "reportedRecognizerLanguage": "ko",
+      "normalizedExpected": "고맙습니다",
+      "normalizedRecognized": "고맙습니다",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "90794e536901145d373e08cd63c9a12eb8a5e2a5c8535b2e614d42e4777e3745",
+      "id": "where_is_the_toilet",
+      "languageCode": "ko",
+      "voiceGroup": "ko",
+      "url": "/assets/audio/ko/where-is-the-toilet-90794e536901-993a2f8c.mp3",
+      "expected": "화장실이 어디입니까?",
+      "registeredSha256": "993a2f8ce7260dbeca8ff89907bff033c54ef18b5327e98b7e3e63203e540f25",
+      "source": {
+        "provider": "supertonic",
+        "model": "Supertonic 3",
+        "modelHashes": {
+          "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+          "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+          "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+          "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+        },
+        "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+        "voice": "F1",
+        "locale": "ko",
+        "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "993a2f8ce7260dbeca8ff89907bff033c54ef18b5327e98b7e3e63203e540f25",
+      "byteLength": 21164,
+      "recognizerLanguage": "ko",
+      "decodedDurationSeconds": 2.0334,
+      "recognized": "화장실이 어디입니까?",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " 화장실이 어디입니까?",
+          "avgLogprob": -0.4557
+        }
+      ],
+      "reportedRecognizerLanguage": "ko",
+      "normalizedExpected": "화장실이 어디입니까",
+      "normalizedRecognized": "화장실이 어디입니까",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "43deb45f2c1856ca4e822455c0efd2cc5fb48530bc5aff6fe42a1bc6e9938abe",
+      "id": "good_morning",
+      "languageCode": "ky",
+      "voiceGroup": "ky",
+      "url": "/assets/audio/ky-KG/good-morning-43deb45f2c18-c10ffced.mp3",
+      "expected": "Кайырлуу таң!",
+      "registeredSha256": "c10ffcedcac79977d3b3111d5069f8b7dc191c3c1f4d6ac00ce4f10d37964d92",
+      "source": {
+        "provider": "silero",
+        "modelSha256": "0405777e332906f0644e08a680f7cfdc2137ea864090079c1fdd30a43c1b8761",
+        "speaker": "kir_nurgul",
+        "locale": "ky-KG"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "c10ffcedcac79977d3b3111d5069f8b7dc191c3c1f4d6ac00ce4f10d37964d92",
+      "byteLength": 14732,
+      "recognizerLanguage": "ky",
+      "status": "inconclusive",
+      "reason": "recognizer-language-unsupported"
+    },
+    {
+      "key": "1b2156e9d0927ddab4d7d1ef26e4b8ba7933a0b2238aaa28281754cce01f5bdd",
+      "id": "thank_you",
+      "languageCode": "ky",
+      "voiceGroup": "ky",
+      "url": "/assets/audio/ky-KG/thank-you-1b2156e9d092-187b783d.mp3",
+      "expected": "Рахмат!",
+      "registeredSha256": "187b783ded1b755105a209a2e89053e5c21a867c4db8fe704a87adebf7936333",
+      "source": {
+        "provider": "silero",
+        "modelSha256": "0405777e332906f0644e08a680f7cfdc2137ea864090079c1fdd30a43c1b8761",
+        "speaker": "kir_nurgul",
+        "locale": "ky-KG"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "187b783ded1b755105a209a2e89053e5c21a867c4db8fe704a87adebf7936333",
+      "byteLength": 9836,
+      "recognizerLanguage": "ky",
+      "status": "inconclusive",
+      "reason": "recognizer-language-unsupported"
+    },
+    {
+      "key": "7ef9cfc7f9dd0b30f24f6271fa3d25d432f455f2bed10cee99512b18a4f7ea27",
+      "id": "where_is_the_toilet",
+      "languageCode": "ky",
+      "voiceGroup": "ky",
+      "url": "/assets/audio/ky-KG/where-is-the-toilet-7ef9cfc7f9dd-bbcfea63.mp3",
+      "expected": "туалет кайда?",
+      "registeredSha256": "bbcfea6365dceab422b691b5369ecbaf4dd71c7358288c6696edf8c22fbfc78e",
+      "source": {
+        "provider": "silero",
+        "modelSha256": "0405777e332906f0644e08a680f7cfdc2137ea864090079c1fdd30a43c1b8761",
+        "speaker": "kir_nurgul",
+        "locale": "ky-KG"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "bbcfea6365dceab422b691b5369ecbaf4dd71c7358288c6696edf8c22fbfc78e",
+      "byteLength": 15020,
+      "recognizerLanguage": "ky",
+      "status": "inconclusive",
+      "reason": "recognizer-language-unsupported"
+    },
+    {
+      "key": "6771a7657ff3fa5d9b028644f9d487261cd98e9b5287026a64947f32611e5214",
+      "id": "good_morning",
+      "languageCode": "lt",
+      "voiceGroup": "lt",
+      "url": "/assets/audio/lt/good-morning-6771a7657ff3-0a79d5e0.mp3",
+      "expected": "labas rytas",
+      "registeredSha256": "0a79d5e073396df02dff72f0600d8c85c6ff7119fa3a77a2d55be8a220ae4b98",
+      "source": {
+        "provider": "supertonic",
+        "model": "Supertonic 3",
+        "modelHashes": {
+          "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+          "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+          "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+          "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+        },
+        "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+        "voice": "F1",
+        "locale": "lt",
+        "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "0a79d5e073396df02dff72f0600d8c85c6ff7119fa3a77a2d55be8a220ae4b98",
+      "byteLength": 19484,
+      "recognizerLanguage": "lt",
+      "decodedDurationSeconds": 1.8509,
+      "recognized": "Labas rytas.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " Labas rytas.",
+          "avgLogprob": -0.6211
+        }
+      ],
+      "reportedRecognizerLanguage": "lt",
+      "normalizedExpected": "labas rytas",
+      "normalizedRecognized": "labas rytas",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "08c82df95a2ae85a68e7b23310c656cf18cb5fb79471414ab4575b04b3e36dfb",
+      "id": "thank_you",
+      "languageCode": "lt",
+      "voiceGroup": "lt",
+      "url": "/assets/audio/lt/thank-you-08c82df95a2a-f32a09b0.mp3",
+      "expected": "ačiū",
+      "registeredSha256": "f32a09b0f49e1721f4d17a047ff081cf5b997a538886852c1665a6a2f9eff10e",
+      "source": {
+        "provider": "supertonic",
+        "model": "Supertonic 3",
+        "modelHashes": {
+          "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+          "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+          "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+          "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+        },
+        "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+        "voice": "F1",
+        "locale": "lt",
+        "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "f32a09b0f49e1721f4d17a047ff081cf5b997a538886852c1665a6a2f9eff10e",
+      "byteLength": 15884,
+      "recognizerLanguage": "lt",
+      "decodedDurationSeconds": 1.5031,
+      "recognized": "Ačiu?",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Ačiu?",
+          "avgLogprob": -0.7849
+        }
+      ],
+      "reportedRecognizerLanguage": "lt",
+      "normalizedExpected": "ačiū",
+      "normalizedRecognized": "ačiu",
+      "characterSimilarity": 0.75,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "41a0e36ca4c33d74c6fdac78cc45d35ca7c14c8f396afa5a31edf19b4f2614fe",
+      "id": "where_is_the_toilet",
+      "languageCode": "lt",
+      "voiceGroup": "lt",
+      "url": "/assets/audio/lt/where-is-the-toilet-41a0e36ca4c3-ac46bf6e.mp3",
+      "expected": "kur yra tualetas?",
+      "registeredSha256": "ac46bf6e211becce78c5343134d92d64144936a58827898ca8b10c4a39772419",
+      "source": {
+        "provider": "supertonic",
+        "model": "Supertonic 3",
+        "modelHashes": {
+          "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+          "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+          "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+          "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+        },
+        "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+        "voice": "F1",
+        "locale": "lt",
+        "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "ac46bf6e211becce78c5343134d92d64144936a58827898ca8b10c4a39772419",
+      "byteLength": 20204,
+      "recognizerLanguage": "lt",
+      "decodedDurationSeconds": 1.9436,
+      "recognized": "Kuriratolėtas.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " Kuriratolėtas.",
+          "avgLogprob": -0.69
+        }
+      ],
+      "reportedRecognizerLanguage": "lt",
+      "normalizedExpected": "kur yra tualetas",
+      "normalizedRecognized": "kuriratolėtas",
+      "characterSimilarity": 0.6897,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "56aef3aaff4b0cf4cbf0079bc738eea195c58e960cf828f9be473de638b797df",
+      "id": "good_morning",
+      "languageCode": "lv",
+      "voiceGroup": "lv",
+      "url": "/assets/audio/lv-LV/good-morning-56aef3aaff4b-2696cda8.mp3",
+      "expected": "labrīt",
+      "registeredSha256": "2696cda855176819fef2401b8695320ca9b1ea6fdb7af0bd2194089920618097",
+      "source": {
+        "provider": "piper",
+        "modelKey": "lv_LV-aivars-medium",
+        "modelSha256": "9d855a47c22e2b94795be9e0eb9e8c4c02ce251dc89461dede94de20ff08bd8e",
+        "locale": "lv-LV"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "2696cda855176819fef2401b8695320ca9b1ea6fdb7af0bd2194089920618097",
+      "byteLength": 7881,
+      "recognizerLanguage": "lv",
+      "decodedDurationSeconds": 0.685,
+      "recognized": "Labrīt!",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Labrīt!",
+          "avgLogprob": -0.7664
+        }
+      ],
+      "reportedRecognizerLanguage": "lv",
+      "normalizedExpected": "labrīt",
+      "normalizedRecognized": "labrīt",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "e3a126fb8930bc6457ed281d3e12cd8916838732fec21172af2c0dd9c45a3fed",
+      "id": "thank_you",
+      "languageCode": "lv",
+      "voiceGroup": "lv",
+      "url": "/assets/audio/lv-LV/thank-you-e3a126fb8930-0acb0287.mp3",
+      "expected": "paldies",
+      "registeredSha256": "0acb02873a86c031a76777a4df5442fb4b4b8c2911d8f7c742afe32409579b19",
+      "source": {
+        "provider": "piper",
+        "modelKey": "lv_LV-aivars-medium",
+        "modelSha256": "9d855a47c22e2b94795be9e0eb9e8c4c02ce251dc89461dede94de20ff08bd8e",
+        "locale": "lv-LV"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "0acb02873a86c031a76777a4df5442fb4b4b8c2911d8f7c742afe32409579b19",
+      "byteLength": 8403,
+      "recognizerLanguage": "lv",
+      "decodedDurationSeconds": 0.7431,
+      "recognized": "Pa vies.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Pa vies.",
+          "avgLogprob": -0.831
+        }
+      ],
+      "reportedRecognizerLanguage": "lv",
+      "normalizedExpected": "paldies",
+      "normalizedRecognized": "pa vies",
+      "characterSimilarity": 0.7143,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "73f1c35da99dd5d780b85bdc3f89796a1dbecad88cce1b2ca2367ec931db762b",
+      "id": "where_is_the_toilet",
+      "languageCode": "lv",
+      "voiceGroup": "lv",
+      "url": "/assets/audio/lv-LV/where-is-the-toilet-73f1c35da99d-25e1d548.mp3",
+      "expected": "kur ir tualete?",
+      "registeredSha256": "25e1d548e0c6a71242e46f8f9a70f85864536065bb5e409e2ab1bd2f810385ae",
+      "source": {
+        "provider": "piper",
+        "modelKey": "lv_LV-aivars-medium",
+        "modelSha256": "9d855a47c22e2b94795be9e0eb9e8c4c02ce251dc89461dede94de20ff08bd8e",
+        "locale": "lv-LV"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "25e1d548e0c6a71242e46f8f9a70f85864536065bb5e409e2ab1bd2f810385ae",
+      "byteLength": 8926,
+      "recognizerLanguage": "lv",
+      "decodedDurationSeconds": 0.7895,
+      "recognized": "Kuri toālātē!",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " Kuri toālātē!",
+          "avgLogprob": -1.0037
+        }
+      ],
+      "reportedRecognizerLanguage": "lv",
+      "normalizedExpected": "kur ir tualete",
+      "normalizedRecognized": "kuri toālātē",
+      "characterSimilarity": 0.6154,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "6c1c8ca61e1b3cd98c71f56f2943a53500a963011ae5cf0bc186a5c08d2324d6",
+      "id": "good_morning",
+      "languageCode": "no",
+      "voiceGroup": "nb",
+      "url": "/assets/audio/no-NO/good-morning-6c1c8ca61e1b-a1f21ca1.mp3",
+      "expected": "god morgen",
+      "registeredSha256": "a1f21ca1898db76c34e8f606f37562fadc80213780538ff5fa8b932e913e8582",
+      "source": {
+        "provider": "piper",
+        "modelKey": "no_NO-nvcc-medium",
+        "modelSha256": "3f51702946d9544898440a1a66906155661a9d680ee103130ff68f73360b512e",
+        "locale": "no-NO"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "a1f21ca1898db76c34e8f606f37562fadc80213780538ff5fa8b932e913e8582",
+      "byteLength": 14673,
+      "recognizerLanguage": "no",
+      "decodedDurationSeconds": 1.3816,
+      "recognized": "Rudmåan.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Rudmåan.",
+          "avgLogprob": -1.108
+        }
+      ],
+      "reportedRecognizerLanguage": "no",
+      "normalizedExpected": "god morgen",
+      "normalizedRecognized": "rudmåan",
+      "characterSimilarity": 0.3529,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "c0f678819cc7a45e153604c215e038f3f022f930395c52ecf21136453cca8c0b",
+      "id": "thank_you",
+      "languageCode": "no",
+      "voiceGroup": "nb",
+      "url": "/assets/audio/no-NO/thank-you-c0f678819cc7-2738a36c.mp3",
+      "expected": "takk",
+      "registeredSha256": "2738a36c1ead3c2139cdefeaf06b2e443d2fd10b6b26f6e454c6fe14724aaac6",
+      "source": {
+        "provider": "piper",
+        "modelKey": "no_NO-nvcc-medium",
+        "modelSha256": "3f51702946d9544898440a1a66906155661a9d680ee103130ff68f73360b512e",
+        "locale": "no-NO"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "2738a36c1ead3c2139cdefeaf06b2e443d2fd10b6b26f6e454c6fe14724aaac6",
+      "byteLength": 13105,
+      "recognizerLanguage": "no",
+      "decodedDurationSeconds": 1.2075,
+      "recognized": "Skak!",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Skak!",
+          "avgLogprob": -0.7864
+        }
+      ],
+      "reportedRecognizerLanguage": "no",
+      "normalizedExpected": "takk",
+      "normalizedRecognized": "skak",
+      "characterSimilarity": 0.5,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "87a0260532d2ae00f0830b7a62fe5e0708565f244b20c9a7888d8a58e23ac1ea",
+      "id": "where_is_the_toilet",
+      "languageCode": "no",
+      "voiceGroup": "nb",
+      "url": "/assets/audio/no-NO/where-is-the-toilet-87a0260532d2-6c59e384.mp3",
+      "expected": "hvor er toalettet?",
+      "registeredSha256": "6c59e38441f41cce7f6d1624895e1be866567f2aa12797d664b73d05775d6dea",
+      "source": {
+        "provider": "piper",
+        "modelKey": "no_NO-nvcc-medium",
+        "modelSha256": "3f51702946d9544898440a1a66906155661a9d680ee103130ff68f73360b512e",
+        "locale": "no-NO"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "6c59e38441f41cce7f6d1624895e1be866567f2aa12797d664b73d05775d6dea",
+      "byteLength": 21464,
+      "recognizerLanguage": "no",
+      "decodedDurationSeconds": 2.055,
+      "recognized": "Og er to dette.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " Og er to dette.",
+          "avgLogprob": -0.7746
+        }
+      ],
+      "reportedRecognizerLanguage": "no",
+      "normalizedExpected": "hvor er toalettet",
+      "normalizedRecognized": "og er to dette",
+      "characterSimilarity": 0.7097,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "55240540f7aa1c59a03de71567af5c1364f03bf356169450dfb2e6ef0e155f53",
+      "id": "good_morning",
+      "languageCode": "ne",
+      "voiceGroup": "ne",
+      "url": "/assets/audio/ne-NP/good-morning-55240540f7aa-86f4d18b.mp3",
+      "expected": "शुभ बिहान",
+      "registeredSha256": "86f4d18b65aa4deb463355649f2f3da725a57bc4fb21b5bc3b9f118505b2229c",
+      "source": {
+        "provider": "piper",
+        "modelKey": "ne_NP-chitwan-medium",
+        "modelSha256": "093c497b0cbe9385bb3af2f2cf3fbc400fe1e07803b2ab43e369c49991ba7e82",
+        "locale": "ne-NP"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "86f4d18b65aa4deb463355649f2f3da725a57bc4fb21b5bc3b9f118505b2229c",
+      "byteLength": 13105,
+      "recognizerLanguage": "ne",
+      "decodedDurationSeconds": 1.2191,
+      "recognized": "So what we have?",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " So what we have?",
+          "avgLogprob": -0.8548
+        }
+      ],
+      "reportedRecognizerLanguage": "ne",
+      "normalizedExpected": "शुभ बिहान",
+      "normalizedRecognized": "so what we have",
+      "characterSimilarity": 0.0833,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "6f1f1b07b23aa22c7b9b62bf5a9c803d5762288f165dd5f8067b7110348f2ae9",
+      "id": "thank_you",
+      "languageCode": "ne",
+      "voiceGroup": "ne",
+      "url": "/assets/audio/ne-NP/thank-you-6f1f1b07b23a-1249492e.mp3",
+      "expected": "धन्यवाद",
+      "registeredSha256": "1249492e0e73a93745312afa46d6763d5702ea507c200c2516febbbbaac8bbf2",
+      "source": {
+        "provider": "piper",
+        "modelKey": "ne_NP-chitwan-medium",
+        "modelSha256": "093c497b0cbe9385bb3af2f2cf3fbc400fe1e07803b2ab43e369c49991ba7e82",
+        "locale": "ne-NP"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "1249492e0e73a93745312afa46d6763d5702ea507c200c2516febbbbaac8bbf2",
+      "byteLength": 11799,
+      "recognizerLanguage": "ne",
+      "decodedDurationSeconds": 1.0914,
+      "recognized": "Pandivar",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Pandivar",
+          "avgLogprob": -1.2914
+        }
+      ],
+      "reportedRecognizerLanguage": "ne",
+      "normalizedExpected": "धन्यवाद",
+      "normalizedRecognized": "pandivar",
+      "characterSimilarity": 0.0,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "3cc9f8cce01a9c10aa9e7975b84022710cf4a3bb438ba2854b16186229093989",
+      "id": "where_is_the_toilet",
+      "languageCode": "ne",
+      "voiceGroup": "ne",
+      "url": "/assets/audio/ne-NP/where-is-the-toilet-3cc9f8cce01a-598c9609.mp3",
+      "expected": "शौचालय कहाँ छ?",
+      "registeredSha256": "598c96096939dbcf54d291305443c54f80db1dd45fe00f1ddfa0a78ed56ede7e",
+      "source": {
+        "provider": "piper",
+        "modelKey": "ne_NP-chitwan-medium",
+        "modelSha256": "093c497b0cbe9385bb3af2f2cf3fbc400fe1e07803b2ab43e369c49991ba7e82",
+        "locale": "ne-NP"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "598c96096939dbcf54d291305443c54f80db1dd45fe00f1ddfa0a78ed56ede7e",
+      "byteLength": 14673,
+      "recognizerLanguage": "ne",
+      "decodedDurationSeconds": 1.37,
+      "recognized": "So, let's go to the hotel.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.32,
+          "text": " So, let's go to the hotel.",
+          "avgLogprob": -1.3254
+        }
+      ],
+      "reportedRecognizerLanguage": "ne",
+      "normalizedExpected": "शौचालय कहाँ छ",
+      "normalizedRecognized": "so let s go to the hotel",
+      "characterSimilarity": 0.1081,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "49f88e85e8123875945b063da049ecc8c7788e028f59ab233b477afd7669ee05",
+      "id": "good_morning",
+      "languageCode": "nl",
+      "voiceGroup": "nl",
+      "url": "/assets/audio/nl-NL/good-morning-49f88e85e812-54a2d30f.mp3",
+      "expected": "goedemorgen",
+      "registeredSha256": "54a2d30f2e1e8452474eb8ea3321e94c282a9f77f1bcfad2cc655724595f3974",
+      "source": {
+        "provider": "piper",
+        "modelKey": "nl_NL-alex-medium",
+        "modelSha256": "758fa64ec461545972fc3e509511b48849c6f3f5c821ad55c71d9741d4352bdc",
+        "locale": "nl-NL"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "54a2d30f2e1e8452474eb8ea3321e94c282a9f77f1bcfad2cc655724595f3974",
+      "byteLength": 8926,
+      "recognizerLanguage": "nl",
+      "decodedDurationSeconds": 0.7895,
+      "recognized": "Hoel de morgen.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Hoel de morgen.",
+          "avgLogprob": -0.933
+        }
+      ],
+      "reportedRecognizerLanguage": "nl",
+      "normalizedExpected": "goedemorgen",
+      "normalizedRecognized": "hoel de morgen",
+      "characterSimilarity": 0.8,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "39b18438f00173f3f5796ebab5b22c13fd214abdf6b99277e906b46777605f2f",
+      "id": "thank_you",
+      "languageCode": "nl",
+      "voiceGroup": "nl",
+      "url": "/assets/audio/nl-NL/thank-you-39b18438f001-c972defc.mp3",
+      "expected": "dank je",
+      "registeredSha256": "c972defc05a358df52c7bdeaeca36c68bb45bce7502ced3afd03a5cce79139b1",
+      "source": {
+        "provider": "piper",
+        "modelKey": "nl_NL-alex-medium",
+        "modelSha256": "758fa64ec461545972fc3e509511b48849c6f3f5c821ad55c71d9741d4352bdc",
+        "locale": "nl-NL"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "c972defc05a358df52c7bdeaeca36c68bb45bce7502ced3afd03a5cce79139b1",
+      "byteLength": 6836,
+      "recognizerLanguage": "nl",
+      "decodedDurationSeconds": 0.5805,
+      "recognized": "Duncan.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Duncan.",
+          "avgLogprob": -0.7698
+        }
+      ],
+      "reportedRecognizerLanguage": "nl",
+      "normalizedExpected": "dank je",
+      "normalizedRecognized": "duncan",
+      "characterSimilarity": 0.4615,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "debdbaa922f77ba17ce11d4b91e1be8742737f943963b537b744834ee472bd72",
+      "id": "where_is_the_toilet",
+      "languageCode": "nl",
+      "voiceGroup": "nl",
+      "url": "/assets/audio/nl-NL/where-is-the-toilet-debdbaa922f7-7b415764.mp3",
+      "expected": "waar is het toilet?",
+      "registeredSha256": "7b4157640e4a3846fb65f5799e87626df8ca20aa1bf1e18042917dc959069f8a",
+      "source": {
+        "provider": "piper",
+        "modelKey": "nl_NL-alex-medium",
+        "modelSha256": "758fa64ec461545972fc3e509511b48849c6f3f5c821ad55c71d9741d4352bdc",
+        "locale": "nl-NL"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "7b4157640e4a3846fb65f5799e87626df8ca20aa1bf1e18042917dc959069f8a",
+      "byteLength": 11015,
+      "recognizerLanguage": "nl",
+      "decodedDurationSeconds": 1.0101,
+      "recognized": "Waar is je tolleet?",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Waar is je tolleet?",
+          "avgLogprob": -0.8576
+        }
+      ],
+      "reportedRecognizerLanguage": "nl",
+      "normalizedExpected": "waar is het toilet",
+      "normalizedRecognized": "waar is je tolleet",
+      "characterSimilarity": 0.8333,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "b34139ad7e6c20f34d95443515fe2d142eadfe1f98dec736659ecc9669f7415a",
+      "id": "good_morning",
+      "languageCode": "pl",
+      "voiceGroup": "pl",
+      "url": "/assets/audio/pl-PL/good-morning-b34139ad7e6c-ba10d088.mp3",
+      "expected": "dzień dobry",
+      "registeredSha256": "ba10d088aab0b45547512ac57e1e3fe1199987bf5990c4aa5d68da52edc4531b",
+      "source": {
+        "provider": "piper",
+        "modelKey": "pl_PL-darkman-medium",
+        "modelSha256": "cf757ee307e3a7c23d5d8f69934deab51683d01c1c6be376d3e13146020f1530",
+        "locale": "pl-PL"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "ba10d088aab0b45547512ac57e1e3fe1199987bf5990c4aa5d68da52edc4531b",
+      "byteLength": 13366,
+      "recognizerLanguage": "pl",
+      "decodedDurationSeconds": 1.2423,
+      "recognized": "Dzień dobry.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Dzień dobry.",
+          "avgLogprob": -0.5979
+        }
+      ],
+      "reportedRecognizerLanguage": "pl",
+      "normalizedExpected": "dzień dobry",
+      "normalizedRecognized": "dzień dobry",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "149f3fb4348f8b3e541dda2a707254dc8ce3e73f9d4354643c0fc69e1e31fd70",
+      "id": "thank_you",
+      "languageCode": "pl",
+      "voiceGroup": "pl",
+      "url": "/assets/audio/pl-PL/thank-you-149f3fb4348f-422bbdf7.mp3",
+      "expected": "dziękuję",
+      "registeredSha256": "422bbdf71dc65c97cc1cce5b429cb71b5d7f313fba23bea81693d73ab42d7847",
+      "source": {
+        "provider": "piper",
+        "modelKey": "pl_PL-darkman-medium",
+        "modelSha256": "cf757ee307e3a7c23d5d8f69934deab51683d01c1c6be376d3e13146020f1530",
+        "locale": "pl-PL"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "422bbdf71dc65c97cc1cce5b429cb71b5d7f313fba23bea81693d73ab42d7847",
+      "byteLength": 14150,
+      "recognizerLanguage": "pl",
+      "decodedDurationSeconds": 1.3236,
+      "recognized": "Dzień kują.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.32,
+          "text": " Dzień kują.",
+          "avgLogprob": -1.0145
+        }
+      ],
+      "reportedRecognizerLanguage": "pl",
+      "normalizedExpected": "dziękuję",
+      "normalizedRecognized": "dzień kują",
+      "characterSimilarity": 0.6667,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "f2cf1f15353a085d54cc7afd3628619d41de475835e631c2163caa4a5bac3232",
+      "id": "where_is_the_toilet",
+      "languageCode": "pl",
+      "voiceGroup": "pl",
+      "url": "/assets/audio/pl-PL/where-is-the-toilet-f2cf1f15353a-92772cc8.mp3",
+      "expected": "gdzie jest toaleta?",
+      "registeredSha256": "92772cc8b7807102543b791e1ba104939824e51fe33a268cbfd45a2ac4d102ce",
+      "source": {
+        "provider": "piper",
+        "modelKey": "pl_PL-darkman-medium",
+        "modelSha256": "cf757ee307e3a7c23d5d8f69934deab51683d01c1c6be376d3e13146020f1530",
+        "locale": "pl-PL"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "92772cc8b7807102543b791e1ba104939824e51fe33a268cbfd45a2ac4d102ce",
+      "byteLength": 17024,
+      "recognizerLanguage": "pl",
+      "decodedDurationSeconds": 1.6022,
+      "recognized": "Gdzie jest to o leta?",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " Gdzie jest to o leta?",
+          "avgLogprob": -1.0287
+        }
+      ],
+      "reportedRecognizerLanguage": "pl",
+      "normalizedExpected": "gdzie jest toaleta",
+      "normalizedRecognized": "gdzie jest to o leta",
+      "characterSimilarity": 0.8947,
+      "status": "inconclusive",
+      "reason": "possible-spelling-or-recognition-variant"
+    },
+    {
+      "key": "bdfc20cdcd5d91d4a52e672b2ee460edb199d61117973fde6b4d49962a51cd1b",
+      "id": "good_morning",
+      "languageCode": "pt",
+      "voiceGroup": "pt",
+      "url": "/assets/audio/pt-BR/good-morning-bdfc20cdcd5d-cb765e0d.mp3",
+      "expected": "bom dia",
+      "registeredSha256": "cb765e0d215680bba12b61ed8cf1bb5b298721695190f5578ade774f501206e2",
+      "source": {
+        "provider": "kokoro",
+        "model": "Kokoro-82M v1.0",
+        "modelSha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
+        "voice": "pf_dora",
+        "locale": "pt-BR"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "cb765e0d215680bba12b61ed8cf1bb5b298721695190f5578ade774f501206e2",
+      "byteLength": 9644,
+      "recognizerLanguage": "pt",
+      "decodedDurationSeconds": 0.8747,
+      "recognized": "Bom dia!",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Bom dia!",
+          "avgLogprob": -0.5926
+        }
+      ],
+      "reportedRecognizerLanguage": "pt",
+      "normalizedExpected": "bom dia",
+      "normalizedRecognized": "bom dia",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "f72641cb80c913c9b7d19c1bb08b0cffc70ee22b7b0f06643bf8be5c172fa4df",
+      "id": "thank_you",
+      "languageCode": "pt",
+      "voiceGroup": "pt",
+      "url": "/assets/audio/pt-BR/thank-you-f72641cb80c9-fd40b193.mp3",
+      "expected": "obrigado",
+      "registeredSha256": "fd40b193a9082caf651320876f8f83ca5c6d6a0cc3be35ddeb0643717f9f962d",
+      "source": {
+        "provider": "kokoro",
+        "model": "Kokoro-82M v1.0",
+        "modelSha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
+        "voice": "pf_dora",
+        "locale": "pt-BR"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "fd40b193a9082caf651320876f8f83ca5c6d6a0cc3be35ddeb0643717f9f962d",
+      "byteLength": 9644,
+      "recognizerLanguage": "pt",
+      "decodedDurationSeconds": 0.8747,
+      "recognized": "Sobrigado.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Sobrigado.",
+          "avgLogprob": -0.6984
+        }
+      ],
+      "reportedRecognizerLanguage": "pt",
+      "normalizedExpected": "obrigado",
+      "normalizedRecognized": "sobrigado",
+      "characterSimilarity": 0.9412,
+      "status": "inconclusive",
+      "reason": "possible-spelling-or-recognition-variant"
+    },
+    {
+      "key": "90bfd2fb2b09c5549d5bb4ee8dacc81a93ee0a213b857bdf20906d3d79473b16",
+      "id": "where_is_the_toilet",
+      "languageCode": "pt",
+      "voiceGroup": "pt",
+      "url": "/assets/audio/pt-BR/where-is-the-toilet-90bfd2fb2b09-2559d0e9.mp3",
+      "expected": "onde fica o banheiro?",
+      "registeredSha256": "2559d0e9bd5958a97e9373549ba5214434dee90debf63d631a568c465a305789",
+      "source": {
+        "provider": "kokoro",
+        "model": "Kokoro-82M v1.0",
+        "modelSha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
+        "voice": "pf_dora",
+        "locale": "pt-BR"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "2559d0e9bd5958a97e9373549ba5214434dee90debf63d631a568c465a305789",
+      "byteLength": 18524,
+      "recognizerLanguage": "pt",
+      "decodedDurationSeconds": 1.7574,
+      "recognized": "onde fica o banheiro.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.54,
+          "text": " onde fica o banheiro.",
+          "avgLogprob": -0.5882
+        }
+      ],
+      "reportedRecognizerLanguage": "pt",
+      "normalizedExpected": "onde fica o banheiro",
+      "normalizedRecognized": "onde fica o banheiro",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "99bf9bcabb19912e5be73d93a412f3d3e5ead2e9412e366dd8a73b996c0d92a6",
+      "id": "good_morning",
+      "languageCode": "ro",
+      "voiceGroup": "ro",
+      "url": "/assets/audio/ro-RO/good-morning-99bf9bcabb19-21259714.mp3",
+      "expected": "bună dimineața",
+      "registeredSha256": "212597144c0919ada7c241f7b17832088555a07fdd68a50056dce572f4d3f51b",
+      "source": {
+        "provider": "piper",
+        "modelKey": "ro_RO-mihai-medium",
+        "modelSha256": "ac9e1be65c059279c53500f11e8c276657c7e48a2d33b733add35dbe75748e29",
+        "locale": "ro-RO"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "212597144c0919ada7c241f7b17832088555a07fdd68a50056dce572f4d3f51b",
+      "byteLength": 15979,
+      "recognizerLanguage": "ro",
+      "decodedDurationSeconds": 1.4977,
+      "recognized": "Buona dimineața!",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " Buona dimineața!",
+          "avgLogprob": -0.7772
+        }
+      ],
+      "reportedRecognizerLanguage": "ro",
+      "normalizedExpected": "bună dimineața",
+      "normalizedRecognized": "buona dimineața",
+      "characterSimilarity": 0.8966,
+      "status": "inconclusive",
+      "reason": "possible-spelling-or-recognition-variant"
+    },
+    {
+      "key": "75f804ef1d458757a3f3ac1ff665bc10e1623c1d2f44be89ad8b89a5b615155a",
+      "id": "thank_you",
+      "languageCode": "ro",
+      "voiceGroup": "ro",
+      "url": "/assets/audio/ro-RO/thank-you-75f804ef1d45-71bc57f9.mp3",
+      "expected": "mulțumesc",
+      "registeredSha256": "71bc57f97d43339b77bacef358650d4ffffe6f6e095ca6ba79bf1ddc5fe71c0a",
+      "source": {
+        "provider": "piper",
+        "modelKey": "ro_RO-mihai-medium",
+        "modelSha256": "ac9e1be65c059279c53500f11e8c276657c7e48a2d33b733add35dbe75748e29",
+        "locale": "ro-RO"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "71bc57f97d43339b77bacef358650d4ffffe6f6e095ca6ba79bf1ddc5fe71c0a",
+      "byteLength": 13105,
+      "recognizerLanguage": "ro",
+      "decodedDurationSeconds": 1.2075,
+      "recognized": "multumesc.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " multumesc.",
+          "avgLogprob": -0.8554
+        }
+      ],
+      "reportedRecognizerLanguage": "ro",
+      "normalizedExpected": "mulțumesc",
+      "normalizedRecognized": "multumesc",
+      "characterSimilarity": 0.8889,
+      "status": "inconclusive",
+      "reason": "possible-spelling-or-recognition-variant"
+    },
+    {
+      "key": "ca94582c3e76241a7cdc530361597ab7fc0d271f13fdc771a659e20383be387e",
+      "id": "where_is_the_toilet",
+      "languageCode": "ro",
+      "voiceGroup": "ro",
+      "url": "/assets/audio/ro-RO/where-is-the-toilet-ca94582c3e76-8f2ef6e0.mp3",
+      "expected": "unde este toaleta?",
+      "registeredSha256": "8f2ef6e09c1377603a8bbb4fabf18b6ccc0474cb311b1011f7ce07b129c86038",
+      "source": {
+        "provider": "piper",
+        "modelKey": "ro_RO-mihai-medium",
+        "modelSha256": "ac9e1be65c059279c53500f11e8c276657c7e48a2d33b733add35dbe75748e29",
+        "locale": "ro-RO"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "8f2ef6e09c1377603a8bbb4fabf18b6ccc0474cb311b1011f7ce07b129c86038",
+      "byteLength": 16240,
+      "recognizerLanguage": "ro",
+      "decodedDurationSeconds": 1.5326,
+      "recognized": "unde este toaleta?",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.44,
+          "text": " unde este toaleta?",
+          "avgLogprob": -0.6591
+        }
+      ],
+      "reportedRecognizerLanguage": "ro",
+      "normalizedExpected": "unde este toaleta",
+      "normalizedRecognized": "unde este toaleta",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "7b7689763cfa861f4d55ac5f1208362888acdef76a390831dbd9eec66acb692c",
+      "id": "good_morning",
+      "languageCode": "ru",
+      "voiceGroup": "ru",
+      "url": "/assets/audio/ru-RU/good-morning-7b7689763cfa-a18c7c25.mp3",
+      "expected": "Доброе утро",
+      "registeredSha256": "a18c7c250692b7b782a7555265d2be57f7a592c577925bdd6b1d255df0b0bbbb",
+      "source": {
+        "provider": "piper",
+        "modelKey": "ru_RU-dmitri-medium",
+        "modelSha256": "9ed9941bac7373f2ec1be36627e0e71a349a59ca5522d4363fd50701db05193a",
+        "locale": "ru-RU"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "a18c7c250692b7b782a7555265d2be57f7a592c577925bdd6b1d255df0b0bbbb",
+      "byteLength": 13366,
+      "recognizerLanguage": "ru",
+      "decodedDurationSeconds": 1.2423,
+      "recognized": "Добя утра!",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Добя утра!",
+          "avgLogprob": -0.6049
+        }
+      ],
+      "reportedRecognizerLanguage": "ru",
+      "normalizedExpected": "доброе утро",
+      "normalizedRecognized": "добя утра",
+      "characterSimilarity": 0.7,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "633124e8b0c2aafef0b1693ea459a86edc7230c677ec54c470d8bbc2b9e36c28",
+      "id": "thank_you",
+      "languageCode": "ru",
+      "voiceGroup": "ru",
+      "url": "/assets/audio/ru-RU/thank-you-633124e8b0c2-b739c98c.mp3",
+      "expected": "Спасибо",
+      "registeredSha256": "b739c98c4cb4a93bf698bf8405ec3b4aed1b1e1c1dda68404a60a751e673b373",
+      "source": {
+        "provider": "piper",
+        "modelKey": "ru_RU-dmitri-medium",
+        "modelSha256": "9ed9941bac7373f2ec1be36627e0e71a349a59ca5522d4363fd50701db05193a",
+        "locale": "ru-RU"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "b739c98c4cb4a93bf698bf8405ec3b4aed1b1e1c1dda68404a60a751e673b373",
+      "byteLength": 12322,
+      "recognizerLanguage": "ru",
+      "decodedDurationSeconds": 1.1378,
+      "recognized": "Спасибо!",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Спасибо!",
+          "avgLogprob": -0.5276
+        }
+      ],
+      "reportedRecognizerLanguage": "ru",
+      "normalizedExpected": "спасибо",
+      "normalizedRecognized": "спасибо",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "4942058885e31a3807658ed314c91ffbad7f4c2f66bee0e75a8e87b98c70c292",
+      "id": "where_is_the_toilet",
+      "languageCode": "ru",
+      "voiceGroup": "ru",
+      "url": "/assets/audio/ru-RU/where-is-the-toilet-4942058885e3-6b531139.mp3",
+      "expected": "Где туалет?",
+      "registeredSha256": "6b53113904f2d0a97de6a587e6f6dd922134988b58d6c346ccd554ab4e03b7e2",
+      "source": {
+        "provider": "piper",
+        "modelKey": "ru_RU-dmitri-medium",
+        "modelSha256": "9ed9941bac7373f2ec1be36627e0e71a349a59ca5522d4363fd50701db05193a",
+        "locale": "ru-RU"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "6b53113904f2d0a97de6a587e6f6dd922134988b58d6c346ccd554ab4e03b7e2",
+      "byteLength": 13366,
+      "recognizerLanguage": "ru",
+      "decodedDurationSeconds": 1.2539,
+      "recognized": "Лидия Толет",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " Лидия Толет",
+          "avgLogprob": -0.9738
+        }
+      ],
+      "reportedRecognizerLanguage": "ru",
+      "normalizedExpected": "где туалет",
+      "normalizedRecognized": "лидия толет",
+      "characterSimilarity": 0.5714,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "72510be1297fca1d21519c6fa255587ac58d9342e15872cec27ef99e9e311474",
+      "id": "good_morning",
+      "languageCode": "sk",
+      "voiceGroup": "sk",
+      "url": "/assets/audio/sk-SK/good-morning-72510be1297f-63900fef.mp3",
+      "expected": "dobré ráno",
+      "registeredSha256": "63900feff30356b11422cd9d6067b1345ff8a932aa8fcdd8bf9329991c51d460",
+      "source": {
+        "provider": "piper",
+        "modelKey": "sk_SK-lili-medium",
+        "modelSha256": "5e157712483b66d99289e663ca5728bceb4b4e48d84d837c58796b2f9690de16",
+        "locale": "sk-SK"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "63900feff30356b11422cd9d6067b1345ff8a932aa8fcdd8bf9329991c51d460",
+      "byteLength": 13105,
+      "recognizerLanguage": "sk",
+      "decodedDurationSeconds": 1.2075,
+      "recognized": "Dobre grano.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Dobre grano.",
+          "avgLogprob": -0.6835
+        }
+      ],
+      "reportedRecognizerLanguage": "sk",
+      "normalizedExpected": "dobré ráno",
+      "normalizedRecognized": "dobre grano",
+      "characterSimilarity": 0.7619,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "b4d491436cf243b886fc6c58de80307a289e48e1ec18b6d8983ffd39faabc364",
+      "id": "thank_you",
+      "languageCode": "sk",
+      "voiceGroup": "sk",
+      "url": "/assets/audio/sk-SK/thank-you-b4d491436cf2-4943e10d.mp3",
+      "expected": "ďakujem",
+      "registeredSha256": "4943e10d4a76acd86af5e870c2d133207027cd5bce655c2ad2f0912bdcc7f885",
+      "source": {
+        "provider": "piper",
+        "modelKey": "sk_SK-lili-medium",
+        "modelSha256": "5e157712483b66d99289e663ca5728bceb4b4e48d84d837c58796b2f9690de16",
+        "locale": "sk-SK"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "4943e10d4a76acd86af5e870c2d133207027cd5bce655c2ad2f0912bdcc7f885",
+      "byteLength": 10754,
+      "recognizerLanguage": "sk",
+      "decodedDurationSeconds": 0.9752,
+      "recognized": "Gěkujem!",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Gěkujem!",
+          "avgLogprob": -0.9334
+        }
+      ],
+      "reportedRecognizerLanguage": "sk",
+      "normalizedExpected": "ďakujem",
+      "normalizedRecognized": "gěkujem",
+      "characterSimilarity": 0.7143,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "eb694d8926f09dd771a29ca0ef3f18111f881c350ef872a79cf9cb712828cdc0",
+      "id": "where_is_the_toilet",
+      "languageCode": "sk",
+      "voiceGroup": "sk",
+      "url": "/assets/audio/sk-SK/where-is-the-toilet-eb694d8926f0-f10a9cf1.mp3",
+      "expected": "kde je WC?",
+      "registeredSha256": "f10a9cf1450d42249826bd08c27865f7655edf269d39f82e3fd2d0c1b2cf04ad",
+      "source": {
+        "provider": "piper",
+        "modelKey": "sk_SK-lili-medium",
+        "modelSha256": "5e157712483b66d99289e663ca5728bceb4b4e48d84d837c58796b2f9690de16",
+        "locale": "sk-SK"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "f10a9cf1450d42249826bd08c27865f7655edf269d39f82e3fd2d0c1b2cf04ad",
+      "byteLength": 16240,
+      "recognizerLanguage": "sk",
+      "decodedDurationSeconds": 1.5326,
+      "recognized": "Ged vojte nic se?",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " Ged vojte nic se?",
+          "avgLogprob": -1.0887
+        }
+      ],
+      "reportedRecognizerLanguage": "sk",
+      "normalizedExpected": "kde je wc",
+      "normalizedRecognized": "ged vojte nic se",
+      "characterSimilarity": 0.32,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "da1db6a339fd654433bc1d87060e866d4e30db1a2ae1323ab7bd9082899d08c6",
+      "id": "good_morning",
+      "languageCode": "sl",
+      "voiceGroup": "sl",
+      "url": "/assets/audio/sl-SI/good-morning-da1db6a339fd-2ca9d696.mp3",
+      "expected": "dobro jutro",
+      "registeredSha256": "2ca9d696981ad8541ca52155472724631215e7c546af26605f785fdf2673549d",
+      "source": {
+        "provider": "piper",
+        "modelKey": "sl_SI-artur-medium",
+        "modelSha256": "9222ed93ef425524ad4be0b083369af8ea8db18455576a6016b154192f4ed38c",
+        "locale": "sl-SI"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "2ca9d696981ad8541ca52155472724631215e7c546af26605f785fdf2673549d",
+      "byteLength": 10232,
+      "recognizerLanguage": "sl",
+      "decodedDurationSeconds": 0.9173,
+      "recognized": "Dobra jutro.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Dobra jutro.",
+          "avgLogprob": -0.4804
+        }
+      ],
+      "reportedRecognizerLanguage": "sl",
+      "normalizedExpected": "dobro jutro",
+      "normalizedRecognized": "dobra jutro",
+      "characterSimilarity": 0.9091,
+      "status": "inconclusive",
+      "reason": "possible-spelling-or-recognition-variant"
+    },
+    {
+      "key": "0cbaf70b068fb0daa79485dda2deaf7632ac35f64e1f0f3c733a5306839c4f53",
+      "id": "thank_you",
+      "languageCode": "sl",
+      "voiceGroup": "sl",
+      "url": "/assets/audio/sl-SI/thank-you-0cbaf70b068f-ce7ebdda.mp3",
+      "expected": "hvala",
+      "registeredSha256": "ce7ebddaff379db410c9c2b5ee9ab96329d1e7f922b4a5818011ffcdaffcf873",
+      "source": {
+        "provider": "piper",
+        "modelKey": "sl_SI-artur-medium",
+        "modelSha256": "9222ed93ef425524ad4be0b083369af8ea8db18455576a6016b154192f4ed38c",
+        "locale": "sl-SI"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "ce7ebddaff379db410c9c2b5ee9ab96329d1e7f922b4a5818011ffcdaffcf873",
+      "byteLength": 6052,
+      "recognizerLanguage": "sl",
+      "decodedDurationSeconds": 0.4993,
+      "recognized": "Vada.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Vada.",
+          "avgLogprob": -1.2817
+        }
+      ],
+      "reportedRecognizerLanguage": "sl",
+      "normalizedExpected": "hvala",
+      "normalizedRecognized": "vada",
+      "characterSimilarity": 0.6667,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "2fc51119d421b9616a4eee5deec9ef41e7a9b1b1fff4f171eefd17194d39c443",
+      "id": "where_is_the_toilet",
+      "languageCode": "sl",
+      "voiceGroup": "sl",
+      "url": "/assets/audio/sl-SI/where-is-the-toilet-2fc51119d421-18c96450.mp3",
+      "expected": "kje je stranišče?",
+      "registeredSha256": "18c964505e43257bbe65b68b532f9d3a95034ff6f4ccda5a7ef14e82bcc1db1b",
+      "source": {
+        "provider": "piper",
+        "modelKey": "sl_SI-artur-medium",
+        "modelSha256": "9222ed93ef425524ad4be0b083369af8ea8db18455576a6016b154192f4ed38c",
+        "locale": "sl-SI"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "18c964505e43257bbe65b68b532f9d3a95034ff6f4ccda5a7ef14e82bcc1db1b",
+      "byteLength": 13105,
+      "recognizerLanguage": "sl",
+      "decodedDurationSeconds": 1.2075,
+      "recognized": "je je stranišče.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " je je stranišče.",
+          "avgLogprob": -0.7878
+        }
+      ],
+      "reportedRecognizerLanguage": "sl",
+      "normalizedExpected": "kje je stranišče",
+      "normalizedRecognized": "je je stranišče",
+      "characterSimilarity": 0.9677,
+      "status": "inconclusive",
+      "reason": "possible-spelling-or-recognition-variant"
+    },
+    {
+      "key": "5dd8b9a4fc2e24246bfb0ae651232bf77113409e944e2fa222836c8b7c3bfd36",
+      "id": "good_morning",
+      "languageCode": "sq",
+      "voiceGroup": "sq",
+      "url": "/assets/audio/sq-AL/good-morning-5dd8b9a4fc2e-0a25428f.mp3",
+      "expected": "mirëmëngjes",
+      "registeredSha256": "0a25428f4fa8720b1f8f24b5c56c77df800b317a47c40adee0a580b531b44aae",
+      "source": {
+        "provider": "piper",
+        "modelKey": "sq_AL-edon-medium",
+        "modelSha256": "5d0ae8af36a00ac6813517b2af47bc4cda42e88ece04f6076ae3b0f5479c57c8",
+        "locale": "sq-AL"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "0a25428f4fa8720b1f8f24b5c56c77df800b317a47c40adee0a580b531b44aae",
+      "byteLength": 8142,
+      "recognizerLanguage": "sq",
+      "decodedDurationSeconds": 0.7314,
+      "recognized": "Mimunges.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " Mimunges.",
+          "avgLogprob": -1.1483
+        }
+      ],
+      "reportedRecognizerLanguage": "sq",
+      "normalizedExpected": "mirëmëngjes",
+      "normalizedRecognized": "mimunges",
+      "characterSimilarity": 0.7368,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "e0721c3ec9b3f138280ec19d92ea0565d943bcfdce5995c159f5c02f456ba4b1",
+      "id": "thank_you",
+      "languageCode": "sq",
+      "voiceGroup": "sq",
+      "url": "/assets/audio/sq-AL/thank-you-e0721c3ec9b3-3221457c.mp3",
+      "expected": "faleminderit",
+      "registeredSha256": "3221457c34cd29510d997c4bd0ceae34793c576b8709411998f99a2bfc7dff4d",
+      "source": {
+        "provider": "piper",
+        "modelKey": "sq_AL-edon-medium",
+        "modelSha256": "5d0ae8af36a00ac6813517b2af47bc4cda42e88ece04f6076ae3b0f5479c57c8",
+        "locale": "sq-AL"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "3221457c34cd29510d997c4bd0ceae34793c576b8709411998f99a2bfc7dff4d",
+      "byteLength": 7881,
+      "recognizerLanguage": "sq",
+      "decodedDurationSeconds": 0.6966,
+      "recognized": "Alemin derit.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Alemin derit.",
+          "avgLogprob": -1.0496
+        }
+      ],
+      "reportedRecognizerLanguage": "sq",
+      "normalizedExpected": "faleminderit",
+      "normalizedRecognized": "alemin derit",
+      "characterSimilarity": 0.9167,
+      "status": "inconclusive",
+      "reason": "possible-spelling-or-recognition-variant"
+    },
+    {
+      "key": "3728f8f76206b810670443fc7b8649375ce64772f098e4129b8982740dfa8f80",
+      "id": "where_is_the_toilet",
+      "languageCode": "sq",
+      "voiceGroup": "sq",
+      "url": "/assets/audio/sq-AL/where-is-the-toilet-3728f8f76206-99248ee1.mp3",
+      "expected": "ku është tualeti?",
+      "registeredSha256": "99248ee11cb8cf00b8b34966cef6406bd2cc4c1aff5b7e1c351427eabc957527",
+      "source": {
+        "provider": "piper",
+        "modelKey": "sq_AL-edon-medium",
+        "modelSha256": "5d0ae8af36a00ac6813517b2af47bc4cda42e88ece04f6076ae3b0f5479c57c8",
+        "locale": "sq-AL"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "99248ee11cb8cf00b8b34966cef6406bd2cc4c1aff5b7e1c351427eabc957527",
+      "byteLength": 11277,
+      "recognizerLanguage": "sq",
+      "decodedDurationSeconds": 1.0217,
+      "recognized": "Koš tu alete?",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Koš tu alete?",
+          "avgLogprob": -0.9334
+        }
+      ],
+      "reportedRecognizerLanguage": "sq",
+      "normalizedExpected": "ku është tualeti",
+      "normalizedRecognized": "koš tu alete",
+      "characterSimilarity": 0.5714,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "9b860751b136d9c5c6f23db92553841b9c56915dd4c09ceaafd12abd6b8dea6f",
+      "id": "good_morning",
+      "languageCode": "sv",
+      "voiceGroup": "sv",
+      "url": "/assets/audio/sv-SE/good-morning-9b860751b136-381a4856.mp3",
+      "expected": "god morgon",
+      "registeredSha256": "381a4856098dcb853d302fe72b5542eff27f400603ac1e0e22cf7c441996800e",
+      "source": {
+        "provider": "piper",
+        "modelKey": "sv_SE-nst-medium",
+        "modelSha256": "df011f56825a59dd1efc080c38a65a1ef70407e60f63050e9246f43a3d7e471e",
+        "locale": "sv-SE"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "381a4856098dcb853d302fe72b5542eff27f400603ac1e0e22cf7c441996800e",
+      "byteLength": 12583,
+      "recognizerLanguage": "sv",
+      "decodedDurationSeconds": 1.161,
+      "recognized": "Gud morgon.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Gud morgon.",
+          "avgLogprob": -0.7756
+        }
+      ],
+      "reportedRecognizerLanguage": "sv",
+      "normalizedExpected": "god morgon",
+      "normalizedRecognized": "gud morgon",
+      "characterSimilarity": 0.9,
+      "status": "inconclusive",
+      "reason": "possible-spelling-or-recognition-variant"
+    },
+    {
+      "key": "c97a73ff3399ddef2428bb76f1f9777d2be531487d17f7bfa75a2dbcc73337c5",
+      "id": "thank_you",
+      "languageCode": "sv",
+      "voiceGroup": "sv",
+      "url": "/assets/audio/sv-SE/thank-you-c97a73ff3399-ac3128c2.mp3",
+      "expected": "tack",
+      "registeredSha256": "ac3128c284f7008b9f25e663482c7fd13ac39575c4b67160613fa191d287370e",
+      "source": {
+        "provider": "piper",
+        "modelKey": "sv_SE-nst-medium",
+        "modelSha256": "df011f56825a59dd1efc080c38a65a1ef70407e60f63050e9246f43a3d7e471e",
+        "locale": "sv-SE"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "ac3128c284f7008b9f25e663482c7fd13ac39575c4b67160613fa191d287370e",
+      "byteLength": 11277,
+      "recognizerLanguage": "sv",
+      "decodedDurationSeconds": 1.0217,
+      "recognized": "Tark.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Tark.",
+          "avgLogprob": -0.8248
+        }
+      ],
+      "reportedRecognizerLanguage": "sv",
+      "normalizedExpected": "tack",
+      "normalizedRecognized": "tark",
+      "characterSimilarity": 0.75,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "fb8559dadb21a448a442a7098af82710a320462eaa9a2344fd7dcd3ae4cda00e",
+      "id": "where_is_the_toilet",
+      "languageCode": "sv",
+      "voiceGroup": "sv",
+      "url": "/assets/audio/sv-SE/where-is-the-toilet-fb8559dadb21-a6195b33.mp3",
+      "expected": "var är toaletten?",
+      "registeredSha256": "a6195b33edac3e3f6d3c75eb818b63566316451365fa8c2fbe531eb76a2e8cbe",
+      "source": {
+        "provider": "piper",
+        "modelKey": "sv_SE-nst-medium",
+        "modelSha256": "df011f56825a59dd1efc080c38a65a1ef70407e60f63050e9246f43a3d7e471e",
+        "locale": "sv-SE"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "a6195b33edac3e3f6d3c75eb818b63566316451365fa8c2fbe531eb76a2e8cbe",
+      "byteLength": 16240,
+      "recognizerLanguage": "sv",
+      "decodedDurationSeconds": 1.5326,
+      "recognized": "Vad är tåletarna?",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.44,
+          "text": " Vad är tåletarna?",
+          "avgLogprob": -0.9215
+        }
+      ],
+      "reportedRecognizerLanguage": "sv",
+      "normalizedExpected": "var är toaletten",
+      "normalizedRecognized": "vad är tåletarna",
+      "characterSimilarity": 0.6875,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "1a3970fa4c985d5baa3e3ca10c09dc104a3ac1d74005526d8c651c9909a64377",
+      "id": "good_morning",
+      "languageCode": "tg",
+      "voiceGroup": "tg",
+      "url": "/assets/audio/tg-TJ/good-morning-1a3970fa4c98-f981849e.mp3",
+      "expected": "субҳ ба хайр",
+      "registeredSha256": "f981849e9e0cb2146e221601659bc3160a16292a9a0a85cf28ba515aaf04a349",
+      "source": {
+        "provider": "silero",
+        "modelSha256": "0405777e332906f0644e08a680f7cfdc2137ea864090079c1fdd30a43c1b8761",
+        "speaker": "tgk_onaoy",
+        "locale": "tg-TJ"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "f981849e9e0cb2146e221601659bc3160a16292a9a0a85cf28ba515aaf04a349",
+      "byteLength": 16172,
+      "recognizerLanguage": "tg",
+      "decodedDurationSeconds": 1.25,
+      "recognized": "Суп, бахаир",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.32,
+          "text": " Суп, бахаир",
+          "avgLogprob": -0.9195
+        }
+      ],
+      "reportedRecognizerLanguage": "tg",
+      "normalizedExpected": "субҳ ба хайр",
+      "normalizedRecognized": "суп бахаир",
+      "characterSimilarity": 0.7273,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "87ffed6f5d7b3aeb7f6eb368042f1ca35e16648bd16a302cd5a566184699989b",
+      "id": "thank_you",
+      "languageCode": "tg",
+      "voiceGroup": "tg",
+      "url": "/assets/audio/tg-TJ/thank-you-87ffed6f5d7b-aea924f1.mp3",
+      "expected": "ташаккур",
+      "registeredSha256": "aea924f1e0877300003306c7ba0c5e9a3ca46a3e42dd3dfb90be7318f8ff1e2b",
+      "source": {
+        "provider": "silero",
+        "modelSha256": "0405777e332906f0644e08a680f7cfdc2137ea864090079c1fdd30a43c1b8761",
+        "speaker": "tgk_onaoy",
+        "locale": "tg-TJ"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "aea924f1e0877300003306c7ba0c5e9a3ca46a3e42dd3dfb90be7318f8ff1e2b",
+      "byteLength": 12716,
+      "recognizerLanguage": "tg",
+      "decodedDurationSeconds": 0.9625,
+      "recognized": "Та ша куф",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " Та ша куф",
+          "avgLogprob": -0.6346
+        }
+      ],
+      "reportedRecognizerLanguage": "tg",
+      "normalizedExpected": "ташаккур",
+      "normalizedRecognized": "та ша куф",
+      "characterSimilarity": 0.7059,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "3922b049a6a2171d59dac7c6f97215e28244829afb1da9a4d660d24f96a3a58d",
+      "id": "where_is_the_toilet",
+      "languageCode": "tg",
+      "voiceGroup": "tg",
+      "url": "/assets/audio/tg-TJ/where-is-the-toilet-3922b049a6a2-bd9a6a35.mp3",
+      "expected": "ҳоҷатхона куҷост?",
+      "registeredSha256": "bd9a6a3594fb27283c24aa9a794373d6a407827f35c0c0eab6a47feb097eb452",
+      "source": {
+        "provider": "silero",
+        "modelSha256": "0405777e332906f0644e08a680f7cfdc2137ea864090079c1fdd30a43c1b8761",
+        "speaker": "tgk_onaoy",
+        "locale": "tg-TJ"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "bd9a6a3594fb27283c24aa9a794373d6a407827f35c0c0eab6a47feb097eb452",
+      "byteLength": 23372,
+      "recognizerLanguage": "tg",
+      "decodedDurationSeconds": 1.85,
+      "recognized": "Хочат хона кучост",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " Хочат хона кучост",
+          "avgLogprob": -0.6822
+        }
+      ],
+      "reportedRecognizerLanguage": "tg",
+      "normalizedExpected": "ҳоҷатхона куҷост",
+      "normalizedRecognized": "хочат хона кучост",
+      "characterSimilarity": 0.7879,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "87ffae8ecaf483ca2dad97701aba02d162f3df4210b6a7d4d5c850fe9e850c8a",
+      "id": "good_morning",
+      "languageCode": "tr",
+      "voiceGroup": "tr",
+      "url": "/assets/audio/tr/good-morning-87ffae8ecaf4-5695fd3c.mp3",
+      "expected": "günaydın",
+      "registeredSha256": "5695fd3c56ddfefe483ebada9ef36371862770ad26052740311117fdaa37038b",
+      "source": {
+        "provider": "supertonic",
+        "model": "Supertonic 3",
+        "modelHashes": {
+          "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+          "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+          "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+          "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+        },
+        "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+        "voice": "F1",
+        "locale": "tr",
+        "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "5695fd3c56ddfefe483ebada9ef36371862770ad26052740311117fdaa37038b",
+      "byteLength": 15884,
+      "recognizerLanguage": "tr",
+      "decodedDurationSeconds": 1.4951,
+      "recognized": "Güne edin.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Güne edin.",
+          "avgLogprob": -0.6692
+        }
+      ],
+      "reportedRecognizerLanguage": "tr",
+      "normalizedExpected": "günaydın",
+      "normalizedRecognized": "güne edin",
+      "characterSimilarity": 0.5882,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "0ad78bb505a55d4ae827fe951083d00c177e7030af98f01164627a26ac20a0d8",
+      "id": "thank_you",
+      "languageCode": "tr",
+      "voiceGroup": "tr",
+      "url": "/assets/audio/tr/thank-you-0ad78bb505a5-dcfa1902.mp3",
+      "expected": "teşekkür ederim",
+      "registeredSha256": "dcfa1902517a8eabd90b6e56b3adc36bc72704807d641a8228ba9b19b80302c9",
+      "source": {
+        "provider": "supertonic",
+        "model": "Supertonic 3",
+        "modelHashes": {
+          "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+          "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+          "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+          "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+        },
+        "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+        "voice": "F1",
+        "locale": "tr",
+        "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "dcfa1902517a8eabd90b6e56b3adc36bc72704807d641a8228ba9b19b80302c9",
+      "byteLength": 19484,
+      "recognizerLanguage": "tr",
+      "decodedDurationSeconds": 1.85,
+      "recognized": "Teşekkür ederim.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.4,
+          "text": " Teşekkür ederim.",
+          "avgLogprob": -0.6059
+        }
+      ],
+      "reportedRecognizerLanguage": "tr",
+      "normalizedExpected": "teşekkür ederim",
+      "normalizedRecognized": "teşekkür ederim",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "a3061a6859d24fb8f558aacc4a4fc5214093098b76c3cc23340bc9fd3927bb80",
+      "id": "where_is_the_toilet",
+      "languageCode": "tr",
+      "voiceGroup": "tr",
+      "url": "/assets/audio/tr/where-is-the-toilet-a3061a6859d2-56f2cc79.mp3",
+      "expected": "tuvalet nerede",
+      "registeredSha256": "56f2cc7944e77a6e7cf7f709372d2fe4a398ead134e93c0418938258265d1dcc",
+      "source": {
+        "provider": "supertonic",
+        "model": "Supertonic 3",
+        "modelHashes": {
+          "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+          "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+          "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+          "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+        },
+        "modelRevision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+        "voice": "F1",
+        "locale": "tr",
+        "styleSha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "56f2cc7944e77a6e7cf7f709372d2fe4a398ead134e93c0418938258265d1dcc",
+      "byteLength": 18284,
+      "recognizerLanguage": "tr",
+      "decodedDurationSeconds": 1.7394,
+      "recognized": "Tuvalet narede.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.32,
+          "text": " Tuvalet narede.",
+          "avgLogprob": -0.7854
+        }
+      ],
+      "reportedRecognizerLanguage": "tr",
+      "normalizedExpected": "tuvalet nerede",
+      "normalizedRecognized": "tuvalet narede",
+      "characterSimilarity": 0.9286,
+      "status": "inconclusive",
+      "reason": "possible-spelling-or-recognition-variant"
+    },
+    {
+      "key": "d76db00d0e905532ad269282bf040b195c4f79ea33181a177ad73028439c925f",
+      "id": "good_morning",
+      "languageCode": "uk",
+      "voiceGroup": "uk",
+      "url": "/assets/audio/uk-UA/good-morning-d76db00d0e90-8d663715.mp3",
+      "expected": "доброго ранку",
+      "registeredSha256": "8d6637150b0f6e0abe4b05ebe3d321895988bf964ebba2cf89769d4e130ed4cb",
+      "source": {
+        "provider": "piper",
+        "modelKey": "uk_UA-mykyta-high",
+        "modelSha256": "081d253cd246d7d4d698c6dd147b74cad498dafd213527887a3a490519138243",
+        "locale": "uk-UA"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "8d6637150b0f6e0abe4b05ebe3d321895988bf964ebba2cf89769d4e130ed4cb",
+      "byteLength": 14411,
+      "recognizerLanguage": "uk",
+      "decodedDurationSeconds": 1.3584,
+      "recognized": "Доброго ранку!",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " Доброго ранку!",
+          "avgLogprob": -0.6264
+        }
+      ],
+      "reportedRecognizerLanguage": "uk",
+      "normalizedExpected": "доброго ранку",
+      "normalizedRecognized": "доброго ранку",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "c47bf0cb9dceaf9ca19095bb683296a07fd303fe5995dd43d014758ba2ca81ab",
+      "id": "thank_you",
+      "languageCode": "uk",
+      "voiceGroup": "uk",
+      "url": "/assets/audio/uk-UA/thank-you-c47bf0cb9dce-eba8b2ad.mp3",
+      "expected": "дякую",
+      "registeredSha256": "eba8b2ad32e4334cf1b063e2ff00c0716eec52ae309afc99cd74d9ca94c6e9d5",
+      "source": {
+        "provider": "piper",
+        "modelKey": "uk_UA-mykyta-high",
+        "modelSha256": "081d253cd246d7d4d698c6dd147b74cad498dafd213527887a3a490519138243",
+        "locale": "uk-UA"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "eba8b2ad32e4334cf1b063e2ff00c0716eec52ae309afc99cd74d9ca94c6e9d5",
+      "byteLength": 9448,
+      "recognizerLanguage": "uk",
+      "decodedDurationSeconds": 0.8592,
+      "recognized": "Дякую.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Дякую.",
+          "avgLogprob": -0.6592
+        }
+      ],
+      "reportedRecognizerLanguage": "uk",
+      "normalizedExpected": "дякую",
+      "normalizedRecognized": "дякую",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "1c025cf7233d7b8cc82aefc9b49a6399a053809f12a384db05cfc75d4f5e9969",
+      "id": "where_is_the_toilet",
+      "languageCode": "uk",
+      "voiceGroup": "uk",
+      "url": "/assets/audio/uk-UA/where-is-the-toilet-1c025cf7233d-4d01339b.mp3",
+      "expected": "де туалет?",
+      "registeredSha256": "4d01339b94ede79d5904150edab38c5729641c104ec4221097204fd86f5cc850",
+      "source": {
+        "provider": "piper",
+        "modelKey": "uk_UA-mykyta-high",
+        "modelSha256": "081d253cd246d7d4d698c6dd147b74cad498dafd213527887a3a490519138243",
+        "locale": "uk-UA"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "4d01339b94ede79d5904150edab38c5729641c104ec4221097204fd86f5cc850",
+      "byteLength": 12583,
+      "recognizerLanguage": "uk",
+      "decodedDurationSeconds": 1.161,
+      "recognized": "Бітуалет.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Бітуалет.",
+          "avgLogprob": -0.7333
+        }
+      ],
+      "reportedRecognizerLanguage": "uk",
+      "normalizedExpected": "де туалет",
+      "normalizedRecognized": "бітуалет",
+      "characterSimilarity": 0.7059,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "a36c822c858d4f93eba7802c855d2353f998de35aa41835ae96d91accb4da085",
+      "id": "good_morning",
+      "languageCode": "uz",
+      "voiceGroup": "uz",
+      "url": "/assets/audio/uz-UZ/good-morning-a36c822c858d-d0e7a724.mp3",
+      "expected": "xayrli tong",
+      "registeredSha256": "d0e7a7244d2adddcb7be19b318d67af08eaf49f93340f8d2322b6e339fef1c12",
+      "source": {
+        "provider": "silero",
+        "modelSha256": "0405777e332906f0644e08a680f7cfdc2137ea864090079c1fdd30a43c1b8761",
+        "speaker": "uzb_saida",
+        "locale": "uz-UZ"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "d0e7a7244d2adddcb7be19b318d67af08eaf49f93340f8d2322b6e339fef1c12",
+      "byteLength": 13004,
+      "recognizerLanguage": "uz",
+      "decodedDurationSeconds": 0.9875,
+      "recognized": "2-3 litron",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " 2-3 litron",
+          "avgLogprob": -1.1727
+        }
+      ],
+      "reportedRecognizerLanguage": "uz",
+      "normalizedExpected": "xayrli tong",
+      "normalizedRecognized": "2 3 litron",
+      "characterSimilarity": 0.4762,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "a0b94af8f9cc7b21fc794db4c8b626964c606e30e817735556ab4596d7487ab5",
+      "id": "thank_you",
+      "languageCode": "uz",
+      "voiceGroup": "uz",
+      "url": "/assets/audio/uz-UZ/thank-you-a0b94af8f9cc-401137c4.mp3",
+      "expected": "rahmat",
+      "registeredSha256": "401137c48818f96df519688bf156023c8d3a29337fc70a349598d5eb418261b6",
+      "source": {
+        "provider": "silero",
+        "modelSha256": "0405777e332906f0644e08a680f7cfdc2137ea864090079c1fdd30a43c1b8761",
+        "speaker": "uzb_saida",
+        "locale": "uz-UZ"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "401137c48818f96df519688bf156023c8d3a29337fc70a349598d5eb418261b6",
+      "byteLength": 9548,
+      "recognizerLanguage": "uz",
+      "decodedDurationSeconds": 0.7125,
+      "recognized": "Rachmat!",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " Rachmat!",
+          "avgLogprob": -0.7822
+        }
+      ],
+      "reportedRecognizerLanguage": "uz",
+      "normalizedExpected": "rahmat",
+      "normalizedRecognized": "rachmat",
+      "characterSimilarity": 0.9231,
+      "status": "inconclusive",
+      "reason": "possible-spelling-or-recognition-variant"
+    },
+    {
+      "key": "2e6414dd00f3e3c491ab408cb4dd83635912d6299300c8bf6bed75c0188ff4e2",
+      "id": "where_is_the_toilet",
+      "languageCode": "uz",
+      "voiceGroup": "uz",
+      "url": "/assets/audio/uz-UZ/where-is-the-toilet-2e6414dd00f3-be052dc5.mp3",
+      "expected": "hojatxona qayerda?",
+      "registeredSha256": "be052dc5497af884319e3688ff049f8ad56b286d062d618bd252c42e15ef5d31",
+      "source": {
+        "provider": "silero",
+        "modelSha256": "0405777e332906f0644e08a680f7cfdc2137ea864090079c1fdd30a43c1b8761",
+        "speaker": "uzb_saida",
+        "locale": "uz-UZ"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "be052dc5497af884319e3688ff049f8ad56b286d062d618bd252c42e15ef5d31",
+      "byteLength": 19052,
+      "recognizerLanguage": "uz",
+      "decodedDurationSeconds": 1.5,
+      "recognized": "Khoja tchona kaya rda",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " Khoja tchona kaya rda",
+          "avgLogprob": -1.1721
+        }
+      ],
+      "reportedRecognizerLanguage": "uz",
+      "normalizedExpected": "hojatxona qayerda",
+      "normalizedRecognized": "khoja tchona kaya rda",
+      "characterSimilarity": 0.7368,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "dd7213ad99599beb46b057bdc7a3ae9f79709447a2a5aaff0279419c95a455e9",
+      "id": "good_morning",
+      "languageCode": "vi",
+      "voiceGroup": "vi",
+      "url": "/assets/audio/vi-VN/good-morning-dd7213ad9959-348c07c5.mp3",
+      "expected": "chào buổi sáng",
+      "registeredSha256": "348c07c508dbd3bedef72028ae6bbef15ecac01fb2ccf29edf46e30df2037d06",
+      "source": {
+        "provider": "piper",
+        "modelKey": "vi_VN-vais1000-medium",
+        "modelSha256": "ec7c89e2c85f4d1edc24b6120c18aaf1bda614f06b511567eb9c7c0de15e2dab",
+        "locale": "vi-VN"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "348c07c508dbd3bedef72028ae6bbef15ecac01fb2ccf29edf46e30df2037d06",
+      "byteLength": 7881,
+      "recognizerLanguage": "vi",
+      "decodedDurationSeconds": 0.685,
+      "recognized": "Chào buổi sáng.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Chào buổi sáng.",
+          "avgLogprob": -0.8147
+        }
+      ],
+      "reportedRecognizerLanguage": "vi",
+      "normalizedExpected": "chào buổi sáng",
+      "normalizedRecognized": "chào buổi sáng",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "27e3840a7fbad8a889bfd5b4da00ca128887cc9ae198e8c480ef0b42e7e519cd",
+      "id": "thank_you",
+      "languageCode": "vi",
+      "voiceGroup": "vi",
+      "url": "/assets/audio/vi-VN/thank-you-27e3840a7fba-f7a00f13.mp3",
+      "expected": "cảm ơn",
+      "registeredSha256": "f7a00f13e4d326a47a1c34d79e3fa9cee137dcf871fa18e261c1ce4551ca9798",
+      "source": {
+        "provider": "piper",
+        "modelKey": "vi_VN-vais1000-medium",
+        "modelSha256": "ec7c89e2c85f4d1edc24b6120c18aaf1bda614f06b511567eb9c7c0de15e2dab",
+        "locale": "vi-VN"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "f7a00f13e4d326a47a1c34d79e3fa9cee137dcf871fa18e261c1ce4551ca9798",
+      "byteLength": 5007,
+      "recognizerLanguage": "vi",
+      "decodedDurationSeconds": 0.418,
+      "recognized": "Cảm ơn",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 0.5,
+          "text": " Cảm ơn",
+          "avgLogprob": -0.9779
+        }
+      ],
+      "reportedRecognizerLanguage": "vi",
+      "normalizedExpected": "cảm ơn",
+      "normalizedRecognized": "cảm ơn",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "be90b53975ffe43515d270658f19573b3e145ef488954165dee57582d6de90f1",
+      "id": "where_is_the_toilet",
+      "languageCode": "vi",
+      "voiceGroup": "vi",
+      "url": "/assets/audio/vi-VN/where-is-the-toilet-be90b53975ff-1d034377.mp3",
+      "expected": "nhà vệ sinh ở đâu?",
+      "registeredSha256": "1d034377f436087a6b57e4815ec5046489d6299725eb7b9bfc23ac4726dee1c5",
+      "source": {
+        "provider": "piper",
+        "modelKey": "vi_VN-vais1000-medium",
+        "modelSha256": "ec7c89e2c85f4d1edc24b6120c18aaf1bda614f06b511567eb9c7c0de15e2dab",
+        "locale": "vi-VN"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "1d034377f436087a6b57e4815ec5046489d6299725eb7b9bfc23ac4726dee1c5",
+      "byteLength": 10232,
+      "recognizerLanguage": "vi",
+      "decodedDurationSeconds": 0.9173,
+      "recognized": "Nhà về tinh ở đâu.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Nhà về tinh ở đâu.",
+          "avgLogprob": -0.7295
+        }
+      ],
+      "reportedRecognizerLanguage": "vi",
+      "normalizedExpected": "nhà vệ sinh ở đâu",
+      "normalizedRecognized": "nhà về tinh ở đâu",
+      "characterSimilarity": 0.8824,
+      "status": "inconclusive",
+      "reason": "possible-spelling-or-recognition-variant"
+    },
+    {
+      "key": "7e208c7408100cd5feb4b100cd28091ff1526162cdae0feefc26fd9c3ab449b4",
+      "id": "good_morning",
+      "languageCode": "zh",
+      "voiceGroup": "zh",
+      "url": "/assets/audio/zh-CN/good-morning-7e208c740810-45a3829e.mp3",
+      "expected": "早",
+      "registeredSha256": "45a3829e623cc115a10277273ca2e24e2b95a2cb4aedbe52e542f4dafa7226b4",
+      "source": {
+        "provider": "kokoro",
+        "model": "Kokoro-82M v1.0",
+        "modelSha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
+        "voice": "zf_xiaobei",
+        "locale": "zh-CN"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "45a3829e623cc115a10277273ca2e24e2b95a2cb4aedbe52e542f4dafa7226b4",
+      "byteLength": 7964,
+      "recognizerLanguage": "zh",
+      "decodedDurationSeconds": 0.704,
+      "recognized": "咱們",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": "咱們",
+          "avgLogprob": -1.0748
+        }
+      ],
+      "reportedRecognizerLanguage": "zh",
+      "normalizedExpected": "早",
+      "normalizedRecognized": "咱們",
+      "characterSimilarity": 0.0,
+      "status": "inconclusive",
+      "reason": "short-utterance-needs-independent-review"
+    },
+    {
+      "key": "55296fde6ca7d95b103c6d448ebaea5565a64db424020bb0d59bf93e908b2b5f",
+      "id": "thank_you",
+      "languageCode": "zh",
+      "voiceGroup": "zh",
+      "url": "/assets/audio/zh-CN/thank-you-55296fde6ca7-baa56c15.mp3",
+      "expected": "謝謝",
+      "registeredSha256": "baa56c156094b02a6b6ae8c1134759fcfd576ce127f828ede83d6505bef2f2e6",
+      "source": {
+        "provider": "kokoro",
+        "model": "Kokoro-82M v1.0",
+        "modelSha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
+        "voice": "zf_xiaobei",
+        "locale": "zh-CN"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "baa56c156094b02a6b6ae8c1134759fcfd576ce127f828ede83d6505bef2f2e6",
+      "byteLength": 10124,
+      "recognizerLanguage": "zh",
+      "decodedDurationSeconds": 0.9174,
+      "recognized": "谢谢啊",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": "谢谢啊",
+          "avgLogprob": -0.9401
+        }
+      ],
+      "reportedRecognizerLanguage": "zh",
+      "normalizedExpected": "謝謝",
+      "normalizedRecognized": "谢谢啊",
+      "characterSimilarity": 0.0,
+      "status": "inconclusive",
+      "reason": "short-utterance-needs-independent-review"
+    },
+    {
+      "key": "f7f059a81538974eddfa207150720fbefb931c89b0829992cbd6e4aa6e340716",
+      "id": "where_is_the_toilet",
+      "languageCode": "zh",
+      "voiceGroup": "zh",
+      "url": "/assets/audio/zh-CN/where-is-the-toilet-f7f059a81538-488a3b28.mp3",
+      "expected": "厕所在哪里？",
+      "registeredSha256": "488a3b28be100e037244b66c02ff8a7a03a617e77b0e7f1ea19d479079573db8",
+      "source": {
+        "provider": "kokoro",
+        "model": "Kokoro-82M v1.0",
+        "modelSha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
+        "voice": "zf_xiaobei",
+        "locale": "zh-CN"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "488a3b28be100e037244b66c02ff8a7a03a617e77b0e7f1ea19d479079573db8",
+      "byteLength": 17324,
+      "recognizerLanguage": "zh",
+      "decodedDurationSeconds": 1.642,
+      "recognized": "车所在哪里",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.46,
+          "text": "车所在哪里",
+          "avgLogprob": -0.5903
+        }
+      ],
+      "reportedRecognizerLanguage": "zh",
+      "normalizedExpected": "厕所在哪里",
+      "normalizedRecognized": "车所在哪里",
+      "characterSimilarity": 0.8,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    }
+  ],
+  "summary": {
+    "selected": 138,
+    "checked": 138,
+    "statusCounts": {
+      "inconclusive": 30,
+      "machine-match": 43,
+      "mismatch": 65
+    },
+    "complete": true,
+    "allSelectedMachineMatches": false,
+    "nativeSpeakerApproved": false
+  }
+}
