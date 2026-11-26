@@ -83,6 +83,7 @@ function validHeader(bytes, url) {
 }
 function validateFields(entry, corpus) {
   if (!entry || !SHA256.test(entry.key || '') || !SHA256.test(entry.sha256 || '')) fail('Missing recording identity or checksum');
+  if (entry.contentReviewStatus !== undefined && entry.contentReviewStatus !== 'accepted') fail(`Unaccepted audio content review status: ${entry.contentReviewStatus}`);
   if (!LANGUAGE.test(entry.languageCode || '') || !LOCALE.test(entry.locale || '') ||
       languageKey(entry.languageCode) !== languageKey(entry.locale.split('-')[0])) fail(`Contradictory recording language: ${entry.key}`);
   if (!entry.native || typeof entry.native !== 'string' || entry.native.length > 6000 || !/^[a-z][a-z0-9_]*$/.test(normalizeId(entry.id))) fail(`Invalid phrase text/ID: ${entry.key}`);

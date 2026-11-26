@@ -1,3 +1,17 @@
+# Latest continuation — audio content follow-up, 2026-11-26
+
+- Work branch: `codex/audio-completion-20261126`.
+- PR: https://github.com/perfectours832/perfect-tours-app/pull/49 (draft, targets `preview/owner-unified-foundations-20261123`; no main merge).
+- Verified code commit: `a4b23c0d374fba7cb0de6d940e7b9416a27675b1`. The final documentation checkpoint follows it without runtime changes.
+- Working base: unified owner acceptance #48, `826b41828807ac03ae398147962021d3a25bf937`, descending from #44. Main remains `2234053`; do not independently release old audio #41.
+- Version: `2026.11.26.1`. Four unchanged human recordings are active: Bengali thanks, Icelandic thanks, Urdu morning/thanks. Total 643 integrity-checked files, 631 generated unchanged, 211 complete primary destinations. New coverage is deliberately partial 1/13, 1/13, 2/13; Urdu is a secondary choice in Pakistan and also has an explicit Fiji binding.
+- New local-only content QA checks actual file/catalogue/model hashes and protects input paths. Explicitly withheld content cannot be imported. Fifty-two synthetic trials remain developer-only in the excluded review ZIP; no model weights or customer data are committed. See `docs/AUDIO-CONTENT-FOLLOWUP-2026-11-26.md`.
+- Final local checks: **370/370 Node/browser tests passed, zero failures/skips**; **12/12 Python safeguards passed**; 703-file public build passed with no developer/archive/model leakage; focused importer checks and diff checks passed. The new three partial-source cases verify real playback online and after an offline restart. A separate Home geometry race was fixed in the test by awaiting the actual entrance animation; layout limits were not weakened and runtime navigation is unchanged.
+- GitHub Actions run: https://github.com/perfectours832/perfect-tours-app/actions/runs/45890431051 . **Completed successfully** for the verified code commit, including all Node/browser checks, Python safeguards, the public build and disposable PostgreSQL migration/ownership checks. No live customer writes. The final documentation-only commit skips redundant CI; this exact code SHA remains the tested source.
+- Main, production, Supabase/customer data and billing untouched. Commits use `[skip netlify]`. The latest owner Preview #48 remains unchanged until this draft follow-up is reviewed/integrated; there is no independently published new audio preview. Physical Android/iPhone and independent native-speaker review remain outstanding.
+
+The historical checkpoints below are preserved for context; they do not override this current development base.
+
 # Continuation checkpoint — 2026-11-16
 
 Repository: `perfectours832/perfect-tours-app`.

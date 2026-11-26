@@ -2,7 +2,7 @@ name: Perfect Tours regression checks
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, 'integration/**', 'preview/**']
   push:
     branches: [main]
 
@@ -31,6 +31,8 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run regression tests (unit and browser)
         run: npm test
+      - name: Check local audio content audit safeguards
+        run: python3 -m unittest discover -s test -p phrase_audio_content_test.py -v
       - name: Build public runtime bundle (QA only)
         run: npm run build
       - name: Test database migrations and ownership checks in isolated Docker

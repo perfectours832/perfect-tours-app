@@ -181,6 +181,13 @@ test('the client starts on home and switches explicitly between five accessible 
     await page.setViewportSize({ width, height: 851 });
     for (const key of panels) {
       await chooseTab(page, key);
+      // Measure the final layout after the real 220ms entrance animation.
+      // chooseTab intentionally permits in-progress motion for interruption
+      // tests; its two scroll-restoration frames are not an animation barrier.
+      await panel(page, key).evaluate(async element => {
+        await Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {})));
+        await new Promise(resolve => requestAnimationFrame(resolve));
+      });
       await assertNoOverflow(page);
       if (key === 'home') {
         const hero = await page.locator('#client-home .hero').boundingBox();
@@ -189,7 +196,7 @@ test('the client starts on home and switches explicitly between five accessible 
         assert.ok(hero && header && navigation);
         assert.ok(hero.height >= (navigation.y - header.y - header.height) * .8 && hero.height <= (navigation.y - header.y - header.height) * .91, 'The cover fills 80–90% of the usable Home screen');
         const details = await page.locator('#homeTripDetails').boundingBox();
-        assert.ok(details && details.y >= hero.y + hero.height && details.y + details.height <= navigation.y, 'The closed trip card fits between the cover and bottom navigation');
+        assert.ok(details && details.y >= hero.y + hero.height && details.y + details.height <= navigation.y, 'The closed trip card fits between the cover and bottom navigation: ' + JSON.stringify({width,hero,header,navigation,details,scroll:await page.evaluate(()=>window.scrollY)}));
       }
     }
     const boxes = await page.locator('#clientNav [data-client-tab]').evaluateAll(elements => elements.map(element => {

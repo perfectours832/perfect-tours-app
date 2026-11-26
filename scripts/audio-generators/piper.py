@@ -18,6 +18,11 @@ import time
 import wave
 from pathlib import Path
 
+# This file shares its name with the installed Piper package. Running it as a
+# script must not import this same file again instead of that package.
+if __name__ == '__main__' and sys.path and Path(sys.path[0]).resolve() == Path(__file__).resolve().parent:
+    sys.path.pop(0)
+
 import numpy as np
 import onnxruntime as ort
 import soundfile as sf
@@ -161,9 +166,14 @@ def run():
             wav = target / (stem + '.wav')
             mp3 = target / (stem + '.mp3')
             try:
-                length_scale = None
+                length_scale = voice.get('lengthScale')
+                padding = float(voice.get('paddingSeconds', 0))
+                if length_scale is not None and not 0.5 <= float(length_scale) <= 3:
+                    raise ValueError('Unsupported synthesis length scale')
+                if not 0 <= padding <= 0.5:
+                    raise ValueError('Unsupported silence padding')
                 with wave.open(str(wav), 'wb') as f:
-                    piper.synthesize_wav(row['native'], f, syn_config=SynthesisConfig(speaker_id=0))
+                    piper.synthesize_wav(row['native'], f, syn_config=SynthesisConfig(speaker_id=0, length_scale=length_scale))
                 try:
                     validate_audio(wav)
                 except ValueError as error:
@@ -179,8 +189,9 @@ def run():
                         piper.synthesize_wav(row['native'], f,
                             syn_config=SynthesisConfig(speaker_id=0, length_scale=length_scale))
                     validate_audio(wav)
+                padding_filter = ['-af', f'adelay={round(padding * 1000)}:all=1,apad=pad_dur={padding}'] if padding else []
                 subprocess.run(['ffmpeg', '-nostdin', '-hide_banner', '-loglevel', 'error', '-y',
-                                '-i', str(wav), '-codec:a', 'libmp3lame', '-b:a', '80k', '-ac', '1',
+                                '-i', str(wav), *padding_filter, '-codec:a', 'libmp3lame', '-b:a', '80k', '-ac', '1',
                                 '-map_metadata', '-1', str(mp3)], check=True)
                 duration, rms, peak = validate_audio(mp3)
                 subprocess.run(['ffmpeg', '-nostdin', '-hide_banner', '-loglevel', 'error', '-i', str(mp3),
@@ -193,10 +204,11 @@ def run():
                           'durationSeconds': duration, 'rms': rms, 'peak': peak,
                           'sourceUrl': voice['proofUrl'], 'proofUrl': voice['proofUrl'],
                           'modelUrl': voice['modelUrl'], 'modelKey': voice['key'], 'modelSha256': model_hash,
+                          'modelRevision': voice.get('sourceRevision'), 'configSha256': sha256(config_path),
                           'license': voice['license'], 'dataset': voice['dataset'],
-                          'attribution': 'Generated locally with Piper ' + voice['key'] + '; ' + voice['license'],
+                          'attribution': voice.get('attribution') or 'Generated locally with Piper ' + voice['key'] + '; ' + voice['license'],
                           'generated': True, 'sourceVerified': True, 'nativeReview': False,
-                          'generationSettings': {'speakerId': 0, 'lengthScale': length_scale},
+                          'generationSettings': {'speakerId': 0, 'lengthScale': length_scale, 'paddingSeconds': padding},
                           'verification': 'exact transcript/model-language/licence and media checks; not native-speaker review'}
                 manifest = [r for r in manifest if (r['key'], r['modelKey']) != (row['key'], voice['key'])] + [record]
                 existing[(row['key'], voice['key'])] = record
