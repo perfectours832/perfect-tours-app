@@ -48,9 +48,9 @@ Run the full tests and public build after integration. Browser cases use actual 
 
 Production release is separate. Preserve Netlify's budget gate and parallel PRs #38–#40; do not merge or publish without release authorization.
 
-## Completed library
+## Current library
 
-- 643 verified audio files: 631 locally generated files and 12 original source recordings.
+- 643 integrity-checked audio files: 631 locally generated files and 12 original source recordings.
 - 44 generated languages; 211 of 251 destinations have all 13 recordings in their primary language.
 - 271 of 366 country/language dictionaries have all 13 recorded phrases; 3,529 phrase positions resolve to recorded audio. Four additional dictionaries have honest partial human-source coverage: Bengali 1/13, Icelandic 1/13, and Urdu 2/13 in each of its two country bindings.
 - 40 primary-country dictionaries still lack a complete permitted source. Other language choices and device voices remain usable when available. The coverage report identifies those gaps explicitly; 58 pre-existing missing translations were not invented or changed.
