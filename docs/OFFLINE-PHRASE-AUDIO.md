@@ -50,15 +50,15 @@ Production release is separate. Preserve Netlify's budget gate and parallel PRs 
 
 ## Completed library
 
-- 639 verified audio files: 631 locally generated files and 8 original source recordings.
+- 643 verified audio files: 631 locally generated files and 12 original source recordings.
 - 44 generated languages; 211 of 251 destinations have all 13 recordings in their primary language.
-- 271 of 366 country/language dictionaries have all 13 recorded phrases; 3,523 phrase positions resolve to recorded audio.
+- 271 of 366 country/language dictionaries have all 13 recorded phrases; 3,529 phrase positions resolve to recorded audio. Four additional dictionaries have honest partial human-source coverage: Bengali 1/13, Icelandic 1/13, and Urdu 2/13 in each of its two country bindings.
 - 40 primary-country dictionaries still lack a complete permitted source. Other language choices and device voices remain usable when available. The coverage report identifies those gaps explicitly; 58 pre-existing missing translations were not invented or changed.
-- Public build: 698 runtime files. Source models, scripts, customer documents and developer reports are not part of that output.
+- Public build: 703 runtime files on the unified foundation. Source models, scripts, customer documents, withheld synthetic candidates and developer reports are not part of that output.
 
 Five real-browser cases verify automatic saving, all 13 Georgian/English phrases, offline restart, removal/opt-out, language changes, media decoding, byte ranges and public-cache boundaries. Source voice variants remain explicitly labelled when shared across countries.
 
-Final verification: `npm test` passed all **340 tests**, with zero failures or skips. `npm run build` produced 698 public runtime files. No production deployment was performed.
+Historical verification of the original audio checkpoint: `npm test` passed all **340 tests**, with zero failures or skips; its build contained 698 files. Follow-up content checks and the 26 November human-source addition are described in `AUDIO-CONTENT-FOLLOWUP-2026-11-26.md`. No production deployment was performed by the audio follow-up.
 
 ## Owner Preview QA — 16 Nov 2026
 

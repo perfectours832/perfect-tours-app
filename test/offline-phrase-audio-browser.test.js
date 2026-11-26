@@ -68,20 +68,20 @@ function mediaEvidence() {
   };
 }
 
-async function waitForSavedAudio(page,country,timeout=20000) {
+async function waitForSavedAudio(page,country,{recordedCount=13,languageCode,timeout=20000}={}) {
   // Poll from Node, not a page.waitForFunction async predicate: an unresolved
   // promise must never count as a truthy "ready" result. This checks the actual
   // committed public metadata, including generic countries such as the US,
   // whose 13 phrases come from the fallback library, not guide.phrases.
   const started=Date.now();
   while(Date.now()-started<timeout) {
-    const ready=await page.evaluate(async destination=>{
+    const ready=await page.evaluate(async ({destination,recordedCount,languageCode})=>{
       const guide=DestinationCatalog.resolve({destination});
       if(!guide)return false;
       const packs=await DestinationAudioPacks.list();
-      const first=guide.languages?.[0]?.code;
-      return packs.some(x=>x.countryCode===guide.code&&x.languageCode===first&&x.files.length===13);
-    },country);
+      const selected=languageCode||guide.languages?.[0]?.code;
+      return packs.some(x=>x.countryCode===guide.code&&x.languageCode===selected&&x.total===13&&x.files.length===recordedCount);
+    },{destination:country,recordedCount,languageCode});
     if(ready)return;
     await new Promise(resolve=>setTimeout(resolve,200));
   }
@@ -89,7 +89,7 @@ async function waitForSavedAudio(page,country,timeout=20000) {
   throw new Error('Audio pack was not saved and verified: '+JSON.stringify(diagnostic));
 }
 
-async function openClient(t, {country='גיאורגיה', language='he', mobile=true, waitForReady=true, audioGate, openDictionary=true, initialPanel='destination'} = {}) {
+async function openClient(t, {country='גיאורגיה', language='he', mobile=true, waitForReady=true, recordedCount=13, dictionaryLanguage, audioGate, openDictionary=true, initialPanel='destination'} = {}) {
   const context = await browser.newContext({viewport:mobile ? {width:393,height:851} : {width:1280,height:900},
     isMobile:mobile, hasTouch:mobile, serviceWorkers:'allow'});
   await context.addInitScript(mediaEvidence);
@@ -120,7 +120,8 @@ async function openClient(t, {country='גיאורגיה', language='he', mobile=
   if (openDictionary) {
     await page.locator('[data-client-tab="destination"]').click();
     await page.locator('.dg-dictionary > summary').click();
-    if (waitForReady) await waitForSavedAudio(page,country);
+    if (dictionaryLanguage) await page.locator('[data-dg-language]').selectOption(dictionaryLanguage);
+    if (waitForReady) await waitForSavedAudio(page,country,{recordedCount,languageCode:dictionaryLanguage});
     assert.equal(await page.locator('[data-dg-audio-pack]').count(),0);
   }
   assert.equal(await page.evaluate(() => speechSynthesis.getVoices().length), 0);
@@ -288,6 +289,43 @@ test('Greek recordings play all thirteen exact phrases online and after an offli
   assert.equal(await offline.locator('.dg-speak').count(),13);
   for (let index=0;index<13;index++) await assertRealPlayback(offline,offline.locator('.dg-speak').nth(index));
 });
+
+for (const {name, country, selection, dictionaryLanguage, phrases} of [
+  {name:'Bengali', country:'בנגלדש', selection:'BD:bn', phrases:[{id:'thank_you',meaning:'תודה'}]},
+  {name:'Icelandic', country:'איסלנד', selection:'IS:is', phrases:[{id:'thank_you',meaning:'תודה'}]},
+  {name:'Urdu', country:'פקיסטן', selection:'PK:ur', dictionaryLanguage:'ur', phrases:[{id:'good_morning',meaning:'בוקר טוב'},{id:'thank_you',meaning:'תודה'}]}
+]) {
+  test(`${name} partial human recordings play online and offline without claiming a complete pack`, async t => {
+    const {page, context, trip} = await openClient(t, {country,recordedCount:phrases.length,dictionaryLanguage});
+    assert.equal(await page.locator('.dg-phrase').count(),13);
+    assert.equal(await page.locator('[data-dg-speak]:visible').count(),phrases.length);
+    assert.deepEqual(await page.locator('[data-dg-speak]:visible').evaluateAll(buttons=>buttons.map(button=>button.dataset.guideSpeak)),phrases.map(phrase=>phrase.id));
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),true);
+    for (const phrase of phrases) {
+      const button=page.locator(`[data-guide-speak="${phrase.id}"]:visible`);
+      assert.equal(await button.getAttribute('aria-label'),`השמעת ${phrase.meaning}`);
+      await assertRealPlayback(page,button);
+    }
+    const metadata=await page.evaluate(async key=>{
+      const pack=(await DestinationAudioPacks.list()).find(item=>`${item.countryCode}:${item.languageCode}`===key);
+      return {total:pack?.total,recorded:pack?.files.length};
+    },selection);
+    assert.deepEqual(metadata,{total:13,recorded:phrases.length});
+    await assertPublicCaches(page,trip);
+    const offline = await reopenOffline(context,page);
+    assert.equal(await offline.locator('#selection').inputValue(),selection);
+    assert.equal(await offline.locator('.dg-phrase').count(),13);
+    assert.equal(await offline.locator('.dg-speak').count(),phrases.length);
+    assert.equal(await offline.locator('.no-audio').count(),13-phrases.length);
+    assert.match(await offline.locator('#status').innerText(),new RegExp(`${phrases.length} מתוך 13 ביטויים עם הקלטה שמורה`));
+    assert.equal(await offline.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),true);
+    for (const phrase of phrases) {
+      const button=offline.locator(`[data-offline-speak="${phrase.id}"]`);
+      assert.equal(await button.getAttribute('aria-label'),`השמעת ${phrase.meaning}`);
+      await assertRealPlayback(offline,button);
+    }
+  });
+}
 
 test('English desktop: all thirteen US recordings save automatically and play after an offline restart', async t => {
   const {page, context, trip} = await openClient(t, {country:'ארצות הברית', language:'en', mobile:false});

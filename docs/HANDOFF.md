@@ -1,3 +1,14 @@
+# Latest continuation — audio content follow-up, 2026-11-26
+
+- Work branch: `codex/audio-completion-20261126`.
+- Working base: unified owner acceptance #48, `826b41828807ac03ae398147962021d3a25bf937`, descending from #44. Main remains `2234053`; do not independently release old audio #41.
+- Version: `2026.11.26.1`. Four unchanged human recordings are active: Bengali thanks, Icelandic thanks, Urdu morning/thanks. Total643valid files,631generated unchanged,211complete primary destinations. New coverage is deliberately partial1/13,1/13,2/13; Urdu is a secondary choice in Pakistan.
+- New local-only content QA checks actual file/catalogue/model hashes and protects input paths. Explicitly withheld content cannot be imported. Fifty-two synthetic trials remain developer-only in the excluded review ZIP; no model weights or customer data are committed. See `docs/AUDIO-CONTENT-FOLLOWUP-2026-11-26.md`.
+- Checks at this checkpoint:12Python safeguards passed,3focused importer tests passed,703-file public build passed with no developer/archive/model leakage. Initial full run369/370; Urdu test was corrected to choose its secondary language and then passed focused playback/offline checks. A second full run exposed a Home geometry assertion requiring investigation; **do not claim final full-suite success yet**.
+- Main, production, Supabase/customer data and billing untouched. Commits use `[skip netlify]`. Follow-up PR should target the unified owner preview branch so its diff is narrow; CI now supports integration/preview bases. Physical Android/iPhone and independent native-speaker review remain outstanding.
+
+The historical checkpoints below are preserved for context; they do not override this current development base.
+
 # Continuation checkpoint — 2026-11-16
 
 Repository: `perfectours832/perfect-tours-app`.

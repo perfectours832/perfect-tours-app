@@ -7,7 +7,7 @@
 })(typeof globalThis === 'object' ? globalThis : this, function () {
   'use strict';
   return Object.freeze({
-    version: '2026-11-16.2',
+    version: '2026-11-26.1',
     shellCache: 'perfect-tours-phrase-shell-v1',
     audioCache: 'perfect-tours-phrase-audio-v1',
     packsCache: 'perfect-tours-phrase-packs-v1',

@@ -1,6 +1,6 @@
 {
-  "release": "2026.11.16.2",
-  "date": "2026-11-16",
+  "release": "2026.11.26.1",
+  "date": "2026-11-26",
   "changes": [
     "Install the personal holiday app from the website with its existing icons",
     "Preserve the personal holiday link when opening the installed app",
@@ -16,7 +16,9 @@
     "Add complete locally generated phrase audio packs with explicit language and source-voice bindings",
     "Save the current public destination dictionary and audio automatically for offline use",
     "Keep one consistent generated voice per completed pack and retain original source recordings as fallback",
-    "Replace incorrect Greek phrase audio with a validated alternative and quarantine the failed model"
+    "Replace incorrect Greek phrase audio with a validated alternative and quarantine the failed model",
+    "Add four sourced human phrase recordings for Bengali, Icelandic and Urdu with honest partial-pack counts",
+    "Add exact-file local speech-content QA and run its safeguards for integration pull requests"
   ],
   "deploy_note": "This describes repository code, not proof of a completed Netlify deployment."
 }

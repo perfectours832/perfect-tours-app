@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-16T15:00:51.860Z",
+  "generatedAt": "2026-11-26T20:09:11.891Z",
   "note": "Counts verify exact phrase/language/dialect matches and existing checksummed files; they do not certify native pronunciation or physical phone audio.",
   "summary": {
     "destinations": 252,
@@ -8,15 +8,15 @@
     "uniqueLanguages": 110,
     "phraseSlots": 4758,
     "nativePhraseSlots": 4700,
-    "recordedPhraseSlots": 3523,
+    "recordedPhraseSlots": 3529,
     "missingTranslationSlots": 58,
-    "missingRecordingSlots": 1177,
+    "missingRecordingSlots": 1171,
     "fullPrimaryDestinations": 211,
     "fullAllLanguageDestinations": 170,
     "fullLanguageDictionaries": 271,
-    "partialLanguageDictionaries": 0,
-    "emptyLanguageDictionaries": 95,
-    "validUniqueAudioFiles": 639,
+    "partialLanguageDictionaries": 4,
+    "emptyLanguageDictionaries": 91,
+    "validUniqueAudioFiles": 643,
     "invalidUniqueAudioFiles": 0
   },
   "languages": [
@@ -106,9 +106,9 @@
       "dictionaries": 1,
       "completeDictionaries": 0,
       "phraseSlots": 13,
-      "recordedPhraseSlots": 0,
+      "recordedPhraseSlots": 1,
       "missingTranslationSlots": 0,
-      "missingRecordingSlots": 13
+      "missingRecordingSlots": 12
     },
     {
       "code": "bs",
@@ -416,9 +416,9 @@
       "dictionaries": 1,
       "completeDictionaries": 0,
       "phraseSlots": 13,
-      "recordedPhraseSlots": 0,
+      "recordedPhraseSlots": 1,
       "missingTranslationSlots": 0,
-      "missingRecordingSlots": 13
+      "missingRecordingSlots": 12
     },
     {
       "code": "it",
@@ -1076,9 +1076,9 @@
       "dictionaries": 2,
       "completeDictionaries": 0,
       "phraseSlots": 26,
-      "recordedPhraseSlots": 0,
+      "recordedPhraseSlots": 4,
       "missingTranslationSlots": 0,
-      "missingRecordingSlots": 26
+      "missingRecordingSlots": 22
     },
     {
       "code": "uz",
@@ -4489,9 +4489,9 @@
       "primary": true,
       "total": 13,
       "withNative": 13,
-      "recorded": 0,
+      "recorded": 1,
       "missingNative": 0,
-      "missingAudio": 13,
+      "missingAudio": 12,
       "phrases": [
         {
           "id": "hello",
@@ -4516,7 +4516,11 @@
         {
           "id": "thank_you",
           "native": "ধন্যবাদ",
-          "status": "no-matching-recording"
+          "status": "recorded",
+          "url": "/assets/audio/bn/thank-you-f8df496a.wav",
+          "sourceLocale": "bn",
+          "generated": false,
+          "nativeReview": false
         },
         {
           "id": "thank_you_very_much",
@@ -14835,9 +14839,9 @@
       "primary": false,
       "total": 13,
       "withNative": 13,
-      "recorded": 0,
+      "recorded": 2,
       "missingNative": 0,
-      "missingAudio": 13,
+      "missingAudio": 11,
       "phrases": [
         {
           "id": "hello",
@@ -14847,7 +14851,11 @@
         {
           "id": "good_morning",
           "native": "صُبْح بَخَیر",
-          "status": "no-matching-recording"
+          "status": "recorded",
+          "url": "/assets/audio/ur/good-morning-7fd04686.wav",
+          "sourceLocale": "ur",
+          "generated": false,
+          "nativeReview": false
         },
         {
           "id": "good_evening",
@@ -14862,7 +14870,11 @@
         {
           "id": "thank_you",
           "native": "شُکْرِیَہ",
-          "status": "no-matching-recording"
+          "status": "recorded",
+          "url": "/assets/audio/ur/thank-you-cf3e7d61.wav",
+          "sourceLocale": "ur",
+          "generated": false,
+          "nativeReview": false
         },
         {
           "id": "thank_you_very_much",
@@ -20843,9 +20855,9 @@
       "primary": true,
       "total": 13,
       "withNative": 13,
-      "recorded": 0,
+      "recorded": 1,
       "missingNative": 0,
-      "missingAudio": 13,
+      "missingAudio": 12,
       "phrases": [
         {
           "id": "hello",
@@ -20870,7 +20882,11 @@
         {
           "id": "thank_you",
           "native": "takk",
-          "status": "no-matching-recording"
+          "status": "recorded",
+          "url": "/assets/audio/is/thank-you-e82c16d4.wav",
+          "sourceLocale": "is",
+          "generated": false,
+          "nativeReview": false
         },
         {
           "id": "thank_you_very_much",
@@ -32366,9 +32382,9 @@
       "primary": false,
       "total": 13,
       "withNative": 13,
-      "recorded": 0,
+      "recorded": 2,
       "missingNative": 0,
-      "missingAudio": 13,
+      "missingAudio": 11,
       "phrases": [
         {
           "id": "hello",
@@ -32378,7 +32394,11 @@
         {
           "id": "good_morning",
           "native": "صُبْح بَخَیر",
-          "status": "no-matching-recording"
+          "status": "recorded",
+          "url": "/assets/audio/ur/good-morning-7fd04686.wav",
+          "sourceLocale": "ur",
+          "generated": false,
+          "nativeReview": false
         },
         {
           "id": "good_evening",
@@ -32393,7 +32413,11 @@
         {
           "id": "thank_you",
           "native": "شُکْرِیَہ",
-          "status": "no-matching-recording"
+          "status": "recorded",
+          "url": "/assets/audio/ur/thank-you-cf3e7d61.wav",
+          "sourceLocale": "ur",
+          "generated": false,
+          "nativeReview": false
         },
         {
           "id": "thank_you_very_much",
@@ -45470,13 +45494,6 @@
     {
       "countryCode": "BD",
       "languageCode": "bn",
-      "id": "thank_you",
-      "native": "ধন্যবাদ",
-      "reason": "no-matching-recording"
-    },
-    {
-      "countryCode": "BD",
-      "languageCode": "bn",
       "id": "thank_you_very_much",
       "native": "অনেক ধন্যবাদ",
       "reason": "no-matching-recording"
@@ -47513,13 +47530,6 @@
     {
       "countryCode": "FJ",
       "languageCode": "ur",
-      "id": "good_morning",
-      "native": "صُبْح بَخَیر",
-      "reason": "no-matching-recording"
-    },
-    {
-      "countryCode": "FJ",
-      "languageCode": "ur",
       "id": "good_evening",
       "native": "شام بَخَیر",
       "reason": "no-matching-recording"
@@ -47529,13 +47539,6 @@
       "languageCode": "ur",
       "id": "good_night",
       "native": "شَب بَخَیر",
-      "reason": "no-matching-recording"
-    },
-    {
-      "countryCode": "FJ",
-      "languageCode": "ur",
-      "id": "thank_you",
-      "native": "شُکْرِیَہ",
       "reason": "no-matching-recording"
     },
     {
@@ -48603,13 +48606,6 @@
       "languageCode": "is",
       "id": "good_night",
       "native": "góða nótt",
-      "reason": "no-matching-recording"
-    },
-    {
-      "countryCode": "IS",
-      "languageCode": "is",
-      "id": "thank_you",
-      "native": "takk",
       "reason": "no-matching-recording"
     },
     {
@@ -51223,13 +51219,6 @@
     {
       "countryCode": "PK",
       "languageCode": "ur",
-      "id": "good_morning",
-      "native": "صُبْح بَخَیر",
-      "reason": "no-matching-recording"
-    },
-    {
-      "countryCode": "PK",
-      "languageCode": "ur",
       "id": "good_evening",
       "native": "شام بَخَیر",
       "reason": "no-matching-recording"
@@ -51239,13 +51228,6 @@
       "languageCode": "ur",
       "id": "good_night",
       "native": "شَب بَخَیر",
-      "reason": "no-matching-recording"
-    },
-    {
-      "countryCode": "PK",
-      "languageCode": "ur",
-      "id": "thank_you",
-      "native": "شُکْرِیَہ",
       "reason": "no-matching-recording"
     },
     {

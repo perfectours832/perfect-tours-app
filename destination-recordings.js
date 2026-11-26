@@ -63,7 +63,91 @@
   english('no', 'No', 'no',
     '065b7c161ca69af82eda6bf7190a69d18f647bc0c608264ee89ea3993bfaf9f6', 14141),
   // The two exact text spellings share one unchanged source recording.
-  russianNo('нет'), russianNo('Нет')];
+  russianNo('нет'), russianNo('Нет'),
+  // Human source recordings: exact words, independently sourced rights; no
+  // synthetic candidate is accepted merely because it decodes or plays.
+  Object.freeze({
+    "id": "thank_you",
+    "languageCode": "bn",
+    "locale": "bn",
+    "native": "ধন্যবাদ",
+    "url": "/assets/audio/bn/thank-you-f8df496a.wav",
+    "sha256": "f8df496ac32254d5f0204dacbdcdde189146d81bb22a8fc0b1f9853e81d22549",
+    "byteLength": 133932,
+    "attribution": "Titodutta (speaker and recorder), Lingua Libre / Wikimedia Commons",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:LL-Q9610_(ben)-Titodutta-%E0%A6%A7%E0%A6%A8%E0%A7%8D%E0%A6%AF%E0%A6%AC%E0%A6%BE%E0%A6%A6.wav",
+    "sourceText": "ধন্যবাদ",
+    "bindingNote": "Exact source transcript; actual source language retained without a regional accent claim.",
+    "appliesToLocales": [
+      "bn-BD"
+    ],
+    "sourceVerified": true,
+    "nativeReview": false
+  }),
+  Object.freeze({
+    "id": "thank_you",
+    "languageCode": "is",
+    "locale": "is",
+    "native": "takk",
+    "url": "/assets/audio/is/thank-you-e82c16d4.wav",
+    "sha256": "e82c16d4937f1de91770a2ff8358051879383ec549e67aab249b6d2195dc2c4b",
+    "byteLength": 49836,
+    "attribution": "Headphonehijack (speaker and recorder), Lingua Libre / Wikimedia Commons",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:LL-Q294_(isl)-Headphonehijack-takk.wav",
+    "sourceText": "takk",
+    "bindingNote": "Exact source transcript; actual source language retained without a regional accent claim.",
+    "appliesToLocales": [
+      "is-IS"
+    ],
+    "sourceVerified": true,
+    "nativeReview": false
+  }),
+  Object.freeze({
+    "id": "thank_you",
+    "languageCode": "ur",
+    "locale": "ur",
+    "native": "شُکْرِیَہ",
+    "url": "/assets/audio/ur/thank-you-cf3e7d61.wav",
+    "sha256": "cf3e7d611318ae5b1d39d2d8e4b0a9c1f7a11e06996e8d60c32ed4f326d44fe3",
+    "byteLength": 101164,
+    "attribution": "نعم البدل (speaker and recorder), Lingua Libre / Wikimedia Commons",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:LL-Q1617_(urd)-%D9%86%D8%B9%D9%85_%D8%A7%D9%84%D8%A8%D8%AF%D9%84-%D8%B4%DA%A9%D8%B1%DB%8C%DB%81.wav",
+    "sourceText": "شکریہ",
+    "bindingNote": "Explicit existing phrase binding; the source omits optional Urdu vowel marks, spoken words unchanged.",
+    "appliesToLocales": [
+      "ur-FJ",
+      "ur-PK"
+    ],
+    "sourceVerified": true,
+    "nativeReview": false
+  }),
+  Object.freeze({
+    "id": "good_morning",
+    "languageCode": "ur",
+    "locale": "ur",
+    "native": "صُبْح بَخَیر",
+    "url": "/assets/audio/ur/good-morning-7fd04686.wav",
+    "sha256": "7fd046869b15160ce16663e1e87587457217a83fbbca4fc8198a58f8bded9cb0",
+    "byteLength": 133932,
+    "attribution": "نعم البدل (speaker and recorder), Lingua Libre / Wikimedia Commons",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:LL-Q1617_(urd)-%D9%86%D8%B9%D9%85_%D8%A7%D9%84%D8%A8%D8%AF%D9%84-%D8%B5%D8%A8%D8%AD_%D8%A8%D8%AE%DB%8C%D8%B1.wav",
+    "sourceText": "صبح بخیر",
+    "bindingNote": "Explicit existing phrase binding; the source omits optional Urdu vowel marks, spoken words unchanged.",
+    "appliesToLocales": [
+      "ur-FJ",
+      "ur-PK"
+    ],
+    "sourceVerified": true,
+    "nativeReview": false
+  })];
 
   function locale(value) {
     if (typeof value !== 'string') return '';
