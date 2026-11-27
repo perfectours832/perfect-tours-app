@@ -105,6 +105,44 @@ async function openClientItinerary(page) {
   await page.locator('#client-itinerary').waitFor({ state: 'visible' });
 }
 
+test('Peru preview uses real customer UI with three full days and uniformly sized interactive cards', async t => {
+  const page = await openFixture(t, {pathname: '/peru-demo.html'});
+  await page.locator('#client-itinerary').waitFor({state:'visible'});
+  const timeline = page.locator('#timeline');
+  assert.equal(await timeline.locator('.pt-day-button').count(), 3);
+  assert.match(await timeline.locator('.pt-itinerary-hero').innerText(), /פרו|קוסקו/);
+  assert.doesNotMatch(await page.locator('#clientPage').innerText(), /TEST ONLY|טיוטת בדיקה/,
+    'Customer-facing demo uses realistic editorial labels');
+  assert.equal(await page.locator('#clientPage .peru-demo-notice').count(), 1);
+  assert.match(await page.locator('#clientPage .peru-demo-notice').innerText(), /להמחשה בלבד/);
+  for (const [index, expected] of [[0,5],[1,6],[2,5]]) {
+    await timeline.locator('.pt-day-button').nth(index).click();
+    const cards = timeline.locator('.pt-activity');
+    assert.equal(await cards.count(), expected, 'Day '+(index+1)+' has a complete schedule');
+    const heights = await cards.locator(':scope > summary').evaluateAll(items =>
+      items.map(item => Math.round(item.getBoundingClientRect().height)));
+    assert.ok(heights.every(height => height === heights[0] && height === 154),
+      'All collapsed attraction headings have identical 154px height: '+JSON.stringify(heights));
+    await assertNoOverflow(page);
+  }
+  await timeline.locator('.pt-day-button').first().click();
+  const cards = timeline.locator('.pt-activity');
+  await cards.first().locator(':scope > summary').click();
+  assert.equal(await cards.first().getAttribute('open'), '');
+  await cards.nth(1).locator(':scope > summary').click();
+  assert.equal(await cards.first().getAttribute('open'), null);
+  assert.equal(await cards.nth(1).getAttribute('open'), '');
+  assert.equal(await cards.nth(1).locator('.peru-demo-feedback .cf-details').count(), 2);
+  await cards.nth(1).locator('.peru-demo-feedback .cf-details').nth(1).locator(':scope > summary').click();
+  await cards.nth(1).locator('[data-demo-request]').fill('נעדיף שעה מאוחרת יותר');
+  await cards.nth(1).locator('[data-demo-send]').click();
+  assert.match(await cards.nth(1).locator('.peru-demo-result').last().innerText(), /לא נשלח מידע/);
+  await cards.nth(1).locator(':scope > summary').click();
+  assert.equal(await cards.nth(1).getAttribute('open'), null);
+  await fs.mkdir(path.join(root,'artifacts'), {recursive:true});
+  await page.screenshot({path:path.join(root,'artifacts','peru-demo-client-android.png'),fullPage:false});
+});
+
 test('Android client groups days, keeps summaries compact and distinguishes booked tickets from entry time', async t => {
   const page = await openFixture(t);
   await openClientItinerary(page);
@@ -122,14 +160,17 @@ test('Android client groups days, keeps summaries compact and distinguishes book
   const summaryText = await summary.innerText();
   assert.match(summaryText, /10:00/);
   assert.match(summaryText, /כרטיס/);
-  assert.doesNotMatch(summaryText, /קומה|כתובת|10:15/);
+  assert.match(summaryText, /קומה ראשונה/, 'Customer timeline shows a short activity preview');
+  assert.doesNotMatch(summaryText, /10:15|כתובת|supplier_reference/,
+    'Fixed booking details and internal metadata remain in the opened card');
   assert.equal(await summary.locator('a, button, input').count(), 0);
   assert.equal(await museum.getAttribute('open'), null);
   await summary.click();
   assert.match(await museum.innerText(), /10:15/);
   assert.match(await museum.innerText(), /120|שעתיים|2 שעות/);
   assert.match(await museum.innerText(), /קומה ראשונה \| סיור מודרך/);
-  assert.equal(await museum.locator('img').count(), 1);
+  assert.equal(await museum.locator(':scope > summary img.pt-activity-cover').count(), 1, 'The attraction photo forms its heading background');
+  assert.equal(await museum.locator('.pt-activity-body .pt-activity-photo').count(), 0, 'No repeated giant hero image inside the expanded card');
   assert.equal(await museum.locator('a[href="https://maps.example.test/museum"]').count(), 1);
   assert.equal(await museum.locator('a[href="https://documents.example.test/ticket.pdf"]').count(), 1);
   assert.match(await museum.innerText(), /דילוג|לוותר/);
@@ -150,6 +191,47 @@ test('Android client groups days, keeps summaries compact and distinguishes book
   assert.equal(await page.locator('html').getAttribute('dir'), 'ltr');
   assert.equal(await page.locator('html').getAttribute('lang'), 'en');
   await assertNoOverflow(page);
+});
+
+test('customer premium timeline opens a full attraction detail and returns without losing day choice', async t => {
+  const page = await openFixture(t);
+  await openClientItinerary(page);
+  const timeline = page.locator('#timeline');
+  assert.equal(await timeline.locator('.pt-itinerary-hero').count(), 1);
+  assert.match(await timeline.locator('.pt-itinerary-hero').innerText(), /רומא/);
+  assert.equal(await timeline.locator('.pt-day-button').count(), 2);
+  const firstDay = timeline.locator('.pt-day-button').first();
+  await firstDay.click();
+  assert.equal(await timeline.locator('.pt-activity-cover').count(), 1, 'Only sourced imagery is used; missing activity photos get a quiet gradient');
+  const museum = timeline.locator('.pt-activity').filter({hasText:'מוזיאון הוותיקן'});
+  await museum.locator(':scope > summary').click();
+  await page.waitForFunction(() => document.querySelector('#timeline .pt-day-content')?.classList.contains('pt-detail-mode'));
+  assert.equal(await museum.isVisible(), true);
+  assert.equal(await timeline.locator('.pt-activity[open]').count(), 1);
+  assert.match(await museum.locator(':scope > summary .pt-title').textContent(), /מוזיאון הוותיקן/);
+  assert.equal(await museum.locator('.pt-detail-header').count(), 0, 'Title does not repeat after expansion');
+  assert.equal(await museum.locator('.pt-detail-booking').count(), 1);
+  assert.equal(await museum.locator('.pt-detail-description').count(), 1);
+  assert.equal(await museum.locator('[data-return-to-day]').count(), 0, 'No redundant back-to-schedule button');
+  assert.equal(await timeline.locator('.pt-activity:not([open])').first().isVisible(), true,
+    'Other activities remain keyboard/touch accessible while a detail is open');
+  const breakfast = timeline.locator('.pt-activity').first();
+  await breakfast.locator(':scope > summary').click();
+  assert.equal(await museum.getAttribute('open'), null, 'Opening a second activity closes the previous one');
+  await museum.locator(':scope > summary').click();
+  assert.equal(await breakfast.getAttribute('open'), null);
+  assert.equal(await museum.locator('.pt-detail-address .pt-map').getAttribute('href'), 'https://maps.example.test/museum');
+  assert.equal(await museum.locator('.pt-activity-actions .pt-document').getAttribute('href'), 'https://documents.example.test/ticket.pdf');
+  await assertNoOverflow(page);
+  await museum.locator(':scope > summary').click();
+  assert.equal(await museum.getAttribute('open'), null);
+  assert.equal(await timeline.locator('.pt-day-content').evaluate(node => node.classList.contains('pt-detail-mode')), false);
+  assert.equal(await timeline.locator('.pt-activity').count(), 2);
+  assert.equal(await firstDay.getAttribute('aria-pressed'), 'true');
+  await timeline.locator('.pt-day-button').nth(1).click();
+  assert.equal(await timeline.locator('.pt-activity').count(), 1);
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.length), 0,
+    'Viewing trip and navigating attraction detail never changes the official itinerary');
 });
 
 test('ticket purchase alone does not invent a mandatory entry time', async t => {
