@@ -62,3 +62,7 @@ When instructions and implementation disagree, investigate the live code and ask
 
 ## Mandatory itinerary photography (owner 2026-11-27)
 Every activity needs a distinct, relevant photo across the entire itinerary, including across days. For meals without a named restaurant, use distinct local dishes appropriate to breakfast/lunch/dinner; illustrative food must not imply a reservation or dietary certification. Transport activities should show the relevant transport or route. Neutral backgrounds are an exceptional fallback, not a completed demo. Verify image loading, relevance and visual uniqueness before handing off a preview.
+
+
+## Mandatory destination civic hero (owner 2026-11-27)
+The destination tab's country title card MUST automatically display a verified photograph of that country's parliament or recognizable government building, selected by ISO country code from shared country metadata, never per trip. Maintain source and license attribution. Validate actual image loading and correct country identity before accepting a country as complete. Missing or broken imagery is a QA failure; do not silently treat a gradient as completed. Apply to every supported country and every new itinerary, including previews.
