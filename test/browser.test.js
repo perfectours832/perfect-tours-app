@@ -126,6 +126,14 @@ test('Peru preview uses real customer UI with three full days and uniformly size
   assert.match(await page.locator('#clientPage .peru-demo-notice').innerText(), /להמחשה בלבד/);
   for (const [index, expected] of [[0,5],[1,6],[2,5]]) {
     await timeline.locator('.pt-day-button').nth(index).click();
+    assert.equal(await timeline.locator('.pt-day-heading').count(), 0,
+      'Redundant daily summary section is completely removed');
+    assert.equal(await timeline.locator('.pt-day-map-frame').count(), 1,
+      'Each illustrated Peru day has a real embedded OpenStreetMap frame');
+    assert.match(await timeline.locator('.pt-day-map-frame').getAttribute('src'), /^https:\/\/www\.openstreetmap\.org\/export\/embed\.html\?/);
+    const route = timeline.locator('.pt-day-map-link');
+    assert.match(await route.getAttribute('href'), /^https:\/\/www\.google\.com\/maps\/dir\//);
+    assert.equal(await route.count(), 1);
     const cards = timeline.locator('.pt-activity');
     assert.equal(await cards.count(), expected, 'Day '+(index+1)+' has a complete schedule');
     const heights = await cards.locator(':scope > summary').evaluateAll(items =>
@@ -142,6 +150,12 @@ test('Peru preview uses real customer UI with three full days and uniformly size
   assert.equal(await cards.first().getAttribute('open'), null);
   assert.equal(await cards.nth(1).getAttribute('open'), '');
   assert.equal(await cards.nth(1).locator('.peru-demo-feedback .cf-details').count(), 2);
+  const compact = await cards.nth(1).locator('.peru-demo-feedback > .cf-details > summary').evaluateAll(nodes =>
+    nodes.map(node => ({top: Math.round(node.getBoundingClientRect().top),
+      height: Math.round(node.getBoundingClientRect().height)})));
+  assert.equal(compact.length, 2);
+  assert.equal(compact[0].top, compact[1].top, 'Report and change options share one compact row');
+  assert.ok(compact.every(x => x.height <= 44), 'Closed feedback actions take no more than one compact row');
   await cards.nth(1).locator('.peru-demo-feedback .cf-details').nth(1).locator(':scope > summary').click();
   await cards.nth(1).locator('[data-demo-request]').fill('נעדיף שעה מאוחרת יותר');
   await cards.nth(1).locator('[data-demo-send]').click();
