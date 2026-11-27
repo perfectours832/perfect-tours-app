@@ -2,6 +2,16 @@
 
 These instructions apply to the **whole repository**. This project is edited by more than one AI coding assistant and by the owner. The primary goal is **never to erase another contributor's work**.
 
+## Current parallel-development coordination (owner instruction, 2026-11-27)
+
+**Active canonical development and owner-acceptance branch:** `preview/owner-unified-foundations-20261123` ([draft PR #48](https://github.com/perfectours832/perfect-tours-app/pull/48)). At the 2026-11-27 checkpoint the branch head was `5bd0d326b13b6a10ec0ebb16cc0fe81cfa9235f8`, including merged PR #49; **fetch and confirm the latest head before any new work**. This is a moving base, not a pinned revision.
+
+**Shared parallel work board:** [GitHub issue #50](https://github.com/perfectours832/perfect-tours-app/issues/50). Codex owns destination dictionaries, pronunciation, recorded audio and content source QA. ChatGPT owns agent/customer app, authorization/security, itinerary/offline regression QA and device acceptance. Both post branch/SHA/test handoffs on #50, inspect other open PR file changes and coordinate shared files before edits. There is **no automatic conversation-state sync between assistants**.
+
+This current paragraph **supersedes historical branch-base instructions below only**: old references to `integration/owner-unified-preview-20261116` describe the earlier November integration, and are **not** instructions for new branches now. All other privacy, consent, licensing, no-data-loss, no-production-deploy and test requirements below remain active.
+
+**Workflow:** create a narrow feature branch from a freshly fetched canonical preview head and a draft PR targeting this preview branch (not `main`). Do not change Production, merge to `main`, publish, start paid generation, or mutate customer data without explicit owner authorization. Before integration check the full combined regression plus build and isolated database tests.
+
 ## Source of truth and branch discipline
 
 1. **Active integration exception (owner-approved 2026-11-16):** Until the consolidated changes are reviewed/merged, the current working development base is `origin/integration/owner-unified-preview-20261116`, **not stale `origin/main` or the separate #34/#39/#41 previews**. Fetch this integration branch and inspect its latest commit before every follow-up. `main` remains the protected production target and must not be deployed or modified without owner approval.
