@@ -259,7 +259,7 @@
         ? w[activity.reservation_status] : activity.reservation_status) : '';
     // Each attraction's own approved image is the heading background.
     // Missing photos use a quiet gradient, never an invented or giant placeholder.
-    const cover = photo ? `<img class="pt-activity-cover" src="${esc(photo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">` : '';
+    const cover = photo ? `<img class="pt-activity-cover" src="${esc(photo)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '';
     const badge = fixed ? w.fixed : ticket ? w.booked : w.flexible;
     const detailFacts = [
       activity.time && [w.recommended, activity.time, 'pt-clock'],
