@@ -257,9 +257,9 @@
     const reservation = activity.reservation_status
       ? (Object.hasOwn(w, activity.reservation_status) && typeof w[activity.reservation_status] === 'string'
         ? w[activity.reservation_status] : activity.reservation_status) : '';
-    const image = photo
-      ? `<img class="pt-activity-photo" src="${esc(photo)}" alt="${title}" loading="lazy" referrerpolicy="no-referrer">`
-      : '<div class="pt-activity-photo pt-activity-photo-fallback" aria-hidden="true">✦</div>';
+    // Each attraction's own approved image is the heading background.
+    // Missing photos use a quiet gradient, never an invented or giant placeholder.
+    const cover = photo ? `<img class="pt-activity-cover" src="${esc(photo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">` : '';
     const badge = fixed ? w.fixed : ticket ? w.booked : w.flexible;
     const detailFacts = [
       activity.time && [w.recommended, activity.time, 'pt-clock'],
@@ -267,7 +267,8 @@
       duration && [w.duration, duration, 'pt-duration']
     ].filter(Boolean);
     return `<details class="pt-activity" name="${esc(groupName)}" data-activity-id="${esc(activity.activity_id || `activity-${index}`)}">
-      <summary>
+      <summary class="pt-activity-cover-heading">
+        ${cover}
         <span class="pt-time" dir="ltr">${time}</span>
         <span class="pt-activity-overview">
           <span class="pt-title">${title}</span>
@@ -275,17 +276,9 @@
           <span class="pt-activity-tag">${esc(badge)}</span>
           ${ticket ? `<span class="pt-ticket" aria-label="${esc(w.booked)}">${esc(w.booked)}</span>` : ''}
         </span>
-        ${photo ? `<img class="pt-activity-thumb" src="${esc(photo)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span class="pt-activity-thumb pt-activity-thumb-fallback" aria-hidden="true">✦</span>'}
         <span class="pt-chevron" aria-hidden="true">⌄</span>
       </summary>
       <div class="pt-activity-body">
-        <button class="pt-detail-back" type="button" data-return-to-day>‹ ${esc(w.backToDay)}</button>
-        <div class="pt-detail-header">
-          <span class="pt-detail-eyebrow">${esc(day.label || w.day)}${day.date ? ` · ${esc(dateFormat(day.date, lang))}` : ''}</span>
-          <h4>${title}</h4>
-          <span class="pt-detail-subtitle">${esc(w.recommended)}: <bdi dir="ltr">${time}</bdi></span>
-        </div>
-        ${image}
         ${detailFacts.length ? `<dl class="pt-facts">${detailFacts.map(([label, value, cls]) => `<div class="${cls}"><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>` : ''}
         ${activity.address ? `<div class="pt-detail-address"><span><strong>${esc(w.address)}</strong><bdi dir="auto">${esc(activity.address)}</bdi></span>${externalLink(activity.map_url, w.directions, 'pt-map')}</div>` : ''}
         ${activity.description ? `<section class="pt-detail-description"><h5>${esc(lang === 'en' ? 'About this activity' : 'תיאור הפעילות')}</h5><p class="pt-description">${esc(activity.description)}</p></section>` : ''}
@@ -338,17 +331,6 @@
           disclosure.open = true;
           disclosure.querySelector('summary')?.focus({preventScroll: true});
           disclosure.scrollIntoView({block: 'nearest', behavior: 'smooth'});
-        }
-        return;
-      }
-      const back = event.target.closest('[data-return-to-day]');
-      if (back && content.contains(back)) {
-        const card = back.closest('.pt-activity');
-        if (card) {
-          card.open = false;
-          refreshDetailMode();
-          state.capture?.();
-          card.querySelector(':scope > summary')?.focus({preventScroll: true});
         }
         return;
       }
