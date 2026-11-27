@@ -327,6 +327,26 @@ test('agent switches itinerary days and adds a timed activity quickly without pu
     'The agent must still explicitly publish the draft');
 });
 
+test('removing a selected day never strands the agent in a blank view', async t => {
+  const page = await openFixture(t, { trips: [structuredClone(structuredTrip)], authenticated: true, pathname: '/' });
+  await editTrip(page);
+  const nav = page.locator('#itineraryEditor .editor-day-nav');
+  await nav.locator('[data-action="show-day"][data-day-index="1"]').click();
+  assert.equal(await page.locator('[data-day-panel="1"]').isVisible(), true);
+  await page.locator('[data-action="move-day-up"][data-day-index="1"]').click();
+  assert.equal(await page.locator('[data-day-panel="0"]').isVisible(), true,
+    'The day choice follows the day identity when it is reordered');
+  assert.equal(await page.locator('[data-day-panel="1"]').isVisible(), false);
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('[data-action="remove-day"][data-day-index="0"]').click();
+  assert.equal(await page.locator('.editor-day').count(), 1);
+  assert.equal(await page.locator('.editor-day').first().isVisible(), true,
+    'After deleting the selected day, the remaining itinerary must stay visible');
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.length), 0,
+    'Move/delete actions remain local until an explicit save');
+  await assertNoOverflow(page);
+});
+
 test('a new draft trip saves an empty day and a moved activity, then reloads both', async t => {
   const page = await openFixture(t, { trips: [], authenticated: true, pathname: '/' });
   await page.locator('[data-new-trip]').first().click();
