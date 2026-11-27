@@ -290,6 +290,10 @@
     }
 
     render(focusSelector) {
+      // Reordering keeps the selected day by ID; deleting it returns to all days.
+      if (this.activeDayId !== null && !this.days.some(day => day.id === this.activeDayId)) {
+        this.activeDayId = null;
+      }
       this.host.innerHTML = `<div class="editor-header"><div><h3>ימים ופעילויות</h3><p>בונים את המסלול כאן ושומרים יחד עם פרטי החופשה.</p></div>${this.kind === 'structured' ? `<div class="editor-buttons">${this.needsFeedbackIds ? this.button('prepare-feedback-ids', 'הפעלת דיווחים למסלול') : ''}${!this.days.length ? this.button('create-days-from-dates', 'יצירת ימים לפי תאריכים') : ''}${this.button('add-day', '＋ הוספת יום', 'class="editor-primary"')}</div>` : ''}</div>
         ${this.feedbackIdsPrepared ? '<p class="editor-notice" role="status">המזהים מוכנים. יש לשמור את החופשה כדי להפעיל דיווחים.</p>' : ''}
         ${this.kind === 'structured' ? `<p class="editor-hint">בתצוגת הלקוח הפעילויות ממוינות לפי השעה המומלצת. לשינוי זמן הפעילות יש לעדכן גם את השעה; סדר ידני קובע בין פעילויות באותה שעה.</p>${this.dayNavigationMarkup()}${this.days.length ? this.days.map((day, di) => this.dayMarkup(day, di)).join('') : '<div class="editor-empty">הוסיפו יום ראשון כדי להתחיל לבנות את המסלול.</div>'}${this.converted ? `<div class="editor-notice">ההמרה הוחלה בעורך בלבד. יש לבדוק את כל הפרטים לפני שמירת החופשה.${this.button('restore-original', 'ביטול ההמרה וחזרה למקור')}</div>${this.originalMarkup()}` : ''}` : `<div class="editor-notice"><strong>המסלול נשמר בפורמט ישן או לא מוכר.</strong><p>ניתן לשמור שינויים בפרטי החופשה בלי לשנות אותו. כדי לערוך ימים ופעילויות יש לבצע המרה מבוקרת.</p></div>${this.originalMarkup()}${this.importMarkup()}`}`;
