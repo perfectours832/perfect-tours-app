@@ -757,7 +757,33 @@
 
   async function start() {
     try {
-      const id = new URLSearchParams(location.search).get('trip');
+      const params = new URLSearchParams(location.search);
+      const id = params.get('trip');
+      // Owner-only static preview: no Supabase client, session, RPC, or real customer data.
+      // Deliberately unavailable on the Production hostname even if code is later merged.
+      const demoHost = /^deploy-preview-\\d+--glittering-fox-943f2e\\.netlify\\.app$/i.test(location.hostname)
+        || ['localhost', '127.0.0.1'].includes(location.hostname);
+      if (!id && params.get('demo') === 'peru' && demoHost) {
+        const demo = window.PerfectToursPeruDemo;
+        if (!demo?.trip || !window.ClientView) throw new Error('לא ניתן לפתוח את מסלול ההמחשה.');
+        const drawDemo = () => window.ClientView.render(demo.trip, demo.settings, lang,
+          {feedback: null, preview: true});
+        lang = 'he';
+        $('clientPage').classList.remove('hidden');
+        drawDemo();
+        document.querySelector('#clientNav [data-client-tab="itinerary"]')?.click();
+        const heading = $('timeline');
+        if (heading && !heading.querySelector('[data-peru-preview-notice]')) {
+          const note = document.createElement('div');
+          note.dataset.peruPreviewNotice = '';
+          note.className = 'pt-peru-demo-notice';
+          note.textContent = demo.label;
+          heading.prepend(note);
+        }
+        $('langBtn').addEventListener('click', () => { lang = lang === 'he' ? 'en' : 'he'; drawDemo(); });
+        $('loading').classList.add('hidden');
+        return;
+      }
       if (id && (navigator.onLine === false || !window.supabase)) {
         await showFlightTrip(id);
         return;
