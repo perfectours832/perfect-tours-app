@@ -352,6 +352,65 @@
     }, true);
   }
 
+  // Display an actual street map only when the itinerary includes grounded
+  // latitude/longitude. No API keys, geocoding guesses, or internal booking data.
+  function dayMapMarkup(activities, lang) {
+    const points = activities.map(activity => ({
+      lat: Number(activity.latitude), lon: Number(activity.longitude),
+      address: typeof activity.address === 'string' ? activity.address.trim() : ''
+    })).filter(point =>
+      Number.isFinite(point.lat) && Number.isFinite(point.lon) &&
+      point.lat >= -90 && point.lat <= 90 && point.lon >= -180 && point.lon <= 180 &&
+      point.address && point.lat !== 0 && point.lon !== 0);
+    const addresses = activities.map(activity => typeof activity.address === 'string'
+      ? activity.address.trim() : '').filter(Boolean).slice(0, 8);
+    if (!points.length && !addresses.length) return '';
+    const title = lang === 'en' ? 'Today’s map' : 'מפת היום';
+    const routeText = lang === 'en' ? 'Open route in Maps' : 'פתיחת המסלול במפות';
+    // The route link is a planning aid, not a verified travel-time estimate.
+    const mapUrl = new URL('https://www.google.com/maps/dir/');
+    if (addresses.length) {
+      const origin = addresses[0], destination = addresses.at(-1);
+      const intermediate = addresses.slice(1, -1);
+      mapUrl.searchParams.set('api', '1');
+      mapUrl.searchParams.set('origin', origin);
+      mapUrl.searchParams.set('destination', destination);
+      if (intermediate.length) mapUrl.searchParams.set('waypoints', intermediate.join('|'));
+    } else {
+      mapUrl.searchParams.set('api', '1');
+      mapUrl.searchParams.set('query', points.map(p => p.lat + ',' + p.lon).join(' '));
+    }
+    if (!points.length) {
+      return `<div class="pt-day-map pt-day-map-link-only"><span class="pt-day-map-heading">⌖ ${esc(title)}</span>
+        <a class="pt-day-map-link" href="${esc(mapUrl.href)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${esc(routeText)} ↗</a></div>`;
+    }
+    const latitudes = points.map(p => p.lat), longitudes = points.map(p => p.lon);
+    const latitudeMin = Math.min(...latitudes), latitudeMax = Math.max(...latitudes);
+    const longitudeMin = Math.min(...longitudes), longitudeMax = Math.max(...longitudes);
+    const deltaLat = Math.max(latitudeMax - latitudeMin, 0.012);
+    const deltaLon = Math.max(longitudeMax - longitudeMin, 0.015);
+    const centerLat = (latitudeMin + latitudeMax) / 2;
+    const centerLon = (longitudeMin + longitudeMax) / 2;
+    const south = Math.max(-90, centerLat - deltaLat * 0.7);
+    const north = Math.min(90, centerLat + deltaLat * 0.7);
+    const west = Math.max(-180, centerLon - deltaLon * 0.7);
+    const east = Math.min(180, centerLon + deltaLon * 0.7);
+    const osm = new URL('https://www.openstreetmap.org/export/embed.html');
+    osm.searchParams.set('bbox', [west, south, east, north].map(n => n.toFixed(6)).join(','));
+    osm.searchParams.set('layer', 'mapnik');
+    osm.searchParams.set('marker', centerLat.toFixed(6) + ',' + centerLon.toFixed(6));
+    return `<section class="pt-day-map" aria-label="${esc(title)}">
+      <div class="pt-day-map-header">
+        <strong>⌖ ${esc(title)}</strong>
+        <a class="pt-day-map-link" href="${esc(mapUrl.href)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${esc(routeText)} ↗</a>
+      </div>
+      <iframe class="pt-day-map-frame" title="${esc(title)}" src="${esc(osm.href)}"
+        loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin"
+        aria-label="${esc(title)}"></iframe>
+      <small class="pt-map-attribution">© OpenStreetMap contributors · ${points.length} ${esc(lang === 'en' ? 'mapped stops' : 'תחנות במפה')}</small>
+    </section>`;
+  }
+
   function renderTimeline(host, input, lang = 'he', options = {}) {
     if (!host) return;
     const w = words(lang);
@@ -400,7 +459,7 @@
       host.dataset.selectedDay = day.id;
       host.querySelectorAll('.pt-day-button').forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
       const activities = M.orderedActivities(day.activities);
-      content.innerHTML = `<div class="pt-day-heading"><div><span class="pt-day-kicker">${esc(w.forDay)}</span><h3>${esc(day.label || `${w.day} ${index + 1}`)}</h3>${day.date ? `<time datetime="${esc(day.date)}">${esc(dateFormat(day.date, lang))}</time>` : ''}</div><span>${esc(w.count(activities.length))}</span></div>${activities.length ? activities.map((activity, i) => renderActivity(activity, day, i, lang, state.groupName)).join('') : `<p class="pt-empty">${esc(w.emptyDay)}</p>`}`;
+      content.innerHTML = `${dayMapMarkup(activities, lang)}${activities.length ? activities.map((activity, i) => renderActivity(activity, day, i, lang, state.groupName)).join('') : `<p class="pt-empty">${esc(w.emptyDay)}</p>`}`;
       content.querySelectorAll('.pt-activity').forEach(card => { card.open = state.openByDay.get(day.id)?.has(card.dataset.activityId) || false; });
       content.classList.toggle('pt-detail-mode', Boolean(content.querySelector('.pt-activity[open]')));
       content.querySelectorAll('img').forEach(image => image.addEventListener('error', () => { image.hidden = true; }, {once: true}));
