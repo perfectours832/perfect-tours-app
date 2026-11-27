@@ -137,6 +137,26 @@ async function sendRequest(page, message = 'נעדיף להתחיל מאוחר �
   return page.evaluate(() => window.__testFeedback['test-trip-1'].requests.at(-1).id);
 }
 
+test('premium attraction shortcuts open the existing private report and change-request forms', async t => {
+  const page = await openFixture(t);
+  await openActivity(page, 'test-museum', {report: false});
+  const card = page.locator('details.pt-activity[data-activity-id="test-museum"]');
+  const shortcuts = card.locator('.pt-detail-feedback-actions');
+  assert.equal(await shortcuts.locator('button').count(), 2);
+  await shortcuts.locator('[data-client-feedback="request"]').click();
+  assert.equal(await card.locator('.cf-request-details').getAttribute('open'), '');
+  assert.equal(await requestForm(page).isVisible(), true);
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.length), 0,
+    'Opening a change request never silently submits or changes the official itinerary');
+  await shortcuts.locator('[data-client-feedback="report"]').click();
+  assert.equal(await card.locator('.cf-report-details').getAttribute('open'), '');
+  assert.equal(await activityForm(page, 'test-museum').isVisible(), true);
+  await assertNoOverflow(page);
+  await card.locator('[data-return-to-day]').click();
+  assert.equal(await card.getAttribute('open'), null);
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.length), 0);
+});
+
 test('activity completion, rating, comment and delay survive a client reload without changing the official itinerary', async t => {
   const page = await openFixture(t);
   let form = await openActivity(page);
