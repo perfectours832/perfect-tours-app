@@ -173,8 +173,8 @@ test('customer premium timeline opens a full attraction detail and returns witho
   assert.equal(await timeline.locator('.pt-detail-booking').count(), 1);
   assert.equal(await timeline.locator('.pt-detail-description').count(), 1);
   assert.equal(await timeline.locator('.pt-detail-back').isVisible(), true);
-  assert.equal(await timeline.locator('.pt-activity:not([open])').first().isVisible(), false,
-    'Other cards are hidden while the expanded detail is active');
+  assert.equal(await timeline.locator('.pt-activity:not([open])').first().isVisible(), true,
+    'Other activities remain keyboard/touch accessible while a detail is open');
   assert.equal(await timeline.locator('.pt-detail-address .pt-map').getAttribute('href'), 'https://maps.example.test/museum');
   assert.equal(await timeline.locator('.pt-activity-actions .pt-document').getAttribute('href'), 'https://documents.example.test/ticket.pdf');
   await assertNoOverflow(page);
