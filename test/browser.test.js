@@ -108,6 +108,15 @@ async function openClientItinerary(page) {
 test('Peru preview uses real customer UI with three full days and uniformly sized interactive cards', async t => {
   const page = await openFixture(t, {pathname: '/peru-demo.html'});
   await page.locator('#client-itinerary').waitFor({state:'visible'});
+  const loading = page.locator('#loading');
+  assert.equal(await loading.isVisible(), false,
+    'Loading splash must disappear when the customer itinerary is ready');
+  const layout = await page.evaluate(() => ({
+    customerTop: Math.round(document.getElementById('clientPage').getBoundingClientRect().top),
+    loadingHeight: Math.round(document.getElementById('loading').getBoundingClientRect().height)
+  }));
+  assert.equal(layout.loadingHeight, 0, 'Hidden loading section must not reserve a viewport');
+  assert.ok(layout.customerTop <= 1, `Customer app should start at the top: ${JSON.stringify(layout)}`);
   const timeline = page.locator('#timeline');
   assert.equal(await timeline.locator('.pt-day-button').count(), 3);
   assert.match(await timeline.locator('.pt-itinerary-hero').innerText(), /פרו|קוסקו/);
