@@ -120,6 +120,9 @@
       feedback: localFeedback
     });
     document.querySelector('[data-client-tab="itinerary"]')?.click();
+    // The demo bypasses app.js bootstrap; dismiss its full-screen loading section
+    // after the customer screen has successfully rendered.
+    document.getElementById('loading')?.classList.add('hidden');
     document.getElementById('langBtn')?.addEventListener('click', () => {
       const lang = document.documentElement.lang === 'he' ? 'en' : 'he';
       window.ClientView.render(trip, settings, lang, {preview:true,feedback:localFeedback});
