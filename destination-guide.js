@@ -366,10 +366,10 @@
       // Only explicitly reviewed, attributed photographs qualify.
       const governmentImages = {
         SE: {
-          url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Riksdagshuset%20Stockholm.jpg?width=1200',
+          url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Sveriges_riksdag.jpg?width=960',
           alt: {he: 'בניין הפרלמנט השוודי בסטוקהולם', en: 'Swedish Parliament House, Stockholm'},
-          credit: 'Wikimedia Commons — attribution on source page',
-          sourceUrl: 'https://commons.wikimedia.org/wiki/File:Riksdagshuset_Stockholm.jpg'
+          credit: 'Christian Gidlöf / Wikimedia Commons (Public domain)',
+          sourceUrl: 'https://commons.wikimedia.org/wiki/File:Sveriges_riksdag.jpg'
         },
         PE: {
           url: 'https://upload.wikimedia.org/wikipedia/commons/d/d3/Palacio_de_Gobierno_Per%C3%BA.jpg',
