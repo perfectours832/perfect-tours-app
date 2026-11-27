@@ -105,6 +105,44 @@ async function openClientItinerary(page) {
   await page.locator('#client-itinerary').waitFor({ state: 'visible' });
 }
 
+test('Peru preview uses real customer UI with three full days and uniformly sized interactive cards', async t => {
+  const page = await openFixture(t, {pathname: '/peru-demo.html'});
+  await page.locator('#client-itinerary').waitFor({state:'visible'});
+  const timeline = page.locator('#timeline');
+  assert.equal(await timeline.locator('.pt-day-button').count(), 3);
+  assert.match(await timeline.locator('.pt-itinerary-hero').innerText(), /פרו|קוסקו/);
+  assert.doesNotMatch(await page.locator('#clientPage').innerText(), /TEST ONLY|טיוטת בדיקה/,
+    'Customer-facing demo uses realistic editorial labels');
+  assert.equal(await page.locator('#clientPage .peru-demo-notice').count(), 1);
+  assert.match(await page.locator('#clientPage .peru-demo-notice').innerText(), /להמחשה בלבד/);
+  for (const [index, expected] of [[0,5],[1,6],[2,5]]) {
+    await timeline.locator('.pt-day-button').nth(index).click();
+    const cards = timeline.locator('.pt-activity');
+    assert.equal(await cards.count(), expected, 'Day '+(index+1)+' has a complete schedule');
+    const heights = await cards.locator(':scope > summary').evaluateAll(items =>
+      items.map(item => Math.round(item.getBoundingClientRect().height)));
+    assert.ok(heights.every(height => height === heights[0] && height === 154),
+      'All collapsed attraction headings have identical 154px height: '+JSON.stringify(heights));
+    await assertNoOverflow(page);
+  }
+  await timeline.locator('.pt-day-button').first().click();
+  const cards = timeline.locator('.pt-activity');
+  await cards.first().locator(':scope > summary').click();
+  assert.equal(await cards.first().getAttribute('open'), '');
+  await cards.nth(1).locator(':scope > summary').click();
+  assert.equal(await cards.first().getAttribute('open'), null);
+  assert.equal(await cards.nth(1).getAttribute('open'), '');
+  assert.equal(await cards.nth(1).locator('.peru-demo-feedback .cf-details').count(), 2);
+  await cards.nth(1).locator('.peru-demo-feedback .cf-details').nth(1).locator(':scope > summary').click();
+  await cards.nth(1).locator('[data-demo-request]').fill('נעדיף שעה מאוחרת יותר');
+  await cards.nth(1).locator('[data-demo-send]').click();
+  assert.match(await cards.nth(1).locator('.peru-demo-result').last().innerText(), /לא נשלח מידע/);
+  await cards.nth(1).locator(':scope > summary').click();
+  assert.equal(await cards.nth(1).getAttribute('open'), null);
+  await fs.mkdir(path.join(root,'artifacts'), {recursive:true});
+  await page.screenshot({path:path.join(root,'artifacts','peru-demo-client-android.png'),fullPage:false});
+});
+
 test('Android client groups days, keeps summaries compact and distinguishes booked tickets from entry time', async t => {
   const page = await openFixture(t);
   await openClientItinerary(page);
