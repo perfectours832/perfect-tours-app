@@ -353,3 +353,49 @@ body:has(#clientPage:not(.hidden)) > .toast { bottom: calc(90px + env(safe-area-
   #clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading { min-height: 116px; padding: 14px 10px; gap: 8px; }
   #clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-time { flex-basis: 42px; font-size: 13px; }
 }
+
+/* Owner acceptance: uniform activity header height (all titles, all days, all images).
+   Clamp text rather than permitting variable-height cards; expanded content stays fluid. */
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading,
+#clientPage #client-itinerary .pt-detail-mode > .pt-activity[open] > summary.pt-activity-cover-heading {
+  box-sizing: border-box;
+  height: 154px;
+  min-height: 154px;
+  max-height: 154px;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-activity-overview {
+  min-height: 0;
+  max-height: 132px;
+  overflow: hidden;
+  align-content: center;
+}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  max-height: 2.6em;
+}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-activity-excerpt {
+  -webkit-line-clamp: 2;
+  max-height: 3.1em;
+}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-activity-tag,
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-ticket {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+@media (max-width: 390px) {
+  #clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading,
+  #clientPage #client-itinerary .pt-detail-mode > .pt-activity[open] > summary.pt-activity-cover-heading {
+    height: 154px;
+    min-height: 154px;
+    max-height: 154px;
+  }
+}
+/* Preview-only fictional itinerary banner: transparent but never an intrusive TEST label. */
+#clientPage .peru-demo-notice { margin: 12px 22px 4px; border: 1px solid #e7d4ad; border-radius: 12px; padding: 10px 13px; background: #fffbf2; color: #695437; font-size: 12px; line-height: 1.55; text-align: center; }
