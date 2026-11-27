@@ -122,7 +122,9 @@ test('Android client groups days, keeps summaries compact and distinguishes book
   const summaryText = await summary.innerText();
   assert.match(summaryText, /10:00/);
   assert.match(summaryText, /כרטיס/);
-  assert.doesNotMatch(summaryText, /קומה|כתובת|10:15/);
+  assert.match(summaryText, /קומה ראשונה/, 'Customer timeline shows a short activity preview');
+  assert.doesNotMatch(summaryText, /10:15|כתובת|supplier_reference/,
+    'Fixed booking details and internal metadata remain in the opened card');
   assert.equal(await summary.locator('a, button, input').count(), 0);
   assert.equal(await museum.getAttribute('open'), null);
   await summary.click();
