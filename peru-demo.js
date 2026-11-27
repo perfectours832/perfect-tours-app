@@ -11,6 +11,26 @@
   // This is a sample proposal, not a reservation. Times are illustrative and require
   // checking tickets, rail schedules, weather, fitness, and local guide availability.
   const dayDates = ['2026-12-06', '2026-12-07', '2026-12-08'];
+  // Published geographic reference coordinates (approximate town/site centroids);
+  // map visualization only. Official route and entry coordinates need agent validation.
+  const places = {
+    arrival: [-13.516711, -71.978822],
+    plaza: [-13.516711, -71.978822],
+    lunch: [-13.516711, -71.978822],
+    sanblas: [-13.5150, -71.9728],
+    evening: [-13.516711, -71.978822],
+    depart: [-13.42417, -71.85778],
+    pisac: [-13.4195, -71.8509],
+    urubamba: [-13.3052, -72.1246],
+    ollanta: [-13.2585231, -72.264074],
+    train: [-13.2585231, -72.264074],
+    aguas: [-13.15472, -72.52528],
+    bus: [-13.15472, -72.52528],
+    site: [-13.16286435, -72.545249],
+    down: [-13.15472, -72.52528],
+    returnrail: [-13.15472, -72.52528],
+    returncusco: [-13.516711, -71.978822]
+  };
   const activity = (day, id, time, title, description, duration, location, photo = '', extra = '') => ({
     activity_id: 'peru-' + id,
     day_id: 'peru-day-' + day,
@@ -21,6 +41,8 @@
     description: description + (extra ? '\n\n' + extra : ''),
     duration_minutes: duration,
     address: location || '',
+    latitude: places[id]?.[0],
+    longitude: places[id]?.[1],
     image_url: photo,
     map_url: location
       ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(location)
