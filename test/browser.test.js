@@ -105,6 +105,45 @@ async function openClientItinerary(page) {
   await page.locator('#client-itinerary').waitFor({ state: 'visible' });
 }
 
+test('Peru owner demo renders three complete customer days with exact equal card sizes and no live customer access', async t => {
+  const page = await openFixture(t, {pathname: '/?demo=peru'});
+  await page.locator('#client-itinerary').waitFor({state:'visible'});
+  await assertNoOverflow(page);
+  assert.equal(await page.locator('#adminPage').isVisible(), false);
+  assert.equal(await page.locator('#clientNav [data-client-tab="itinerary"]').getAttribute('aria-current'), 'page');
+  assert.match(await page.locator('#timeline').innerText(), /פרו|קוסקו/);
+  assert.equal(await page.locator('#timeline .pt-day-button').count(), 3);
+  assert.equal(await page.locator('#timeline [data-peru-preview-notice]').count(), 1);
+  assert.doesNotMatch(await page.locator('#clientPage').innerText(), /TEST|טסט|בדיקת דמה/);
+  const expected = [6,7,6];
+  for (let d = 0; d < 3; d++) {
+    await page.locator('#timeline .pt-day-button').nth(d).click();
+    const cards = page.locator('#timeline .pt-activity');
+    assert.equal(await cards.count(), expected[d], `Full illustrated day ${d + 1} is present`);
+    const sizes = await cards.evaluateAll(nodes => nodes.map(node => Math.round(node.querySelector(':scope > summary').getBoundingClientRect().height)));
+    assert.ok(sizes.every(size => size === sizes[0]), `All collapsed activity headings have identical height on day ${d + 1}: ${sizes}`);
+    assert.equal(await cards.locator('.pt-activity-cover').count(), expected[d], 'All activities include a photo-backed header');
+    const first = cards.first();
+    await first.locator(':scope > summary').click();
+    assert.equal(await first.getAttribute('open'), '');
+    assert.equal(Math.round(await first.locator(':scope > summary').evaluate(node => node.getBoundingClientRect().height)), sizes[0],
+      'Opening an activity does not resize its photo heading');
+    await cards.nth(1).locator(':scope > summary').click();
+    assert.equal(await first.getAttribute('open'), null, 'Opening the next activity closes its predecessor');
+    await cards.nth(1).locator(':scope > summary').click();
+    assert.equal(await cards.locator(':scope > summary').count(), expected[d]);
+    assert.equal(await page.locator('.pt-activity[open]').count(), 0, 'Tapping the open header closes the activity');
+  }
+  assert.equal(await page.locator('#docs a').count(), 0, 'No invented reservation documents');
+  assert.equal(await page.locator('.pt-detail-feedback-actions, [data-client-feedback]').count(), 0,
+    'Read-only demo has no duplicate or fake submit actions');
+  assert.equal(await page.evaluate(() => Array.isArray(window.__testRpcWrites) ? window.__testRpcWrites.length : 0), 0,
+    'The demo never calls a real or mocked booking RPC');
+  await page.locator('#langBtn').click();
+  assert.equal(await page.locator('#timeline .pt-day-button').count(), 3);
+  assert.equal(await page.locator('#timeline [data-peru-preview-notice]').count(), 1);
+});
+
 test('Android client groups days, keeps summaries compact and distinguishes booked tickets from entry time', async t => {
   const page = await openFixture(t);
   await openClientItinerary(page);
