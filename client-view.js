@@ -260,7 +260,7 @@
     // Each attraction's own approved image is the heading background.
     // Missing photos use a quiet gradient, never an invented or giant placeholder.
     const cover = photo ? `<img class="pt-activity-cover" src="${esc(photo)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '';
-    const badge = fixed ? w.fixed : ticket ? w.booked : w.flexible;
+    const badge = fixed ? w.fixed : '';
     const detailFacts = [
       activity.time && [w.recommended, activity.time, 'pt-clock'],
       activity.entry_time && [w.entry, activity.entry_time, 'pt-fixed-entry'],
@@ -272,7 +272,7 @@
         <span class="pt-time" dir="ltr">${time}</span>
         <span class="pt-activity-overview">
           <span class="pt-title">${title}</span>
-          <span class="pt-activity-tag">${esc(badge)}</span>
+          ${badge ? `<span class="pt-activity-tag">${esc(badge)}</span>` : ''}
           ${ticket ? `<span class="pt-ticket" aria-label="${esc(w.booked)}">${esc(w.booked)}</span>` : ''}
         </span>
         <span class="pt-chevron" aria-hidden="true">⌄</span>
