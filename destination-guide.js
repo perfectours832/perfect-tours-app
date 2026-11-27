@@ -362,9 +362,22 @@
       const destination = str(trip?.destination).trim().slice(0, 200);
       host.innerHTML = `<section class="dg-empty">${icon('globe')}<span class="dg-eyebrow">${esc(w.guide)}</span><h2 id="${prefix}-title" tabindex="-1">${esc(w.emptyTitle)}</h2>${destination ? `<p class="dg-empty-destination">${esc(destination)}</p>` : ''}<p>${esc(w.emptyText)}</p></section>`;
     } else {
-      const image = safeImage(guide.image?.url);
-      const credit = external(guide.image?.sourceUrl, esc(str(guide.image?.credit) || w.photo), 'dg-image-credit');
-      const license = external(guide.image?.licenseUrl, esc(str(guide.image?.license) || 'License'), 'dg-image-credit');
+      // Country identity covers use civic architecture, not tourist attractions.
+      // Only explicitly reviewed, attributed photographs qualify.
+      const governmentImages = {
+        PE: {
+          url: 'https://upload.wikimedia.org/wikipedia/commons/d/d3/Palacio_de_Gobierno_Per%C3%BA.jpg',
+          alt: {he: 'ארמון הממשלה בלימה, פרו', en: 'Government Palace, Lima, Peru'},
+          credit: 'Herwarth Morales / Wikimedia Commons',
+          sourceUrl: 'https://commons.wikimedia.org/wiki/File:Palacio_de_Gobierno_Per%C3%BA.jpg',
+          license: 'CC BY-SA 4.0',
+          licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/'
+        }
+      };
+      const civicImage = governmentImages[guide.code];
+      const image = safeImage(civicImage?.url);
+      const credit = external(civicImage?.sourceUrl, esc(str(civicImage?.credit) || w.photo), 'dg-image-credit');
+      const license = external(civicImage?.licenseUrl, esc(str(civicImage?.license) || 'License'), 'dg-image-credit');
       const population = typeof guide.population?.value === 'number' ? guide.population.value : NaN;
       const populationValue = Number.isFinite(population) && population > 0 ? new Intl.NumberFormat(lang === 'en' ? 'en-GB' : 'he-IL').format(population) : '';
       const asOf = dateLabel(guide.population?.asOf, lang);
@@ -381,7 +394,7 @@
         const checked = dateLabel(item.checkedAt, lang);
         return link ? `<li>${link}${checked ? `<small>${esc(w.checked)} ${esc(checked)}</small>` : ''}</li>` : '';
       }).join('');
-      host.innerHTML = `<header class="dg-header"><div class="dg-hero${image ? ' dg-has-photo' : ''}">${image ? `<img class="dg-hero-photo" src="${esc(image)}" alt="${esc(local(guide.image?.alt, lang) || name)}" referrerpolicy="no-referrer">` : ''}<div class="dg-hero-content"><span class="dg-eyebrow">${esc(w.guide)}</span><h2 id="${prefix}-title" tabindex="-1"><span class="dg-country-flag" aria-hidden="true">${esc(str(guide.flag))}</span>${esc(name)}</h2></div></div>${credit || license ? `<div class="dg-photo-credits">${credit}${credit && license ? '<span aria-hidden="true"> · </span>' : ''}${license}</div>` : ''}</header>
+      host.innerHTML = `<header class="dg-header"><div class="dg-hero${image ? ' dg-has-photo' : ''}">${image ? `<img class="dg-hero-photo" src="${esc(image)}" alt="${esc(local(civicImage?.alt, lang) || name)}" referrerpolicy="no-referrer">` : ''}<div class="dg-hero-content"><span class="dg-eyebrow">${esc(w.guide)}</span><h2 id="${prefix}-title" tabindex="-1"><span class="dg-country-flag" aria-hidden="true">${esc(str(guide.flag))}</span>${esc(name)}</h2></div></div>${credit || license ? `<div class="dg-photo-credits">${credit}${credit && license ? '<span aria-hidden="true"> · </span>' : ''}${license}</div>` : ''}</header>
         <div class="dg-card-grid" aria-label="${esc(w.guide)}">
           ${card('people', w.population, esc(populationValue), asOf ? `${w.asOf}${asOf}` : '', guide.generic ? `https://data.worldbank.org/indicator/SP.POP.TOTL?locations=${encodeURIComponent(guide.code)}` : '')}
           ${card('pin', w.capital, esc(capitalName), mapsUrl ? w.maps : '', mapsUrl)}
