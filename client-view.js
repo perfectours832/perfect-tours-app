@@ -428,6 +428,27 @@
       return;
     }
     const days = decoded.days;
+    // Owner rule: a photograph may appear on only one activity in the entire trip.
+    // Normalize common Wikimedia thumbnail variants and ignore query/fragment variants.
+    const usedActivityPhotos = new Set();
+    const uniqueActivityPhoto = activity => {
+      const url = M.safeUrl(activity.image_url);
+      if (!url) return {...activity, image_url: ''};
+      let key;
+      try {
+        const parsed = new URL(url);
+        let path = decodeURIComponent(parsed.pathname);
+        if (parsed.hostname === 'upload.wikimedia.org') {
+          path = path.replace('/thumb/', '/').replace(/\/\d+px-[^/]+$/, '');
+        }
+        key = parsed.hostname.toLowerCase() + path;
+      } catch (_) { key = url; }
+      if (usedActivityPhotos.has(key)) return {...activity, image_url: ''};
+      usedActivityPhotos.add(key);
+      return activity;
+    };
+    const visualDays = days.map(day => M.orderedActivities(day.activities).map(uniqueActivityPhoto));
+
     if (!days.length) {
       host.innerHTML = `<p class="pt-empty">${esc(w.empty)}</p>`;
       return;
@@ -467,7 +488,7 @@
       host.querySelectorAll('.pt-day-button').forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
       const activities = M.orderedActivities(day.activities);
       updateMap();
-      content.innerHTML = `${activities.length ? activities.map((activity, i) => renderActivity(activity, day, i, lang, state.groupName)).join('') : `<p class="pt-empty">${esc(w.emptyDay)}</p>`}`;
+      content.innerHTML = `${activities.length ? visualDays[activeIndex].map((activity, i) => renderActivity(activity, day, i, lang, state.groupName)).join('') : `<p class="pt-empty">${esc(w.emptyDay)}</p>`}`;
       content.querySelectorAll('.pt-activity').forEach(card => { card.open = state.openByDay.get(day.id)?.has(card.dataset.activityId) || false; });
       content.classList.toggle('pt-detail-mode', Boolean(content.querySelector('.pt-activity[open]')));
       content.querySelectorAll('img').forEach(image => image.addEventListener('error', () => { image.hidden = true; }, {once: true}));
