@@ -353,3 +353,49 @@ body:has(#clientPage:not(.hidden)) > .toast { bottom: calc(90px + env(safe-area-
   #clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading { min-height: 116px; padding: 14px 10px; gap: 8px; }
   #clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-time { flex-basis: 42px; font-size: 13px; }
 }
+
+/* Owner acceptance: all collapsed customer activity cards are precisely equal
+   height across titles, dates and image availability. Expanded detail is natural-height. */
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading,
+#clientPage #client-itinerary .pt-detail-mode > .pt-activity[open] > summary.pt-activity-cover-heading {
+  box-sizing: border-box;
+  height: 160px;
+  min-height: 160px;
+  max-height: 160px;
+  width: 100%;
+}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-activity-overview {
+  overflow: hidden;
+  max-height: 145px;
+  justify-content: center;
+}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-wrap: pretty;
+}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-activity-excerpt {
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+#clientPage #client-itinerary .pt-peru-demo-notice {
+  margin: 5px 3px 12px;
+  padding: 8px 12px;
+  border: 1px solid #e7dbbd;
+  border-radius: 10px;
+  background: #f8f0e0;
+  color: #6c5434;
+  font-size: 12px;
+  text-align: center;
+}
+@media (max-width:390px) {
+  #clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading,
+  #clientPage #client-itinerary .pt-detail-mode > .pt-activity[open] > summary.pt-activity-cover-heading {
+    height: 154px;
+    min-height: 154px;
+    max-height: 154px;
+  }
+}
