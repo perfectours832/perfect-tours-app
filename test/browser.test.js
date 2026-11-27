@@ -169,16 +169,16 @@ test('customer premium timeline opens a full attraction detail and returns witho
   await page.waitForFunction(() => document.querySelector('#timeline .pt-day-content')?.classList.contains('pt-detail-mode'));
   assert.equal(await museum.isVisible(), true);
   assert.equal(await timeline.locator('.pt-activity[open]').count(), 1);
-  assert.equal(await timeline.locator('.pt-detail-header h4').textContent(), 'מוזיאון הוותיקן · בדיקה');
-  assert.equal(await timeline.locator('.pt-detail-booking').count(), 1);
-  assert.equal(await timeline.locator('.pt-detail-description').count(), 1);
-  assert.equal(await timeline.locator('.pt-detail-back').isVisible(), true);
+  assert.equal(await museum.locator('.pt-detail-header h4').textContent(), 'מוזיאון הוותיקן · בדיקה');
+  assert.equal(await museum.locator('.pt-detail-booking').count(), 1);
+  assert.equal(await museum.locator('.pt-detail-description').count(), 1);
+  assert.equal(await museum.locator('.pt-detail-back').isVisible(), true);
   assert.equal(await timeline.locator('.pt-activity:not([open])').first().isVisible(), true,
     'Other activities remain keyboard/touch accessible while a detail is open');
-  assert.equal(await timeline.locator('.pt-detail-address .pt-map').getAttribute('href'), 'https://maps.example.test/museum');
-  assert.equal(await timeline.locator('.pt-activity-actions .pt-document').getAttribute('href'), 'https://documents.example.test/ticket.pdf');
+  assert.equal(await museum.locator('.pt-detail-address .pt-map').getAttribute('href'), 'https://maps.example.test/museum');
+  assert.equal(await museum.locator('.pt-activity-actions .pt-document').getAttribute('href'), 'https://documents.example.test/ticket.pdf');
   await assertNoOverflow(page);
-  await timeline.locator('.pt-detail-back').click();
+  await museum.locator('.pt-detail-back').click();
   assert.equal(await museum.getAttribute('open'), null);
   assert.equal(await timeline.locator('.pt-day-content').evaluate(node => node.classList.contains('pt-detail-mode')), false);
   assert.equal(await timeline.locator('.pt-activity').count(), 2);
