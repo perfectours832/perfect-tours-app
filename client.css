@@ -499,3 +499,17 @@ body:has(#clientPage:not(.hidden)) > .toast { bottom: calc(90px + env(safe-area-
   #clientPage #client-itinerary .pt-activity-body > .cf-activity > .cf-details > summary,
   #clientPage #client-itinerary .pt-activity-body > .peru-demo-feedback > .cf-details > summary { padding: 6px 9px; font-size: 11px; }
 }
+
+/* Owner: centered time above a fine horizontal divider and attraction name. */
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading,
+#clientPage #client-itinerary .pt-detail-mode > .pt-activity[open] > summary.pt-activity-cover-heading {
+ display:flex; flex-direction:column; justify-content:center; align-items:center; gap:7px; padding:12px 28px;
+}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-time {
+ flex:0 0 auto; width:78%; padding-bottom:7px; border-bottom:1px solid rgba(255,255,255,.65); text-align:center;
+}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-activity-overview {
+ flex:0 1 auto; width:100%; text-align:center; justify-items:center; gap:4px;
+}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-activity-tag {justify-self:center;}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-chevron {position:absolute; inset-inline-end:12px; top:50%; transform:translateY(-50%);}
