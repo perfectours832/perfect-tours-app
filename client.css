@@ -274,3 +274,86 @@ body:has(#clientPage:not(.hidden)) > .toast { bottom: calc(90px + env(safe-area-
 #clientPage #client-itinerary .pt-detail-feedback-actions button { border: 1px solid #d2bd92; border-radius: 24px; background: #f5ead6; color: #73562a; font: inherit; font-size: 12px; font-weight: 700; padding: 11px 7px; min-height: 44px; cursor: pointer; }
 #clientPage #client-itinerary .pt-detail-feedback-actions button:hover { background: #ebd8b4; }
 #clientPage #client-itinerary .pt-detail-feedback-actions button:focus-visible { outline: 3px solid #b18a42; outline-offset: 2px; }
+
+/* Owner feedback 2026-11-27: one visual heading, with the actual attraction
+   photo as the background. Tap that same heading to toggle the card. */
+#clientPage #client-itinerary .pt-activity { overflow: hidden; }
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading,
+#clientPage #client-itinerary .pt-detail-mode > .pt-activity[open] > summary.pt-activity-cover-heading {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: 128px;
+  padding: 19px 15px;
+  background: linear-gradient(115deg, #4f5e62, #a08c68);
+  color: #fff;
+  border-radius: 15px;
+  overflow: hidden;
+  align-items: end;
+  gap: 12px;
+}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(21,24,25,.89), rgba(29,30,29,.39) 63%, rgba(29,30,29,.22));
+  pointer-events: none;
+}
+#clientPage #client-itinerary .pt-activity-cover {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading :is(.pt-title,.pt-time,.pt-activity-excerpt,.pt-chevron) {
+  color: #fff;
+  border-color: #fff;
+  text-shadow: 0 1px 4px rgba(0,0,0,.62);
+}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-time {
+  flex-basis: 48px;
+  align-self: center;
+  font-size: 15px;
+  font-weight: 750;
+}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-activity-overview {
+  gap: 5px;
+}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-title {
+  font-size: clamp(17px,4.4vw,21px);
+  line-height: 1.25;
+  font-weight: 750;
+}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-activity-excerpt {
+  line-height: 1.55;
+  font-size: 12px;
+  opacity: .96;
+}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-activity-tag,
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-ticket {
+  color: #fff;
+  border: 1px solid #ffffff66;
+  background: #201e1b88;
+  font-size: 10px;
+  font-weight: 550;
+  text-shadow: none;
+}
+#clientPage #client-itinerary .pt-activity[open] > summary.pt-activity-cover-heading {
+  border-radius: 15px 15px 0 0;
+}
+#clientPage #client-itinerary .pt-activity[open] .pt-activity-body {
+  border-radius: 0 0 15px 15px;
+  padding: 16px 13px;
+}
+#clientPage #client-itinerary .pt-detail-mode .pt-day-heading,
+#clientPage #client-itinerary .pt-detail-mode .pt-activity:not([open]) {
+  display: revert;
+}
+@media (max-width:390px) {
+  #clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading { min-height: 116px; padding: 14px 10px; gap: 8px; }
+  #clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-time { flex-basis: 42px; font-size: 13px; }
+}
