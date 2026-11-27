@@ -152,7 +152,7 @@ test('premium attraction shortcuts open the existing private report and change-r
   assert.equal(await card.locator('.cf-report-details').getAttribute('open'), '');
   assert.equal(await activityForm(page, 'test-museum').isVisible(), true);
   await assertNoOverflow(page);
-  await card.locator('[data-return-to-day]').click();
+  await card.locator(':scope > summary').click();
   assert.equal(await card.getAttribute('open'), null);
   assert.equal(await page.evaluate(() => window.__testRpcWrites.length), 0);
 });
