@@ -10,7 +10,9 @@
     sanblas: image('San Blás - Cusco.jpg'),
     sacsay: image('Sacsayhuaman, Cusco.jpg'),
     ollanta: image('Ollantaytambo terraces.jpg'),
-    moray: image('Andean terraces inside of ollantaytambo the archaeological site 30.jpg'),
+    moray: image('Moray.jpg'),
+    chinchero: image('Chinchero.jpg'),
+    aguas: image('Aguas Calientes, Peru (Unsplash).jpg'),
     machu: image('Machupicchu vista panorámica.jpg'),
     machuNear: image('Machu Picchu Up-close Panorama.jpg')
   };
@@ -38,18 +40,18 @@
     ]),
     ...makeDay('יום 2 · העמק הקדוש', '2027-05-19', [
       ['08:00','יציאה מקוסקו לעמק הקדוש','ארוחת בוקר מוקדמת ויציאה ברכב פרטי או בהסעה מתואמת. מסלול התחבורה וזמני הנסיעה דורשים אישור.',90,'Cusco to Chinchero',photo.cusco],
-      ['09:30','הכפר צ׳ינצ׳רו','ביקור במרכז היישוב האנדי ובנופי העמק. אפשר להוסיף מפגש עם אומנות אריגה מקומית.',70,'Chinchero Peru',photo.ollanta],
+      ['09:30','הכפר צ׳ינצ׳רו','ביקור במרכז היישוב האנדי ובנופי העמק. אפשר להוסיף מפגש עם אומנות אריגה מקומית.',70,'Chinchero Peru',photo.chinchero],
       ['11:15','טרסות מוראי','סיור בטרסות החקלאיות המעגליות, עם הסבר על השיטות החקלאיות של האינקה. כניסה בהתאם לפעילות האתר.',75,'Moray Archaeological Site Peru',photo.moray],
       ['13:00','הפסקת צהריים באורובמבה','זמן לארוחה ולמנוחה באמצע העמק הקדוש. התאמה לצרכי כשרות ומזון תידרש לפני הזמנה.',75,'Urubamba Peru',photo.ollanta],
       ['15:00','אתר אוליינטאיטמבו','סיור במדרגות ובטרסות האבן של המצודה ההיסטורית; אפשר לקצר את הטיפוס לפי היכולת.',105,'Ollantaytambo Archaeological Site',photo.ollanta],
       ['18:00','רכבת לעיירת מאצ׳ו פיצ׳ו','הגעה לתחנת אוליינטאיטמבו, נסיעה ברכבת לאגואס קליינטס ולינה בעיירה. שעת הרכבת והכרטיסים דורשים אישור.',120,'Ollantaytambo Train Station Peru',photo.ollanta],
-      ['20:30','התארגנות ולינה באגואס קליינטס','ארוחת ערב ומנוחה לקראת ביקור מוקדם באתר. המלון וההסעות טרם הוזמנו.',60,'Aguas Calientes Peru',photo.machu]
+      ['20:30','התארגנות ולינה באגואס קליינטס','ארוחת ערב ומנוחה לקראת ביקור מוקדם באתר. המלון וההסעות טרם הוזמנו.',60,'Aguas Calientes Peru',photo.aguas]
     ]),
     ...makeDay('יום 3 · מאצ׳ו פיצ׳ו', '2027-05-20', [
       ['06:30','ארוחת בוקר ויציאה לאוטובוס','התארגנות רגועה ועלייה לאוטובוס מהעיירה לשער הכניסה למאצ׳ו פיצ׳ו. מומלץ להגיע לפני חלון הכניסה שנקבע.',75,'Aguas Calientes Machu Picchu bus',photo.machuNear],
       ['08:00','ביקור מודרך במאצ׳ו פיצ׳ו','סיור בין הטרסות והמבנים ההיסטוריים במסלול המאושר בכרטיס. **שעה ומסלול מותנים בכרטיס כניסה שנרכש בפועל**; כאן מדובר בהצעה בלבד.',165,'Machu Picchu Archaeological Site Peru',photo.machu],
-      ['11:15','ירידה לעיירה ומנוחה','חזרה באוטובוס לאגואס קליינטס, שתייה ומנוחה לאחר הביקור.',75,'Aguas Calientes Peru',photo.machuNear],
-      ['12:45','ארוחת צהריים וזמן חופשי','זמן להתרעננות, לסיור קצר במרכז העיירה ולארוחה בהתאם להעדפות המטיילים.',90,'Machu Picchu Pueblo Peru',photo.machu],
+      ['11:15','ירידה לעיירה ומנוחה','חזרה באוטובוס לאגואס קליינטס, שתייה ומנוחה לאחר הביקור.',75,'Aguas Calientes Peru',photo.aguas],
+      ['12:45','ארוחת צהריים וזמן חופשי','זמן להתרעננות, לסיור קצר במרכז העיירה ולארוחה בהתאם להעדפות המטיילים.',90,'Machu Picchu Pueblo Peru',photo.aguas],
       ['15:00','רכבת חזרה לאוליינטאיטמבו','יציאה ברכבת מעיירת מאצ׳ו פיצ׳ו בחזרה לעמק הקדוש. יש להתאים את שעת הרכבת לשעת הכניסה לאתר בפועל.',120,'Machu Picchu Pueblo Railway Station',photo.ollanta],
       ['17:30','נסיעה לקוסקו וסיום המסלול','איסוף בתחנה והמשך לקוסקו. שעת ההגעה תלויה בהסעה, בתנאי הדרך ובלוח הרכבות.',120,'Ollantaytambo to Cusco Peru',photo.cusco]
     ])
