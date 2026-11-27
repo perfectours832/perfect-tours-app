@@ -102,7 +102,8 @@
       });
       host.append(section);
     },
-    mountDay() {}
+    mountDay() {},
+    mountTrip() {}
   };
 
   const start = () => {
