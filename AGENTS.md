@@ -58,3 +58,7 @@ Keep meaningful progress pushed and update `docs/HANDOFF.md` with the branch/PR,
 Batch related changes into reviewed PRs and only deploy production when the owner requests it and the Netlify deployment budget allows. Never promise a live deployment based only on a GitHub merge. If a concurrent PR lands while you work, **recheck `origin/main` and reconcile again before merging**.
 
 When instructions and implementation disagree, investigate the live code and ask the owner about product behavior instead of discarding a newer feature. Keep changes small, additive, and reviewable.
+
+
+## Mandatory itinerary photography (owner 2026-11-27)
+Every activity needs a distinct, relevant photo across the entire itinerary, including across days. For meals without a named restaurant, use distinct local dishes appropriate to breakfast/lunch/dinner; illustrative food must not imply a reservation or dietary certification. Transport activities should show the relevant transport or route. Neutral backgrounds are an exceptional fallback, not a completed demo. Verify image loading, relevance and visual uniqueness before handing off a preview.
