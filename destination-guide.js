@@ -365,6 +365,12 @@
       // Country identity covers use civic architecture, not tourist attractions.
       // Only explicitly reviewed, attributed photographs qualify.
       const governmentImages = {
+        SE: {
+          url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Riksdagshuset%20Stockholm.jpg?width=1200',
+          alt: {he: 'בניין הפרלמנט השוודי בסטוקהולם', en: 'Swedish Parliament House, Stockholm'},
+          credit: 'Wikimedia Commons — attribution on source page',
+          sourceUrl: 'https://commons.wikimedia.org/wiki/File:Riksdagshuset_Stockholm.jpg'
+        },
         PE: {
           url: 'https://upload.wikimedia.org/wikipedia/commons/d/d3/Palacio_de_Gobierno_Per%C3%BA.jpg',
           alt: {he: 'ארמון הממשלה בלימה, פרו', en: 'Government Palace, Lima, Peru'},
