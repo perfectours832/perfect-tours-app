@@ -269,3 +269,8 @@ body:has(#clientPage:not(.hidden)) > .toast { bottom: calc(90px + env(safe-area-
 @media (prefers-reduced-motion: reduce) {
   #clientPage #client-itinerary .pt-chevron { transition: none; }
 }
+
+#clientPage #client-itinerary .pt-detail-feedback-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin: 12px 0 6px; }
+#clientPage #client-itinerary .pt-detail-feedback-actions button { border: 1px solid #d2bd92; border-radius: 24px; background: #f5ead6; color: #73562a; font: inherit; font-size: 12px; font-weight: 700; padding: 11px 7px; min-height: 44px; cursor: pointer; }
+#clientPage #client-itinerary .pt-detail-feedback-actions button:hover { background: #ebd8b4; }
+#clientPage #client-itinerary .pt-detail-feedback-actions button:focus-visible { outline: 3px solid #b18a42; outline-offset: 2px; }
