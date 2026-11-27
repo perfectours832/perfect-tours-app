@@ -761,25 +761,28 @@
       const id = params.get('trip');
       // Owner-only static preview: no Supabase client, session, RPC, or real customer data.
       // Deliberately unavailable on the Production hostname even if code is later merged.
-      const demoHost = /^deploy-preview-\\d+--glittering-fox-943f2e\\.netlify\\.app$/i.test(location.hostname)
+      const demoHost = /^deploy-preview-\d+--glittering-fox-943f2e\.netlify\.app$/i.test(location.hostname)
         || ['localhost', '127.0.0.1'].includes(location.hostname);
       if (!id && params.get('demo') === 'peru' && demoHost) {
         const demo = window.PerfectToursPeruDemo;
         if (!demo?.trip || !window.ClientView) throw new Error('לא ניתן לפתוח את מסלול ההמחשה.');
-        const drawDemo = () => window.ClientView.render(demo.trip, demo.settings, lang,
-          {feedback: null, preview: true});
+        const drawDemo = () => {
+          window.ClientView.render(demo.trip, demo.settings, lang, {feedback: null, preview: true});
+          const heading = $('timeline');
+          if (heading && !heading.querySelector('[data-peru-preview-notice]')) {
+            const note = document.createElement('div');
+            note.dataset.peruPreviewNotice = '';
+            note.className = 'pt-peru-demo-notice';
+            note.textContent = lang === 'en'
+              ? 'Illustrative itinerary · no bookings have been made'
+              : demo.label;
+            heading.prepend(note);
+          }
+        };
         lang = 'he';
         $('clientPage').classList.remove('hidden');
         drawDemo();
         document.querySelector('#clientNav [data-client-tab="itinerary"]')?.click();
-        const heading = $('timeline');
-        if (heading && !heading.querySelector('[data-peru-preview-notice]')) {
-          const note = document.createElement('div');
-          note.dataset.peruPreviewNotice = '';
-          note.className = 'pt-peru-demo-notice';
-          note.textContent = demo.label;
-          heading.prepend(note);
-        }
         $('langBtn').addEventListener('click', () => { lang = lang === 'he' ? 'en' : 'he'; drawDemo(); });
         $('loading').classList.add('hidden');
         return;
