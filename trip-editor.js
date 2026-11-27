@@ -34,6 +34,12 @@
         else this.openActivities.delete(id);
       }, true);
       this.host.addEventListener('click', event => this.handleAction(event));
+      this.host.addEventListener('keydown', event => {
+        if (event.key !== 'Enter' || !event.target.matches('[data-quick-title]')) return;
+        // The editor lives inside the trip form. Enter must not publish a trip.
+        event.preventDefault();
+        this.quickAddActivity(event.target.closest('[data-quick-add]'));
+      });
       this.load([]);
     }
 
@@ -58,6 +64,7 @@
       this.importText = '';
       this.importPreview = null;
       this.openActivities = new Set();
+      this.activeDayId = null; // All days remain visible until the agent chooses a tab.
       const persistedRows = Array.isArray(value) ? value.filter(row => row && typeof row === 'object') : [];
       const existingDayIds = new Set(persistedRows.map(row => row.day_id).filter(id => typeof id === 'string' && id.trim() && !/^day-index-\d+$/.test(id)));
       const existingActivityIds = new Set(persistedRows.map(row => row.activity_id).filter(id => typeof id === 'string' && id.trim() && !/^activity-index-\d+$/.test(id)));
@@ -201,8 +208,54 @@
       </details>`;
     }
 
+    dayNavigationMarkup() {
+      if (this.kind !== 'structured' || this.days.length < 2) return '';
+      const selected = this.days.some(day => day.id === this.activeDayId) ? this.activeDayId : null;
+      const all = this.button('show-all-days', 'כל הימים',
+        `class="editor-day-tab" aria-pressed="${selected === null}"`);
+      const tabs = this.days.map((day, di) => this.button('show-day',
+        `<span class="editor-day-tab-title">${this.escape(day.label || `יום ${di + 1}`)}</span><small>${day.activities.length} פעילויות</small>`,
+        `class="editor-day-tab" data-day-index="${di}" aria-pressed="${selected === day.id}"`)).join('');
+      return `<nav class="editor-day-nav" aria-label="בחירת יום במסלול">${all}${tabs}</nav>`;
+    }
+
+    quickAddMarkup(di) {
+      const id = `${this.prefix}-quick-${di}`;
+      return `<div class="editor-quick-add" data-quick-add data-day-index="${di}" role="group" aria-label="הוספה מהירה של פעילות">
+        <label for="${id}-title">שם הפעילות
+          <input id="${id}-title" data-quick-title data-day-index="${di}" type="text" maxlength="160" placeholder="למשל: סיור בעיר העתיקה" autocomplete="off">
+        </label>
+        <label for="${id}-time">שעה (לא חובה)
+          <input id="${id}-time" data-quick-time type="time" dir="ltr">
+        </label>
+        ${this.button('quick-add-activity', '＋ הוספה מהירה', `class="editor-quick-add-button" data-day-index="${di}"`)}
+      </div>`;
+    }
+
+    quickAddActivity(row) {
+      if (!row || this.kind !== 'structured') return;
+      const di = Number(row.dataset.dayIndex);
+      const day = this.days[di];
+      const nameInput = row.querySelector('[data-quick-title]');
+      const title = nameInput?.value.trim() || '';
+      const time = row.querySelector('[data-quick-time]')?.value || '';
+      if (!day || !title || title.length > 160) {
+        nameInput?.focus();
+        return;
+      }
+      if (time && !/^([01]\\d|2[0-3]):[0-5]\\d$/.test(time)) return;
+      // Same safe draft model as the full editor. Never auto-publish.
+      day.activities.push({
+        activity_id: this.model.createId(),
+        title, time, description: '', ticket_purchased: false
+      });
+      this.dirty = true;
+      this.render(`[data-quick-title][data-day-index="${di}"]`);
+    }
+
     dayMarkup(day, di) {
-      return `<section class="editor-day" data-day-panel="${di}" aria-label="${this.escape(day.label)}">
+      const visible = this.activeDayId === null || this.activeDayId === day.id;
+      return `<section class="editor-day" data-day-panel="${di}" aria-label="${this.escape(day.label)}" ${visible ? '' : 'hidden'}>
         <div class="editor-day-heading"><h4>${this.escape(day.label || `יום ${di + 1}`)}</h4><span>${day.activities.length} פעילויות</span></div>
         <div class="editor-fields editor-day-fields">
           ${this.field('שם היום', 'label', day.label, di)}
@@ -214,7 +267,8 @@
           ${this.button('remove-day', 'מחיקת יום', `class="editor-danger" data-day-index="${di}"`)}
         </div>
         ${day.activities.length ? day.activities.map((activity, ai) => this.activityMarkup(activity, di, ai)).join('') : '<p class="editor-empty">עדיין אין פעילויות ביום הזה.</p>'}
-        ${this.button('add-activity', '＋ הוספת פעילות', `class="editor-add-activity" data-day-index="${di}"`)}
+        ${this.quickAddMarkup(di)}
+        ${this.button('add-activity', 'פעילות עם פרטים נוספים', `class="editor-add-activity" data-day-index="${di}"`)}
       </section>`;
     }
 
@@ -238,7 +292,7 @@
     render(focusSelector) {
       this.host.innerHTML = `<div class="editor-header"><div><h3>ימים ופעילויות</h3><p>בונים את המסלול כאן ושומרים יחד עם פרטי החופשה.</p></div>${this.kind === 'structured' ? `<div class="editor-buttons">${this.needsFeedbackIds ? this.button('prepare-feedback-ids', 'הפעלת דיווחים למסלול') : ''}${!this.days.length ? this.button('create-days-from-dates', 'יצירת ימים לפי תאריכים') : ''}${this.button('add-day', '＋ הוספת יום', 'class="editor-primary"')}</div>` : ''}</div>
         ${this.feedbackIdsPrepared ? '<p class="editor-notice" role="status">המזהים מוכנים. יש לשמור את החופשה כדי להפעיל דיווחים.</p>' : ''}
-        ${this.kind === 'structured' ? `<p class="editor-hint">בתצוגת הלקוח הפעילויות ממוינות לפי השעה המומלצת. לשינוי זמן הפעילות יש לעדכן גם את השעה; סדר ידני קובע בין פעילויות באותה שעה.</p>${this.days.length ? this.days.map((day, di) => this.dayMarkup(day, di)).join('') : '<div class="editor-empty">הוסיפו יום ראשון כדי להתחיל לבנות את המסלול.</div>'}${this.converted ? `<div class="editor-notice">ההמרה הוחלה בעורך בלבד. יש לבדוק את כל הפרטים לפני שמירת החופשה.${this.button('restore-original', 'ביטול ההמרה וחזרה למקור')}</div>${this.originalMarkup()}` : ''}` : `<div class="editor-notice"><strong>המסלול נשמר בפורמט ישן או לא מוכר.</strong><p>ניתן לשמור שינויים בפרטי החופשה בלי לשנות אותו. כדי לערוך ימים ופעילויות יש לבצע המרה מבוקרת.</p></div>${this.originalMarkup()}${this.importMarkup()}`}`;
+        ${this.kind === 'structured' ? `<p class="editor-hint">בתצוגת הלקוח הפעילויות ממוינות לפי השעה המומלצת. לשינוי זמן הפעילות יש לעדכן גם את השעה; סדר ידני קובע בין פעילויות באותה שעה.</p>${this.dayNavigationMarkup()}${this.days.length ? this.days.map((day, di) => this.dayMarkup(day, di)).join('') : '<div class="editor-empty">הוסיפו יום ראשון כדי להתחיל לבנות את המסלול.</div>'}${this.converted ? `<div class="editor-notice">ההמרה הוחלה בעורך בלבד. יש לבדוק את כל הפרטים לפני שמירת החופשה.${this.button('restore-original', 'ביטול ההמרה וחזרה למקור')}</div>${this.originalMarkup()}` : ''}` : `<div class="editor-notice"><strong>המסלול נשמר בפורמט ישן או לא מוכר.</strong><p>ניתן לשמור שינויים בפרטי החופשה בלי לשנות אותו. כדי לערוך ימים ופעילויות יש לבצע המרה מבוקרת.</p></div>${this.originalMarkup()}${this.importMarkup()}`}`;
       if (focusSelector) this.host.querySelector(focusSelector)?.focus();
     }
 
@@ -267,7 +321,11 @@
         if (key === 'title') this.host.querySelector(`[data-activity-title="${di}-${ai}"]`).textContent = input.value || 'פעילות חדשה';
         if (key === 'time') this.host.querySelector(`[data-activity-time="${di}-${ai}"]`).textContent = input.value;
       }
-      if (ai === undefined && key === 'label') this.host.querySelector(`[data-day-panel="${di}"] h4`).textContent = input.value || `יום ${di + 1}`;
+      if (ai === undefined && key === 'label') {
+        this.host.querySelector(`[data-day-panel="${di}"] h4`).textContent = input.value || `יום ${di + 1}`;
+        const tabTitle = this.host.querySelector(`[data-action="show-day"][data-day-index="${di}"] .editor-day-tab-title`);
+        if (tabTitle) tabTitle.textContent = input.value || `יום ${di + 1}`;
+      }
     }
 
     moveToDay(select) {
@@ -331,6 +389,18 @@
       const di = Number(button.dataset.dayIndex);
       const ai = Number(button.dataset.activityIndex);
       const day = this.days[di];
+      if (action === 'show-all-days') {
+        this.activeDayId = null;
+        this.render();
+        return;
+      }
+      if (action === 'show-day') {
+        if (!day) return;
+        this.activeDayId = day.id;
+        this.render();
+        return;
+      }
+      if (action === 'quick-add-activity') return this.quickAddActivity(button.closest('[data-quick-add]'));
       if (action === 'download-original') return this.downloadOriginal();
       if (action === 'prepare-feedback-ids') return this.prepareFeedbackIds();
       if (action === 'create-days-from-dates') return this.createDaysFromDates();
