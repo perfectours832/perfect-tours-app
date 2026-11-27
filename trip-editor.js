@@ -243,7 +243,7 @@
         nameInput?.focus();
         return;
       }
-      if (time && !/^([01]\\d|2[0-3]):[0-5]\\d$/.test(time)) return;
+      if (time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return;
       // Same safe draft model as the full editor. Never auto-publish.
       day.activities.push({
         activity_id: this.model.createId(),
