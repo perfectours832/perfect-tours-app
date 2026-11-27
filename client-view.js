@@ -440,8 +440,16 @@
     const todayIndex = withinTrip ? days.findIndex(day => day.date === today) : -1;
     let activeIndex = previousIndex >= 0 ? previousIndex : Math.max(0, todayIndex);
     const coverPhoto = M.safeUrl(options.coverImage) || days.flatMap(day => day.activities).map(activity => M.safeUrl(activity.image_url)).find(Boolean);
-    host.innerHTML = `<div class="pt-itinerary-hero">${coverPhoto ? `<img src="${esc(coverPhoto)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<div class="pt-itinerary-hero-copy"><span>${esc(options.destination || w.itinerary)}</span><small>${esc([dateFormat(options.startDate, lang), dateFormat(options.endDate, lang)].filter(Boolean).join(' — '))}</small></div></div><nav class="pt-day-nav" aria-label="${esc(w.days)}">${days.map((day, index) => `<button type="button" class="pt-day-button" data-day-index="${index}" aria-pressed="${index === activeIndex}"${day.date === today ? ' aria-current="date"' : ''}><span>${esc(day.label || `${w.day} ${index + 1}`)}</span>${day.date ? `<small>${esc(day.date === today ? `${w.today} · ` : '')}${esc(dateFormat(day.date, lang, true))}</small>` : ''}</button>`).join('')}</nav><div class="pt-day-content" aria-live="polite"></div>`;
+    host.innerHTML = `<div class="pt-itinerary-hero">${coverPhoto ? `<img src="${esc(coverPhoto)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<div class="pt-itinerary-hero-copy"><span>${esc(options.destination || w.itinerary)}</span><small>${esc([dateFormat(options.startDate, lang), dateFormat(options.endDate, lang)].filter(Boolean).join(' — '))}</small><button type="button" class="pt-hero-map-toggle" aria-expanded="false" aria-controls="pt-hero-map-panel" style="align-self:flex-start;background:#fff9e9;color:#594525;border:1px solid #d6c39b;border-radius:20px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer">⌖ ${lang === 'en' ? 'Route map' : 'מפת המסלול'}</button></div></div><div id="pt-hero-map-panel" hidden></div><nav class="pt-day-nav" aria-label="${esc(w.days)}">${days.map((day, index) => `<button type="button" class="pt-day-button" data-day-index="${index}" aria-pressed="${index === activeIndex}"${day.date === today ? ' aria-current="date"' : ''}><span>${esc(day.label || `${w.day} ${index + 1}`)}</span>${day.date ? `<small>${esc(day.date === today ? `${w.today} · ` : '')}${esc(dateFormat(day.date, lang, true))}</small>` : ''}</button>`).join('')}</nav><div class="pt-day-content" aria-live="polite"></div>`;
     const content = host.querySelector('.pt-day-content');
+    const mapPanel = host.querySelector('#pt-hero-map-panel');
+    const mapToggle = host.querySelector('.pt-hero-map-toggle');
+    const updateMap = () => {
+      mapPanel.hidden = !state.mapOpen;
+      mapToggle.setAttribute('aria-expanded', String(Boolean(state.mapOpen)));
+      mapPanel.innerHTML = state.mapOpen ? dayMapMarkup(M.orderedActivities(days[activeIndex].activities), lang) : '';
+    };
+    mapToggle.addEventListener('click', () => { state.mapOpen = !state.mapOpen; updateMap(); });
     bindActivityAccordion(content, state);
     let shownDay = null;
     state.capture = () => {
@@ -458,7 +466,8 @@
       host.dataset.selectedDay = day.id;
       host.querySelectorAll('.pt-day-button').forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
       const activities = M.orderedActivities(day.activities);
-      content.innerHTML = `${dayMapMarkup(activities, lang)}${activities.length ? activities.map((activity, i) => renderActivity(activity, day, i, lang, state.groupName)).join('') : `<p class="pt-empty">${esc(w.emptyDay)}</p>`}`;
+      updateMap();
+      content.innerHTML = `${activities.length ? activities.map((activity, i) => renderActivity(activity, day, i, lang, state.groupName)).join('') : `<p class="pt-empty">${esc(w.emptyDay)}</p>`}`;
       content.querySelectorAll('.pt-activity').forEach(card => { card.open = state.openByDay.get(day.id)?.has(card.dataset.activityId) || false; });
       content.classList.toggle('pt-detail-mode', Boolean(content.querySelector('.pt-activity[open]')));
       content.querySelectorAll('img').forEach(image => image.addEventListener('error', () => { image.hidden = true; }, {once: true}));
