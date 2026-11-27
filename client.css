@@ -197,7 +197,7 @@ body:has(#clientPage:not(.hidden)) > .toast { bottom: calc(90px + env(safe-area-
 
 /* Premium customer itinerary. Scoped to the itinerary screen; other app tabs
    retain their existing design and form behavior. */
-#clientPage #client-itinerary { --pt-luxe-ink: #32271e; --pt-luxe-gold: #ad8742; background: #f9f5ee; }
+#clientPage #client-itinerary { --pt-luxe-ink: #32271e; --pt-luxe-gold: #ad8742; background: #f9f5ee; overflow-anchor: none; }
 #clientPage #client-itinerary .client-panel-content { padding-top: 14px; max-width: 780px; margin-inline: auto; }
 #clientPage #client-itinerary .section-heading { margin-bottom: 9px; }
 #clientPage #client-itinerary .section-heading h2 { color: #352819; font-size: clamp(23px, 5vw, 29px); font-weight: 700; }
