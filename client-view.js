@@ -33,7 +33,7 @@
     today: 'Today', switchLanguage: 'החלפה לעברית',
     timezone: zone => `Itinerary times use local time at your destination · ${zone}`,
     emptyDetails: 'Your trip details will appear here when your agent adds them.',
-    backToDay: 'Back to daily itinerary', forDay: 'Daily plan', travelTip: 'Plan ahead', flexible: 'Suggested activity', fixed: 'Fixed entry', included: 'Booking details', reportAction: 'Report / rate', requestAction: 'Request a change'
+    backToDay: 'Back to daily itinerary', forDay: 'Daily plan', travelTip: 'Plan ahead', flexible: 'Suggested activity', fixed: 'Fixed entry', included: 'Booking details'
   } : {
     itinerary: 'המסלול שלכם', days: 'ימי החופשה', day: 'יום', activities: 'פעילויות',
     empty: 'המסלול שלכם יופיע כאן בהמשך.', emptyDay: 'יום בקצב שלכם. עדיין לא נוספו פעילויות.',
@@ -54,7 +54,7 @@
     today: 'היום', switchLanguage: 'Switch to English',
     timezone: zone => `שעות המסלול לפי הזמן המקומי ביעד · ${zone}`,
     emptyDetails: 'פרטי החופשה יופיעו כאן לאחר שהסוכן יוסיף אותם.',
-    backToDay: 'חזרה ללוח הזמנים', forDay: 'הלו״ז היומי', travelTip: 'חשוב לדעת', flexible: 'פעילות גמישה', fixed: 'שעת כניסה מחייבת', included: 'פרטי ההזמנה', reportAction: 'דיווח ודירוג', requestAction: 'בקשת שינוי'
+    backToDay: 'חזרה ללוח הזמנים', forDay: 'הלו״ז היומי', travelTip: 'חשוב לדעת', flexible: 'פעילות גמישה', fixed: 'שעת כניסה מחייבת', included: 'פרטי ההזמנה'
   };
 
   function dateFormat(value, lang, short = false) {
@@ -323,17 +323,6 @@
       content.classList.toggle('pt-detail-mode', Boolean(opened));
     };
     content.addEventListener('click', event => {
-      const quickFeedback = event.target.closest('[data-client-feedback]');
-      if (quickFeedback && content.contains(quickFeedback)) {
-        const disclosure = quickFeedback.closest('.pt-activity-body')
-          ?.querySelector(quickFeedback.dataset.clientFeedback === 'request' ? '.cf-request-details' : '.cf-report-details');
-        if (disclosure) {
-          disclosure.open = true;
-          disclosure.querySelector('summary')?.focus({preventScroll: true});
-          disclosure.scrollIntoView({block: 'nearest', behavior: 'smooth'});
-        }
-        return;
-      }
       const summary = event.target.closest('.pt-activity > summary');
       if (!summary || !content.contains(summary) || event.defaultPrevented) return;
       const card = summary.parentElement;
@@ -416,16 +405,7 @@
       content.classList.toggle('pt-detail-mode', Boolean(content.querySelector('.pt-activity[open]')));
       content.querySelectorAll('img').forEach(image => image.addEventListener('error', () => { image.hidden = true; }, {once: true}));
       if (options.feedback) {
-        content.querySelectorAll('.pt-activity-body').forEach((host, i) => {
-          options.feedback.mountActivity(host, activities[i], day);
-          const report = host.querySelector('.cf-report-details');
-          const request = host.querySelector('.cf-request-details');
-          if (!report && !request) return;
-          const actions = document.createElement('div');
-          actions.className = 'pt-detail-feedback-actions';
-          actions.innerHTML = `${report ? `<button type="button" data-client-feedback="report">${esc(w.reportAction)}</button>` : ''}${request ? `<button type="button" data-client-feedback="request">${esc(w.requestAction)}</button>` : ''}`;
-          host.querySelector('.pt-activity-actions')?.after(actions);
-        });
+        content.querySelectorAll('.pt-activity-body').forEach((host, i) => options.feedback.mountActivity(host, activities[i], day));
         options.feedback.mountDay(content, day);
       }
     };
