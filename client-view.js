@@ -273,6 +273,7 @@
           <span class="pt-title">${title}</span>
           ${activity.description ? `<span class="pt-activity-excerpt">${esc(activity.description)}</span>` : ''}
           <span class="pt-activity-tag">${esc(badge)}</span>
+          ${ticket ? `<span class="pt-ticket" aria-label="${esc(w.booked)}">${esc(w.booked)}</span>` : ''}
         </span>
         ${photo ? `<img class="pt-activity-thumb" src="${esc(photo)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span class="pt-activity-thumb pt-activity-thumb-fallback" aria-hidden="true">✦</span>'}
         <span class="pt-chevron" aria-hidden="true">⌄</span>
