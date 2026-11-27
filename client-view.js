@@ -272,7 +272,6 @@
         <span class="pt-time" dir="ltr">${time}</span>
         <span class="pt-activity-overview">
           <span class="pt-title">${title}</span>
-          ${activity.description ? `<span class="pt-activity-excerpt">${esc(activity.description)}</span>` : ''}
           <span class="pt-activity-tag">${esc(badge)}</span>
           ${ticket ? `<span class="pt-ticket" aria-label="${esc(w.booked)}">${esc(w.booked)}</span>` : ''}
         </span>
