@@ -229,9 +229,9 @@ body:has(#clientPage:not(.hidden)) > .toast { bottom: calc(90px + env(safe-area-
 #clientPage #client-itinerary .pt-activity-thumb { flex: 0 0 81px; width: 81px; height: 75px; border-radius: 11px; object-fit: cover; background: #f0e5d2; }
 #clientPage #client-itinerary .pt-activity-thumb-fallback { display: grid; place-items: center; color: #ac864b; font-size: 28px; }
 #clientPage #client-itinerary .pt-activity .pt-chevron { flex: 0 0 7px; margin-inline: 1px; border-color: #a98a57; }
-#clientPage #client-itinerary .pt-detail-mode > .pt-activity:not([open]), #clientPage #client-itinerary .pt-detail-mode > .pt-day-heading { display: none; }
-#clientPage #client-itinerary .pt-detail-mode > .pt-activity[open] { border: none; box-shadow: none; background: transparent; margin: 0; }
-#clientPage #client-itinerary .pt-detail-mode > .pt-activity[open] > summary { display: none; }
+/* Keep other timeline cards keyboard/touch reachable even with one detail expanded. */
+#clientPage #client-itinerary .pt-detail-mode > .pt-activity[open] { border-color: #cbae73; box-shadow: 0 7px 23px #62441b12; }
+#clientPage #client-itinerary .pt-detail-mode > .pt-activity[open] > summary { background: #f7edda; border-radius: 15px 15px 0 0; }
 #clientPage #client-itinerary .pt-activity-body { padding: 14px; border: none; background: #fffdf9; border-radius: 16px; }
 #clientPage #client-itinerary .pt-detail-back { display: inline-flex; min-height: 42px; align-items: center; gap: 8px; color: #735728; border: 0; background: #f3ead9; border-radius: 22px; padding: 7px 14px; font-size: 12px; cursor: pointer; margin-bottom: 10px; }
 #clientPage #client-itinerary .pt-detail-header { display: grid; gap: 4px; margin: 2px 0 15px; }
