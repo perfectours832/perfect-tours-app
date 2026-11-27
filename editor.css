@@ -19,6 +19,37 @@
 .itinerary-editor .editor-primary:hover { background: #1c4c66; color: white; }
 .itinerary-editor .editor-danger { color: #963e3e; border-color: #e7caca; margin-inline-start: auto; }
 .itinerary-editor :is(button, input, select, textarea, summary):focus-visible { outline: 3px solid #b28b43; outline-offset: 2px; }
+.itinerary-editor .editor-day-nav {
+  display: flex; align-items: stretch; gap: 8px;
+  overflow-x: auto; padding: 4px 1px 10px; margin: 5px 0 6px;
+  scrollbar-width: thin; max-width: 100%;
+}
+.itinerary-editor .editor-day-nav .editor-day-tab {
+  display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px;
+  min-width: 108px; max-width: 180px; flex: 0 0 auto; padding: 8px 13px;
+  border-radius: 12px; background: #fff; border-color: #d9e1e4;
+  white-space: normal; text-align: center; line-height: 1.4;
+}
+.itinerary-editor .editor-day-tab-title { max-width: 100%; overflow-wrap: anywhere; }
+.itinerary-editor .editor-day-tab small { color: #637782; font-size: 11px; font-weight: 400; }
+.itinerary-editor .editor-day-nav .editor-day-tab[aria-pressed="true"] {
+  border-color: #b08a49; background: #fff9ed; color: #684e25;
+  box-shadow: inset 0 0 0 1px #b08a49;
+}
+.itinerary-editor .editor-day-nav .editor-day-tab[aria-pressed="true"] small { color: #80683f; }
+.itinerary-editor .editor-day[hidden] { display: none !important; }
+.itinerary-editor .editor-quick-add {
+  display: grid; grid-template-columns: minmax(0, 2fr) minmax(118px, 1fr) auto;
+  align-items: end; gap: 9px; margin-top: 14px; padding: 12px;
+  border-radius: 11px; border: 1px solid #e5dac7; background: #fffbf4;
+}
+.itinerary-editor .editor-quick-add label { min-width: 0; }
+.itinerary-editor .editor-quick-add :is(input, button) { margin-top: 5px; }
+.itinerary-editor .editor-quick-add .editor-quick-add-button {
+  background: #173d51; color: #fff; border-color: #173d51;
+  white-space: nowrap; min-height: 40px;
+}
+.itinerary-editor .editor-quick-add .editor-quick-add-button:hover { background: #28546a; color: #fff; }
 .itinerary-editor .editor-day { margin-top: 14px; padding: 14px; border: 1px solid var(--editor-line); border-radius: 12px; background: #fff; }
 .itinerary-editor .editor-day-heading { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 12px; }
 .itinerary-editor .editor-day-heading > span { color: #687980; font-size: 12px; }
@@ -64,6 +95,9 @@
   .itinerary-editor .editor-fields { grid-template-columns: minmax(0, 1fr); }
   .itinerary-editor .editor-wide { grid-column: auto; }
   .itinerary-editor .editor-day { padding: 10px; }
+  .itinerary-editor .editor-quick-add { grid-template-columns: minmax(0, 1fr) minmax(98px, .6fr); padding: 10px; }
+  .itinerary-editor .editor-quick-add .editor-quick-add-button { grid-column: 1 / -1; margin: 0; }
+  .itinerary-editor .editor-day-nav .editor-day-tab { min-width: 96px; padding: 8px 10px; }
   .itinerary-editor .editor-activity-body { padding: 10px; }
   .itinerary-editor .editor-activity-tools > .editor-danger { margin-inline-start: 0; }
 }

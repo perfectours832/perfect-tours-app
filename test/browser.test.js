@@ -274,6 +274,79 @@ test('a Hebrew agent can generate all dated itinerary days without replacing any
   assert.equal(await page.evaluate(() => window.__testRpcWrites.some(write => write.rpc === 'pt_trip_publish_draft')), false);
 });
 
+test('agent switches itinerary days and adds a timed activity quickly without publishing', async t => {
+  const page = await openFixture(t, { trips: [structuredClone(structuredTrip)], authenticated: true, pathname: '/' });
+  await editTrip(page);
+  const nav = page.locator('#itineraryEditor .editor-day-nav');
+  assert.equal(await nav.locator('[data-action="show-day"]').count(), 2);
+  assert.equal(await page.locator('[data-day-panel="0"]').isVisible(), true,
+    'All days stay visible by default for existing editing workflows');
+  await nav.locator('[data-action="show-day"][data-day-index="1"]').click();
+  assert.equal(await page.locator('[data-day-panel="0"]').isVisible(), false);
+  assert.equal(await page.locator('[data-day-panel="1"]').isVisible(), true);
+  assert.equal(await nav.locator('[data-action="show-day"][data-day-index="1"]').getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.length), 0,
+    'Switching days is a view action, not a draft save');
+
+  const quick = page.locator('[data-quick-add][data-day-index="1"]');
+  await quick.locator('[data-action="quick-add-activity"]').click();
+  assert.equal(await page.locator('[data-day-panel="1"] .editor-activity').count(), 1,
+    'An empty quick-add must never create a blank activity');
+  await quick.locator('[data-quick-title]').fill('סיור עצמאי בגנים · בדיקת UX');
+  await quick.locator('[data-quick-time]').fill('14:10');
+  await quick.locator('[data-quick-title]').press('Enter');
+  assert.equal(await page.locator('[data-day-panel="1"] .editor-activity').count(), 2,
+    'Pressing Enter adds an activity without submitting the enclosing trip form');
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.length), 0,
+    'Quick-add must stay a local unsaved draft');
+  assert.equal(await page.locator('[data-quick-title][data-day-index="1"]').inputValue(), '',
+    'Repeated quick entry starts with an empty field');
+  assert.equal(await nav.locator('[data-action="show-day"][data-day-index="1"] small').textContent(), '2 פעילויות');
+
+  await page.locator('[data-day-panel="1"] [data-field="label"]').fill('יום גנים ומוזיאונים');
+  assert.equal(await nav.locator('[data-action="show-day"][data-day-index="1"] .editor-day-tab-title').textContent(),
+    'יום גנים ומוזיאונים');
+  await nav.locator('[data-action="show-all-days"]').click();
+  assert.equal(await page.locator('[data-day-panel="0"]').isVisible(), true);
+  assert.equal(await page.locator('[data-day-panel="1"]').isVisible(), true);
+  await assertNoOverflow(page);
+  await page.locator('#saveDraftBtn').click();
+  await page.waitForFunction(() => window.__testRpcWrites.some(row => row.rpc === 'pt_trip_save_draft'));
+  const payload = await draftPayload(page);
+  const inserted = payload.itinerary.find(row => row.title === 'סיור עצמאי בגנים · בדיקת UX');
+  assert.ok(inserted, 'The quick-add item must survive normal draft serialization');
+  assert.equal(inserted.day, 'יום גנים ומוזיאונים');
+  assert.equal(inserted.time, '14:10');
+  assert.equal(inserted.ticket_purchased, false);
+  assert.ok(inserted.activity_id);
+  assert.ok(!inserted.document_url && !inserted.entry_time && !inserted.supplier_reference,
+    'Quick-add never guesses booking information, private documents or supplier data');
+  assert.equal(payload.itinerary.find(row => row.activity_id === 'test-museum').supplier_reference.id,
+    'TEST-SUPPLIER-123', 'Existing unrelated private metadata must be preserved');
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.some(row => row.rpc === 'pt_trip_publish_draft')), false,
+    'The agent must still explicitly publish the draft');
+});
+
+test('removing a selected day never strands the agent in a blank view', async t => {
+  const page = await openFixture(t, { trips: [structuredClone(structuredTrip)], authenticated: true, pathname: '/' });
+  await editTrip(page);
+  const nav = page.locator('#itineraryEditor .editor-day-nav');
+  await nav.locator('[data-action="show-day"][data-day-index="1"]').click();
+  assert.equal(await page.locator('[data-day-panel="1"]').isVisible(), true);
+  await page.locator('[data-action="move-day-up"][data-day-index="1"]').click();
+  assert.equal(await page.locator('[data-day-panel="0"]').isVisible(), true,
+    'The day choice follows the day identity when it is reordered');
+  assert.equal(await page.locator('[data-day-panel="1"]').isVisible(), false);
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('[data-action="remove-day"][data-day-index="0"]').click();
+  assert.equal(await page.locator('.editor-day').count(), 1);
+  assert.equal(await page.locator('.editor-day').first().isVisible(), true,
+    'After deleting the selected day, the remaining itinerary must stay visible');
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.length), 0,
+    'Move/delete actions remain local until an explicit save');
+  await assertNoOverflow(page);
+});
+
 test('a new draft trip saves an empty day and a moved activity, then reloads both', async t => {
   const page = await openFixture(t, { trips: [], authenticated: true, pathname: '/' });
   await page.locator('[data-new-trip]').first().click();
