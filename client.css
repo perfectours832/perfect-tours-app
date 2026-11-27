@@ -500,16 +500,17 @@ body:has(#clientPage:not(.hidden)) > .toast { bottom: calc(90px + env(safe-area-
   #clientPage #client-itinerary .pt-activity-body > .peru-demo-feedback > .cf-details > summary { padding: 6px 9px; font-size: 11px; }
 }
 
-/* Owner: centered time above a fine horizontal divider and attraction name. */
+/* Owner: fixed time column with vertical divider for quick schedule scanning. */
 #clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading,
 #clientPage #client-itinerary .pt-detail-mode > .pt-activity[open] > summary.pt-activity-cover-heading {
- display:flex; flex-direction:column; justify-content:center; align-items:center; gap:7px; padding:12px 28px;
+ display:flex; flex-direction:row; justify-content:flex-start; align-items:center; gap:12px; padding:14px 12px;
 }
 #clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-time {
- flex:0 0 auto; width:78%; padding-bottom:7px; border-bottom:1px solid rgba(255,255,255,.65); text-align:center;
+ flex:0 0 58px; box-sizing:border-box; padding:8px 5px; border-left:1px solid rgba(255,255,255,.65); text-align:center;
 }
-#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-activity-overview {
- flex:0 1 auto; width:100%; text-align:center; justify-items:center; gap:4px;
+#clientPage[dir="ltr"] #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-time {border-left:0;border-right:1px solid rgba(255,255,255,.65);}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-activity-overview {flex:1; min-width:0; text-align:start; align-content:center;}
+@media(max-width:390px){
+ #clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading {gap:8px;}
+ #clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-time {flex-basis:54px;}
 }
-#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-activity-tag {justify-self:center;}
-#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-chevron {position:absolute; inset-inline-end:12px; top:50%; transform:translateY(-50%);}
