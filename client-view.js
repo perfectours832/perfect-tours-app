@@ -32,7 +32,8 @@
     noContact: 'Your agent’s contact details will appear here.',
     today: 'Today', switchLanguage: 'החלפה לעברית',
     timezone: zone => `Itinerary times use local time at your destination · ${zone}`,
-    emptyDetails: 'Your trip details will appear here when your agent adds them.'
+    emptyDetails: 'Your trip details will appear here when your agent adds them.',
+    backToDay: 'Back to daily itinerary', forDay: 'Daily plan', travelTip: 'Plan ahead', flexible: 'Suggested activity', fixed: 'Fixed entry', included: 'Booking details'
   } : {
     itinerary: 'המסלול שלכם', days: 'ימי החופשה', day: 'יום', activities: 'פעילויות',
     empty: 'המסלול שלכם יופיע כאן בהמשך.', emptyDay: 'יום בקצב שלכם. עדיין לא נוספו פעילויות.',
@@ -52,7 +53,8 @@
     noContact: 'פרטי ההתקשרות עם הסוכן יופיעו כאן.',
     today: 'היום', switchLanguage: 'Switch to English',
     timezone: zone => `שעות המסלול לפי הזמן המקומי ביעד · ${zone}`,
-    emptyDetails: 'פרטי החופשה יופיעו כאן לאחר שהסוכן יוסיף אותם.'
+    emptyDetails: 'פרטי החופשה יופיעו כאן לאחר שהסוכן יוסיף אותם.',
+    backToDay: 'חזרה ללוח הזמנים', forDay: 'הלו״ז היומי', travelTip: 'חשוב לדעת', flexible: 'פעילות גמישה', fixed: 'שעת כניסה מחייבת', included: 'פרטי ההזמנה'
   };
 
   function dateFormat(value, lang, short = false) {
@@ -247,27 +249,49 @@
     const w = words(lang);
     const ticket = M.paid(activity.ticket_purchased);
     const photo = M.safeUrl(activity.image_url);
-    const fields = [
+    const title = esc(activity.title);
+    const time = esc(activity.time || '—');
+    const duration = activity.duration_minutes !== '' && Number(activity.duration_minutes) > 0
+      ? w.durationValue(activity.duration_minutes) : '';
+    const fixed = Boolean(activity.entry_time);
+    const reservation = activity.reservation_status
+      ? (Object.hasOwn(w, activity.reservation_status) && typeof w[activity.reservation_status] === 'string'
+        ? w[activity.reservation_status] : activity.reservation_status) : '';
+    const image = photo
+      ? `<img class="pt-activity-photo" src="${esc(photo)}" alt="${title}" loading="lazy" referrerpolicy="no-referrer">`
+      : '<div class="pt-activity-photo pt-activity-photo-fallback" aria-hidden="true">✦</div>';
+    const badge = fixed ? w.fixed : ticket ? w.booked : w.flexible;
+    const detailFacts = [
       activity.time && [w.recommended, activity.time, 'pt-clock'],
       activity.entry_time && [w.entry, activity.entry_time, 'pt-fixed-entry'],
-      activity.duration_minutes !== '' && Number(activity.duration_minutes) > 0 && [w.duration, w.durationValue(activity.duration_minutes), ''],
-      activity.address && [w.address, activity.address, 'pt-address'],
-      activity.reservation_status && [w.reservation, Object.hasOwn(w, activity.reservation_status) && typeof w[activity.reservation_status] === 'string' ? w[activity.reservation_status] : activity.reservation_status, '']
+      duration && [w.duration, duration, 'pt-duration']
     ].filter(Boolean);
     return `<details class="pt-activity" name="${esc(groupName)}" data-activity-id="${esc(activity.activity_id || `activity-${index}`)}">
       <summary>
-        <span class="pt-time" dir="ltr">${esc(activity.time || '—')}</span>
-        <span class="pt-title">${esc(activity.title)}</span>
-        ${ticket ? `<span class="pt-ticket" aria-label="${esc(w.booked)}" title="${esc(w.booked)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v5a2 2 0 0 0 0 4v5H4v-5a2 2 0 0 0 0-4V5Zm11 1v3m0 2v2m0 2v3"/></svg><span>${esc(w.booked)}</span></span>` : ''}
+        <span class="pt-time" dir="ltr">${time}</span>
+        <span class="pt-activity-overview">
+          <span class="pt-title">${title}</span>
+          ${activity.description ? `<span class="pt-activity-excerpt">${esc(activity.description)}</span>` : ''}
+          <span class="pt-activity-tag">${esc(badge)}</span>
+        </span>
+        ${photo ? `<img class="pt-activity-thumb" src="${esc(photo)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span class="pt-activity-thumb pt-activity-thumb-fallback" aria-hidden="true">✦</span>'}
         <span class="pt-chevron" aria-hidden="true">⌄</span>
       </summary>
       <div class="pt-activity-body">
-        ${photo ? `<img class="pt-activity-photo" src="${esc(photo)}" alt="${esc(activity.title)}" loading="lazy" referrerpolicy="no-referrer">` : ''}
-        ${activity.description ? `<p class="pt-description">${esc(activity.description)}</p>` : ''}
-        ${fields.length ? `<dl class="pt-facts">${fields.map(([label, value, cls]) => `<div class="${cls}"><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>` : ''}
-        ${activity.entry_time ? `<p class="pt-entry-note"><span aria-hidden="true">◷</span>${esc(w.late)}</p>` : ''}
+        <button class="pt-detail-back" type="button" data-return-to-day>‹ ${esc(w.backToDay)}</button>
+        <div class="pt-detail-header">
+          <span class="pt-detail-eyebrow">${esc(day.label || w.day)}${day.date ? ` · ${esc(dateFormat(day.date, lang))}` : ''}</span>
+          <h4>${title}</h4>
+          <span class="pt-detail-subtitle">${esc(w.recommended)}: <bdi dir="ltr">${time}</bdi></span>
+        </div>
+        ${image}
+        ${detailFacts.length ? `<dl class="pt-facts">${detailFacts.map(([label, value, cls]) => `<div class="${cls}"><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>` : ''}
+        ${activity.address ? `<div class="pt-detail-address"><span><strong>${esc(w.address)}</strong><bdi dir="auto">${esc(activity.address)}</bdi></span>${externalLink(activity.map_url, w.directions, 'pt-map')}</div>` : ''}
+        ${activity.description ? `<section class="pt-detail-description"><h5>${esc(lang === 'en' ? 'About this activity' : 'תיאור הפעילות')}</h5><p class="pt-description">${esc(activity.description)}</p></section>` : ''}
+        ${ticket || reservation ? `<div class="pt-detail-booking"><strong>${esc(w.included)}</strong><span>${esc([ticket ? w.booked : '', reservation].filter(Boolean).join(' · '))}</span></div>` : ''}
+        ${fixed ? `<p class="pt-entry-note"><span aria-hidden="true">◷</span>${esc(w.late)}</p>` : ''}
         ${ticket ? `<p class="pt-ticket-note">${esc(w.skip)}</p>` : ''}
-        <div class="pt-activity-actions">${externalLink(activity.map_url, w.directions, 'pt-map')}${externalLink(activity.document_url, w.ticket, 'pt-document')}</div>
+        <div class="pt-activity-actions">${activity.address ? '' : externalLink(activity.map_url, w.directions, 'pt-map')}${externalLink(activity.document_url, w.ticket, 'pt-document')}</div>
       </div>
     </details>`;
   }
@@ -300,7 +324,22 @@
       const delta = summary.getBoundingClientRect().top - target;
       if (Math.abs(delta) > 1) window.scrollBy({top: delta, behavior: 'instant'});
     };
+    const refreshDetailMode = () => {
+      const opened = content.querySelector('.pt-activity[open]');
+      content.classList.toggle('pt-detail-mode', Boolean(opened));
+    };
     content.addEventListener('click', event => {
+      const back = event.target.closest('[data-return-to-day]');
+      if (back && content.contains(back)) {
+        const card = back.closest('.pt-activity');
+        if (card) {
+          card.open = false;
+          refreshDetailMode();
+          state.capture?.();
+          card.querySelector(':scope > summary')?.focus({preventScroll: true});
+        }
+        return;
+      }
       const summary = event.target.closest('.pt-activity > summary');
       if (!summary || !content.contains(summary) || event.defaultPrevented) return;
       const card = summary.parentElement;
@@ -313,6 +352,7 @@
       event.preventDefault();
       content.querySelectorAll('.pt-activity[open]').forEach(other => { if (other !== card) other.open = false; });
       card.open = !wasOpen;
+      refreshDetailMode();
       state.capture?.();
       const epoch = ++scrollEpoch;
       keepHeadingVisible(summary, preferredTop);
@@ -324,6 +364,7 @@
       const card = event.target;
       if (!card.matches('.pt-activity') || !card.open) return;
       content.querySelectorAll('.pt-activity[open]').forEach(other => { if (other !== card) other.open = false; });
+      refreshDetailMode();
       state.capture?.();
     }, true);
   }
@@ -357,7 +398,8 @@
     const withinTrip = (!validDate(options.startDate) || today >= options.startDate) && (!validDate(options.endDate) || today <= options.endDate);
     const todayIndex = withinTrip ? days.findIndex(day => day.date === today) : -1;
     let activeIndex = previousIndex >= 0 ? previousIndex : Math.max(0, todayIndex);
-    host.innerHTML = `<nav class="pt-day-nav" aria-label="${esc(w.days)}">${days.map((day, index) => `<button type="button" class="pt-day-button" data-day-index="${index}" aria-pressed="${index === activeIndex}"${day.date === today ? ' aria-current="date"' : ''}><span>${esc(day.label || `${w.day} ${index + 1}`)}</span>${day.date ? `<small>${esc(day.date === today ? `${w.today} · ` : '')}${esc(dateFormat(day.date, lang, true))}</small>` : ''}</button>`).join('')}</nav><div class="pt-day-content" aria-live="polite"></div>`;
+    const coverPhoto = M.safeUrl(options.coverImage) || days.flatMap(day => day.activities).map(activity => M.safeUrl(activity.image_url)).find(Boolean);
+    host.innerHTML = `<div class="pt-itinerary-hero">${coverPhoto ? `<img src="${esc(coverPhoto)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<div class="pt-itinerary-hero-copy"><span>${esc(options.destination || w.itinerary)}</span><small>${esc([dateFormat(options.startDate, lang), dateFormat(options.endDate, lang)].filter(Boolean).join(' — '))}</small></div></div><nav class="pt-day-nav" aria-label="${esc(w.days)}">${days.map((day, index) => `<button type="button" class="pt-day-button" data-day-index="${index}" aria-pressed="${index === activeIndex}"${day.date === today ? ' aria-current="date"' : ''}><span>${esc(day.label || `${w.day} ${index + 1}`)}</span>${day.date ? `<small>${esc(day.date === today ? `${w.today} · ` : '')}${esc(dateFormat(day.date, lang, true))}</small>` : ''}</button>`).join('')}</nav><div class="pt-day-content" aria-live="polite"></div>`;
     const content = host.querySelector('.pt-day-content');
     bindActivityAccordion(content, state);
     let shownDay = null;
@@ -375,8 +417,9 @@
       host.dataset.selectedDay = day.id;
       host.querySelectorAll('.pt-day-button').forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
       const activities = M.orderedActivities(day.activities);
-      content.innerHTML = `<div class="pt-day-heading"><h3>${esc(day.label || `${w.day} ${index + 1}`)}</h3><span>${esc(w.count(activities.length))}</span></div>${activities.length ? activities.map((activity, i) => renderActivity(activity, day, i, lang, state.groupName)).join('') : `<p class="pt-empty">${esc(w.emptyDay)}</p>`}`;
+      content.innerHTML = `<div class="pt-day-heading"><div><span class="pt-day-kicker">${esc(w.forDay)}</span><h3>${esc(day.label || `${w.day} ${index + 1}`)}</h3>${day.date ? `<time datetime="${esc(day.date)}">${esc(dateFormat(day.date, lang))}</time>` : ''}</div><span>${esc(w.count(activities.length))}</span></div>${activities.length ? activities.map((activity, i) => renderActivity(activity, day, i, lang, state.groupName)).join('') : `<p class="pt-empty">${esc(w.emptyDay)}</p>`}`;
       content.querySelectorAll('.pt-activity').forEach(card => { card.open = state.openByDay.get(day.id)?.has(card.dataset.activityId) || false; });
+      content.classList.toggle('pt-detail-mode', Boolean(content.querySelector('.pt-activity[open]')));
       content.querySelectorAll('img').forEach(image => image.addEventListener('error', () => { image.hidden = true; }, {once: true}));
       if (options.feedback) {
         content.querySelectorAll('.pt-activity-body').forEach((host, i) => options.feedback.mountActivity(host, activities[i], day));
@@ -516,7 +559,7 @@
       }
       timezoneHint.textContent = timezone ? w.timezone(zoneName) : '';
     }
-    renderTimeline(document.getElementById('timeline'), trip.itinerary, lang, {feedback: options.feedback, startDate: trip.start_date, endDate: trip.end_date, timezone});
+    renderTimeline(document.getElementById('timeline'), trip.itinerary, lang, {feedback: options.feedback, startDate: trip.start_date, endDate: trip.end_date, timezone, destination: trip.destination, coverImage: window.TripPresentation?.cover?.(trip)?.url || M.safeUrl(trip.cover_image_url)});
     const documents = renderDocuments(document.getElementById('docs'), trip.documents, lang);
     const sections = {
       flightDetails: Boolean(trip.outbound_flight || trip.return_flight),
