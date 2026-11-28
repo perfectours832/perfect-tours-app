@@ -1,3 +1,8 @@
-# Perfect Tours app is intended for direct customer links, not search-engine discovery.
+# Keep customer routes out of crawler access. Allow AI review of the public demo only.
+User-agent: Google-Extended
+Allow: /sweden-demo.html$
+Allow: /sweden-demo.js$
+Disallow: /
+
 User-agent: *
 Disallow: /
