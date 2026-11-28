@@ -37,23 +37,23 @@
     welcome_message: 'חמישה ימים של עיר אירופאית, נופי חורף וחוויות ארקטיות. המסלול להמחשה בלבד ואינו אישור הזמנות.',
     documents: [],
     itinerary: [
-      activity(1,"arrival","10:00","הגעה לסטוקהולם","העברה משדה התעופה למרכז העיר והתארגנות במלון.",90,"Stockholm Central Station, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Stockholm_Centralstation.jpg?width=960"),
-      activity(1,"old","13:00","סיור בגמלה סטן","הליכה בין סמטאות העיר העתיקה והכיכרות הצבעוניות.",120,"Stortorget, Stockholm, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Stortorget_Stockholm_2016.jpg?width=960"),
-      activity(1,"meal","16:00","ארוחה בסגנון שוודי","הפסקה לארוחה; תמונת המנה להמחשה בלבד, ללא התחייבות לכשרות.",60,"Gamla Stan, Stockholm, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Swedish_meatballs.jpg?width=960"),
-      activity(2,"palace","09:30","ארמון המלוכה","ביקור בחצר הארמון ובחדרים הפתוחים לקהל בכפוף לשעות הפעילות.",90,"Royal Palace, Stockholm, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Stockholm_Palace_2011.jpg?width=960"),
-      activity(2,"vasa","12:00","מוזיאון ואסה","היכרות עם ספינת המלחמה ההיסטורית שהשתמרה במוזיאון.",120,"Vasa Museum, Stockholm, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Vasa_Museum_ship.jpg?width=960"),
-      activity(2,"fika","15:00","הפסקת פיקה שוודית","זמן לקפה ומאפה קינמון מקומי, בכפוף להתאמה תזונתית.",45,"Djurgården, Stockholm, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Kanelbullar.jpg?width=960"),
-      activity(2,"water","16:30","תצפית על המים","טיול לאורך קו המים; שייט רק אם פועל במועד הנסיעה.",60,"Strandvägen, Stockholm, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Strandv%C3%A4gen_Stockholm.jpg?width=960"),
-      activity(3,"flight","09:00","טיסת פנים לקירונה","שעת הטיסה להמחשה בלבד; יש לתאם טיסה והעברה בפועל.",180,"Stockholm Arlanda Airport, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Stockholm_Arlanda_Airport.jpg?width=960"),
-      activity(3,"kiruna","14:00","היכרות עם קירונה","טיול קצר בעיר הארקטית והתארגנות לקור.",90,"Kiruna, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Kiruna_winter.jpg?width=960"),
+      activity(1,"arrival","10:00","הגעה לסטוקהולם","העברה משדה התעופה למרכז העיר והתארגנות במלון.",90,"Stockholm Central Station, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Stockholm_Central_Railway_station.jpg?width=960"),
+      activity(1,"old","13:00","סיור בגמלה סטן","הליכה בין סמטאות העיר העתיקה והכיכרות הצבעוניות.",120,"Stortorget, Stockholm, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Stortorget-Stockholm.jpg?width=960"),
+      activity(1,"meal","16:00","ארוחה בסגנון שוודי","הפסקה לארוחה; תמונת המנה להמחשה בלבד, ללא התחייבות לכשרות.",60,"Gamla Stan, Stockholm, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Swedish_meatballs_in_Gamla_stan%2C_Stockholm.jpg?width=960"),
+      activity(2,"palace","09:30","ארמון המלוכה","ביקור בחצר הארמון ובחדרים הפתוחים לקהל בכפוף לשעות הפעילות.",90,"Royal Palace, Stockholm, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Royalpalace_Stockholm.jpg?width=960"),
+      activity(2,"vasa","12:00","מוזיאון ואסה","היכרות עם ספינת המלחמה ההיסטורית שהשתמרה במוזיאון.",120,"Vasa Museum, Stockholm, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Vasa_ship.jpg?width=960"),
+      activity(2,"fika","15:00","הפסקת פיקה שוודית","זמן לקפה ומאפה קינמון מקומי, בכפוף להתאמה תזונתית.",45,"Djurgården, Stockholm, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Kanelbullar_in_Skansen_(Stockholm).jpg?width=960"),
+      activity(2,"water","16:30","תצפית על המים","טיול לאורך קו המים; שייט רק אם פועל במועד הנסיעה.",60,"Strandvägen, Stockholm, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Strandv%C3%A4gen.jpg?width=960"),
+      activity(3,"flight","09:00","טיסת פנים לקירונה","שעת הטיסה להמחשה בלבד; יש לתאם טיסה והעברה בפועל.",180,"Stockholm Arlanda Airport, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Stockholm-Arlanda_airport.jpg?width=960"),
+      activity(3,"kiruna","14:00","היכרות עם קירונה","טיול קצר בעיר הארקטית והתארגנות לקור.",90,"Kiruna, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Kiruna_in_Winter.jpg?width=960"),
       activity(3,"dinner","17:00","ארוחת ערב ומנוחה","הפסקה לארוחה חמה; יש להסדיר מזון כשר מראש לפי הצורך.",75,"Kiruna, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/%C3%84rtsoppa.jpg?width=960"),
-      activity(4,"ice","09:00","ביקור במלון הקרח","סיור במתחם הקרח ביוקסיירווי, בכפוף לפתיחה עונתית.",120,"ICEHOTEL, Jukkasjärvi, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Icehotel_Jukkasj%C3%A4rvi.jpg?width=960"),
-      activity(4,"dogs","13:00","מזחלות כלבים","חוויה מודרכת בשלג בכפוף למזג האוויר, הזמנה וזמינות.",120,"Jukkasjärvi, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Dog_sledding_in_Lapland.jpg?width=960"),
-      activity(4,"aurora","20:00","חיפוש הזוהר הצפוני","יציאה מודרכת לתצפית בשמיים חשוכים; אין הבטחה להופעת הזוהר.",180,"Kiruna, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Aurora_Borealis_over_Sweden.jpg?width=960"),
-      activity(5,"snow","09:00","הליכה בנוף מושלג","טיול קצר בשבילים בטוחים בהתאם לתנאי מזג האוויר.",90,"Kiruna, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Snow_covered_trees_in_Swedish_Lapland.jpg?width=960"),
-      activity(5,"return","13:00","חזרה לשדה התעופה","העברה לשדה וטיסת המשך לפי כרטיסים שטרם הוזמנו.",120,"Kiruna Airport, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Kiruna_Airport.jpg?width=960")
+      activity(4,"ice","09:00","ביקור במלון הקרח","סיור במתחם הקרח ביוקסיירווי, בכפוף לפתיחה עונתית.",120,"ICEHOTEL, Jukkasjärvi, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Icehotel_entrance.jpg?width=960"),
+      activity(4,"dogs","13:00","מזחלות כלבים","חוויה מודרכת בשלג בכפוף למזג האוויר, הזמנה וזמינות.",120,"Jukkasjärvi, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/KirunaDogsled.jpg?width=960"),
+      activity(4,"aurora","20:00","חיפוש הזוהר הצפוני","יציאה מודרכת לתצפית בשמיים חשוכים; אין הבטחה להופעת הזוהר.",180,"Kiruna, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Aurora_1_in_Kiruna.JPG?width=960"),
+      activity(5,"snow","09:00","הליכה בנוף מושלג","טיול קצר בשבילים בטוחים בהתאם לתנאי מזג האוויר.",90,"Kiruna, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Winter_in_Kiruna%2C_Sweden%2C_2023.jpg?width=960"),
+      activity(5,"return","13:00","חזרה לשדה התעופה","העברה לשדה וטיסת המשך לפי כרטיסים שטרם הוזמנו.",120,"Kiruna Airport, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Kiruna_Airport_in_Winter.jpg?width=960")
     ],
-    cover_image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Stockholm_panorama.jpg?width=960"
+    cover_image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Stockholm-Gamla-Stan-panorama.jpg?width=960"
   };
   const settings = {
     business_name: 'Perfect Tours',
@@ -131,7 +131,7 @@
     const credits = document.createElement('details');
     credits.className = 'sweden-demo-notice';
     credits.innerHTML = '<summary>מקורות התמונות והתמונות להמחשה</summary>';
-    const sources = {"arrival":"Stockholm Centralstation.jpg","old":"Stortorget Stockholm 2016.jpg","meal":"Swedish meatballs.jpg","palace":"Stockholm Palace 2011.jpg","vasa":"Vasa Museum ship.jpg","fika":"Kanelbullar.jpg","water":"Strandvägen Stockholm.jpg","flight":"Stockholm Arlanda Airport.jpg","kiruna":"Kiruna winter.jpg","dinner":"Ärtsoppa.jpg","ice":"Icehotel Jukkasjärvi.jpg","dogs":"Dog sledding in Lapland.jpg","aurora":"Aurora Borealis over Sweden.jpg","snow":"Snow covered trees in Swedish Lapland.jpg","return":"Kiruna Airport.jpg"};
+    const sources = {"arrival":"Stockholm Central Railway station.jpg","old":"Stortorget-Stockholm.jpg","meal":"Swedish meatballs in Gamla stan, Stockholm.jpg","palace":"Royalpalace Stockholm.jpg","vasa":"Vasa ship.jpg","fika":"Kanelbullar_in_Skansen_(Stockholm).jpg","water":"Strandvägen.jpg","flight":"Stockholm-Arlanda airport.jpg","kiruna":"Kiruna in Winter.jpg","dinner":"Ärtsoppa.jpg","ice":"Icehotel entrance.jpg","dogs":"KirunaDogsled.jpg","aurora":"Aurora 1 in Kiruna.JPG","snow":"Winter in Kiruna, Sweden, 2023.jpg","return":"Kiruna Airport in Winter.jpg"};
     for (const [id, name] of Object.entries(sources)) {
       const a = document.createElement('a');
       a.href = 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(name.replaceAll(' ', '_'));
