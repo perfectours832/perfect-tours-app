@@ -30,7 +30,7 @@
     language: 'he',
     destination: 'שוודיה · סטוקהולם ולפלנד',
     start_date: dayDates[0],
-    end_date: dayDates[2],
+    end_date: dayDates[dayDates.length - 1],
     destination_timezone: 'Europe/Stockholm',
     client_name: 'אורחים יקרים',
     partner_name: '',
@@ -45,12 +45,12 @@
       activity(2,"fika","15:00","הפסקת פיקה שוודית","זמן לקפה ומאפה קינמון מקומי, בכפוף להתאמה תזונתית.",45,"Djurgården, Stockholm, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Kanelbullar.jpg?width=960"),
       activity(2,"water","16:30","תצפית על המים","טיול לאורך קו המים; שייט רק אם פועל במועד הנסיעה.",60,"Strandvägen, Stockholm, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Strandv%C3%A4gen_Stockholm.jpg?width=960"),
       activity(3,"flight","09:00","טיסת פנים לקירונה","שעת הטיסה להמחשה בלבד; יש לתאם טיסה והעברה בפועל.",180,"Stockholm Arlanda Airport, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Stockholm_Arlanda_Airport.jpg?width=960"),
-      activity(3,"kiruna","14:00","היכרות עם קירונה","טיול קצר בעיר הארקטית והתארגנות לקור.",90,"Kiruna, Sweden, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Kiruna_winter.jpg?width=960"),
-      activity(3,"dinner","17:00","ארוחת ערב ומנוחה","הפסקה לארוחה חמה; יש להסדיר מזון כשר מראש לפי הצורך.",75,"Kiruna, Sweden, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/%C3%84rtsoppa.jpg?width=960"),
+      activity(3,"kiruna","14:00","היכרות עם קירונה","טיול קצר בעיר הארקטית והתארגנות לקור.",90,"Kiruna, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Kiruna_winter.jpg?width=960"),
+      activity(3,"dinner","17:00","ארוחת ערב ומנוחה","הפסקה לארוחה חמה; יש להסדיר מזון כשר מראש לפי הצורך.",75,"Kiruna, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/%C3%84rtsoppa.jpg?width=960"),
       activity(4,"ice","09:00","ביקור במלון הקרח","סיור במתחם הקרח ביוקסיירווי, בכפוף לפתיחה עונתית.",120,"ICEHOTEL, Jukkasjärvi, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Icehotel_Jukkasj%C3%A4rvi.jpg?width=960"),
-      activity(4,"dogs","13:00","מזחלות כלבים","חוויה מודרכת בשלג בכפוף למזג האוויר, הזמנה וזמינות.",120,"Jukkasjärvi, Sweden, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Dog_sledding_in_Lapland.jpg?width=960"),
-      activity(4,"aurora","20:00","חיפוש הזוהר הצפוני","יציאה מודרכת לתצפית בשמיים חשוכים; אין הבטחה להופעת הזוהר.",180,"Kiruna, Sweden, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Aurora_Borealis_over_Sweden.jpg?width=960"),
-      activity(5,"snow","09:00","הליכה בנוף מושלג","טיול קצר בשבילים בטוחים בהתאם לתנאי מזג האוויר.",90,"Kiruna, Sweden, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Snow_covered_trees_in_Swedish_Lapland.jpg?width=960"),
+      activity(4,"dogs","13:00","מזחלות כלבים","חוויה מודרכת בשלג בכפוף למזג האוויר, הזמנה וזמינות.",120,"Jukkasjärvi, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Dog_sledding_in_Lapland.jpg?width=960"),
+      activity(4,"aurora","20:00","חיפוש הזוהר הצפוני","יציאה מודרכת לתצפית בשמיים חשוכים; אין הבטחה להופעת הזוהר.",180,"Kiruna, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Aurora_Borealis_over_Sweden.jpg?width=960"),
+      activity(5,"snow","09:00","הליכה בנוף מושלג","טיול קצר בשבילים בטוחים בהתאם לתנאי מזג האוויר.",90,"Kiruna, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Snow_covered_trees_in_Swedish_Lapland.jpg?width=960"),
       activity(5,"return","13:00","חזרה לשדה התעופה","העברה לשדה וטיסת המשך לפי כרטיסים שטרם הוזמנו.",120,"Kiruna Airport, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Kiruna_Airport.jpg?width=960")
     ],
     cover_image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Stockholm_panorama.jpg?width=960"
@@ -61,7 +61,7 @@
     whatsapp_phone: '',
     logo_data: '',
     email: '',
-    website: ''
+    website: 'https://perfecttours.co.il'
   };
 
   // All interactions remain local to this demo page. No Supabase, customer
