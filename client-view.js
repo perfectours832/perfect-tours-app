@@ -460,12 +460,18 @@
     const withinTrip = (!validDate(options.startDate) || today >= options.startDate) && (!validDate(options.endDate) || today <= options.endDate);
     const todayIndex = withinTrip ? days.findIndex(day => day.date === today) : -1;
     let activeIndex = previousIndex >= 0 ? previousIndex : Math.max(0, todayIndex);
-    const coverPhoto = M.safeUrl(options.coverImage) || days.flatMap(day => day.activities).map(activity => M.safeUrl(activity.image_url)).find(Boolean);
-    host.innerHTML = `<div class="pt-itinerary-hero pt-hero-map-toggle" role="button" tabindex="0" aria-label="${lang === 'en' ? 'Route map' : 'מפת המסלול'}" aria-expanded="false" aria-controls="pt-hero-map-panel" style="cursor:pointer">${coverPhoto ? `<img src="${esc(coverPhoto)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<div class="pt-itinerary-hero-copy"><span>${esc(options.destination || w.itinerary)}</span><small>${esc([dateFormat(options.startDate, lang), dateFormat(options.endDate, lang)].filter(Boolean).join(' — '))}</small></div></div><div id="pt-hero-map-panel" hidden></div><nav class="pt-day-nav" aria-label="${esc(w.days)}">${days.map((day, index) => `<button type="button" class="pt-day-button" data-day-index="${index}" aria-pressed="${index === activeIndex}"${day.date === today ? ' aria-current="date"' : ''}><span>${esc(day.label || `${w.day} ${index + 1}`)}</span>${day.date ? `<small>${esc(day.date === today ? `${w.today} · ` : '')}${esc(dateFormat(day.date, lang, true))}</small>` : ''}</button>`).join('')}</nav><div class="pt-day-content" aria-live="polite"></div>`;
+    host.innerHTML = `<div class="pt-itinerary-hero pt-hero-map-toggle" role="button" tabindex="0" aria-label="${lang === 'en' ? 'Route map' : 'מפת המסלול'}" aria-expanded="false" aria-controls="pt-hero-map-panel" style="cursor:pointer"></div><div id="pt-hero-map-panel" hidden></div><nav class="pt-day-nav" aria-label="${esc(w.days)}">${days.map((day, index) => `<button type="button" class="pt-day-button" data-day-index="${index}" aria-pressed="${index === activeIndex}"${day.date === today ? ' aria-current="date"' : ''}><span>${esc(day.label || `${w.day} ${index + 1}`)}</span>${day.date ? `<small>${esc(day.date === today ? `${w.today} · ` : '')}${esc(dateFormat(day.date, lang, true))}</small>` : ''}</button>`).join('')}</nav><div class="pt-day-content" aria-live="polite"></div>`;
     const content = host.querySelector('.pt-day-content');
     const mapPanel = host.querySelector('#pt-hero-map-panel');
     const mapToggle = host.querySelector('.pt-hero-map-toggle');
     const updateMap = () => {
+      const day = days[activeIndex];
+      const activities = M.orderedActivities(day.activities);
+      const photo = activities.map(a => M.safeUrl(a.image_url)).find(Boolean);
+      const swedenTitles = ['היכרות עם סטוקהולם','ארמונות ותרבות שוודית','טיסה ללפלנד','חוויות בשלג וזוהר צפוני','פרידה מלפלנד'];
+      const swedenEnglish = ['Discover Stockholm','Palaces and Swedish culture','Flight to Lapland','Snow and northern lights','Farewell to Lapland'];
+      const title = day.title || (String(day.id).startsWith('sweden-day-') ? (lang === 'en' ? swedenEnglish : swedenTitles)[activeIndex] : '') || activities[0]?.title || day.label || (w.day + ' ' + (activeIndex + 1));
+      mapToggle.innerHTML = `${photo ? `<img src="${esc(photo)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<div class="pt-itinerary-hero-copy"><span>${esc(title)}</span><small>${esc(dateFormat(day.date, lang))} · <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="vertical-align:middle" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg> ${state.mapOpen ? '⌃' : '⌄'}</small></div>`;
       mapPanel.hidden = !state.mapOpen;
       mapToggle.setAttribute('aria-expanded', String(Boolean(state.mapOpen)));
       mapPanel.innerHTML = state.mapOpen ? dayMapMarkup(M.orderedActivities(days[activeIndex].activities), lang) : '';
