@@ -66,6 +66,18 @@
 
   // All interactions remain local to this demo page. No Supabase, customer
   // account, booking service, payment gateway or external AI API is initialized.
+  function mountSummaryFeedback(host, title) {
+    if (!host || host.querySelector('[data-sweden-summary]')) return;
+    const section = document.createElement('details');
+    section.dataset.swedenSummary = '';
+    section.className = 'cf-details';
+    section.innerHTML = '<summary></summary><div class="cf-disclosure-body"><label>דירוג<select aria-label="דירוג"><option value="">בחרו דירוג</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label><label>הערה<textarea rows="2"></textarea></label><button type="button" class="cf-button">שמירת משוב בדוגמה</button><p aria-live="polite"></p></div>';
+    section.querySelector('summary').textContent = title;
+    section.querySelector('button').addEventListener('click', () => {
+      section.querySelector('p').textContent = section.querySelector('select').value ? 'המשוב הודגם בלבד — לא נשלח לסוכן.' : 'בחרו דירוג.';
+    });
+    host.append(section);
+  }
   const localFeedback = {
     mountActivity(host) {
       const section = document.createElement('div');
@@ -95,8 +107,8 @@
       });
       host.append(section);
     },
-    mountDay() {},
-    mountTrip() {}
+    mountDay(host) { mountSummaryFeedback(host, 'דירוג היום'); },
+    mountTrip(host) { mountSummaryFeedback(host, 'דירוג החופשה והסוכן'); }
   };
 
   const start = () => {
