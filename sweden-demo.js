@@ -112,6 +112,7 @@
   };
 
   const start = () => {
+    document.getElementById('swRouteButton')?.addEventListener('click', () => document.getElementById('client-tab-itinerary')?.click());
     document.getElementById('adminPage')?.classList.add('hidden');
     document.getElementById('clientPage')?.classList.remove('hidden');
     const panel = document.getElementById('client-itinerary');
