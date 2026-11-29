@@ -35,121 +35,69 @@
     <link rel="stylesheet" href="agent-feedback.css" />
     <title>שוודיה — מסלול הדגמה | Perfect Tours</title>
   <style>
-/* Sweden concept only: Ultra Minimal Cinematic — no shared styles or production changes. */
-#clientPage{--sw-cream:#f9f8f4;--sw-frost:rgba(245,248,251,.13);--sw-shadow:rgba(2,9,24,.6);}
+/* SPATIAL JOURNEY — Sweden-only editorial interface */
+#clientPage{--navy:#142724;--edge:#d5ddd6;--muted:#536861;--sw-bg:#edf1eb;--sw-ink:#142724;--sw-accent:#d5fa79;background:var(--sw-bg);color:var(--sw-ink);font-family:Heebo,Arial,sans-serif;padding-bottom:100px;}
+#clientPage .client-shell{max-width:860px;}
+#clientPage .client-header{background:#edf1ebed;border:0;backdrop-filter:blur(18px);}
+#clientPage .client-header-inner{max-width:860px;min-height:64px;padding:12px 22px;}
+#clientPage .client-brand strong{font-size:12px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;}
+#clientPage .lang{border:1px solid #aebeb4;border-radius:50px;color:#142724;min-height:36px;}
 #clientPage #homeTripDetails{display:none!important;}
-#clientPage #client-home{padding:0!important;}
-#clientPage #client-home .hero{
-  height:100vh;height:100svh;min-height:420px;margin:0;border:0;border-radius:0;
-  display:flex;align-items:flex-end;background:#08182c;isolation:isolate;
-}
-#clientPage #client-home .hero-photo{
-  object-fit:cover;object-position:50% 48%;
-  transform:scale(1.04);filter:contrast(1.06) saturate(1.1);
-  animation:sw-hero-drift 28s ease-in-out infinite alternate;
-  will-change:transform;
-}
-#clientPage #client-home .hero.has-photo::before{
-  background:linear-gradient(180deg,rgba(2,11,23,.68) 0%,rgba(2,11,23,.12) 22%,transparent 40%,rgba(2,11,23,.03) 51%,rgba(2,11,23,.32) 67%,rgba(2,11,23,.85) 100%);
-}
-#clientPage #client-home .hero.has-photo::after{display:none;}
-#clientPage #client-home .hero-inner{
-  width:100%;padding:0 clamp(20px,6vw,42px) calc(166px + env(safe-area-inset-bottom));
-  text-align:center;animation:sw-hero-enter 1.05s cubic-bezier(.16,1,.3,1) both;
-}
-#clientPage #client-home .hero h1{
-  color:var(--sw-cream);font:300 clamp(38px,10vw,66px)/1.18 Heebo,Arial,sans-serif;
-  letter-spacing:-.065em;text-shadow:0 4px 30px rgba(0,0,0,.34);
-  text-wrap:balance;overflow-wrap:normal;margin:0 auto 10px;max-width:740px;
-}
-#clientPage #client-home .hero-dates-row{color:rgba(255,255,255,.88);justify-content:center;gap:0;}
-#clientPage #client-home .hero-dates-row svg{display:none;}
-#clientPage #client-home #heroDates{
-  font:400 clamp(12px,3.25vw,15px)/1.6 Heebo,Arial,sans-serif;letter-spacing:.02em;
-  text-shadow:0 2px 20px rgba(0,0,0,.5);
-}
-#clientPage:has(#client-tab-home[aria-current="page"]){background:#08182c;padding-bottom:0;}
-#clientPage:has(#client-tab-home[aria-current="page"]) .client-header{
-  position:fixed;inset:0 0 auto;z-index:40;background:transparent;box-shadow:none;
-  border:0;backdrop-filter:none;-webkit-backdrop-filter:none;
-}
-#clientPage:has(#client-tab-home[aria-current="page"]) .client-header-inner{
-  position:relative;min-height:76px;max-width:780px;padding:14px 82px 8px;
-  justify-content:center;
-}
-#clientPage:has(#client-tab-home[aria-current="page"]) .client-brand{min-width:0;justify-content:center;text-align:center;}
-#clientPage:has(#client-tab-home[aria-current="page"]) .client-brand strong{
-  display:block;overflow:visible;white-space:nowrap;letter-spacing:.16em;
-  font:500 clamp(11px,3.2vw,14px)/1.2 Heebo,Arial,sans-serif;
-  text-transform:uppercase;color:rgba(255,255,255,.94);
-  text-shadow:0 2px 20px rgba(0,0,0,.5);
-}
-#clientPage:has(#client-tab-home[aria-current="page"]) .lang{
-  position:absolute;inset-inline-start:14px;inset-inline-end:auto;top:50%;
-  transform:translateY(-50%);min-width:0;min-height:36px;padding:6px 12px;
-  border:1px solid rgba(255,255,255,.25);border-radius:999px;
-  background:rgba(255,255,255,.12);color:white;font-size:11px;
-  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
-  box-shadow:inset 0 1px rgba(255,255,255,.16);
-}
-#clientPage .client-bottom-nav{
-  box-sizing:border-box;position:fixed;inset-inline:0;bottom:calc(13px + env(safe-area-inset-bottom));
-  width:calc(100% - 24px);max-width:600px;min-height:0;
-  margin-inline:auto;padding:6px;gap:2px;
-  border:1px solid rgba(255,255,255,.25);border-radius:999px;
-  background:rgba(20,35,52,.39);
-  backdrop-filter:blur(32px) saturate(180%);-webkit-backdrop-filter:blur(32px) saturate(180%);
-  box-shadow:0 16px 44px rgba(0,0,0,.26),inset 0 1px rgba(255,255,255,.18);
-  overflow:visible;
-}
-#clientPage .client-bottom-nav button{
-  min-height:62px;padding:7px 0 6px;gap:3px;border-radius:999px;
-  color:rgba(255,255,255,.75);background:transparent;
-  font-size:10px;font-weight:400;line-height:1.25;
-  transition:color .4s ease,background .45s cubic-bezier(.16,1,.3,1),transform .3s ease;
-  -webkit-tap-highlight-color:transparent;
-}
-#clientPage .client-bottom-nav button>svg{width:21px;height:21px;stroke-width:1.6;}
-#clientPage .client-bottom-nav button[aria-current="page"]{
-  background:rgba(255,255,255,.22);color:#fff;
-  box-shadow:inset 0 1px rgba(255,255,255,.25),0 4px 14px rgba(1,8,22,.1);
-}
-#clientPage .client-bottom-nav button[aria-current="page"]::before{display:none;}
-#clientPage .client-bottom-nav button:active{transform:scale(.94);}
-#clientPage .client-panel:not([hidden]) .client-panel-content{animation:sw-panel-enter .5s cubic-bezier(.2,.8,.2,1) both;}
-#clientPage:not(:has(#client-tab-home[aria-current="page"])){padding-bottom:calc(108px + env(safe-area-inset-bottom));}
-#clientPage:not(:has(#client-tab-home[aria-current="page"])) .client-header{
-  background:rgba(250,250,249,.84);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
-}
-#clientPage:not(:has(#client-tab-home[aria-current="page"])) .client-brand strong{
-  font-size:13px;letter-spacing:.06em;font-weight:500;
-}
-#clientPage:not(:has(#client-tab-home[aria-current="page"])) .client-bottom-nav{
-  background:rgba(26,41,56,.78);border-color:rgba(255,255,255,.22);
-}
-@keyframes sw-hero-drift{from{transform:scale(1.04) translate3d(0,0,0)}to{transform:scale(1.13) translate3d(-.9%,.6%,0)}}
-@keyframes sw-hero-enter{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
-@keyframes sw-panel-enter{from{opacity:.01;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-@media(max-height:650px){
-  #clientPage #client-home .hero-inner{padding-bottom:calc(117px + env(safe-area-inset-bottom));}
-  #clientPage #client-home .hero h1{font-size:clamp(30px,7vw,45px);}
-  #clientPage .client-bottom-nav button{min-height:55px;}
-}
-@media(max-width:360px){
-  #clientPage #client-home .hero h1{font-size:35px;}
-  #clientPage .client-bottom-nav{width:calc(100% - 16px);padding:5px;}
-  #clientPage .client-bottom-nav button{font-size:9px;}
-  #clientPage:has(#client-tab-home[aria-current="page"]) .client-header-inner{padding-inline:74px;}
-}
-@media(min-width:781px){
-  #clientPage .client-bottom-nav{left:50%;right:auto;transform:translateX(-50%);}
-}
-@media(prefers-reduced-motion:reduce){
-  #clientPage #client-home .hero-photo{animation:none;transform:none;will-change:auto;}
-  #clientPage #client-home .hero-inner,
-  #clientPage .client-panel:not([hidden]) .client-panel-content{animation:none;}
-  #clientPage .client-bottom-nav button{transition:none;}
-}
+#clientPage #client-home{padding:8px 18px 24px;}
+#clientPage #client-home .hero{display:block;height:auto;min-height:0;margin:0;overflow:visible;border-radius:0;background:none;isolation:isolate;}
+#clientPage #client-home .hero::before,#clientPage #client-home .hero::after{display:none;}
+#clientPage #client-home .hero-photo{position:relative;display:block;inset:auto;width:100%;height:clamp(230px,39svh,390px);object-fit:cover;object-position:50% 50%;border-radius:4px 48px 4px 48px;filter:saturate(.82);z-index:0;}
+#clientPage #client-home .hero-inner{position:relative;width:auto;padding:22px 0 18px;color:#142724;}
+#clientPage #client-home .hero h1{font-size:clamp(40px,11vw,78px);line-height:1.02;font-weight:700;letter-spacing:-.065em;color:#142724;margin:0 0 16px;max-width:100%;text-wrap:balance;}
+#clientPage #client-home .hero-dates-row{color:#435c52;gap:8px;}
+#clientPage #client-home #heroDates{font-size:14px;font-weight:500;}
+#clientPage .sw-coordinate{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:10px;letter-spacing:.13em;font-weight:600;direction:ltr;margin:4px 0 12px;}
+#clientPage .sw-coordinate span:last-child{background:#d5fa79;padding:6px 10px;border-radius:30px;}
+#clientPage .sw-route{position:relative;overflow:hidden;background:#172e29;color:#f3f7ed;border-radius:28px 4px 28px 4px;padding:18px;min-height:140px;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px;}
+#clientPage .sw-route svg{width:100%;height:128px;}
+#clientPage .sw-route small{display:block;color:#d5fa79;font-size:11px;letter-spacing:.1em;}
+#clientPage .sw-route strong{display:block;font-size:24px;line-height:1.15;margin:8px 0 12px;}
+#clientPage .sw-route button{border:0;background:#d5fa79;color:#142724;border-radius:30px;padding:10px 14px;font:600 12px Heebo,Arial;cursor:pointer;}
+#clientPage .client-bottom-nav{position:fixed;inset-inline:12px;bottom:calc(10px + env(safe-area-inset-bottom));width:auto;max-width:620px;min-height:0;padding:5px;gap:2px;border:0;border-radius:20px;background:#172e29;box-shadow:0 10px 30px #14272433;}
+#clientPage .client-bottom-nav button{color:#c6d7ce;border-radius:15px;min-height:59px;font-size:10px;gap:4px;padding:6px 1px;}
+#clientPage .client-bottom-nav button>svg{width:22px;height:22px;stroke-width:1.8;}
+#clientPage .client-bottom-nav button[aria-current=page]{background:#d5fa79;color:#142724;font-weight:700;}
+#clientPage .client-bottom-nav button[aria-current=page]::before{display:none;}
+#clientPage .client-panel-content{padding:20px 18px 26px;}
+#clientPage .section-heading,#clientPage .panel-heading{border-bottom:1px solid #b8c8bd;padding:8px 0 24px;margin-bottom:22px;}
+#clientPage .section-heading h2,#clientPage .panel-heading h2{font-size:clamp(36px,9vw,60px);line-height:1.08;font-weight:700;letter-spacing:-.06em;color:#142724;}
+#clientPage .eyebrow,#clientPage .dg-eyebrow,#clientPage .pt-day-kicker,#clientPage .pt-detail-eyebrow{color:#526b5e;font-size:11px;font-weight:600;letter-spacing:.09em;}
+#clientPage :is(.client-card,.pt-trip-detail,.dg-section,.dg-card,.cf-section,.cf-details,.pt-auto-offline-card){background:#f8faf5;border:1px solid #d5ddd6;border-radius:4px 24px 4px 24px;box-shadow:none;color:#142724;}
+#clientPage .destination-guide{background:transparent;color:#142724;padding:8px 18px 24px;}
+#clientPage .dg-header{border:0;background:none;}
+#clientPage .dg-hero{border-radius:4px 44px 4px 44px;overflow:hidden;min-height:220px;}
+#clientPage .dg-hero-content h2{font-size:clamp(35px,9vw,56px);letter-spacing:-.055em;}
+#clientPage .dg-card-grid{gap:10px;}
+#clientPage .dg-card{padding:16px;}
+#clientPage .dg-card:nth-child(3n+1){background:#d5fa79;border-color:#d5fa79;}
+#clientPage .dg-card-value{font-size:23px;font-weight:700;color:#142724;}
+#clientPage .dg-card-label,#clientPage .dg-card-hint{color:#435c52;}
+#clientPage .dg-disclosure,#clientPage .dg-phrase{border-color:#d5ddd6;background:#f8faf5;border-radius:4px 16px 4px 16px;}
+#clientPage .dg-speak,#clientPage .dg-service-link{background:#d5fa79;color:#142724;border-color:#b8d96a;}
+#clientPage .pt-day-nav{gap:6px;}
+#clientPage .pt-day-button{border-radius:12px;background:#f8faf5;border-color:#c6d3c8;color:#142724;}
+#clientPage .pt-day-button:is(.active,[aria-selected=true],[aria-current=true]){background:#172e29;color:#d5fa79;border-color:#172e29;}
+#clientPage .pt-itinerary-hero,#clientPage .pt-activity-cover{border-radius:4px 36px 4px 36px;overflow:hidden;}
+#clientPage .pt-day-heading{font-size:27px;letter-spacing:-.04em;color:#142724;}
+#clientPage .pt-activity{background:#f8faf5;border:0;border-bottom:1px solid #c6d3c8;border-radius:0;box-shadow:none;margin-bottom:8px;}
+#clientPage .pt-activity-thumb,#clientPage .pt-activity-photo{border-radius:4px 20px 4px 20px;}
+#clientPage .pt-title{font-size:17px;font-weight:700;color:#142724;}
+#clientPage .pt-time{color:#526b5e;font-variant-numeric:tabular-nums;}
+#clientPage .pt-map,#clientPage .pt-day-map-link,#clientPage .pt-detail-back{background:#d5fa79;color:#142724;border-color:#b8d96a;border-radius:30px;}
+#clientPage .pt-day-map{border-radius:4px 24px 4px 24px;border-color:#c6d3c8;overflow:hidden;}
+#clientPage .doc,#clientPage .contact-link{background:#f8faf5;color:#142724;border:1px solid #c6d3c8;border-radius:4px 18px 4px 18px;}
+#clientPage .contact-emblem{background:#d5fa79;color:#142724;border:0;border-radius:4px 24px 4px 24px;}
+#clientPage .cf-button{background:#172e29;color:#fff;border-radius:30px;}
+#clientPage .cf-secondary{background:#edf1eb;color:#142724;border-color:#c6d3c8;}
+#clientPage :is(input,textarea,select){accent-color:#426b49;}
+#clientPage .client-panel:not([hidden]){animation:sw-spatial-in .42s cubic-bezier(.2,.8,.2,1) both;}
+@keyframes sw-spatial-in{from{opacity:0;translate:0 12px;}to{opacity:1;translate:0 0;}}
+@media(prefers-reduced-motion:reduce){#clientPage .client-panel:not([hidden]){animation:none;}}
 </style>
   </head>
   <body>
@@ -372,7 +320,7 @@
 
       <main class="client-shell">
         <section id="client-home" class="client-panel" data-client-panel="home" aria-labelledby="heroTitle">
-          <div class="hero" id="top">
+          <div class="sw-coordinate" aria-hidden="true"><span>59° N — 68° N</span><span>SWEDEN / 01</span></div><div class="hero" id="top">
             <div class="hero-inner">
               <h1 id="heroTitle" tabindex="-1"></h1>
               <div class="hero-dates-row">
@@ -381,7 +329,7 @@
               </div>
             </div>
           </div>
-          <details id="homeTripDetails" class="pt-trip-detail pt-home-trip">
+          <div class="sw-route"><div><small>STOCKHOLM → KIRUNA</small><strong data-he="המסע שלכם" data-en="Your journey">המסע שלכם</strong><button type="button" id="swRouteButton" data-he="למסלול המלא" data-en="View itinerary">למסלול המלא</button></div><svg viewBox="0 0 160 140" role="img" aria-label="Stockholm to Kiruna, schematic route"><g fill="none" stroke="#557b68" stroke-width=".8"><path d="M4 110Q55 30 156 42M0 125Q50 43 160 55M0 139Q55 60 160 70M5 95Q55 12 150 25M18 80Q70 0 142 10M30 140Q80 82 160 87M50 140Q100 100 160 105"/></g><path d="M55 115Q110 95 96 63T119 19" fill="none" stroke="#d5fa79" stroke-width="2" stroke-dasharray="4 5"/><circle cx="55" cy="115" r="5" fill="#d5fa79"/><circle cx="119" cy="19" r="5" fill="#d5fa79"/><g fill="#fff" font-size="9" font-family="Arial"><text x="4" y="132">STOCKHOLM</text><text x="73" y="12">KIRUNA</text></g></svg></div><details id="homeTripDetails" class="pt-trip-detail pt-home-trip">
             <summary><svg class="pt-trip-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5V3h8v2M4 5h16v16H4zM4 10h16M9 5v5m6-5v5"/></svg><span class="pt-trip-summary"><strong id="homeTripDetailsHeading" data-he="פרטי הנסיעה" data-en="Trip details">פרטי הנסיעה</strong></span><span class="pt-trip-chevron" aria-hidden="true"></span></summary>
             <div class="pt-trip-body">
               <section id="flightDetails" class="pt-home-section" data-trip-detail="flights" aria-labelledby="homeFlightsHeading">
