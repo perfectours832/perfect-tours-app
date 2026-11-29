@@ -4,6 +4,29 @@
   const dayDates = ['2026-12-14','2026-12-15','2026-12-16','2026-12-17'];
   // Approximate public centroids for the route map only; not for navigation.
   const places = {"arrival":[-45.0211,168.7392],"lakefront":[-45.0326,168.6596],"gardens":[-45.0368,168.662],"evening":[-45.0312,168.6626],"depart":[-45.4144,167.718],"mirror":[-44.996,168.007],"cruise":[-44.6414,167.8974],"back":[-45.0312,168.6626],"glenorchy":[-44.85,168.388],"lagoon":[-44.846,168.383],"arrowtown":[-44.942,168.834],"dinner":[-45.0312,168.6626],"skyline":[-45.028,168.653],"checkout":[-45.0312,168.6626],"flight":[-45.0211,168.7392]};
+  // Freely licensed Wikimedia Commons photos (CC BY / CC BY-SA / CC0); author and
+  // licence are on each file's source page, linked from the credits list below.
+  const photos = {
+    cover: "Calm Day at Little Paradise Wharf, New Zealand (25028945958).jpg",
+    arrival: "Long final, Queenstown, New Zealand - Flickr - PhillipC.jpg",
+    lakefront: "Lake Esplanade, Queenstown (482917) (9481925921).jpg",
+    gardens: "Bridge in the Queenstown Gardens 4.jpg",
+    evening: "Across the calm waters of Beach Bay towards Queenstown. - panoramio.jpg",
+    depart: "Cabbage Trees and Lake Te Anau - 2013.04 - panoramio.jpg",
+    mirror: "00 1360 New Zealand - Mirror Lakes.jpg",
+    cruise: "00 1371 New Zealand - Milford Sound.jpg",
+    back: "00 1358 New Zealand, Lake Gunn. - Fiordland National Park.jpg",
+    glenorchy: "Glenorchy at the Head of Lake Wakatipu.jpg",
+    lagoon: "Dart River, Glenorchy.jpg",
+    arrowtown: "Arrowtown, New Zealand - panoramio (1).jpg",
+    dinner: "Cecil Peak. Lake Wakatipu NZ (10435899416).jpg",
+    skyline: "Skyline Gondola Queenstown.jpg",
+    checkout: "Queenstown-Nueva Zelanda08.JPG",
+    flight: "Queenstown Airport 2026-05-10.jpg"
+  };
+  const photoUrl = name => name
+    ? 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(name.replaceAll(' ', '_')) + '?width=960'
+    : '';
   const activity = (day, id, time, title, description, duration, location, photo = '', extra = '') => ({
     activity_id: 'nz-' + id,
     day_id: 'nz-day-' + day,
@@ -16,7 +39,7 @@
     address: location || '',
     latitude: places[id]?.[0],
     longitude: places[id]?.[1],
-    image_url: photo,
+    image_url: photo || photoUrl(photos[id]),
     map_url: location
       ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(location)
       : '',
@@ -54,7 +77,7 @@
       activity(4,"checkout","11:30","ארוחת בוקר מאוחרת ופינוי חדר","זמן לארוחה נינוחה, קניות אחרונות ואיסוף מזוודות.",90,"Queenstown, New Zealand"),
       activity(4,"flight","14:00","העברה לשדה התעופה","נסיעה לשדה לקראת טיסת ההמשך לפי כרטיסים שטרם הוזמנו.",45,"Queenstown Airport, New Zealand")
     ],
-    cover_image_url: ""
+    cover_image_url: photoUrl(photos.cover)
   };
   const settings = {
     business_name: 'Perfect Tours',
@@ -130,7 +153,20 @@
     // The demo bypasses app.js bootstrap; dismiss its full-screen loading section
     // after the customer screen has successfully rendered.
     document.getElementById('loading')?.classList.add('hidden');
-    // No photos are set yet, so there is no photo-credits list to show.
+    const credits = document.createElement('details');
+    credits.className = 'sweden-demo-notice';
+    credits.innerHTML = '<summary>מקורות התמונות והתמונות להמחשה</summary>';
+    for (const name of new Set(Object.values(photos))) {
+      const link = document.createElement('a');
+      link.href = 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(name.replaceAll(' ', '_'));
+      link.textContent = name + ' — יוצר ורישיון בדף המקור';
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      const row = document.createElement('div');
+      row.append(link);
+      credits.append(row);
+    }
+    panel.querySelector('.client-panel-content')?.append(credits);
     document.getElementById('langBtn')?.addEventListener('click', () => {
       const lang = document.documentElement.lang === 'he' ? 'en' : 'he';
       window.ClientView.render(trip, settings, lang, {preview:true,feedback:localFeedback});

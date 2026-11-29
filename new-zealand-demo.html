@@ -162,6 +162,23 @@
 #clientPage #client-home .hero-dates-row svg{display:none;}
 #clientPage #client-home #heroDates{color:#f5f1e9;font-size:14px;text-shadow:0 2px 12px #0008;}
 @media(min-width:781px){#clientPage .client-bottom-nav{left:0;right:0;transform:none;padding-inline:max(12px,calc((100% - 620px)/2));}}
+
+/* New Zealand demo only: lighter activity cards. Same heading and photo; the overlay is a soft side wash behind the text instead of a dark veil. */
+#clientPage #client-itinerary .pt-activity{border:0;box-shadow:0 6px 18px rgba(36,42,45,.08);border-radius:16px;}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading{border-radius:16px;}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading::before{background:linear-gradient(to left,rgba(20,23,24,.7),rgba(20,23,24,.34) 58%,rgba(20,23,24,.06));}
+html[dir=ltr] #clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading::before{background:linear-gradient(to right,rgba(20,23,24,.7),rgba(20,23,24,.34) 58%,rgba(20,23,24,.06));}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading :is(.pt-title,.pt-time,.pt-activity-excerpt,.pt-chevron){text-shadow:0 1px 3px rgba(0,0,0,.45);}
+#clientPage #client-itinerary .pt-activity[open] > summary.pt-activity-cover-heading{border-radius:16px 16px 0 0;}
+/* New Zealand demo only: slim day selector. Same buttons and order; appearance only. */
+#clientPage #client-itinerary .pt-day-nav{gap:2px;padding:4px 0 0;margin-bottom:14px;background:#f9f5ee;border-bottom:1px solid #ece4d6;}
+#clientPage #client-itinerary .pt-day-button{min-width:68px;min-height:52px;padding:6px 10px 9px;background:transparent;border:0;border-radius:0;box-shadow:none;color:#8a8780;font-size:13px;font-weight:500;position:relative;transition:color .2s ease;}
+#clientPage #client-itinerary .pt-day-button small{color:#a5a199;font-size:10px;font-weight:400;}
+#clientPage #client-itinerary .pt-day-button::after{content:"";position:absolute;left:18%;right:18%;bottom:-1px;height:2px;border-radius:2px;background:#b0925f;transform:scaleX(0);transition:transform .25s ease;}
+#clientPage #client-itinerary .pt-day-button[aria-pressed=true]{background:transparent;border:0;box-shadow:none;color:#242a2d;font-weight:600;}
+#clientPage #client-itinerary .pt-day-button[aria-pressed=true] small{color:#a88d66;}
+#clientPage #client-itinerary .pt-day-button[aria-pressed=true]::after{transform:scaleX(1);}
+@media (prefers-reduced-motion: reduce){#clientPage #client-itinerary .pt-day-button,#clientPage #client-itinerary .pt-day-button::after{transition:none;}}
 </style>
   </head>
   <body>
