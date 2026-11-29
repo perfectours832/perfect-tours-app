@@ -135,6 +135,19 @@
     mountTrip(host) { mountSummaryFeedback(host, 'דירוג החופשה והסוכן'); }
   };
 
+  // Presentation only: show the region after " · " as a light subtitle under the
+  // destination name on the home hero. The trip data itself is unchanged.
+  const refineHeroTitle = () => {
+    const h1 = document.querySelector('#client-home .hero h1');
+    if (!h1 || h1.querySelector('.lx-sub')) return;
+    const parts = h1.textContent.split(' · ');
+    if (parts.length < 2) return;
+    const sub = document.createElement('span');
+    sub.className = 'lx-sub';
+    sub.textContent = parts.slice(1).join(' · ');
+    h1.textContent = parts[0];
+    h1.append(sub);
+  };
   const start = () => {
     document.getElementById('swRouteButton')?.addEventListener('click', () => document.getElementById('client-tab-itinerary')?.click());
     document.getElementById('adminPage')?.classList.add('hidden');
@@ -149,6 +162,7 @@
       resetNavigation: true,
       feedback: localFeedback
     });
+refineHeroTitle();
     document.querySelector('[data-client-tab="home"]')?.click();
     // The demo bypasses app.js bootstrap; dismiss its full-screen loading section
     // after the customer screen has successfully rendered.
@@ -170,6 +184,7 @@
     document.getElementById('langBtn')?.addEventListener('click', () => {
       const lang = document.documentElement.lang === 'he' ? 'en' : 'he';
       window.ClientView.render(trip, settings, lang, {preview:true,feedback:localFeedback});
+      refineHeroTitle();
     });
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once:true});

@@ -251,6 +251,28 @@ html[dir=ltr] #clientPage #client-itinerary .pt-activity > summary.pt-activity-c
 @media(max-width:360px){#clientPage .client-bottom-nav,#clientPage .client-bottom-nav[class]{inset-inline:8px;}}
 @media(min-width:781px){#clientPage .client-bottom-nav,#clientPage .client-bottom-nav[class]{inset-inline:14px;transform:none;padding-inline:8px;}}
 @media(prefers-reduced-motion:reduce){#clientPage #client-itinerary .pt-day-button,#clientPage #client-itinerary .pt-day-button::after{transition:none;}}
+/* Refinement (owner feedback: too heavy). Lighter display weights, slimmer floating nav,
+   softer photo overlay; home fits exactly one screen so the header never scrolls away. */
+#clientPage:has(#client-tab-home[aria-current="page"]){padding-bottom:0;}
+#clientPage #client-home .hero{height:100svh;min-height:520px;}
+#clientPage #client-home .hero::before{background:linear-gradient(180deg,rgba(8,12,13,.38),transparent 20%,transparent 52%,rgba(8,12,13,.5) 80%,rgba(8,12,13,.66));}
+#clientPage #client-home .hero-inner{padding:28px 28px calc(108px + env(safe-area-inset-bottom));}
+#clientPage #client-home .hero h1{font:500 clamp(34px,9vw,56px)/1.12 var(--lx-serif);letter-spacing:0;text-shadow:0 2px 18px rgba(0,0,0,.35);margin-bottom:14px;}
+#clientPage #client-home .hero h1 .lx-sub{display:block;margin-top:10px;font:300 clamp(15px,4.1vw,19px)/1.5 'Heebo',Arial,sans-serif;color:rgba(255,255,255,.88);letter-spacing:.02em;}
+#clientPage #client-home #heroDates{font-size:12px;font-weight:400;color:var(--lx-gold-soft);opacity:.95;}
+#clientPage .section-heading h2,#clientPage .panel-heading h2{font-weight:500;font-size:clamp(30px,8vw,44px);line-height:1.12;}
+#clientPage .dg-hero h2{font-weight:500;font-size:clamp(30px,8vw,46px);}
+#clientPage #client-itinerary .pt-itinerary-hero-copy>span{font-weight:500;font-size:clamp(23px,6.4vw,33px);}
+#clientPage #client-itinerary .pt-day-button>span{font-weight:500;font-size:18px;}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-time{font-weight:500;font-size:21px;}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-title{font-weight:500;}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading::before{background:linear-gradient(to left,rgba(10,14,15,.66),rgba(10,14,15,.3) 55%,rgba(10,14,15,.04));}
+html[dir=ltr] #clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading::before{background:linear-gradient(to right,rgba(10,14,15,.66),rgba(10,14,15,.3) 55%,rgba(10,14,15,.04));}
+#clientPage #client-itinerary .pt-facts dd,#clientPage .dg-card-value,#clientPage #contactBusinessName,#clientPage .dg-section h3,#clientPage .dg-disclosure>summary strong{font-weight:500;}
+#clientPage .client-bottom-nav,#clientPage .client-bottom-nav[class]{inset-inline:20px;max-width:460px;min-height:56px;padding:4px 6px;gap:2px;background:rgba(18,24,26,.7);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 24px rgba(0,0,0,.16);}
+#clientPage .client-bottom-nav button{min-height:46px;padding:4px 2px;gap:3px;font-size:9.5px;color:rgba(246,242,235,.62);}
+#clientPage .client-bottom-nav button>svg{width:19px;height:19px;stroke-width:1.5;}
+@media(max-width:360px){#clientPage .client-bottom-nav,#clientPage .client-bottom-nav[class]{inset-inline:10px;}}
 </style>
   </head>
   <body>
