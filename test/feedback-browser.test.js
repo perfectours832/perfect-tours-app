@@ -137,6 +137,30 @@ async function sendRequest(page, message = 'נעדיף להתחיל מאוחר �
   return page.evaluate(() => window.__testFeedback['test-trip-1'].requests.at(-1).id);
 }
 
+test('customer sees one report and one change-request disclosure, with no duplicate shortcuts', async t => {
+  const page = await openFixture(t);
+  await openActivity(page, 'test-museum', {report: false});
+  const card = page.locator('details.pt-activity[data-activity-id="test-museum"]');
+  assert.equal(await card.locator('.pt-detail-feedback-actions, [data-client-feedback]').count(), 0,
+    'Removed duplicated shortcut buttons');
+  assert.equal(await card.locator('.cf-request-details').count(), 1,
+    'Only one change-request disclosure');
+  assert.equal(await card.locator('.cf-report-details').count(), 1,
+    'Only one report and rating disclosure');
+  await card.locator('.cf-request-details > summary').click();
+  assert.equal(await card.locator('.cf-request-details').getAttribute('open'), '');
+  assert.equal(await requestForm(page).isVisible(), true);
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.length), 0,
+    'Opening the request form does not write or submit anything');
+  await card.locator('.cf-report-details > summary').click();
+  assert.equal(await card.locator('.cf-report-details').getAttribute('open'), '');
+  assert.equal(await activityForm(page, 'test-museum').isVisible(), true);
+  await assertNoOverflow(page);
+  await card.locator(':scope > summary').click();
+  assert.equal(await card.getAttribute('open'), null);
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.length), 0);
+});
+
 test('activity completion, rating, comment and delay survive a client reload without changing the official itinerary', async t => {
   const page = await openFixture(t);
   let form = await openActivity(page);
@@ -217,7 +241,12 @@ test('day summaries and final vacation/service ratings persist as internal feedb
   await form.locator('[name="tomorrow_preferences"]').fill('מחר נעדיף יותר זמן חופשי');
   await form.locator('button[type="submit"]').click();
   await waitRpcWrite(page, 'pt_feedback_save_day');
-  const review = page.locator('.cf-trip-form');
+  // Vacation and agent/service ratings belong to Contact, not the itinerary.
+  assert.equal(await page.locator('#client-itinerary #tripFeedback').count(), 0);
+  await page.locator('#client-tab-contact').click();
+  await page.locator('#client-contact').waitFor({state:'visible'});
+  const review = page.locator('#client-contact .cf-trip-form');
+  assert.equal(await review.count(),1);
   const reviewDetails = review.locator('xpath=ancestor::details[1]');
   if (await reviewDetails.getAttribute('open') === null) await reviewDetails.locator(':scope > summary').click();
   await chooseRating(review, 'vacation_rating', 5);
@@ -228,6 +257,11 @@ test('day summaries and final vacation/service ratings persist as internal feedb
   await page.reload();
   form = await openDaySummary(page, 'test-day-1');
   assert.equal(await form.locator('[name="rating"][value="4"]').isChecked(), true);
+  await page.locator('#client-tab-contact').click();
+  const persistedReview = page.locator('#client-contact .cf-trip-form');
+  assert.equal(await persistedReview.locator('[name="vacation_rating"][value="5"]').isChecked(), true);
+  assert.equal(await persistedReview.locator('[name="service_rating"][value="4"]').isChecked(), true);
+  assert.equal(await page.locator('#client-itinerary .cf-trip-form').count(),0);
   assert.equal(await form.locator('[name="tomorrow_preferences"]').inputValue(), 'מחר נעדיף יותר זמן חופשי');
   const persisted = await page.evaluate(() => window.__testFeedback['test-trip-1']);
   assert.equal(persisted.trip_review.vacation_rating, 5);

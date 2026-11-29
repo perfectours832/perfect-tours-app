@@ -8,10 +8,16 @@ const path = require('node:path');
 const PUBLIC_ENTRIES = Object.freeze([
   'index.html', 'admin.html', 'client.html', 'index-new.html', 'password.html',
   '404.html', 'offline.html', 'sw.js', 'app.webmanifest', 'release.json',
-  '_headers', '_redirects', 'robots.txt'
+  '_headers', '_redirects', 'robots.txt',
+  'offline-dictionary/index.html', 'offline-dictionary/app.js',
+  'offline-dictionary/style.css', 'offline-dictionary/sw.js', 'offline-dictionary/config.js'
 ]);
-const ENTRY_SET = new Set(PUBLIC_ENTRIES);
+// The fictional Peru acceptance page is built for deploy previews only.
+// Never add it to the ordinary production artifact.
+const ENTRY_SET = new Set([...PUBLIC_ENTRIES, 'peru-demo.html', 'sweden-demo.html', 'new-zealand-demo.html']);
 const IMAGE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.avif', '.svg']);
+const AUDIO_LOCALE = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i;
+const AUDIO_FILE = /^[a-z0-9][a-z0-9-]*\.(?:mp3|ogg|wav)$/i;
 const FORBIDDEN_DIRECTORIES = new Set(['docs', 'test', 'tests', 'scripts', 'supabase', 'netlify', 'node_modules', 'artifacts', 'test-results']);
 const SENSITIVE_ROOT_FILES = new Set(['secrets.js', 'secret.js', 'credentials.js', 'config.local.js']);
 const BUILD_ORIGIN = 'https://public-build.invalid';
@@ -55,7 +61,9 @@ function allowed(filename) {
     return !SENSITIVE_ROOT_FILES.has(filename.toLowerCase()) &&
       (['.js', '.css'].includes(extension) || IMAGE_EXTENSIONS.has(extension));
   }
-  return parts.length >= 3 && parts[0] === 'assets' && parts[1] === 'destinations' && IMAGE_EXTENSIONS.has(extension);
+  return (parts.length >= 3 && parts[0] === 'assets' && parts[1] === 'destinations' && IMAGE_EXTENSIONS.has(extension)) ||
+    (parts.length === 4 && parts[0] === 'assets' && parts[1] === 'audio' &&
+      AUDIO_LOCALE.test(parts[2]) && AUDIO_FILE.test(parts[3]));
 }
 async function regularFile(sourceRoot, filename) {
   const absolute = path.resolve(sourceRoot, filename);
@@ -163,6 +171,28 @@ async function resolveFuturePath(filename) {
   }
 }
 
+// Recordings are intentionally public, shared language assets. Never traverse
+// arbitrary customer-upload folders or include notes, archives or symlinks.
+async function publicPhraseRecordings(sourceRoot) {
+  const result = [];
+  for (const directory of ['assets', 'assets/audio']) {
+    let stat;
+    try { stat = await fs.lstat(path.join(sourceRoot, directory)); }
+    catch (error) { if (error.code === 'ENOENT') return result; throw error; }
+    if (stat.isSymbolicLink() || !stat.isDirectory()) fail('Invalid public audio directory');
+  }
+  for (const entry of await fs.readdir(path.join(sourceRoot, 'assets/audio'), {withFileTypes: true})) {
+    if (entry.isSymbolicLink()) fail('Public audio directories must not be symbolic links');
+    if (!entry.isDirectory() || !AUDIO_LOCALE.test(entry.name)) continue;
+    const directory = `assets/audio/${entry.name}`;
+    for (const file of await fs.readdir(path.join(sourceRoot, directory), {withFileTypes: true})) {
+      if (file.isSymbolicLink()) fail('Public audio files must not be symbolic links');
+      if (file.isFile() && AUDIO_FILE.test(file.name)) result.push(`${directory}/${file.name}`);
+    }
+  }
+  return result;
+}
+
 async function buildPublicSite({sourceRoot = path.resolve(__dirname, '..'), outputRoot} = {}) {
   sourceRoot = await fs.realpath(path.resolve(sourceRoot));
   outputRoot = path.resolve(outputRoot || path.join(sourceRoot, 'dist'));
@@ -172,7 +202,7 @@ async function buildPublicSite({sourceRoot = path.resolve(__dirname, '..'), outp
   } catch (error) { if (error.code !== 'ENOENT') throw error; }
   outputRoot = await resolveFuturePath(outputRoot);
   if (inside(outputRoot, sourceRoot)) fail('The public output must not replace the source directory or one of its parents.');
-  const pending = [...PUBLIC_ENTRIES, ...await destinationImages(sourceRoot)];
+  const pending = [...PUBLIC_ENTRIES, ...(process.env.CONTEXT === 'deploy-preview' ? ['peru-demo.html', 'sweden-demo.html', 'new-zealand-demo.html'] : []), ...await destinationImages(sourceRoot), ...await publicPhraseRecordings(sourceRoot)];
   const files = new Set();
   for (let index = 0; index < pending.length; index++) {
     const filename = pending[index];
