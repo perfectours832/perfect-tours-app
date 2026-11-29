@@ -34,13 +34,31 @@
     <link rel="stylesheet" href="feedback.css" />
     <link rel="stylesheet" href="agent-feedback.css" />
     <title>שוודיה — מסלול הדגמה | Perfect Tours</title>
-  </head>
-  <body>
+  <style>
+.sweden-modern #clientPage { --cream:#f5f7f8; --ink:#142b39; --gold:#b99b65; --client-nav-height:80px; }
+.sweden-modern #clientPage .client-header { background:#f5f7f8e8; border:0; }
+.sweden-modern #clientPage #client-home { padding:0 12px; }
+.sweden-modern #clientPage #homeTripDetails { display:none!important; }
+.sweden-modern #clientPage .hero { height:calc(100svh - var(--client-header-height) - 24px - env(safe-area-inset-top)); min-height:380px; border-radius:28px; background:linear-gradient(160deg,#071b30,#164d50 55%,#091d2d); }
+.sweden-modern #clientPage .hero::before { background:linear-gradient(180deg,#07152222 10%,transparent 38%,#071522e8 85%); }
+.sweden-modern #clientPage .hero::after,.sweden-modern #clientPage .hero.has-photo::after { display:block; inset:-15% -30% auto; width:160%; height:65%; border:0; border-radius:50%; box-shadow:none; background:radial-gradient(ellipse at 50% 45%,#64ffba45,transparent 65%); filter:blur(28px); animation:swedenAurora 12s ease-in-out infinite alternate; }
+.sweden-modern #clientPage .hero-inner { padding:32px 24px calc(116px + env(safe-area-inset-bottom)); }
+.sweden-modern #clientPage .hero h1 { font-size:clamp(32px,8vw,52px); font-weight:700; letter-spacing:-1px; }
+.sweden-modern #clientPage #heroDates { font-size:14px; }
+.sweden-modern #clientPage .client-bottom-nav { inset-inline:12px; bottom:calc(10px + env(safe-area-inset-bottom)); width:calc(100% - 24px); max-width:756px; min-height:68px; padding:4px; border:1px solid #ffffffa0; border-radius:26px; background:#ffffffd9; backdrop-filter:blur(24px) saturate(150%); box-shadow:0 8px 32px #102d4230; }
+.sweden-modern #clientPage .client-bottom-nav button { min-height:60px; border-radius:20px; gap:3px; }
+.sweden-modern #clientPage .client-bottom-nav button[aria-current=page] { background:#dcebe9; color:#123d43; }
+.sweden-modern #clientPage .client-bottom-nav button[aria-current=page]::before { display:none; }
+.sweden-modern #clientPage .client-panel:not([hidden]) { animation:swedenEnter .28s ease-out; }
+@keyframes swedenAurora { from { transform:translateX(-8%) rotate(-8deg); opacity:.5; } to { transform:translateX(8%) rotate(8deg); opacity:1; } }
+@keyframes swedenEnter { from { opacity:.5; transform:translateY(5px); } to { opacity:1; transform:none; } }
+@media(prefers-reduced-motion:reduce){ .sweden-modern #clientPage .hero::after,.sweden-modern #clientPage .client-panel { animation:none!important; } }
+</style></head>
+  <body class="sweden-modern">
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <section id="loading" class="loading" aria-live="polite">
       <div>
-        <h2>Perfect Tours</h2>
-        <p>טוען את פרטי החופשה…</p>
+        <img src="icon.svg" width="88" height="88" alt="Perfect Tours" />
       </div>
     </section>
     <div id="agentPreviewToolbar" class="agent-preview-toolbar" hidden><span>תצוגה מקדימה</span><button id="closePreviewBtn" type="button" class="btn soft">חזרה לעריכה</button></div>
