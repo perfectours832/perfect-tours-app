@@ -2,7 +2,7 @@ name: Perfect Tours regression checks
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, 'integration/**', 'preview/**']
   push:
     branches: [main]
 
@@ -31,3 +31,34 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run regression tests (unit and browser)
         run: npm test
+      - name: Check local audio content audit safeguards
+        run: python3 -m unittest discover -s test -p phrase_audio_content_test.py -v
+      - name: Build public runtime bundle (QA only)
+        run: npm run build
+      - name: Test database migrations and ownership checks in isolated Docker
+        run: npm run test:database
+      - name: Upload synthetic Rome demo screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rome-test-itinerary-screens
+          path: |
+            artifacts/demo-itinerary.jpg
+            artifacts/demo-attraction.jpg
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Emit compact demo JPEGs for assistant review
+        if: always()
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          for (const [name,file] of [
+            ['ITINERARY','artifacts/demo-itinerary.jpg'],
+            ['ATTRACTION','artifacts/demo-attraction.jpg']
+          ]) {
+            if (!fs.existsSync(file)) { console.log('DEMO_' + name + '_MISSING'); continue; }
+            console.log('DEMO_' + name + '_JPEG_START');
+            console.log(fs.readFileSync(file).toString('base64'));
+            console.log('DEMO_' + name + '_JPEG_END');
+          }
+          NODE

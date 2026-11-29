@@ -20,7 +20,7 @@
       translate: 'עברית לשפה המקומית', converter: 'לפתיחת המרת מטבע בגוגל', facts: 'עובדות שכדאי להכיר',
       tips: 'טיפים לדרך', dictionary: 'מדברים מקומית', phrases: 'ביטויים שימושיים', phonetic: 'תעתיק הגייה מקורב',
       speak: phrase => `השמעת ${phrase}`, stop: 'עצירת ההשמעה', speaking: 'משמיע את הביטוי…', preparing: 'מכין את ההשמעה…',
-      unsupported: 'השמעה בשפה המקומית אינה זמינה במכשיר הזה. אפשר להיעזר בביטוי המוצג ובתעתיק, אם קיים.',
+      unsupported: 'השמעה אינה זמינה כרגע לשפה הזו. אפשר לקרוא את הביטוי ולהיעזר בתעתיק, אם קיים.',
       speechError: 'לא הצלחנו להשמיע את הביטוי. אפשר להיעזר בביטוי המוצג ובתעתיק, אם קיים.',
       travel: 'מידע שימושי למטייל', more: 'טיפים ועובדות', emergency: 'מספרי חירום', embassy: 'שגרירות ישראל', chabad: 'בתי חב״ד', kosher: 'אוכל כשר',
       transport: 'להתנייד ביעד', customs: 'מנהגים שכדאי להכיר', details: 'פרטים עדכניים', source: 'מקור',
@@ -35,7 +35,7 @@
       translate: 'Hebrew to the local language', converter: 'Open Google currency conversion', facts: 'Things to know',
       tips: 'Tips for your trip', dictionary: 'Speak like a local', phrases: 'useful phrases', phonetic: 'Approximate pronunciation in Hebrew',
       speak: phrase => `Listen to ${phrase}`, stop: 'Stop playback', speaking: 'Playing the phrase…', preparing: 'Preparing playback…',
-      unsupported: 'Speech in this language is not available on this device. You can use the native phrase and pronunciation guide, when available.',
+      unsupported: 'Audio is not currently available for this language. You can read the native phrase and pronunciation guide, when available.',
       speechError: 'The phrase could not be played. You can use the native phrase and pronunciation guide, when available.',
       travel: 'Useful travel information', more: 'Tips & facts', emergency: 'Emergency numbers', embassy: 'Embassy of Israel', chabad: 'Chabad centres', kosher: 'Kosher food',
       transport: 'Getting around', customs: 'Local customs', details: 'Current details', source: 'Source',
@@ -124,6 +124,8 @@
     const guide = root.DestinationCatalog?.resolve?.(trip) || null;
     const city = guide ? root.DestinationCatalog?.city?.(guide, trip) : null;
     let destroyed = false, isActive = false, timer = null, speech = null, currentPhrase = null, speechRun = 0;
+    let audioControls = null;
+    const speechEngine = root.DestinationRecordedSpeech || root.DestinationSpeech;
     host.classList.add('destination-guide');
     host.setAttribute('lang', lang);
     host.setAttribute('dir', lang === 'he' ? 'rtl' : 'ltr');
@@ -360,9 +362,28 @@
       const destination = str(trip?.destination).trim().slice(0, 200);
       host.innerHTML = `<section class="dg-empty">${icon('globe')}<span class="dg-eyebrow">${esc(w.guide)}</span><h2 id="${prefix}-title" tabindex="-1">${esc(w.emptyTitle)}</h2>${destination ? `<p class="dg-empty-destination">${esc(destination)}</p>` : ''}<p>${esc(w.emptyText)}</p></section>`;
     } else {
-      const image = safeImage(guide.image?.url);
-      const credit = external(guide.image?.sourceUrl, esc(str(guide.image?.credit) || w.photo), 'dg-image-credit');
-      const license = external(guide.image?.licenseUrl, esc(str(guide.image?.license) || 'License'), 'dg-image-credit');
+      // Country identity covers use civic architecture, not tourist attractions.
+      // Only explicitly reviewed, attributed photographs qualify.
+      const governmentImages = {
+        SE: {
+          url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Sveriges_riksdag.jpg?width=960',
+          alt: {he: 'בניין הפרלמנט השוודי בסטוקהולם', en: 'Swedish Parliament House, Stockholm'},
+          credit: 'Christian Gidlöf / Wikimedia Commons (Public domain)',
+          sourceUrl: 'https://commons.wikimedia.org/wiki/File:Sveriges_riksdag.jpg'
+        },
+        PE: {
+          url: 'https://upload.wikimedia.org/wikipedia/commons/d/d3/Palacio_de_Gobierno_Per%C3%BA.jpg',
+          alt: {he: 'ארמון הממשלה בלימה, פרו', en: 'Government Palace, Lima, Peru'},
+          credit: 'Herwarth Morales / Wikimedia Commons',
+          sourceUrl: 'https://commons.wikimedia.org/wiki/File:Palacio_de_Gobierno_Per%C3%BA.jpg',
+          license: 'CC BY-SA 4.0',
+          licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/'
+        }
+      };
+      const civicImage = governmentImages[guide.code];
+      const image = safeImage(civicImage?.url);
+      const credit = external(civicImage?.sourceUrl, esc(str(civicImage?.credit) || w.photo), 'dg-image-credit');
+      const license = external(civicImage?.licenseUrl, esc(str(civicImage?.license) || 'License'), 'dg-image-credit');
       const population = typeof guide.population?.value === 'number' ? guide.population.value : NaN;
       const populationValue = Number.isFinite(population) && population > 0 ? new Intl.NumberFormat(lang === 'en' ? 'en-GB' : 'he-IL').format(population) : '';
       const asOf = dateLabel(guide.population?.asOf, lang);
@@ -379,7 +400,7 @@
         const checked = dateLabel(item.checkedAt, lang);
         return link ? `<li>${link}${checked ? `<small>${esc(w.checked)} ${esc(checked)}</small>` : ''}</li>` : '';
       }).join('');
-      host.innerHTML = `<header class="dg-header"><div class="dg-hero${image ? ' dg-has-photo' : ''}">${image ? `<img class="dg-hero-photo" src="${esc(image)}" alt="${esc(local(guide.image?.alt, lang) || name)}" referrerpolicy="no-referrer">` : ''}<div class="dg-hero-content"><span class="dg-eyebrow">${esc(w.guide)}</span><h2 id="${prefix}-title" tabindex="-1"><span class="dg-country-flag" aria-hidden="true">${esc(str(guide.flag))}</span>${esc(name)}</h2></div></div>${credit || license ? `<div class="dg-photo-credits">${credit}${credit && license ? '<span aria-hidden="true"> · </span>' : ''}${license}</div>` : ''}</header>
+      host.innerHTML = `<header class="dg-header"><div class="dg-hero${image ? ' dg-has-photo' : ''}">${image ? `<img class="dg-hero-photo" src="${esc(image)}" alt="${esc(local(civicImage?.alt, lang) || name)}" referrerpolicy="no-referrer">` : ''}<div class="dg-hero-content"><span class="dg-eyebrow">${esc(w.guide)}</span><h2 id="${prefix}-title" tabindex="-1"><span class="dg-country-flag" aria-hidden="true">${esc(str(guide.flag))}</span>${esc(name)}</h2></div></div>${credit || license ? `<div class="dg-photo-credits">${credit}${credit && license ? '<span aria-hidden="true"> · </span>' : ''}${license}</div>` : ''}</header>
         <div class="dg-card-grid" aria-label="${esc(w.guide)}">
           ${card('people', w.population, esc(populationValue), asOf ? `${w.asOf}${asOf}` : '', guide.generic ? `https://data.worldbank.org/indicator/SP.POP.TOTL?locations=${encodeURIComponent(guide.code)}` : '')}
           ${card('pin', w.capital, esc(capitalName), mapsUrl ? w.maps : '', mapsUrl)}
@@ -503,14 +524,15 @@
         dialectNote.hidden = !message;
       }
       const language = dictionaryLanguages.find(item => item.code === target);
-      if (speechPhrases.some(Boolean) && root.DestinationSpeech?.create) {
-        speech = root.DestinationSpeech.create({
+      if (speechPhrases.some(Boolean) && speechEngine?.create) {
+        speech = speechEngine.create({
           languageCode: target,
           locale: str(language?.locale),
           allowedVoiceLocales: dialectVoiceLocales(target),
           onChange: syncSpeech
         });
       }
+      updateAudioControls(target);
       syncSpeech();
     };
     host.addEventListener('change', onDictionaryLanguageChange);
@@ -530,14 +552,25 @@
       }
     }
 
-    if (guide && speechPhrases.some(Boolean) && root.DestinationSpeech?.create) {
+    function updateAudioControls(selected) {
+      if (!guide || !root.DestinationAudioControls?.mount) return;
+      const language = dictionaryLanguages.find(item => item.code === selected);
+      const options = {countryCode: guide.code, languageCode: selected,
+        locale: str(language?.locale), allowedVoiceLocales: dialectVoiceLocales(selected),
+        phrases: speechPhrases, uiLanguage: lang};
+      if (audioControls) audioControls.update(options);
+      else audioControls = root.DestinationAudioControls.mount(host, options);
+    }
+
+    if (guide && speechPhrases.some(Boolean) && speechEngine?.create) {
       const selected = fallbackDictionary ? fallbackLanguage : targetLanguage;
       const language = dictionaryLanguages.find(item => item.code === selected);
-      if (selected) speech = root.DestinationSpeech.create({
+      if (selected) speech = speechEngine.create({
         languageCode: selected, locale: str(language?.locale),
         allowedVoiceLocales: dialectVoiceLocales(selected), onChange: syncSpeech
       });
     }
+    updateAudioControls(fallbackDictionary ? fallbackLanguage : targetLanguage);
     syncSpeech();
     updateClock();
     doc.addEventListener('visibilitychange', refreshActivity);
@@ -555,6 +588,7 @@
         if (timer !== null) root.clearInterval(timer);
         timer = null;
         speech?.destroy?.();
+        audioControls?.destroy?.();
         host.removeEventListener('change', onDictionaryLanguageChange);
         host.removeEventListener('click', onClick);
         doc.removeEventListener('visibilitychange', refreshActivity);

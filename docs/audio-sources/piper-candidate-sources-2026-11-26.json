@@ -1,0 +1,84 @@
+{
+  "sourceRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+  "voiceSources": [
+    {
+      "key": "ur_PK-fasih-medium",
+      "voice": "fasih",
+      "locale": "ur-PK",
+      "languageCode": "ur",
+      "quality": "medium",
+      "license": "MIT",
+      "dataset": "https://huggingface.co/datasets/nzgnzg73/Urdu_Audio-Realistic",
+      "proofUrl": "https://huggingface.co/rhasspy/piper-voices/blob/5ec43b186ef915a195d3ddbcfd9916e76c503c3f/ur/ur_PK/fasih/medium/MODEL_CARD",
+      "modelUrl": "https://huggingface.co/rhasspy/piper-voices/resolve/5ec43b186ef915a195d3ddbcfd9916e76c503c3f/ur/ur_PK/fasih/medium/ur_PK-fasih-medium.onnx",
+      "configUrl": "https://huggingface.co/rhasspy/piper-voices/resolve/5ec43b186ef915a195d3ddbcfd9916e76c503c3f/ur/ur_PK/fasih/medium/ur_PK-fasih-medium.onnx.json",
+      "modelSha256": "dd90575d8729222b1a90b3fc7137118588f7e3c89c41e4b88dfc8e4194313522",
+      "eligible": false,
+      "sourceRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+      "attribution": "Fasih Urdu voice contributors; Piper; MIT",
+      "modelCardArchive": "ur-fasih-model-card.md",
+      "modelCardSha256": "566fe43bd32599cb26f691f2e6e52705020e692a1b76b963f058adb1fa248151",
+      "status": "WITHHELD after comparative content checks; not in approved generator list or runtime",
+      "licenceEligible": true
+    },
+    {
+      "key": "bn_BD-google-medium",
+      "voice": "google",
+      "locale": "bn-BD",
+      "languageCode": "bn",
+      "quality": "medium",
+      "license": "CC BY-SA 4.0; CMU permissive notice",
+      "dataset": "https://www.openslr.org/37/",
+      "proofUrl": "https://huggingface.co/rhasspy/piper-voices/blob/5ec43b186ef915a195d3ddbcfd9916e76c503c3f/bn/bn_BD/google/medium/MODEL_CARD",
+      "modelUrl": "https://huggingface.co/rhasspy/piper-voices/resolve/5ec43b186ef915a195d3ddbcfd9916e76c503c3f/bn/bn_BD/google/medium/bn_BD-google-medium.onnx",
+      "configUrl": "https://huggingface.co/rhasspy/piper-voices/resolve/5ec43b186ef915a195d3ddbcfd9916e76c503c3f/bn/bn_BD/google/medium/bn_BD-google-medium.onnx.json",
+      "modelSha256": "825dd8c2315957e0287a14b9744eca1852a688bc369ae33cf8d005b28d9e4ab1",
+      "eligible": false,
+      "sourceRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+      "attribution": "Google Bengali OpenSLR37; Piper; CC BY-SA4.0; CMU notice retained",
+      "modelCardArchive": "bn-google-model-card.md",
+      "modelCardSha256": "9f50140a18a684ea06ffe273388b211736d0aa7569d341bf8245acb8b5846ec4",
+      "status": "WITHHELD after comparative content checks; not in approved generator list or runtime",
+      "licenceEligible": true
+    },
+    {
+      "key": "is_IS-bui-medium",
+      "voice": "bui",
+      "locale": "is-IS",
+      "languageCode": "is",
+      "quality": "medium",
+      "license": "CC-BY-4.0",
+      "dataset": "https://repository.clarin.is/repository/xmlui/handle/20.500.12537/104",
+      "proofUrl": "https://huggingface.co/rhasspy/piper-voices/blob/5ec43b186ef915a195d3ddbcfd9916e76c503c3f/is/is_IS/bui/medium/MODEL_CARD",
+      "modelUrl": "https://huggingface.co/rhasspy/piper-voices/resolve/5ec43b186ef915a195d3ddbcfd9916e76c503c3f/is/is_IS/bui/medium/is_IS-bui-medium.onnx",
+      "configUrl": "https://huggingface.co/rhasspy/piper-voices/resolve/5ec43b186ef915a195d3ddbcfd9916e76c503c3f/is/is_IS/bui/medium/is_IS-bui-medium.onnx.json",
+      "modelSha256": "3a645b2d2850e4098f01f3765cece931836c03741e01a5cc514d09d39d37c05c",
+      "eligible": false,
+      "sourceRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+      "attribution": "Bui Icelandic voice; Piper; CC BY4.0",
+      "modelCardArchive": "is-bui-model-card.md",
+      "modelCardSha256": "b01efb62ec770a1c1ebe2015d8f9985e6e1bf43fd72a42a6710d142e93752ce3",
+      "status": "WITHHELD after comparative content checks; not in approved generator list or runtime",
+      "licenceEligible": true
+    }
+  ],
+  "rejectedSources": [
+    {
+      "key": "th_TH-tsync2-medium",
+      "reason": "CC BY-NC-SA3; commercial use excluded"
+    },
+    {
+      "key": "he_IL-saspeech-medium",
+      "reason": "OpenSLR134 custom noncommercial source terms"
+    },
+    {
+      "key": "sr_RS-serbski_institut-medium",
+      "reason": "CC BY-NC-SA4 and contradictory linked language source"
+    },
+    {
+      "key": "facebook/mms-tts-tha",
+      "reason": "CC BY-NC4; commercial use excluded"
+    }
+  ],
+  "note": "Source model/data licence verification is separate from output rights and native-speaker quality review."
+}

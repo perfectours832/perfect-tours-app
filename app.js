@@ -594,7 +594,16 @@
     }
     const {data, error} = result;
     const trip = Array.isArray(data) ? data[0] : data;
-    if (error || !trip) throw new Error('הקישור אינו זמין. פנו לסוכן הנסיעות לקבלת קישור תקין.');
+    if (error || !trip) {
+      const networkFailure = error && (navigator.onLine === false ||
+        /failed to fetch|fetch failed|networkerror|network request failed|connection refused|timeout/i.test(String(error.message || '')));
+      if (networkFailure) {
+        const offlineError = new Error('לא ניתן להגיע לשרת כעת.');
+        offlineError.offlineNetwork = true;
+        throw offlineError;
+      }
+      throw new Error('הקישור אינו זמין. פנו לסוכן הנסיעות לקבלת קישור תקין.');
+    }
     // This controls presentation only. RPC/RLS must also restrict draft access.
     if (trip.status === 'draft') throw new Error('המסלול עדיין בהכנה. הסוכן יעדכן אתכם כשהוא יהיה מוכן.');
     lang = trip.language === 'en' ? 'en' : 'he';
@@ -609,6 +618,7 @@
     };
     publicClientDraw = draw;
     draw();
+    window.PerfectToursAutoOffline?.mountOnline({trip, settings, token:id});
   }
 
   function bindAdmin() {
@@ -714,19 +724,62 @@
     });
   }
 
+
+  // The only offline customer data is the locally encrypted/redacted route.
+  // The UI is read-only: no feedback, editing, private documents or RPC writes.
+  async function showFlightTrip(token) {
+    if (!window.PerfectToursAutoOffline || !window.ClientView || !model)
+      throw new Error('מצב טיסה אינו מוכן. פתחו את הטיול פעם אחת עם אינטרנט.');
+    const {trip,settings:savedSettings}=await window.PerfectToursAutoOffline.open(token);
+    lang=trip.language === 'en' ? 'en' : 'he';
+    clientFeedback?.destroy(); clientFeedbackService?.destroy();
+    clientFeedback=null; clientFeedbackService=null;
+    const banner=$('clientOfflineBanner');
+    const draw=()=>{
+      window.ClientView.render(trip,savedSettings,lang,{feedback:null});
+      if (banner) {
+        banner.hidden=false;
+        banner.textContent=lang==='en'
+          ? '✈️ Offline · Your itinerary is ready to read. Documents and reports need internet.'
+          : '✈️ מצב טיסה · המסלול שמור לקריאה בלבד. מסמכים ודיווחים דורשים אינטרנט.';
+      }
+    };
+    publicClientDraw=draw;
+    draw();
+    $('clientPage').classList.remove('hidden');
+    $('loading').classList.add('hidden');
+    // The normal online bootstrap wires language handling; a cold offline
+    // launch must wire its own handler without making it run twice.
+    if (!db) $('langBtn').addEventListener('click',()=>{
+      lang=lang==='he'?'en':'he';draw();
+    });
+  }
+
   async function start() {
     try {
+      const id = new URLSearchParams(location.search).get('trip');
+      if (id && (navigator.onLine === false || !window.supabase)) {
+        await showFlightTrip(id);
+        return;
+      }
       if (!window.supabase || !model || !window.TripEditor || !window.ClientView || !window.DestinationPicker ||
           !window.FeedbackService || !window.ClientFeedback || !window.AgentFeedback || !presentation || !window.TripDocumentsEditor) throw new Error('לא ניתן לטעון את רכיבי המערכת. בדקו את חיבור האינטרנט ורעננו.');
       db = window.supabase.createClient('https://pcwosixpckdiodixmvhq.supabase.co', 'sb_publishable_fz6-acfY-axDH35LNKrwvA_3lC5iOKT');
       editor = new window.TripEditor($('itineraryEditor'));
       documentsEditor = new window.TripDocumentsEditor($('documentsEditor'), $('documents'));
       editor.reset(); resetForm(); bindAdmin();
-      const id = new URLSearchParams(location.search).get('trip');
       if (id) {
-        await loadSettings(true);
-        await loadClient(id);
-        $('clientPage').classList.remove('hidden');
+        try {
+          await loadSettings(true);
+          await loadClient(id);
+          $('clientPage').classList.remove('hidden');
+        } catch (error) {
+          const lost=error?.offlineNetwork || (error &&
+            /failed to fetch|fetch failed|networkerror|network request failed|connection refused|timeout/i.test(String(error.message || '')));
+          if (!lost) throw error;
+          await showFlightTrip(id);
+          return;
+        }
       } else {
         $('adminPage').classList.remove('hidden');
         const { data: { session }, error } = await db.auth.getSession();
