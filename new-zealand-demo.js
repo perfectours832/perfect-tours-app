@@ -17,10 +17,10 @@
     cruise: "00 1371 New Zealand - Milford Sound.jpg",
     back: "00 1358 New Zealand, Lake Gunn. - Fiordland National Park.jpg",
     glenorchy: "Glenorchy at the Head of Lake Wakatipu.jpg",
-    lagoon: "Dart River, Glenorchy.jpg",
-    arrowtown: "Arrowtown, New Zealand - panoramio (1).jpg",
+    lagoon: 'Glenorchy "The Red Shed" (52146327507).jpg',
+    arrowtown: "Arrowtown - Arrowtown10184.jpg",
     dinner: "Cecil Peak. Lake Wakatipu NZ (10435899416).jpg",
-    skyline: "Skyline Gondola Queenstown.jpg",
+    skyline: "Queenstown, New Zealand -gondola-16Jan2008.jpg",
     checkout: "Queenstown-Nueva Zelanda08.JPG",
     flight: "Queenstown Airport 2026-05-10.jpg"
   };
