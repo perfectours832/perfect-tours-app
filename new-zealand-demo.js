@@ -149,15 +149,17 @@
     h1.append(sub);
   };
 
-  // Touch navigation: a horizontal swipe moves to the next/previous day inside
-  // the itinerary, and to the next/previous tab elsewhere (or past the first or
-  // last day). Taps, vertical scrolling, form fields, maps and horizontally
-  // scrollable strips keep their normal behaviour.
+  // Touch navigation: the content follows the finger horizontally. Releasing
+  // past a threshold (or with a quick flick) slides it out and the next or
+  // previous day (inside the itinerary) or tab slides in; otherwise it springs
+  // back. Vertical scrolling, taps, form fields, maps and horizontally
+  // scrollable strips keep their normal behaviour. Only transforms animate.
   const enableSwipe = () => {
     const page = document.getElementById('clientPage');
     if (!page || page.dataset.lxSwipe) return;
     page.dataset.lxSwipe = '1';
     const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isRtl = () => document.documentElement.dir !== 'ltr';
     const blocked = el => {
       for (let n = el; n && n !== page; n = n.parentElement) {
         if (n.matches?.('input,textarea,select,iframe,[contenteditable],.pt-day-map,.client-bottom-nav')) return true;
@@ -165,51 +167,106 @@
       }
       return false;
     };
-    const slide = (el, forward) => {
-      if (!el || reduced() || typeof el.animate !== 'function') return;
-      const rtl = document.documentElement.dir !== 'ltr';
-      const from = (forward ? 1 : -1) * (rtl ? -1 : 1) * 36;
-      el.animate([{opacity: .35, transform: `translateX(${from}px)`}, {opacity: 1, transform: 'none'}], {duration: 260, easing: 'cubic-bezier(.22,1,.36,1)'});
-    };
-    const tabs = () => [...page.querySelectorAll('[data-client-tab]')].filter(b => !b.closest('[hidden]'));
-    const moveTab = forward => {
-      const list = tabs();
+    const activePanel = () => page.querySelector('[data-client-panel]:not([hidden])');
+    const neighbourTab = forward => {
+      const list = [...page.querySelectorAll('[data-client-tab]')];
       const i = list.findIndex(b => b.getAttribute('aria-current') === 'page');
-      const next = list[i + (forward ? 1 : -1)];
-      if (!next) return;
-      next.click();
-      slide(document.getElementById(next.getAttribute('aria-controls')), forward);
+      return list[i + (forward ? 1 : -1)] || null;
     };
-    const moveDay = forward => {
+    const neighbourDay = forward => {
+      if (page.dataset.clientActive !== 'itinerary') return null;
       const buttons = [...page.querySelectorAll('#client-itinerary .pt-day-button')];
       const i = buttons.findIndex(b => b.getAttribute('aria-pressed') === 'true');
-      const next = buttons[i + (forward ? 1 : -1)];
-      if (!next) return false;
-      next.click();
-      next.scrollIntoView({block: 'nearest', inline: 'center', behavior: reduced() ? 'auto' : 'smooth'});
-      const nav = next.closest('.pt-day-nav');
-      if (nav && nav.getBoundingClientRect().top < 0) window.scrollTo({top: window.scrollY + nav.getBoundingClientRect().top - 8, behavior: 'auto'});
-      slide(page.querySelector('#client-itinerary .pt-day-content'), forward);
-      return true;
+      return buttons[i + (forward ? 1 : -1)] || null;
     };
-    let start = null;
+    // What a swipe in this direction would move, and what it would open.
+    const plan = forward => {
+      const day = neighbourDay(forward);
+      if (day) return {el: page.querySelector('#client-itinerary .pt-day-content'), day};
+      return {el: activePanel(), tab: neighbourTab(forward)};
+    };
+    const setX = (el, x) => { el.style.transform = x ? `translate3d(${x}px,0,0)` : ''; };
+    const glide = (el, from, to, ms, easing) => {
+      if (typeof el.animate !== 'function') { setX(el, to); return Promise.resolve(); }
+      const run = el.animate([{transform: `translate3d(${from}px,0,0)`}, {transform: `translate3d(${to}px,0,0)`}], {duration: ms, easing, fill: 'forwards'});
+      return run.finished.catch(() => {}).then(() => { setX(el, to); run.cancel(); });
+    };
+    // Wait briefly for the incoming photos so they slide in already painted.
+    const painted = el => Promise.race([
+      Promise.all([...el.querySelectorAll('img')].slice(0, 6).map(img => img.decode ? img.decode().catch(() => {}) : null)),
+      new Promise(resolve => setTimeout(resolve, 160))
+    ]);
+    const open = target => {
+      if (target.day) {
+        target.day.click();
+        target.day.scrollIntoView({block: 'nearest', inline: 'center'});
+        const nav = target.day.closest('.pt-day-nav');
+        const top = nav?.parentElement?.getBoundingClientRect().top;
+        if (typeof top === 'number' && top < 0) window.scrollTo({top: window.scrollY + top, behavior: 'instant'});
+        return target.el;
+      }
+      target.tab.click();
+      return document.getElementById(target.tab.getAttribute('aria-controls'));
+    };
+    let g = null, busy = false;
     page.addEventListener('touchstart', event => {
-      start = event.touches.length === 1 && !blocked(event.target)
-        ? {x: event.touches[0].clientX, y: event.touches[0].clientY, t: Date.now()} : null;
+      g = !busy && event.touches.length === 1 && !blocked(event.target)
+        ? {x: event.touches[0].clientX, y: event.touches[0].clientY, t: performance.now(), lock: null, target: null, dx: 0} : null;
     }, {passive: true});
-    page.addEventListener('touchend', event => {
-      if (!start) return;
-      const touch = event.changedTouches[0];
-      const dx = touch.clientX - start.x, dy = touch.clientY - start.y;
-      const quick = Date.now() - start.t < 700;
-      start = null;
-      if (!quick || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
-      const rtl = document.documentElement.dir !== 'ltr';
-      const forward = rtl ? dx > 0 : dx < 0;
-      if (page.dataset.clientActive === 'itinerary' && moveDay(forward)) return;
-      moveTab(forward);
-    }, {passive: true});
-    page.addEventListener('touchcancel', () => { start = null; }, {passive: true});
+    page.addEventListener('touchmove', event => {
+      if (!g) return;
+      const dx = event.touches[0].clientX - g.x, dy = event.touches[0].clientY - g.y;
+      if (!g.lock) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        g.lock = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : 'y';
+        if (g.lock === 'y') { g = null; return; }
+      }
+      if (event.cancelable) event.preventDefault();
+      const forward = isRtl() ? dx > 0 : dx < 0;
+      const target = plan(forward);
+      if (g.target && g.target.el !== target.el) setX(g.target.el, 0);
+      g.target = target;
+      g.dx = dx;
+      const canMove = Boolean(target.day || target.tab);
+      if (!reduced()) {
+        target.el.style.willChange = 'transform';
+        setX(target.el, canMove ? dx : dx * 0.22);
+      }
+    }, {passive: false});
+    const finish = async () => {
+      const state = g; g = null;
+      if (!state || state.lock !== 'x' || !state.target) return;
+      const {target, dx} = state;
+      const el = target.el;
+      const width = page.clientWidth || innerWidth;
+      const speed = Math.abs(dx) / Math.max(1, performance.now() - state.t);
+      const commit = Boolean(target.day || target.tab) && (Math.abs(dx) > width * 0.2 || (speed > 0.45 && Math.abs(dx) > 30));
+      busy = true;
+      try {
+        if (reduced()) {
+          setX(el, 0);
+          if (commit) open(target);
+          return;
+        }
+        if (!commit) { await glide(el, dx, 0, 240, 'cubic-bezier(.22,1,.36,1)'); return; }
+        const side = Math.sign(dx) || 1;
+        await glide(el, dx, side * width, 150, 'cubic-bezier(.4,0,.9,.6)');
+        const incoming = open(target);
+        if (incoming !== el) setX(el, 0);
+        incoming.style.willChange = 'transform';
+        setX(incoming, -side * width);
+        await painted(incoming);
+        await glide(incoming, -side * width, 0, 300, 'cubic-bezier(.16,1,.3,1)');
+      } finally {
+        page.querySelectorAll('[data-client-panel], .pt-day-content').forEach(node => { node.style.willChange = ''; setX(node, 0); });
+        busy = false;
+      }
+    };
+    page.addEventListener('touchend', finish, {passive: true});
+    page.addEventListener('touchcancel', finish, {passive: true});
+    // Warm the cache so photos are ready before a swipe reveals them.
+    const warm = () => Object.values(photos).forEach(name => { const img = new Image(); img.decoding = 'async'; img.src = photoUrl(name); });
+    (window.requestIdleCallback || (fn => setTimeout(fn, 1200)))(warm);
   };
   const start = () => {
     document.getElementById('swRouteButton')?.addEventListener('click', () => document.getElementById('client-tab-itinerary')?.click());
