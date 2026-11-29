@@ -22,7 +22,7 @@
     <script src="pwa-entry.js"></script>
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@400;500;600;700&display=swap"
     />
     <link rel="stylesheet" href="admin.css" />
     <link rel="stylesheet" href="destination-picker.css" />
@@ -163,22 +163,94 @@
 #clientPage #client-home #heroDates{color:#f5f1e9;font-size:14px;text-shadow:0 2px 12px #0008;}
 @media(min-width:781px){#clientPage .client-bottom-nav{left:0;right:0;transform:none;padding-inline:max(12px,calc((100% - 620px)/2));}}
 
-/* New Zealand demo only: lighter activity cards. Same heading and photo; the overlay is a soft side wash behind the text instead of a dark veil. */
-#clientPage #client-itinerary .pt-activity{border:0;box-shadow:0 6px 18px rgba(36,42,45,.08);border-radius:16px;}
-#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading{border-radius:16px;}
-#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading::before{background:linear-gradient(to left,rgba(20,23,24,.7),rgba(20,23,24,.34) 58%,rgba(20,23,24,.06));}
-html[dir=ltr] #clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading::before{background:linear-gradient(to right,rgba(20,23,24,.7),rgba(20,23,24,.34) 58%,rgba(20,23,24,.06));}
-#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading :is(.pt-title,.pt-time,.pt-activity-excerpt,.pt-chevron){text-shadow:0 1px 3px rgba(0,0,0,.45);}
-#clientPage #client-itinerary .pt-activity[open] > summary.pt-activity-cover-heading{border-radius:16px 16px 0 0;}
-/* New Zealand demo only: slim day selector. Same buttons and order; appearance only. */
-#clientPage #client-itinerary .pt-day-nav{gap:2px;padding:4px 0 0;margin-bottom:14px;background:#f9f5ee;border-bottom:1px solid #ece4d6;}
-#clientPage #client-itinerary .pt-day-button{min-width:68px;min-height:52px;padding:6px 10px 9px;background:transparent;border:0;border-radius:0;box-shadow:none;color:#8a8780;font-size:13px;font-weight:500;position:relative;transition:color .2s ease;}
-#clientPage #client-itinerary .pt-day-button small{color:#a5a199;font-size:10px;font-weight:400;}
-#clientPage #client-itinerary .pt-day-button::after{content:"";position:absolute;left:18%;right:18%;bottom:-1px;height:2px;border-radius:2px;background:#b0925f;transform:scaleX(0);transition:transform .25s ease;}
-#clientPage #client-itinerary .pt-day-button[aria-pressed=true]{background:transparent;border:0;box-shadow:none;color:#242a2d;font-weight:600;}
-#clientPage #client-itinerary .pt-day-button[aria-pressed=true] small{color:#a88d66;}
+/* New Zealand demo only: "bold luxury" design layer. Appearance only — same tabs, sections,
+   elements and order. Uniform activity-heading height is kept (owner requirement). */
+#clientPage{--lx-ink:#121a1c;--lx-ivory:#f6f2eb;--lx-gold:#b38c52;--lx-gold-soft:#dcc49b;--lx-mute:#7b7870;--lx-line:rgba(18,26,28,.12);--lx-gutter:20px;
+  --lx-serif:'Frank Ruhl Libre','Heebo',Georgia,serif;background:var(--lx-ivory);color:var(--lx-ink);padding-bottom:calc(98px + env(safe-area-inset-bottom));}
+@media(max-width:360px){#clientPage{--lx-gutter:14px;}}
+#clientPage .client-panel-content{padding-inline:var(--lx-gutter);}
+/* Header */
+#clientPage .client-header{background:rgba(246,242,235,.9);border-bottom:0;}
+#clientPage .client-brand strong{color:var(--lx-ink);font-size:11px;font-weight:600;letter-spacing:.3em;}
+#clientPage .lang{border-radius:999px;background:transparent;border:1px solid rgba(18,26,28,.2);color:var(--lx-ink);}
+/* Headings: large display serif, a gold rule before the eyebrow */
+#clientPage .section-heading h2,#clientPage .panel-heading h2{font:700 clamp(36px,10vw,56px)/1.06 var(--lx-serif);letter-spacing:-.01em;color:var(--lx-ink);margin-top:10px;}
+#clientPage :is(.eyebrow,.dg-eyebrow){display:inline-flex;align-items:center;gap:10px;color:var(--lx-gold);font-size:12px;font-weight:600;}
+#clientPage :is(.eyebrow,.dg-eyebrow)::before{content:"";width:28px;height:1px;background:currentColor;}
+#clientPage .panel-heading p,#clientPage .pt-timezone-note{color:var(--lx-mute);}
+#clientPage .sweden-demo-notice{background:none;border:0;padding:0;color:var(--lx-mute);font-size:12px;}
+/* Frames off: cards become open sections divided by hairlines */
+#clientPage :is(.client-card,.pt-trip-detail,.dg-card,.dg-disclosure,.cf-section,.cf-details,.pt-auto-offline-card,.dg-facts){background:transparent;border:0;border-top:1px solid var(--lx-line);border-radius:0;box-shadow:none;}
+/* Itinerary: full-bleed day hero */
+#clientPage #client-itinerary .pt-itinerary-hero{margin-inline:calc(-1 * var(--lx-gutter));border-radius:0;min-height:210px;}
+#clientPage #client-itinerary .pt-itinerary-hero img{border-radius:0;}
+#clientPage #client-itinerary .pt-itinerary-hero-copy>span{font:700 clamp(26px,7.4vw,38px)/1.1 var(--lx-serif);}
+/* Day selector: serif numerals on a single hairline */
+#clientPage #client-itinerary .pt-day-nav{gap:4px;padding:10px 0 0;margin:0 0 18px;background:transparent;border-bottom:1px solid var(--lx-line);}
+#clientPage #client-itinerary .pt-day-button{position:relative;min-width:70px;min-height:58px;padding:6px 8px 10px;background:transparent;border:0;border-radius:0;box-shadow:none;color:#aaa398;transition:color .2s ease;}
+#clientPage #client-itinerary .pt-day-button>span{font:700 19px/1.2 var(--lx-serif);}
+#clientPage #client-itinerary .pt-day-button small{color:#aaa398;font-size:10px;}
+#clientPage #client-itinerary .pt-day-button[aria-pressed=true] small{color:var(--lx-gold);}
+#clientPage #client-itinerary .pt-day-button::after{content:"";position:absolute;inset-inline:14%;bottom:-1px;height:2px;background:var(--lx-gold);transform:scaleX(0);transition:transform .25s ease;}
+#clientPage #client-itinerary .pt-day-button[aria-pressed=true]{background:transparent;border:0;color:var(--lx-ink);box-shadow:none;}
 #clientPage #client-itinerary .pt-day-button[aria-pressed=true]::after{transform:scaleX(1);}
-@media (prefers-reduced-motion: reduce){#clientPage #client-itinerary .pt-day-button,#clientPage #client-itinerary .pt-day-button::after{transition:none;}}
+/* Activities: edge-to-edge photo strips, one uniform height for every card */
+#clientPage #client-itinerary .pt-activity{margin:0 calc(-1 * var(--lx-gutter)) 3px;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:hidden;}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading,
+#clientPage #client-itinerary .pt-detail-mode > .pt-activity[open] > summary.pt-activity-cover-heading,
+#clientPage #client-itinerary .pt-activity[open] > summary.pt-activity-cover-heading{height:108px;min-height:108px;max-height:108px;border-radius:0;padding:0 var(--lx-gutter);gap:16px;background:#2b3436;}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading::before{background:linear-gradient(to left,rgba(10,14,15,.8),rgba(10,14,15,.42) 55%,rgba(10,14,15,.1));}
+html[dir=ltr] #clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading::before{background:linear-gradient(to right,rgba(10,14,15,.8),rgba(10,14,15,.42) 55%,rgba(10,14,15,.1));}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-time{flex-basis:58px;font:700 22px/1 var(--lx-serif);color:var(--lx-gold-soft);border-color:rgba(220,196,155,.45);}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-title{font:600 clamp(16px,4.4vw,19px)/1.3 'Heebo',Arial,sans-serif;}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading :is(.pt-title,.pt-time,.pt-chevron){text-shadow:0 1px 3px rgba(0,0,0,.4);}
+#clientPage #client-itinerary .pt-activity[open] .pt-activity-body{border:0;border-radius:0;background:#fff;padding:20px var(--lx-gutter) 24px;}
+#clientPage #client-itinerary .pt-activity-cover{border-radius:0;}
+/* Open activity: facts as an open row with serif values, no boxes */
+#clientPage #client-itinerary .pt-facts{gap:0;margin:0 0 16px;border-block:1px solid var(--lx-line);}
+#clientPage #client-itinerary .pt-facts>div{background:transparent;border-radius:0;padding:12px 4px;text-align:start;}
+#clientPage #client-itinerary .pt-facts>div+div{border-inline-start:1px solid var(--lx-line);padding-inline-start:12px;}
+#clientPage #client-itinerary .pt-facts dt{color:var(--lx-mute);font-weight:500;}
+#clientPage #client-itinerary .pt-facts dd{font:700 18px/1.3 var(--lx-serif);color:var(--lx-ink);}
+#clientPage #client-itinerary .pt-detail-address{border:0;border-bottom:1px solid var(--lx-line);border-radius:0;padding:0 0 16px;}
+#clientPage #client-itinerary .pt-detail-address>span>strong,#clientPage #client-itinerary .pt-detail-description h5{color:var(--lx-gold);}
+#clientPage #client-itinerary .pt-detail-description{background:transparent;border:0;border-radius:0;padding:4px 0 0;}
+#clientPage #client-itinerary .pt-detail-description .pt-description{font-size:14px;line-height:1.85;color:#4a4e4f;}
+#clientPage #client-itinerary .pt-detail-address .pt-map{background:var(--lx-ink);color:#f6f2eb;border:0;}
+/* Actions: dark pills */
+#clientPage :is(.pt-map,.pt-day-map-link,.pt-detail-back,.hotel-navigation,.cf-button){background:var(--lx-ink);color:#f6f2eb;border:0;border-radius:999px;}
+#clientPage .pt-day-map,#clientPage .pt-day-map-frame{border-radius:0;}
+/* Destination guide: full-bleed hero, open fact grid */
+#clientPage .destination-guide{padding-inline:var(--lx-gutter);background:transparent;--dg-paper:transparent;--dg-cream:var(--lx-ivory);--dg-ink:var(--lx-ink);--dg-edge:var(--lx-line);--dg-gold:var(--lx-gold);}
+#clientPage .dg-hero{margin-inline:calc(-1 * var(--lx-gutter));border-radius:0;min-height:300px;}
+#clientPage .dg-hero h2{font:700 clamp(34px,9.5vw,54px)/1.06 var(--lx-serif);}
+#clientPage .dg-card-grid{gap:0 18px;}
+#clientPage .dg-card,#clientPage .dg-card:nth-child(3n+1){min-height:0;padding:18px 2px 20px;background:transparent;border:0;border-top:1px solid var(--lx-line);}
+#clientPage .dg-card-value{font:700 22px/1.3 var(--lx-serif);color:var(--lx-ink);}
+#clientPage .dg-card>.dg-icon:first-child,#clientPage .dg-card-link>.dg-icon:last-child,#clientPage .dg-disclosure>summary>.dg-icon{color:var(--lx-gold);}
+#clientPage .dg-section h3,#clientPage .dg-disclosure>summary strong{font:700 20px/1.3 var(--lx-serif);color:var(--lx-ink);}
+#clientPage .dg-disclosure:last-of-type{border-bottom:1px solid var(--lx-line);}
+#clientPage .dg-speak,#clientPage .dg-service-link{background:var(--lx-ink);color:#f6f2eb;border-color:var(--lx-ink);}
+/* Documents & contact */
+#clientPage .contact-card{padding:26px 0 8px;}
+#clientPage .contact-emblem{background:var(--lx-ink);border:0;color:var(--lx-gold-soft);border-radius:50%;}
+#clientPage #contactBusinessName{font:700 26px/1.2 var(--lx-serif);color:var(--lx-ink);}
+#clientPage .doc,#clientPage .contact-link{background:transparent;border:1px solid rgba(18,26,28,.18);border-radius:999px;}
+#clientPage .cf-details:last-child{border-bottom:1px solid var(--lx-line);}
+/* Home: full-screen photo, oversized serif title */
+#clientPage #client-home .hero{height:100svh;}
+#clientPage #client-home .hero::before{background:linear-gradient(180deg,rgba(8,12,13,.55),transparent 26%,transparent 42%,rgba(8,12,13,.72) 78%,rgba(8,12,13,.9));}
+#clientPage #client-home .hero-inner{padding:28px 24px calc(120px + env(safe-area-inset-bottom));}
+#clientPage #client-home .hero h1{font:700 clamp(40px,11vw,76px)/1.04 var(--lx-serif);letter-spacing:-.01em;}
+#clientPage #client-home #heroDates{color:var(--lx-gold-soft);font-size:13px;font-weight:500;}
+/* Bottom navigation: floating dark glass pill (same five buttons) */
+#clientPage .client-bottom-nav,#clientPage .client-bottom-nav[class]{inset-inline:14px;transform:none;bottom:calc(12px + env(safe-area-inset-bottom));width:auto;max-width:560px;margin:0 auto;min-height:64px;padding:6px 8px;border:1px solid rgba(255,255,255,.08);border-radius:999px;background:rgba(15,21,23,.9);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 14px 40px rgba(8,12,13,.28);}
+#clientPage .client-bottom-nav button{position:relative;min-height:52px;border-radius:999px;color:rgba(246,242,235,.55);font-size:10px;}
+#clientPage .client-bottom-nav button>svg{width:22px;height:22px;}
+#clientPage .client-bottom-nav button[aria-current="page"]{color:var(--lx-gold-soft);background:transparent;font-weight:600;}
+@media(max-width:360px){#clientPage .client-bottom-nav,#clientPage .client-bottom-nav[class]{inset-inline:8px;}}
+@media(min-width:781px){#clientPage .client-bottom-nav,#clientPage .client-bottom-nav[class]{inset-inline:14px;transform:none;padding-inline:8px;}}
+@media(prefers-reduced-motion:reduce){#clientPage #client-itinerary .pt-day-button,#clientPage #client-itinerary .pt-day-button::after{transition:none;}}
 </style>
   </head>
   <body>
