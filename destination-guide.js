@@ -378,6 +378,14 @@
           sourceUrl: 'https://commons.wikimedia.org/wiki/File:Palacio_de_Gobierno_Per%C3%BA.jpg',
           license: 'CC BY-SA 4.0',
           licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/'
+        },
+        NZ: {
+          url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Beehive_and_Parliament_House_in_New_Zealand.jpg?width=960',
+          alt: {he: 'בניין ה"כוורת" ובית הפרלמנט בוולינגטון, ניו זילנד', en: 'The Beehive and Parliament House, Wellington, New Zealand'},
+          credit: 'ProtoKiwi / Wikimedia Commons',
+          sourceUrl: 'https://commons.wikimedia.org/wiki/File:Beehive_and_Parliament_House_in_New_Zealand.jpg',
+          license: 'CC BY-SA 4.0',
+          licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/'
         }
       };
       const civicImage = governmentImages[guide.code];

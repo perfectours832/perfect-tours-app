@@ -148,6 +148,69 @@
     h1.textContent = parts[0];
     h1.append(sub);
   };
+
+  // Touch navigation: a horizontal swipe moves to the next/previous day inside
+  // the itinerary, and to the next/previous tab elsewhere (or past the first or
+  // last day). Taps, vertical scrolling, form fields, maps and horizontally
+  // scrollable strips keep their normal behaviour.
+  const enableSwipe = () => {
+    const page = document.getElementById('clientPage');
+    if (!page || page.dataset.lxSwipe) return;
+    page.dataset.lxSwipe = '1';
+    const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const blocked = el => {
+      for (let n = el; n && n !== page; n = n.parentElement) {
+        if (n.matches?.('input,textarea,select,iframe,[contenteditable],.pt-day-map,.client-bottom-nav')) return true;
+        if (n.scrollWidth > n.clientWidth + 2 && /(auto|scroll)/.test(getComputedStyle(n).overflowX)) return true;
+      }
+      return false;
+    };
+    const slide = (el, forward) => {
+      if (!el || reduced() || typeof el.animate !== 'function') return;
+      const rtl = document.documentElement.dir !== 'ltr';
+      const from = (forward ? 1 : -1) * (rtl ? -1 : 1) * 36;
+      el.animate([{opacity: .35, transform: `translateX(${from}px)`}, {opacity: 1, transform: 'none'}], {duration: 260, easing: 'cubic-bezier(.22,1,.36,1)'});
+    };
+    const tabs = () => [...page.querySelectorAll('[data-client-tab]')].filter(b => !b.closest('[hidden]'));
+    const moveTab = forward => {
+      const list = tabs();
+      const i = list.findIndex(b => b.getAttribute('aria-current') === 'page');
+      const next = list[i + (forward ? 1 : -1)];
+      if (!next) return;
+      next.click();
+      slide(document.getElementById(next.getAttribute('aria-controls')), forward);
+    };
+    const moveDay = forward => {
+      const buttons = [...page.querySelectorAll('#client-itinerary .pt-day-button')];
+      const i = buttons.findIndex(b => b.getAttribute('aria-pressed') === 'true');
+      const next = buttons[i + (forward ? 1 : -1)];
+      if (!next) return false;
+      next.click();
+      next.scrollIntoView({block: 'nearest', inline: 'center', behavior: reduced() ? 'auto' : 'smooth'});
+      const nav = next.closest('.pt-day-nav');
+      if (nav && nav.getBoundingClientRect().top < 0) window.scrollTo({top: window.scrollY + nav.getBoundingClientRect().top - 8, behavior: 'auto'});
+      slide(page.querySelector('#client-itinerary .pt-day-content'), forward);
+      return true;
+    };
+    let start = null;
+    page.addEventListener('touchstart', event => {
+      start = event.touches.length === 1 && !blocked(event.target)
+        ? {x: event.touches[0].clientX, y: event.touches[0].clientY, t: Date.now()} : null;
+    }, {passive: true});
+    page.addEventListener('touchend', event => {
+      if (!start) return;
+      const touch = event.changedTouches[0];
+      const dx = touch.clientX - start.x, dy = touch.clientY - start.y;
+      const quick = Date.now() - start.t < 700;
+      start = null;
+      if (!quick || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+      const rtl = document.documentElement.dir !== 'ltr';
+      const forward = rtl ? dx > 0 : dx < 0;
+      if (page.dataset.clientActive === 'itinerary' && moveDay(forward)) return;
+      moveTab(forward);
+    }, {passive: true});
+    page.addEventListener('touchcancel', () => { start = null; }, {passive: true});
+  };
   const start = () => {
     document.getElementById('swRouteButton')?.addEventListener('click', () => document.getElementById('client-tab-itinerary')?.click());
     document.getElementById('adminPage')?.classList.add('hidden');
@@ -162,7 +225,8 @@
       resetNavigation: true,
       feedback: localFeedback
     });
-refineHeroTitle();
+    refineHeroTitle();
+    enableSwipe();
     document.querySelector('[data-client-tab="home"]')?.click();
     // The demo bypasses app.js bootstrap; dismiss its full-screen loading section
     // after the customer screen has successfully rendered.
