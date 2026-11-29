@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#0f2a36" />
+    <meta name="robots" content="noindex,nofollow,noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <title>ניו זילנד — יומן מסע</title>
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="destination-guide.css" />
+    <link rel="stylesheet" href="new-zealand-journal.css" />
+  </head>
+  <body>
+    <div id="nzj" class="nzj">
+      <header class="nzj-top">
+        <span class="nzj-brand">PERFECT TOURS</span>
+        <span class="nzj-demo-tag">הדגמה</span>
+      </header>
+
+      <main>
+        <section id="view-home" class="nzj-view" data-view="home" aria-label="בית"></section>
+        <section id="view-itinerary" class="nzj-view" data-view="itinerary" aria-label="המסלול" hidden></section>
+        <section id="view-destination" class="nzj-view" data-view="destination" aria-label="היעד" hidden></section>
+      </main>
+
+      <nav class="nzj-nav" aria-label="ניווט ראשי">
+        <button type="button" data-tab="home" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>
+          <span>בית</span>
+        </button>
+        <button type="button" data-tab="itinerary">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="19" r="2"/><path d="M6 7v3a4 4 0 0 0 4 4h4a4 4 0 0 1 4 4v-1"/></svg>
+          <span>המסלול</span>
+        </button>
+        <button type="button" data-tab="destination">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+          <span>היעד</span>
+        </button>
+      </nav>
+    </div>
+
+    <script src="itinerary-model.js"></script>
+    <script src="destination-guides-data.js"></script>
+    <script src="destination-content-engine.js"></script>
+    <script src="destination-country-reference.js"></script>
+    <script src="destination-catalog.js"></script>
+    <script src="destination-speech.js"></script>
+    <script src="destination-hebrew-pronunciation.js"></script>
+    <script src="destination-phrase-library.js"></script>
+    <script src="destination-guide.js"></script>
+    <script src="new-zealand-demo-data.js"></script>
+    <script src="new-zealand-journal.js"></script>
+  </body>
+</html>
