@@ -1,0 +1,180 @@
+/* Dark luxury skin for the existing customer app — appearance only.
+   Active only under <html class="pt-dark">. Changes colours, type, borders and
+   shadows; never display, position, order, sizing or which elements exist. */
+html.pt-dark { background: #0b0c0e; color-scheme: dark; }
+html.pt-dark body { background: #0b0c0e; }
+html.pt-dark #clientPage {
+  --ink: #ede9e1;
+  --navy: #d4b98a;          /* primary action: champagne on black */
+  --cream: #0b0c0e;         /* page ground */
+  --paper: #141518;         /* raised surface */
+  --gold: #d4b98a;
+  --edge: rgba(237, 233, 225, .09);
+  --muted-ink: #8f8b83;
+  --pt-line: rgba(237, 233, 225, .07);
+  --pt-display: "Bellefair", "Frank Ruhl Libre", Georgia, serif;
+  background: #0b0c0e;
+  color: #ede9e1;
+  font-weight: 300;
+}
+html.pt-dark #clientPage ::selection { background: #d4b98a; color: #0b0c0e; }
+
+/* Header */
+html.pt-dark #clientPage .client-header { background: rgba(11, 12, 14, .86); border-bottom-color: var(--pt-line); }
+html.pt-dark #clientPage .client-brand strong { font-weight: 400; letter-spacing: .32em; font-size: 12px; }
+html.pt-dark #clientPage .lang { border-color: rgba(237, 233, 225, .16); color: #b9b4aa; border-radius: 999px; }
+
+/* Home */
+html.pt-dark #clientPage .hero { border-radius: 4px; background: radial-gradient(70% 60% at 72% 22%, rgba(192, 138, 82, .55), transparent 70%), radial-gradient(60% 55% at 18% 62%, rgba(58, 43, 74, .9), transparent 72%), #0b0c0e; }
+html.pt-dark #clientPage .hero::before { background: linear-gradient(180deg, rgba(11, 12, 14, 0) 25%, rgba(11, 12, 14, .35) 55%, rgba(11, 12, 14, .92) 100%); }
+html.pt-dark #clientPage .hero.has-photo::before { background: linear-gradient(180deg, rgba(11, 12, 14, 0) 40%, rgba(11, 12, 14, .45) 65%, rgba(11, 12, 14, .94) 100%); }
+html.pt-dark #clientPage .hero::after { border-color: rgba(212, 185, 138, .05); box-shadow: none; }
+html.pt-dark #clientPage .hero h1 { font-family: var(--pt-display); font-weight: 400; letter-spacing: 0; font-size: clamp(34px, 10vw, 44px); line-height: 1.1; }
+html.pt-dark #clientPage .hero-dates-row { color: #d4b98a; }
+html.pt-dark #clientPage #heroDates { }
+html.pt-dark #clientPage .pt-home-section + .pt-home-section { border-top-color: var(--pt-line); }
+html.pt-dark #clientPage .pt-home-section > h3 { color: #8f8b83; font-weight: 400; }
+html.pt-dark #clientPage .pt-home-trip #welcomeHeading,
+html.pt-dark #clientPage .welcome-card h2 { color: #d4b98a; font-weight: 400; }
+html.pt-dark #clientPage .welcome-card { border-inline-start-color: #d4b98a; }
+html.pt-dark #clientPage #welcome { color: #c9c4ba; }
+html.pt-dark #clientPage #clientFooter { color: #6f6b64; }
+
+/* Cards and info rows */
+html.pt-dark #clientPage .client-card,
+html.pt-dark #clientPage .pt-trip-detail,
+html.pt-dark #clientPage .pt-activity,
+html.pt-dark #clientPage .pt-legacy { background: var(--paper); border-color: var(--edge); box-shadow: none; border-radius: 6px; }
+html.pt-dark #clientPage .pt-trip-detail[open],
+html.pt-dark #clientPage .pt-activity[open] { border-color: rgba(212, 185, 138, .35); box-shadow: 0 0 0 1px rgba(212, 185, 138, .06); }
+html.pt-dark #clientPage .client-card h2 { color: #ede9e1; font-weight: 400; }
+html.pt-dark #clientPage .info small { color: #8f8b83; }
+html.pt-dark #clientPage .info strong { color: #ede9e1; font-weight: 400; }
+html.pt-dark #clientPage .booking-detail small { color: #8f8b83; }
+html.pt-dark #clientPage .flight-detail svg,
+html.pt-dark #clientPage .pt-trip-icon { color: #d4b98a; }
+html.pt-dark #clientPage .pt-trip-summary strong { font-weight: 400; }
+html.pt-dark #clientPage .pt-trip-chevron,
+html.pt-dark #clientPage .pt-chevron { border-color: #8f8b83; }
+html.pt-dark #clientPage .pt-trip-body,
+html.pt-dark #clientPage .pt-activity-body { border-top-color: var(--pt-line); }
+html.pt-dark #clientPage .hotel-navigation { color: #0b0c0e; border-radius: 999px; }
+
+/* Section headings */
+html.pt-dark #clientPage .eyebrow { color: #d4b98a; }
+html.pt-dark #clientPage .section-heading h2 { font-family: var(--pt-display); font-weight: 400; letter-spacing: 0; font-size: 32px; line-height: 1.2; color: #ede9e1; }
+html.pt-dark #clientPage .panel-heading p { color: #8f8b83; }
+
+/* Itinerary */
+html.pt-dark #clientPage .pt-day-nav { background: #0b0c0e; scrollbar-color: #2a2b2f transparent; }
+html.pt-dark #clientPage .pt-day-button { border-color: rgba(237, 233, 225, .12); color: #8f8b83; border-radius: 999px; }
+html.pt-dark #clientPage .pt-day-button[aria-pressed=true] { background: transparent; border-color: #d4b98a; color: #ede9e1; box-shadow: inset 0 0 0 1px rgba(212, 185, 138, .25); }
+html.pt-dark #clientPage .pt-day-button[aria-pressed=true] small { color: #d4b98a; }
+html.pt-dark #clientPage .pt-day-heading h3 { color: #ede9e1; font-family: var(--pt-display); font-weight: 400; font-size: 18px; }
+html.pt-dark #clientPage .pt-day-heading > span { color: #8f8b83; }
+html.pt-dark #clientPage .pt-time { color: #d4b98a; font-weight: 400; }
+html.pt-dark #clientPage .pt-title { color: #ede9e1; font-weight: 400; }
+html.pt-dark #clientPage .pt-ticket { background: rgba(212, 185, 138, .12); color: #d4b98a; }
+html.pt-dark #clientPage .pt-description { color: #c9c4ba; }
+html.pt-dark #clientPage .pt-facts { border-color: var(--pt-line); }
+html.pt-dark #clientPage .pt-facts dt { color: #8f8b83; }
+html.pt-dark #clientPage .pt-facts dd { color: #ede9e1; }
+html.pt-dark #clientPage .pt-facts .pt-fixed-entry dd { color: #d4b98a; }
+html.pt-dark #clientPage .pt-entry-note { color: #d4b98a; background: rgba(212, 185, 138, .08); }
+html.pt-dark #clientPage .pt-ticket-note { color: #d4b98a; background: rgba(212, 185, 138, .06); border-inline-start-color: #d4b98a; }
+html.pt-dark #clientPage .pt-activity-actions a { background: transparent; border-color: rgba(237, 233, 225, .16); color: #ede9e1; border-radius: 999px; }
+html.pt-dark #clientPage .pt-activity-actions .pt-map { background: #d4b98a; border-color: #d4b98a; color: #0b0c0e; }
+html.pt-dark #clientPage .pt-timezone-note,
+html.pt-dark #clientPage .pt-empty,
+html.pt-dark #clientPage .client-empty,
+html.pt-dark #clientPage .pt-legacy-note { color: #8f8b83; }
+html.pt-dark #clientPage .pt-legacy-text { color: #c9c4ba; }
+
+/* Documents */
+html.pt-dark #clientPage .doc { border-bottom-color: var(--pt-line); color: #ede9e1; font-weight: 400; }
+html.pt-dark #clientPage .doc > .pt-link-arrow { color: #d4b98a; }
+html.pt-dark #clientPage .pt-document-unavailable { color: #8f8b83; border-bottom-color: var(--pt-line); }
+html.pt-dark #clientPage .pt-document-group + .pt-document-group { border-top-color: var(--pt-line); }
+html.pt-dark #clientPage .pt-document-group h3 { color: #d4b98a; }
+
+/* Contact */
+html.pt-dark #clientPage .contact-emblem { border-color: rgba(212, 185, 138, .3); background: transparent; color: #d4b98a; }
+html.pt-dark #clientPage #contactBusinessName { font-family: var(--pt-display); font-weight: 400; font-size: 22px; }
+html.pt-dark #clientPage .contact-link { background: transparent; border-color: rgba(237, 233, 225, .14); color: #ede9e1; font-weight: 400; }
+html.pt-dark #clientPage .contact-link > svg,
+html.pt-dark #clientPage #contactWa > svg { color: #d4b98a; }
+
+/* Bottom navigation */
+html.pt-dark #clientPage .client-bottom-nav { background: rgba(11, 12, 14, .88); border-top-color: var(--pt-line); box-shadow: none; }
+html.pt-dark #clientPage .client-bottom-nav button { color: #77736c; font-weight: 400; }
+html.pt-dark #clientPage .client-bottom-nav button > svg { stroke-width: 1.2; }
+html.pt-dark #clientPage .client-bottom-nav button[aria-current=page] { color: #ede9e1; }
+html.pt-dark #clientPage .client-bottom-nav button[aria-current=page]::before { background: #d4b98a; height: 1px; border-radius: 0; }
+
+/* Feedback controls inside activities */
+html.pt-dark #clientPage .cf-activity > .cf-details,
+html.pt-dark #clientPage .cf-day-summary,
+html.pt-dark #clientPage .cf-trip-review,
+html.pt-dark #clientPage .cf-request { background: #101113; border-color: var(--edge); }
+html.pt-dark #clientPage .cf-field,
+html.pt-dark #clientPage .cf-rating > legend { color: #b9b4aa; }
+html.pt-dark #clientPage .cf-field textarea,
+html.pt-dark #clientPage textarea,
+html.pt-dark #clientPage select { background: #0b0c0e; color: #ede9e1; border-color: rgba(237, 233, 225, .16); }
+html.pt-dark #clientPage .cf-field textarea::placeholder { color: #6f6b64; }
+html.pt-dark #clientPage .cf-button { background: #d4b98a; border-color: #d4b98a; color: #0b0c0e; }
+html.pt-dark #clientPage .cf-button.cf-secondary { background: transparent; color: #ede9e1; border-color: rgba(237, 233, 225, .16); }
+html.pt-dark #clientPage .cf-details > summary::after { border-color: #8f8b83; }
+html.pt-dark #clientPage .cf-message,
+html.pt-dark #clientPage .cf-saved { color: #a9c2a0; }
+html.pt-dark #clientPage .cf-private-note,
+html.pt-dark #clientPage .cf-readonly,
+html.pt-dark #clientPage .cf-request p { color: #8f8b83; }
+
+/* Destination guide (same structure and phrasebook layout, dark colours) */
+html.pt-dark #clientPage .destination-guide { --dg-muted: #8f8b83; --dg-gold: #d4b98a; }
+html.pt-dark #clientPage .destination-guide .dg-hero { border-radius: 4px; background: radial-gradient(65% 60% at 70% 25%, rgba(63, 107, 99, .7), transparent 70%), radial-gradient(55% 55% at 20% 70%, rgba(28, 47, 61, .95), transparent 72%), #0b0c0e; }
+html.pt-dark #clientPage .destination-guide .dg-hero::before { background: linear-gradient(180deg, rgba(11, 12, 14, 0) 30%, rgba(11, 12, 14, .88) 100%); }
+html.pt-dark #clientPage .destination-guide .dg-hero h2 { font-family: var(--pt-display); font-weight: 400; letter-spacing: 0; }
+html.pt-dark #clientPage .destination-guide .dg-hero .dg-eyebrow { color: #d4b98a; }
+html.pt-dark #clientPage .destination-guide .dg-eyebrow,
+html.pt-dark #clientPage .destination-guide .dg-currency-pair,
+html.pt-dark #clientPage .destination-guide .dg-clock-difference,
+html.pt-dark #clientPage .destination-guide .dg-source-link,
+html.pt-dark #clientPage .destination-guide .dg-phrase-phonetic,
+html.pt-dark #clientPage .destination-guide .dg-empty .dg-empty-destination { color: #d4b98a; }
+html.pt-dark #clientPage .destination-guide .dg-intro,
+html.pt-dark #clientPage .destination-guide .dg-about-summary,
+html.pt-dark #clientPage .destination-guide .dg-text-list,
+html.pt-dark #clientPage .destination-guide .dg-service-list p,
+html.pt-dark #clientPage .destination-guide .dg-facts li > span,
+html.pt-dark #clientPage .destination-guide .dg-empty p { color: #b9b4aa; }
+html.pt-dark #clientPage .destination-guide .dg-card,
+html.pt-dark #clientPage .destination-guide .dg-disclosure,
+html.pt-dark #clientPage .destination-guide .dg-empty { background: #141518; border-color: var(--edge); box-shadow: none; border-radius: 6px; }
+html.pt-dark #clientPage .destination-guide .dg-card > .dg-icon:first-child,
+html.pt-dark #clientPage .destination-guide .dg-card-link > .dg-icon:last-child,
+html.pt-dark #clientPage .destination-guide .dg-disclosure > summary > .dg-icon,
+html.pt-dark #clientPage .destination-guide .dg-emergency-link .dg-icon,
+html.pt-dark #clientPage .destination-guide .dg-empty > .dg-icon { color: #d4b98a; }
+html.pt-dark #clientPage .destination-guide .dg-card-value,
+html.pt-dark #clientPage .destination-guide .dg-disclosure > summary strong { font-weight: 400; }
+html.pt-dark #clientPage .destination-guide .dg-disclosure > summary::after { border-color: #8f8b83; }
+html.pt-dark #clientPage .destination-guide .dg-disclosure-body,
+html.pt-dark #clientPage .destination-guide .dg-phrase,
+html.pt-dark #clientPage .destination-guide .dg-service-group,
+html.pt-dark #clientPage .destination-guide .dg-about .dg-nested-sources { border-color: var(--pt-line); }
+html.pt-dark #clientPage .destination-guide .dg-facts { background: #101113; border-color: var(--edge); }
+html.pt-dark #clientPage .destination-guide .dg-facts ol,
+html.pt-dark #clientPage .destination-guide .dg-about .dg-facts ol { color: #d4b98a; }
+html.pt-dark #clientPage .destination-guide .dg-speech-status { background: rgba(212, 185, 138, .08); color: #d4b98a; }
+html.pt-dark #clientPage .destination-guide .dg-phrase-native { color: #ede9e1; }
+html.pt-dark #clientPage .destination-guide .dg-speak { background: transparent; border-color: rgba(212, 185, 138, .4); color: #d4b98a; }
+html.pt-dark #clientPage .destination-guide .dg-speak[aria-pressed=true] { background: #d4b98a; border-color: #d4b98a; color: #0b0c0e; }
+html.pt-dark #clientPage .destination-guide .dg-language-select { background: #0b0c0e; border-color: rgba(237, 233, 225, .16); color: #ede9e1; }
+html.pt-dark #clientPage .destination-guide .dg-service-link,
+html.pt-dark #clientPage .destination-guide .dg-phone { background: transparent; border-color: rgba(237, 233, 225, .16); color: #ede9e1; }
+html.pt-dark #clientPage .destination-guide .dg-emergency-link { background: rgba(212, 185, 138, .06); border-color: rgba(212, 185, 138, .3); }
+html.pt-dark #clientPage .destination-guide .dg-emergency-link > bdi { color: #d4b98a; }
+html.pt-dark #clientPage .destination-guide .dg-source-title { color: #b9b4aa; }
+html.pt-dark #clientPage .destination-guide .dg-photo-credits { color: #6f6b64; }
