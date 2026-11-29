@@ -53,7 +53,7 @@
       activity(5,"snow","09:00","הליכה בנוף מושלג","טיול קצר בשבילים בטוחים בהתאם לתנאי מזג האוויר.",90,"Kiruna, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Winter_in_Kiruna%2C_Sweden%2C_2023.jpg?width=960"),
       activity(5,"return","13:00","חזרה לשדה התעופה","העברה לשדה וטיסת המשך לפי כרטיסים שטרם הוזמנו.",120,"Kiruna Airport, Sweden","https://commons.wikimedia.org/wiki/Special:FilePath/Kiruna_Airport_in_Winter.jpg?width=960")
     ],
-    cover_image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Stockholm-Gamla-Stan-panorama.jpg?width=960"
+    cover_image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Aurora_1_in_Kiruna.JPG?width=1600"
   };
   const settings = {
     business_name: 'Perfect Tours',
@@ -124,7 +124,7 @@
       resetNavigation: true,
       feedback: localFeedback
     });
-    document.querySelector('[data-client-tab="itinerary"]')?.click();
+    document.querySelector('[data-client-tab="home"]')?.click();
     // The demo bypasses app.js bootstrap; dismiss its full-screen loading section
     // after the customer screen has successfully rendered.
     document.getElementById('loading')?.classList.add('hidden');
