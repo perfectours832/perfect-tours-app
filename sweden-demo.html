@@ -43,7 +43,9 @@
       #clientPage #client-home .hero h1 { color: #f5e6c9; font-size: clamp(27px, 7.5vw, 40px); font-weight: 600; line-height: 1.22; text-shadow: 0 2px 12px #0009; }
       #clientPage #client-home .hero-dates-row { color: #f5e6c9; }
       #clientPage #client-home #heroDates { font-size: 14px; }
-      #clientPage #homeTripDetails { margin-inline: 8px; }
+      #clientPage #homeTripDetails { display: none !important; }
+      #clientPage #client-home { padding: 0; }
+      #clientPage #client-home .hero { height: calc(100vh - var(--client-header-height) - var(--client-nav-height) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); height: calc(100svh - var(--client-header-height) - var(--client-nav-height) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
     </style>
   </head>
   <body>
