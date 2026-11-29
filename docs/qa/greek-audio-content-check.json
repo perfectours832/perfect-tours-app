@@ -1,0 +1,204 @@
+{
+  "method": "Local faster-whisper tiny, CPU int8, language el, decoded 16kHz PCM input; automated comparison, not native-speaker certification",
+  "old": [
+    {
+      "id": "hello",
+      "expected": "Γεια σας",
+      "tinyASR": " Διόλα να ξανασουμε, όμως, όμως, όμως, όμως...",
+      "caveat": "Tiny ASR does not certify native pronunciation; some very short human controls also fail."
+    },
+    {
+      "id": "good-morning",
+      "expected": "Καλημέρα",
+      "tinyASR": " Βάζει πάντα",
+      "caveat": "Tiny ASR does not certify native pronunciation; some very short human controls also fail."
+    },
+    {
+      "id": "good-evening",
+      "expected": "Καλησπέρα",
+      "tinyASR": " Θα τα αγιώσεις πολλά στάτα",
+      "caveat": "Tiny ASR does not certify native pronunciation; some very short human controls also fail."
+    },
+    {
+      "id": "good-night",
+      "expected": "Καληνύχτα",
+      "tinyASR": " Θα έτος άρεσεται η οτή πριδάνω.",
+      "caveat": "Tiny ASR does not certify native pronunciation; some very short human controls also fail."
+    },
+    {
+      "id": "thank-you",
+      "expected": "Ευχαριστώ",
+      "tinyASR": " Τι λαύστα καρευτείνει μάδος.",
+      "caveat": "Tiny ASR spot-check, not native-speaker certification"
+    },
+    {
+      "id": "thank-you-very-much",
+      "expected": "Ευχαριστώ πολύ",
+      "tinyASR": " Αν φρύγει ο γράφης πρέπει να κανείς το πάντα βδογίδι.",
+      "caveat": "Tiny ASR spot-check, not native-speaker certification"
+    },
+    {
+      "id": "please",
+      "expected": "Παρακαλώ",
+      "tinyASR": " Αφή, η χάρος, θηβρίθουν, δ dallaezeρα, δ those δεν την πέρη.",
+      "caveat": "Tiny ASR spot-check, not native-speaker certification"
+    },
+    {
+      "id": "excuse-me",
+      "expected": "Συγγνώμη",
+      "tinyASR": " Τι γνώδε, να δείτε.",
+      "caveat": "Tiny ASR does not certify native pronunciation; some very short human controls also fail."
+    },
+    {
+      "id": "goodbye",
+      "expected": "Αντίο",
+      "tinyASR": " στήγω, να δείτε τι θα...",
+      "caveat": "Tiny ASR does not certify native pronunciation; some very short human controls also fail."
+    },
+    {
+      "id": "yes",
+      "expected": "Ναι",
+      "tinyASR": " Καρθεί, βλάνβε.",
+      "caveat": "Tiny ASR does not certify native pronunciation; some very short human controls also fail."
+    },
+    {
+      "id": "no",
+      "expected": "Όχι",
+      "tinyASR": " Αυτή η ολάφευγεία",
+      "caveat": "Tiny ASR does not certify native pronunciation; some very short human controls also fail."
+    },
+    {
+      "id": "how-much",
+      "expected": "Πόσο κάνει;",
+      "tinyASR": " Πόσο κάνει.",
+      "caveat": "Tiny ASR does not certify native pronunciation; some very short human controls also fail."
+    },
+    {
+      "id": "toilet",
+      "expected": "Πού είναι η τουαλέτα;",
+      "tinyASR": " κουίνει το αλέτα.",
+      "caveat": "Tiny ASR spot-check, not native-speaker certification"
+    }
+  ],
+  "replacement": [
+    {
+      "id": "hello",
+      "expected": "Γεια σας",
+      "tinyASR": " Γεια σας.",
+      "durationSeconds": 1.56
+    },
+    {
+      "id": "good-morning",
+      "expected": "Καλημέρα",
+      "tinyASR": " Καλήμερα",
+      "durationSeconds": 1.584
+    },
+    {
+      "id": "good-evening",
+      "expected": "Καλησπέρα",
+      "tinyASR": " Καλισπέρα.",
+      "durationSeconds": 1.608
+    },
+    {
+      "id": "good-night",
+      "expected": "Καληνύχτα",
+      "tinyASR": " Καλινίχτα",
+      "durationSeconds": 1.632
+    },
+    {
+      "id": "thank_you",
+      "expected": "Ευχαριστώ",
+      "tinyASR": " ευχαριστώ",
+      "durationSeconds": 1.608
+    },
+    {
+      "id": "thank_you_very_much",
+      "expected": "Ευχαριστώ πολύ",
+      "tinyASR": " Ευχαριστώ πολύ.",
+      "durationSeconds": 1.872
+    },
+    {
+      "id": "please",
+      "expected": "Παρακαλώ",
+      "tinyASR": " Παρακαλώ.",
+      "durationSeconds": 1.584
+    },
+    {
+      "id": "excuse-me",
+      "expected": "Συγγνώμη",
+      "tinyASR": " Συγνώμη.",
+      "durationSeconds": 1.584
+    },
+    {
+      "id": "goodbye",
+      "expected": "Αντίο",
+      "tinyASR": " Αδίω!",
+      "durationSeconds": 1.536
+    },
+    {
+      "id": "yes",
+      "expected": "Ναι",
+      "tinyASR": "",
+      "durationSeconds": 1.512
+    },
+    {
+      "id": "no",
+      "expected": "Όχι",
+      "tinyASR": " όχι",
+      "durationSeconds": 1.512
+    },
+    {
+      "id": "how-much",
+      "expected": "Πόσο κάνει;",
+      "tinyASR": " Πόσο κάνει.",
+      "durationSeconds": 1.68
+    },
+    {
+      "id": "where_is_the_toilet",
+      "expected": "Πού είναι η τουαλέτα;",
+      "tinyASR": " Πού είναι η Τουαλέτα.",
+      "durationSeconds": 2.232
+    }
+  ],
+  "humanControls": [
+    {
+      "id": "thank_you",
+      "humanControlExpected": "Ευχαριστώ",
+      "tinyASR": " Ευχαριστώ!"
+    },
+    {
+      "id": "good_morning",
+      "humanControlExpected": "Καλημέρα",
+      "tinyASR": " Καλήμερα"
+    },
+    {
+      "id": "please",
+      "humanControlExpected": "Παρακαλώ",
+      "tinyASR": " παρακαλώ"
+    },
+    {
+      "id": "yes",
+      "humanControlExpected": "Ναι",
+      "tinyASR": " Να?"
+    },
+    {
+      "id": "no",
+      "humanControlExpected": "Όχι",
+      "tinyASR": " Πώς..."
+    }
+  ],
+  "shortWordDiagnostic": [
+    {
+      "source": "candidate",
+      "expectedRepeated": "Ναι Ναι Ναι",
+      "tinyASR": " Να! Να! Να!",
+      "diagnosticOnly": "Repeated in-memory to aid short-word recognition; original app audio unchanged."
+    },
+    {
+      "source": "human-control",
+      "expectedRepeated": "Ναι Ναι Ναι",
+      "tinyASR": " Να...  Να...  Να...",
+      "diagnosticOnly": "Repeated in-memory to aid short-word recognition; original app audio unchanged."
+    }
+  ]
+}

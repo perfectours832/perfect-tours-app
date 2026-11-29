@@ -32,7 +32,8 @@
     noContact: 'Your agent’s contact details will appear here.',
     today: 'Today', switchLanguage: 'החלפה לעברית',
     timezone: zone => `Itinerary times use local time at your destination · ${zone}`,
-    emptyDetails: 'Your trip details will appear here when your agent adds them.'
+    emptyDetails: 'Your trip details will appear here when your agent adds them.',
+    backToDay: 'Back to daily itinerary', forDay: 'Daily plan', travelTip: 'Plan ahead', flexible: 'Suggested activity', fixed: 'Fixed entry', included: 'Booking details'
   } : {
     itinerary: 'המסלול שלכם', days: 'ימי החופשה', day: 'יום', activities: 'פעילויות',
     empty: 'המסלול שלכם יופיע כאן בהמשך.', emptyDay: 'יום בקצב שלכם. עדיין לא נוספו פעילויות.',
@@ -52,7 +53,8 @@
     noContact: 'פרטי ההתקשרות עם הסוכן יופיעו כאן.',
     today: 'היום', switchLanguage: 'Switch to English',
     timezone: zone => `שעות המסלול לפי הזמן המקומי ביעד · ${zone}`,
-    emptyDetails: 'פרטי החופשה יופיעו כאן לאחר שהסוכן יוסיף אותם.'
+    emptyDetails: 'פרטי החופשה יופיעו כאן לאחר שהסוכן יוסיף אותם.',
+    backToDay: 'חזרה ללוח הזמנים', forDay: 'הלו״ז היומי', travelTip: 'חשוב לדעת', flexible: 'פעילות גמישה', fixed: 'שעת כניסה מחייבת', included: 'פרטי ההזמנה'
   };
 
   function dateFormat(value, lang, short = false) {
@@ -99,10 +101,33 @@
       // The browser otherwise restores the outgoing panel's document offset
       // after popstate, overriding the offset saved for the newly shown panel.
       if (!options.preview && 'scrollRestoration' in history) history.scrollRestoration = 'manual';
-      state.show = (key, {historyEntry = false, focus = false, initial = false} = {}) => {
+      // Home and Itinerary are the two navigation anchors. From any other
+      // client tab, browser/Android Back returns directly to the anchor most
+      // recently visited, without stepping through other utility tabs.
+      // The anchor is recorded in history.state to survive reload and Forward.
+      const historyMarker = '__perfectToursClientPanel';
+      const anchorMarker = '__perfectToursClientAnchor';
+      const isAnchor = key => key === 'home' || key === 'itinerary';
+      state.anchor = isAnchor(history.state?.[anchorMarker])
+        ? history.state[anchorMarker] : isAnchor(currentPanel()) ? currentPanel() : 'home';
+      const markedState = (key, anchor = state.anchor) => {
+        const previous = history.state;
+        return {
+          ...(previous && typeof previous === 'object' && !Array.isArray(previous) ? previous : {}),
+          [historyMarker]: key, [anchorMarker]: anchor
+        };
+      };
+      state.show = (key, {focus = false, initial = false} = {}) => {
         if (!panels.includes(key) || (!initial && state.active === key)) return;
-        if (state.active) state.scroll.set(state.active, window.scrollY);
+        const previous = state.active;
+        if (previous) state.scroll.set(previous, window.scrollY);
+        // Cancel an interrupted transition before showing another panel.
+        // Existing panels stay mounted, preserving drafts and expanded cards.
+        state.motion?.cancel();
+        state.motion = null;
         state.active = key;
+        if (isAnchor(key)) state.anchor = key;
+        else if (isAnchor(history.state?.[anchorMarker])) state.anchor = history.state[anchorMarker];
         page.dataset.clientActive = key;
         destinationGuides.get(page)?.setActive(key === 'destination');
         page.querySelectorAll('[data-client-panel]').forEach(panel => { panel.hidden = panel.dataset.clientPanel !== key; });
@@ -110,28 +135,88 @@
           if (button.dataset.clientTab === key) button.setAttribute('aria-current', 'page');
           else button.removeAttribute('aria-current');
         });
-        if (historyEntry && !state.preview) {
-          const url = new URL(location.href);
-          url.hash = key;
-          history.pushState(null, '', url);
+        // A subtle compositor-only entrance softens tab and Back transitions.
+        // Never animate initial load, agent preview, a language re-render, or
+        // when the system requests reduced motion.
+        const reducedMotion = typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const incoming = page.querySelector(`[data-client-panel="${key}"]`);
+        if (previous && previous !== key && !initial && !state.preview &&
+            !reducedMotion && typeof incoming?.animate === 'function') {
+          state.motion = incoming.animate([
+            {opacity: 0.55, transform: 'translateY(8px)'},
+            {opacity: 1, transform: 'translateY(0)'}
+          ], {duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)'});
         }
         const epoch = ++state.epoch;
         requestAnimationFrame(() => {
           if (epoch !== state.epoch) return;
-          window.scrollTo({top: state.scroll.get(key) || 0, behavior: 'instant'});
+          const target = state.scroll.get(key) || 0;
+          window.scrollTo({top: target, behavior: 'instant'});
           if (focus) page.querySelector(`[data-client-panel="${key}"] h1, [data-client-panel="${key}"] h2`)?.focus({preventScroll: true});
+          // A second paint corrects late scroll anchoring when a hidden
+          // panel becomes visible after a mobile tab/Back transition.
+          requestAnimationFrame(() => {
+            if (epoch === state.epoch) window.scrollTo({top: target, behavior: 'instant'});
+          });
         });
       };
       page.addEventListener('click', event => {
         const button = event.target.closest('[data-client-tab]');
         if (!button || !page.contains(button)) return;
-        state.show(button.dataset.clientTab, {historyEntry: true, focus: true});
+        const key = button.dataset.clientTab;
+        if (!panels.includes(key) || state.active === key) return;
+        if (!state.preview) {
+          const url = new URL(location.href);
+          url.hash = key;
+          if (isAnchor(state.active)) {
+            // Keep the current anchor immediately beneath the next tab.
+            // Moving between Home and Itinerary preserves the former anchor.
+            history.replaceState(markedState(state.active, state.active), '', location.href);
+            history.pushState(markedState(key, isAnchor(key) ? key : state.active), '', url);
+          } else if (isAnchor(key) && key === state.anchor) {
+            // The preceding entry is already the requested anchor. Going back
+            // avoids duplicate Home/Home or Itinerary/Itinerary history entries.
+            history.back();
+            return;
+          } else {
+            // Replace the utility tab, or promote a different anchor into its
+            // slot; the preceding anchor remains available to Android Back.
+            history.replaceState(markedState(key, isAnchor(key) ? key : state.anchor), '', url);
+          }
+        }
+        state.show(key, {focus: true});
       });
       const restore = () => {
-        if (!state.preview && !page.classList.contains('hidden')) state.show(currentPanel(), {focus: true});
+        if (state.preview || page.classList.contains('hidden')) return;
+        // A Forward navigation must restore the anchor attached to that tab;
+        // otherwise clicking the anchor afterward can go to the wrong screen.
+        const storedAnchor = history.state?.[anchorMarker];
+        if (isAnchor(storedAnchor)) state.anchor = storedAnchor;
+        state.show(currentPanel(), {focus: true});
       };
       window.addEventListener('popstate', restore);
       window.addEventListener('hashchange', restore);
+      // A newly opened deep link has no preceding in-app Home entry. Insert it
+      // once, retaining the exact incoming URL and query string on top.
+      // The marker survives reload, preventing duplicate Home entries.
+      const initialPanel = currentPanel();
+      // Normalize a new personal Home link to one explicit Home anchor so
+      // Android/browser Back does not return to a blank hash from a utility tab.
+      // Leave legacy #trip-details and explicit deep links untouched.
+      if (!state.preview && initialPanel === 'home' && !location.hash &&
+          history.state?.[historyMarker] !== 'home') {
+        const homeUrl = new URL(location.href);
+        homeUrl.hash = 'home';
+        history.replaceState(markedState('home', 'home'), '', homeUrl);
+      }
+      if (!state.preview && initialPanel !== 'home' && history.state?.[historyMarker] !== initialPanel) {
+        const enteredUrl = new URL(location.href);
+        const homeUrl = new URL(enteredUrl);
+        homeUrl.hash = 'home';
+        history.replaceState(markedState('home', 'home'), '', homeUrl);
+        history.pushState(markedState(initialPanel, isAnchor(initialPanel) ? initialPanel : 'home'), '', enteredUrl);
+      }
     }
     if (state.tripKey !== tripKey || options.resetNavigation || state.preview !== Boolean(options.preview)) {
       state.tripKey = tripKey;
@@ -164,27 +249,42 @@
     const w = words(lang);
     const ticket = M.paid(activity.ticket_purchased);
     const photo = M.safeUrl(activity.image_url);
-    const fields = [
+    const title = esc(activity.title);
+    const time = esc(activity.time || '—');
+    const duration = activity.duration_minutes !== '' && Number(activity.duration_minutes) > 0
+      ? w.durationValue(activity.duration_minutes) : '';
+    const fixed = Boolean(activity.entry_time);
+    const reservation = activity.reservation_status
+      ? (Object.hasOwn(w, activity.reservation_status) && typeof w[activity.reservation_status] === 'string'
+        ? w[activity.reservation_status] : activity.reservation_status) : '';
+    // Each attraction's own approved image is the heading background.
+    // Missing photos use a quiet gradient, never an invented or giant placeholder.
+    const cover = photo ? `<img class="pt-activity-cover" src="${esc(photo)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '';
+    const badge = fixed ? w.fixed : '';
+    const detailFacts = [
       activity.time && [w.recommended, activity.time, 'pt-clock'],
       activity.entry_time && [w.entry, activity.entry_time, 'pt-fixed-entry'],
-      activity.duration_minutes !== '' && Number(activity.duration_minutes) > 0 && [w.duration, w.durationValue(activity.duration_minutes), ''],
-      activity.address && [w.address, activity.address, 'pt-address'],
-      activity.reservation_status && [w.reservation, Object.hasOwn(w, activity.reservation_status) && typeof w[activity.reservation_status] === 'string' ? w[activity.reservation_status] : activity.reservation_status, '']
+      duration && [w.duration, duration, 'pt-duration']
     ].filter(Boolean);
     return `<details class="pt-activity" name="${esc(groupName)}" data-activity-id="${esc(activity.activity_id || `activity-${index}`)}">
-      <summary>
-        <span class="pt-time" dir="ltr">${esc(activity.time || '—')}</span>
-        <span class="pt-title">${esc(activity.title)}</span>
-        ${ticket ? `<span class="pt-ticket" aria-label="${esc(w.booked)}" title="${esc(w.booked)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v5a2 2 0 0 0 0 4v5H4v-5a2 2 0 0 0 0-4V5Zm11 1v3m0 2v2m0 2v3"/></svg><span>${esc(w.booked)}</span></span>` : ''}
+      <summary class="pt-activity-cover-heading">
+        ${cover}
+        <span class="pt-time" dir="ltr">${time}</span>
+        <span class="pt-activity-overview">
+          <span class="pt-title">${title}</span>
+          ${badge ? `<span class="pt-activity-tag">${esc(badge)}</span>` : ''}
+          ${ticket ? `<span class="pt-ticket" aria-label="${esc(w.booked)}">${esc(w.booked)}</span>` : ''}
+        </span>
         <span class="pt-chevron" aria-hidden="true">⌄</span>
       </summary>
       <div class="pt-activity-body">
-        ${photo ? `<img class="pt-activity-photo" src="${esc(photo)}" alt="${esc(activity.title)}" loading="lazy" referrerpolicy="no-referrer">` : ''}
-        ${activity.description ? `<p class="pt-description">${esc(activity.description)}</p>` : ''}
-        ${fields.length ? `<dl class="pt-facts">${fields.map(([label, value, cls]) => `<div class="${cls}"><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>` : ''}
-        ${activity.entry_time ? `<p class="pt-entry-note"><span aria-hidden="true">◷</span>${esc(w.late)}</p>` : ''}
+        ${detailFacts.length ? `<dl class="pt-facts">${detailFacts.map(([label, value, cls]) => `<div class="${cls}"><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>` : ''}
+        ${activity.address ? `<div class="pt-detail-address"><span><strong>${esc(w.address)}</strong><bdi dir="auto">${esc(activity.address)}</bdi></span>${externalLink(activity.map_url, w.directions, 'pt-map')}</div>` : ''}
+        ${activity.description ? `<section class="pt-detail-description"><h5>${esc(lang === 'en' ? 'About this activity' : 'תיאור הפעילות')}</h5><p class="pt-description">${esc(activity.description)}</p></section>` : ''}
+        ${ticket || reservation ? `<div class="pt-detail-booking"><strong>${esc(w.included)}</strong><span>${esc([ticket ? w.booked : '', reservation].filter(Boolean).join(' · '))}</span></div>` : ''}
+        ${fixed ? `<p class="pt-entry-note"><span aria-hidden="true">◷</span>${esc(w.late)}</p>` : ''}
         ${ticket ? `<p class="pt-ticket-note">${esc(w.skip)}</p>` : ''}
-        <div class="pt-activity-actions">${externalLink(activity.map_url, w.directions, 'pt-map')}${externalLink(activity.document_url, w.ticket, 'pt-document')}</div>
+        <div class="pt-activity-actions">${activity.address ? '' : externalLink(activity.map_url, w.directions, 'pt-map')}${externalLink(activity.document_url, w.ticket, 'pt-document')}</div>
       </div>
     </details>`;
   }
@@ -217,6 +317,10 @@
       const delta = summary.getBoundingClientRect().top - target;
       if (Math.abs(delta) > 1) window.scrollBy({top: delta, behavior: 'instant'});
     };
+    const refreshDetailMode = () => {
+      const opened = content.querySelector('.pt-activity[open]');
+      content.classList.toggle('pt-detail-mode', Boolean(opened));
+    };
     content.addEventListener('click', event => {
       const summary = event.target.closest('.pt-activity > summary');
       if (!summary || !content.contains(summary) || event.defaultPrevented) return;
@@ -230,6 +334,7 @@
       event.preventDefault();
       content.querySelectorAll('.pt-activity[open]').forEach(other => { if (other !== card) other.open = false; });
       card.open = !wasOpen;
+      refreshDetailMode();
       state.capture?.();
       const epoch = ++scrollEpoch;
       keepHeadingVisible(summary, preferredTop);
@@ -241,8 +346,68 @@
       const card = event.target;
       if (!card.matches('.pt-activity') || !card.open) return;
       content.querySelectorAll('.pt-activity[open]').forEach(other => { if (other !== card) other.open = false; });
+      refreshDetailMode();
       state.capture?.();
     }, true);
+  }
+
+  // Display an actual street map only when the itinerary includes grounded
+  // latitude/longitude. No API keys, geocoding guesses, or internal booking data.
+  function dayMapMarkup(activities, lang) {
+    const points = activities.map(activity => ({
+      lat: Number(activity.latitude), lon: Number(activity.longitude),
+      address: typeof activity.address === 'string' ? activity.address.trim() : ''
+    })).filter(point =>
+      Number.isFinite(point.lat) && Number.isFinite(point.lon) &&
+      point.lat >= -90 && point.lat <= 90 && point.lon >= -180 && point.lon <= 180 &&
+      point.address && point.lat !== 0 && point.lon !== 0);
+    const addresses = activities.map(activity => typeof activity.address === 'string'
+      ? activity.address.trim() : '').filter(Boolean).slice(0, 8);
+    if (!points.length && !addresses.length) return '';
+    const title = lang === 'en' ? 'Today’s map' : 'מפת היום';
+    const routeText = lang === 'en' ? 'Open route in Maps' : 'פתיחת המסלול במפות';
+    // The route link is a planning aid, not a verified travel-time estimate.
+    const mapUrl = new URL('https://www.google.com/maps/dir/');
+    if (addresses.length) {
+      const origin = addresses[0], destination = addresses.at(-1);
+      const intermediate = addresses.slice(1, -1);
+      mapUrl.searchParams.set('api', '1');
+      mapUrl.searchParams.set('origin', origin);
+      mapUrl.searchParams.set('destination', destination);
+      if (intermediate.length) mapUrl.searchParams.set('waypoints', intermediate.join('|'));
+    } else {
+      mapUrl.searchParams.set('api', '1');
+      mapUrl.searchParams.set('query', points.map(p => p.lat + ',' + p.lon).join(' '));
+    }
+    if (!points.length) {
+      return `<div class="pt-day-map pt-day-map-link-only"><span class="pt-day-map-heading">⌖ ${esc(title)}</span>
+        <a class="pt-day-map-link" href="${esc(mapUrl.href)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${esc(routeText)} ↗</a></div>`;
+    }
+    const latitudes = points.map(p => p.lat), longitudes = points.map(p => p.lon);
+    const latitudeMin = Math.min(...latitudes), latitudeMax = Math.max(...latitudes);
+    const longitudeMin = Math.min(...longitudes), longitudeMax = Math.max(...longitudes);
+    const deltaLat = Math.max(latitudeMax - latitudeMin, 0.012);
+    const deltaLon = Math.max(longitudeMax - longitudeMin, 0.015);
+    const centerLat = (latitudeMin + latitudeMax) / 2;
+    const centerLon = (longitudeMin + longitudeMax) / 2;
+    const south = Math.max(-90, centerLat - deltaLat * 0.7);
+    const north = Math.min(90, centerLat + deltaLat * 0.7);
+    const west = Math.max(-180, centerLon - deltaLon * 0.7);
+    const east = Math.min(180, centerLon + deltaLon * 0.7);
+    const osm = new URL('https://www.openstreetmap.org/export/embed.html');
+    osm.searchParams.set('bbox', [west, south, east, north].map(n => n.toFixed(6)).join(','));
+    osm.searchParams.set('layer', 'mapnik');
+    osm.searchParams.set('marker', centerLat.toFixed(6) + ',' + centerLon.toFixed(6));
+    return `<section class="pt-day-map" aria-label="${esc(title)}">
+      <div class="pt-day-map-header">
+        <strong>⌖ ${esc(title)}</strong>
+        <a class="pt-day-map-link" href="${esc(mapUrl.href)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${esc(routeText)} ↗</a>
+      </div>
+      <iframe class="pt-day-map-frame" title="${esc(title)}" src="${esc(osm.href)}"
+        loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin"
+        aria-label="${esc(title)}"></iframe>
+      <small class="pt-map-attribution">© OpenStreetMap contributors · ${points.length} ${esc(lang === 'en' ? 'mapped stops' : 'תחנות במפה')}</small>
+    </section>`;
   }
 
   function renderTimeline(host, input, lang = 'he', options = {}) {
@@ -263,6 +428,27 @@
       return;
     }
     const days = decoded.days;
+    // Owner rule: a photograph may appear on only one activity in the entire trip.
+    // Normalize common Wikimedia thumbnail variants and ignore query/fragment variants.
+    const usedActivityPhotos = new Set();
+    const uniqueActivityPhoto = activity => {
+      const url = M.safeUrl(activity.image_url);
+      if (!url) return {...activity, image_url: ''};
+      let key;
+      try {
+        const parsed = new URL(url);
+        let path = decodeURIComponent(parsed.pathname);
+        if (parsed.hostname === 'upload.wikimedia.org') {
+          path = path.replace('/thumb/', '/').replace(/\/\d+px-[^/]+$/, '');
+        }
+        key = parsed.hostname.toLowerCase() + path;
+      } catch (_) { key = url; }
+      if (usedActivityPhotos.has(key)) return {...activity, image_url: ''};
+      usedActivityPhotos.add(key);
+      return activity;
+    };
+    const visualDays = days.map(day => M.orderedActivities(day.activities).map(uniqueActivityPhoto));
+
     if (!days.length) {
       host.innerHTML = `<p class="pt-empty">${esc(w.empty)}</p>`;
       return;
@@ -274,8 +460,24 @@
     const withinTrip = (!validDate(options.startDate) || today >= options.startDate) && (!validDate(options.endDate) || today <= options.endDate);
     const todayIndex = withinTrip ? days.findIndex(day => day.date === today) : -1;
     let activeIndex = previousIndex >= 0 ? previousIndex : Math.max(0, todayIndex);
-    host.innerHTML = `<nav class="pt-day-nav" aria-label="${esc(w.days)}">${days.map((day, index) => `<button type="button" class="pt-day-button" data-day-index="${index}" aria-pressed="${index === activeIndex}"${day.date === today ? ' aria-current="date"' : ''}><span>${esc(day.label || `${w.day} ${index + 1}`)}</span>${day.date ? `<small>${esc(day.date === today ? `${w.today} · ` : '')}${esc(dateFormat(day.date, lang, true))}</small>` : ''}</button>`).join('')}</nav><div class="pt-day-content" aria-live="polite"></div>`;
+    host.innerHTML = `<div class="pt-itinerary-hero pt-hero-map-toggle" role="button" tabindex="0" aria-label="${lang === 'en' ? 'Route map' : 'מפת המסלול'}" aria-expanded="false" aria-controls="pt-hero-map-panel" style="cursor:pointer"></div><div id="pt-hero-map-panel" hidden></div><nav class="pt-day-nav" aria-label="${esc(w.days)}">${days.map((day, index) => `<button type="button" class="pt-day-button" data-day-index="${index}" aria-pressed="${index === activeIndex}"${day.date === today ? ' aria-current="date"' : ''}><span>${esc(day.label || `${w.day} ${index + 1}`)}</span>${day.date ? `<small>${esc(day.date === today ? `${w.today} · ` : '')}${esc(dateFormat(day.date, lang, true))}</small>` : ''}</button>`).join('')}</nav><div class="pt-day-content" aria-live="polite"></div>`;
     const content = host.querySelector('.pt-day-content');
+    const mapPanel = host.querySelector('#pt-hero-map-panel');
+    const mapToggle = host.querySelector('.pt-hero-map-toggle');
+    const updateMap = () => {
+      const day = days[activeIndex];
+      const activities = M.orderedActivities(day.activities);
+      const photo = activities.map(a => M.safeUrl(a.image_url)).find(Boolean);
+      const swedenTitles = ['היכרות עם סטוקהולם','ארמונות ותרבות שוודית','טיסה ללפלנד','חוויות בשלג וזוהר צפוני','פרידה מלפלנד'];
+      const swedenEnglish = ['Discover Stockholm','Palaces and Swedish culture','Flight to Lapland','Snow and northern lights','Farewell to Lapland'];
+      const title = day.title || (String(day.id).startsWith('sweden-day-') ? (lang === 'en' ? swedenEnglish : swedenTitles)[activeIndex] : '') || activities[0]?.title || day.label || (w.day + ' ' + (activeIndex + 1));
+      mapToggle.innerHTML = `${photo ? `<img src="${esc(photo)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<div class="pt-itinerary-hero-copy"><span>${esc(title)}</span><small>${esc(dateFormat(day.date, lang))} · <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="vertical-align:middle" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg> ${state.mapOpen ? '⌃' : '⌄'}</small></div>`;
+      mapPanel.hidden = !state.mapOpen;
+      mapToggle.setAttribute('aria-expanded', String(Boolean(state.mapOpen)));
+      mapPanel.innerHTML = state.mapOpen ? dayMapMarkup(M.orderedActivities(days[activeIndex].activities), lang) : '';
+    };
+    mapToggle.addEventListener('click', () => { state.mapOpen = !state.mapOpen; updateMap(); });
+    mapToggle.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); mapToggle.click(); } });
     bindActivityAccordion(content, state);
     let shownDay = null;
     state.capture = () => {
@@ -292,8 +494,10 @@
       host.dataset.selectedDay = day.id;
       host.querySelectorAll('.pt-day-button').forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
       const activities = M.orderedActivities(day.activities);
-      content.innerHTML = `<div class="pt-day-heading"><h3>${esc(day.label || `${w.day} ${index + 1}`)}</h3><span>${esc(w.count(activities.length))}</span></div>${activities.length ? activities.map((activity, i) => renderActivity(activity, day, i, lang, state.groupName)).join('') : `<p class="pt-empty">${esc(w.emptyDay)}</p>`}`;
+      updateMap();
+      content.innerHTML = `${activities.length ? visualDays[activeIndex].map((activity, i) => renderActivity(activity, day, i, lang, state.groupName)).join('') : `<p class="pt-empty">${esc(w.emptyDay)}</p>`}`;
       content.querySelectorAll('.pt-activity').forEach(card => { card.open = state.openByDay.get(day.id)?.has(card.dataset.activityId) || false; });
+      content.classList.toggle('pt-detail-mode', Boolean(content.querySelector('.pt-activity[open]')));
       content.querySelectorAll('img').forEach(image => image.addEventListener('error', () => { image.hidden = true; }, {once: true}));
       if (options.feedback) {
         content.querySelectorAll('.pt-activity-body').forEach((host, i) => options.feedback.mountActivity(host, activities[i], day));
@@ -406,7 +610,7 @@
     };
     const phone = normalizePhone(settings.whatsapp_phone) || normalizePhone(settings.contact_phone);
     const callPhone = normalizePhone(settings.contact_phone);
-    const whatsapp = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(w.help)}` : '';
+    const whatsapp = phone ? `https://wa.me/${phone}` : '';
     setLink('contactWa', whatsapp);
     setLink('callBtn', callPhone ? `tel:${String(settings.contact_phone).trim().startsWith('+') ? '+' : ''}${callPhone}` : '', true);
     const email = typeof settings.email === 'string' ? settings.email.trim() : '';
@@ -433,7 +637,7 @@
       }
       timezoneHint.textContent = timezone ? w.timezone(zoneName) : '';
     }
-    renderTimeline(document.getElementById('timeline'), trip.itinerary, lang, {feedback: options.feedback, startDate: trip.start_date, endDate: trip.end_date, timezone});
+    renderTimeline(document.getElementById('timeline'), trip.itinerary, lang, {feedback: options.feedback, startDate: trip.start_date, endDate: trip.end_date, timezone, destination: trip.destination, coverImage: window.TripPresentation?.cover?.(trip)?.url || M.safeUrl(trip.cover_image_url)});
     const documents = renderDocuments(document.getElementById('docs'), trip.documents, lang);
     const sections = {
       flightDetails: Boolean(trip.outbound_flight || trip.return_flight),
