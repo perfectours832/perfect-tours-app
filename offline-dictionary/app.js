@@ -71,12 +71,11 @@
     const pack=saved.find(item=>`${item.countryCode}:${item.languageCode}`===$('selection').value);
     const choice=pack&&choices(pack);
     if (!choice) { $('status').textContent='';$('dictionary').append(text('p',w.empty,'empty'));return; }
-    const status=await DestinationAudioPacks.status(choice.options).catch(()=>null);
+    const status=await DestinationAudioPacks.status(choice.options,{forPlayback:true}).catch(()=>null);
     if(run!==renderRun)return;
     $('status').textContent=status?.ready?w.ready(status.downloaded,status.total):w.incomplete;
     if(!status?.ready)return;
     const recorded=DestinationRecordings.listForPhrases(choice.options.phrases,choice.options);
-    const byNative=new Map(recorded.map(item=>[item.native,item]));
     const otherVoices=[...new Set(recorded.filter(item=>item.locale?.toLowerCase()!==choice.options.locale?.toLowerCase()).map(item=>{
       try{return new Intl.DisplayNames([language],{type:'language'}).of(item.locale);}catch(_){return '';}
     }).filter(Boolean))];
@@ -95,7 +94,7 @@
       const pronunciation=text('p',phrase.pronunciationHe||w.phonetic,'dg-phrase-phonetic');pronunciation.lang=phrase.pronunciationHe?'he':language;pronunciation.dir=phrase.pronunciationHe||language==='he'?'rtl':'ltr';meaning.append(pronunciation);
       const local=document.createElement('div');local.className='dg-phrase-local';const audio=document.createElement('div');audio.className='dg-phrase-audio';
       // Offline promises are limited to downloaded recordings, not device TTS.
-      if(byNative.has(phrase.native)) {
+      if(DestinationRecordings.find(phrase,choice.options)) {
         const button=document.createElement('button');button.type='button';button.className='dg-speak';button.dataset.phrase=String(index);button.dataset.offlineSpeak=phrase.id||String(index);button.innerHTML=speaker;button.setAttribute('aria-label',w.speak(label));button.setAttribute('aria-pressed','false');
         button.addEventListener('click',async()=>{
           if(current===String(index)&&controller.busy){controller.stop();current=null;return;}
@@ -107,8 +106,14 @@
     }
     $('dictionary').append(list);
     for(const clip of recorded) {
-      const item=document.createElement('p');item.append(text('strong',clip.native+' · '),document.createTextNode(clip.attribution+' · '));
-      for(const [label,url] of [[w.source,clip.sourceUrl],[clip.generated?(language==='he'?'רישיון המודל':'Model licence'):clip.license,clip.licenseUrl]]) {
+      const item=document.createElement('p');item.append(text('strong',clip.native+' · '));
+      const links=[];
+      if(/^https:\/\//.test(clip.attributionUrl)) links.push([clip.attribution,clip.attributionUrl]);
+      else item.append(document.createTextNode(clip.attribution+' · '));
+      links.push([w.source,clip.sourceUrl],[clip.generated?(language==='he'?'רישיון המודל':'Model licence'):clip.license,clip.licenseUrl]);
+      if(clip.datasetSourceUrl) links.push([language==='he'?'מקור הקול':'Voice dataset',clip.datasetSourceUrl],
+        [language==='he'?'רישיון מאגר הקול':'Voice dataset licence',clip.datasetLicenseUrl]);
+      for(const [label,url] of links) {
         if(!/^https:\/\//.test(url))continue;
         const link=text('a',label);link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.referrerPolicy='no-referrer';item.append(link,document.createTextNode(' · '));
       }

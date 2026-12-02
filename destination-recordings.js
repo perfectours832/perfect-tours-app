@@ -39,6 +39,49 @@
     });
   }
 
+  const thaiVoiceRecordings = [
+    {
+      "ids": [
+        "hello",
+        "good_evening",
+        "goodbye"
+      ],
+      "native": "สวัสดี",
+      "sourceText": "สวัสดี!",
+      "url": "/assets/audio/th/hello-a293500b.mp3",
+      "sha256": "a293500b46dcea5bc4783c6bbd10d270474e964a874a585ff1220a2e0002d31d",
+      "byteLength": 25934,
+      "sourceUrl": "https://tatoeba.org/en/sentences/show/7784257"
+    },
+    {
+      "ids": [
+        "thank_you_very_much"
+      ],
+      "native": "ขอบคุณมาก",
+      "sourceText": "ขอบคุณมาก",
+      "url": "/assets/audio/th/thank-you-very-much-98d97c24.mp3",
+      "sha256": "98d97c2412bdfa45753b9702e4b60606866e301c8467f0d697d8b009a2e56af9",
+      "byteLength": 29902,
+      "sourceUrl": "https://tatoeba.org/en/sentences/show/8675965"
+    },
+    {
+      "ids": [
+        "good_night"
+      ],
+      "native": "ราตรีสวัสดิ์",
+      "sourceText": "ราตรีสวัสดิ์",
+      "url": "/assets/audio/th/good-night-59550e03.mp3",
+      "sha256": "59550e0318b29e7bea9104867675480d5a08ff2486799c84dc215da0d1d1f5b3",
+      "byteLength": 33979,
+      "sourceUrl": "https://tatoeba.org/en/sentences/show/8676109"
+    }
+  ].flatMap(({ids, ...recording}) => ids.map(id => ({
+    ...recording, id, languageCode: 'th', locale: 'th', appliesToLocales: ['th-TH'],
+    attribution: 'ThaiVoice (Tatoeba)', attributionUrl: 'https://tatoeba.org/user/profile/ThaiVoice',
+    license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    sourceVerified: true, nativeReview: false
+  })));
+
   const sourceEntries = [Object.freeze({
     id: 'no', languageCode: 'ka', locale: 'ka-GE', native: 'არა',
     url: '/assets/audio/ka-GE/no.wav',
@@ -147,7 +190,7 @@
     ],
     "sourceVerified": true,
     "nativeReview": false
-  })];
+  }), ...thaiVoiceRecordings];
 
   function locale(value) {
     if (typeof value !== 'string') return '';

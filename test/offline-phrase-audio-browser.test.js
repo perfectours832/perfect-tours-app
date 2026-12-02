@@ -61,6 +61,14 @@ function mediaEvidence() {
   HTMLMediaElement.prototype.play = function (...args) {
     const result = {src:this.currentSrc || this.src, events:[], error:null};
     window.__recordedMedia.push(result);
+    if (window.__verifyPlayedBytes) {
+      // Read the exact object URL given to the player before the app revokes it.
+      fetch(result.src).then(response => response.arrayBuffer())
+        .then(bytes => crypto.subtle.digest('SHA-256', bytes))
+        .then(digest => {
+          result.sha256 = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+        }).catch(error => { result.hashError = error.message; });
+    }
     this.addEventListener('playing', () => result.events.push('playing'), {once:true});
     this.addEventListener('ended', () => result.events.push('ended'), {once:true});
     this.addEventListener('error', () => { result.error = this.error?.code || 'media-error'; }, {once:true});
@@ -128,14 +136,24 @@ async function openClient(t, {country='גיאורגיה', language='he', mobile=
   return {page, context, trip};
 }
 
-async function assertRealPlayback(page, button) {
-  const before = await page.evaluate(() => window.__recordedMedia.length);
+async function assertRealPlayback(page, button, expectedDigest) {
+  const before = await page.evaluate(verify => {
+    window.__verifyPlayedBytes = verify;
+    return window.__recordedMedia.length;
+  }, Boolean(expectedDigest));
   await button.click();
   await page.waitForFunction(index => window.__recordedMedia[index]?.events.includes('ended'), before, {timeout:12000});
   const evidence = await page.evaluate(index => window.__recordedMedia[index], before);
   assert.deepEqual(evidence.events, ['playing','ended']);
   assert.equal(evidence.error, null);
   assert.match(evidence.src, /^(?:blob:|http:\/\/127\.0\.0\.1:)/);
+  if (expectedDigest) {
+    await page.waitForFunction(index => {
+      const play = window.__recordedMedia[index];
+      return Boolean(play.sha256 || play.hashError);
+    }, before, {timeout:5000});
+    assert.equal(await page.evaluate(index => window.__recordedMedia[index].sha256, before), expectedDigest);
+  }
 }
 
 async function assertPublicCaches(page, trip) {
@@ -288,6 +306,50 @@ test('Greek recordings play all thirteen exact phrases online and after an offli
   assert.equal(await offline.locator('#selection').inputValue(),'GR:el');
   assert.equal(await offline.locator('.dg-speak').count(),13);
   for (let index=0;index<13;index++) await assertRealPlayback(offline,offline.locator('.dg-speak').nth(index));
+});
+
+test('Thai mobile dictionary plays exact recordings and counts each greeting after an offline restart', async t => {
+  const phrases = require('../destination-phrase-library').lookup('th', 'TH');
+  const registry = require('../destination-recordings');
+  const options = {languageCode:'th', locale:'th-TH'};
+  const recordings = new Map();
+  for (const phrase of phrases) {
+    const recording = registry.find(phrase, options);
+    if (recording) recordings.set(phrase.id, recording);
+  }
+  const greetingDigest = 'a293500b46dcea5bc4783c6bbd10d270474e964a874a585ff1220a2e0002d31d';
+  for (const id of ['hello', 'good_evening', 'goodbye']) {
+    assert.equal(recordings.get(id)?.sha256, greetingDigest, id);
+    assert.equal(recordings.get(id).native, 'สวัสดี');
+    assert.equal(recordings.get(id).url, recordings.get('hello').url);
+  }
+  assert.equal(recordings.get('good_night')?.sha256, '59550e0318b29e7bea9104867675480d5a08ff2486799c84dc215da0d1d1f5b3');
+  assert.equal(recordings.get('thank_you_very_much')?.sha256, '98d97c2412bdfa45753b9702e4b60606866e301c8467f0d697d8b009a2e56af9');
+  const files = [...new Set([...recordings.values()].map(clip => clip.url))].sort();
+  const {page, context, trip} = await openClient(t, {country:'תאילנד', recordedCount:files.length});
+  const savedFiles = await page.evaluate(async () => {
+    const pack = (await DestinationAudioPacks.list()).find(value => value.countryCode === 'TH' && value.languageCode === 'th');
+    return pack.files.slice().sort();
+  });
+  assert.deepEqual(savedFiles, files);
+
+  async function playRows(view, attribute) {
+    const rows = view.locator('.dg-phrase');
+    assert.equal(await rows.count(), 13);
+    const buttons = rows.locator(`[${attribute}]:visible`);
+    assert.deepEqual(await buttons.evaluateAll((items, attr) => items.map(item => item.getAttribute(attr)), attribute), [...recordings.keys()]);
+    for (const [id, clip] of recordings) {
+      const button = rows.locator(`[${attribute}="${id}"]:visible`);
+      await assertRealPlayback(view, button, clip.sha256);
+    }
+  }
+  await playRows(page, 'data-guide-speak');
+  await assertPublicCaches(page, trip);
+  const offline = await reopenOffline(context, page);
+  assert.equal(await offline.locator('#selection').inputValue(), 'TH:th');
+  assert.match(await offline.locator('#status').innerText(), new RegExp(`^${recordings.size} מתוך 13 ביטויים`));
+  assert.equal(await offline.locator('.no-audio').count(), 13 - recordings.size);
+  await playRows(offline, 'data-offline-speak');
 });
 
 for (const {name, country, selection, dictionaryLanguage, phrases} of [

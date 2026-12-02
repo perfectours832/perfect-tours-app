@@ -190,5 +190,103 @@
       "attributionRequired": true
     },
     "modifications": "none; original OGG downloaded"
+  },
+  {
+    "ids": [
+      "hello",
+      "good_evening",
+      "goodbye"
+    ],
+    "native": "สวัสดี",
+    "sourceText": "สวัสดี!",
+    "languageCode": "th",
+    "locale": "th",
+    "appliesToLocales": [
+      "th-TH"
+    ],
+    "url": "/assets/audio/th/hello-a293500b.mp3",
+    "byteLength": 25934,
+    "sha256": "a293500b46dcea5bc4783c6bbd10d270474e964a874a585ff1220a2e0002d31d",
+    "durationSeconds": 1.253878,
+    "mimeType": "audio/mpeg",
+    "creator": "ThaiVoice",
+    "attributionUrl": "https://tatoeba.org/user/profile/ThaiVoice",
+    "sourceUrl": "https://tatoeba.org/en/sentences/show/7784257",
+    "originalUrl": "https://tatoeba.org/en/audio/download/991105",
+    "audioId": "991105",
+    "sentenceId": "7784257",
+    "audioLicenseExport": "https://downloads.tatoeba.org/exports/per_language/tha/tha_sentences_with_audio.tsv.bz2",
+    "license": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "attributionRequired": true
+    },
+    "modifications": "None. Original MP3.",
+    "sourceVerified": true,
+    "nativeReview": false
+  },
+  {
+    "ids": [
+      "thank_you_very_much"
+    ],
+    "native": "ขอบคุณมาก",
+    "sourceText": "ขอบคุณมาก",
+    "languageCode": "th",
+    "locale": "th",
+    "appliesToLocales": [
+      "th-TH"
+    ],
+    "url": "/assets/audio/th/thank-you-very-much-98d97c24.mp3",
+    "byteLength": 29902,
+    "sha256": "98d97c2412bdfa45753b9702e4b60606866e301c8467f0d697d8b009a2e56af9",
+    "durationSeconds": 1.48898,
+    "mimeType": "audio/mpeg",
+    "creator": "ThaiVoice",
+    "attributionUrl": "https://tatoeba.org/user/profile/ThaiVoice",
+    "sourceUrl": "https://tatoeba.org/en/sentences/show/8675965",
+    "originalUrl": "https://tatoeba.org/en/audio/download/991264",
+    "audioId": "991264",
+    "sentenceId": "8675965",
+    "audioLicenseExport": "https://downloads.tatoeba.org/exports/per_language/tha/tha_sentences_with_audio.tsv.bz2",
+    "license": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "attributionRequired": true
+    },
+    "modifications": "None. Original MP3.",
+    "sourceVerified": true,
+    "nativeReview": false
+  },
+  {
+    "ids": [
+      "good_night"
+    ],
+    "native": "ราตรีสวัสดิ์",
+    "sourceText": "ราตรีสวัสดิ์",
+    "languageCode": "th",
+    "locale": "th",
+    "appliesToLocales": [
+      "th-TH"
+    ],
+    "url": "/assets/audio/th/good-night-59550e03.mp3",
+    "byteLength": 33979,
+    "sha256": "59550e0318b29e7bea9104867675480d5a08ff2486799c84dc215da0d1d1f5b3",
+    "durationSeconds": 1.593469,
+    "mimeType": "audio/mpeg",
+    "creator": "ThaiVoice",
+    "attributionUrl": "https://tatoeba.org/user/profile/ThaiVoice",
+    "sourceUrl": "https://tatoeba.org/en/sentences/show/8676109",
+    "originalUrl": "https://tatoeba.org/en/audio/download/987434",
+    "audioId": "987434",
+    "sentenceId": "8676109",
+    "audioLicenseExport": "https://downloads.tatoeba.org/exports/per_language/tha/tha_sentences_with_audio.tsv.bz2",
+    "license": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "attributionRequired": true
+    },
+    "modifications": "None. Original MP3.",
+    "sourceVerified": true,
+    "nativeReview": false
   }
 ]
