@@ -1,0 +1,121 @@
+{
+  "method": "Blind local faster-whisper CPU int8. Explicit Thai language, original decoded bytes, no expected words or prompt supplied. Thai-specific model uses base Whisper Small tokenizer with an exactly identical 51,865-token vocabulary. Automated checks do not certify native accent.",
+  "recognizerSourceUrls": [
+    "https://huggingface.co/Systran/faster-whisper-small/tree/536b0662742c02347bc0e980a01041f333bce120",
+    "https://huggingface.co/CodeHardThailand/whisper-th-small-combined-ct2/tree/d3c0f01d45969f10ee708b5aad2c56d48f75d1a6"
+  ],
+  "licensing": {
+    "upstreamRelease": {
+      "title": "v0.3.0 - Thai Kokoro TTS Model",
+      "publisher": "cstorm125",
+      "tag": "v0.3.0",
+      "commit": "f0cb137e6479f355fc832e0455b8e1ae9c79b61c",
+      "url": "https://github.com/awslabs/FastThaiG2P/releases/tag/v0.3.0",
+      "assets": [
+        {
+          "asset": "config.json",
+          "size": 2516,
+          "sha256": "ea8e1a52dd433e27d953255d2bf340fc754ec62a60686d112136c4eee603709f",
+          "upstream": "https://github.com/awslabs/FastThaiG2P/releases/download/v0.3.0/config.json"
+        },
+        {
+          "asset": "kokoro_thai.onnx",
+          "size": 325563297,
+          "sha256": "a41a5ea020919e47df03226aebe72a64833bc666dfd6eeca6744d8c248270038",
+          "upstream": "https://github.com/awslabs/FastThaiG2P/releases/download/v0.3.0/kokoro_thai.onnx"
+        },
+        {
+          "asset": "thai_som.npy",
+          "size": 522368,
+          "sha256": "bdec2300889bd5db59c81a4f0e1604c78124abf6096d6e84d4db1bbeef122240",
+          "upstream": "https://github.com/awslabs/FastThaiG2P/releases/download/v0.3.0/thai_som.npy"
+        }
+      ]
+    },
+    "licences": {
+      "project": "https://github.com/awslabs/FastThaiG2P/blob/f0cb137e6479f355fc832e0455b8e1ae9c79b61c/LICENSE",
+      "snapshotMirrorWithMatchingFileDigests": "https://huggingface.co/archcross/kaiko-tts-thai/blob/1a270c9c27c548ba2097d00c929c91eea8421383/README.md",
+      "fineTuningSource": "https://github.com/cstorm125/kukuru-tts",
+      "apacheLicensedBaseWeights": "https://huggingface.co/hexgrad/Kokoro-82M/blob/f3ff3571791e39611d31c381e3a41a3af07b4987/README.md",
+      "somTrainingDatasetAttribution": "Wannaphong Phatthiyaphaibun, Som TTS dataset: Open Data Thai TTS v1.0.0 (CC BY 4.0), doi:10.5281/zenodo.21530909.",
+      "somDataset": "https://huggingface.co/datasets/pythainlp/som_tts_dataset/blob/2520cc3481adff79a96502bad4937607f72058a6/README.md",
+      "somCreatorExplainingLineage": "https://github.com/wannaphong/som-tts-dataset-v1/blob/cd82d3d014cbcee98e2608b8fa5841908f90dae8/README.md",
+      "datasetLicenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "scope": "Apache-2.0 is the upstream project and base weight licence; the byte-identical independently maintained release mirror explicitly applies it to the Thai model assets. The Som dataset publisher specifies CC BY 4.0 and describes a designed synthetic voice. The upstream release does not grant a separate licence for generated clips."
+  },
+  "accepted": [
+    {
+      "id": "thank_you",
+      "native": "ขอบคุณ",
+      "sha256": "f3dd8d0a2b6dc1988d3101346ec723a95906594d274267e1ed9bf131b42bf6f0",
+      "bytes": 12524,
+      "synthesis": {
+        "speed": 0.74,
+        "phonemes": "kʰɔːp↓.kʰun→",
+        "sampleRate": 24000,
+        "edgePaddingSeconds": 0.2
+      },
+      "assessments": {
+        "whisper-small": {
+          "recognized": "ขอบคุณ",
+          "status": "machine-match",
+          "recognizerWeightsSha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671"
+        },
+        "whisper-th-small-combined": {
+          "recognized": "ขอบคุณ ค่ะ ขอบคุณ ค่ะ ขอบคุณ ค่ะ ขอบคุณ ค่ะ ขอบคุณ ค่ะ ขอบคุณ ค่ะ ขอบคุณ ค่ะ ขอบคุณ ค่ะ ขอบคุณ ค่ะ ขอบคุณ ค่ะ",
+          "status": "mismatch",
+          "recognizerWeightsSha256": "8cef6d502277c94f2e403a8b23ecd6fe385bb262d7044621297c496b6c473470"
+        }
+      }
+    },
+    {
+      "id": "excuse_me",
+      "native": "ขอโทษ",
+      "sha256": "dd561bd5e94449e41713fca4c864ce57b2b179f0a1228f6f2e9d689810f1d0aa",
+      "bytes": 12524,
+      "synthesis": {
+        "speed": 0.74,
+        "phonemes": "kʰɔː↗.tʰoːt↘",
+        "sampleRate": 24000,
+        "edgePaddingSeconds": 0.2
+      },
+      "assessments": {
+        "whisper-small": {
+          "recognized": "ขอโทษ",
+          "status": "machine-match",
+          "recognizerWeightsSha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671"
+        },
+        "whisper-th-small-combined": {
+          "recognized": "ขอโทษ",
+          "status": "machine-match",
+          "recognizerWeightsSha256": "8cef6d502277c94f2e403a8b23ecd6fe385bb262d7044621297c496b6c473470"
+        }
+      }
+    },
+    {
+      "id": "where_is_the_toilet",
+      "native": "ห้องน้ำอยู่ที่ไหน",
+      "sha256": "94431a9a3dacfd910013d7230e6fd3de96b72bc33364d98fc286f537312ec128",
+      "bytes": 18764,
+      "synthesis": {
+        "speed": 0.74,
+        "phonemes": "hɔŋ↘.naːm↑ juː↓ tʰiː↘.naj↗",
+        "sampleRate": 24000,
+        "edgePaddingSeconds": 0.2
+      },
+      "assessments": {
+        "whisper-small": {
+          "recognized": "ห้องน้ำอยู่ที่ไหน",
+          "status": "machine-match",
+          "recognizerWeightsSha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671"
+        },
+        "whisper-th-small-combined": {
+          "recognized": "ห้องน้ำอยู่ที่ไหน?",
+          "status": "machine-match",
+          "recognizerWeightsSha256": "8cef6d502277c94f2e403a8b23ecd6fe385bb262d7044621297c496b6c473470"
+        }
+      }
+    }
+  ]
+}

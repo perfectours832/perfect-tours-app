@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T17:34:18.238Z",
+  "generatedAt": "2026-12-04T01:44:32.152Z",
   "note": "Counts verify exact phrase/language/dialect matches and existing checksummed files; they do not certify native pronunciation or physical phone audio.",
   "summary": {
     "destinations": 252,
@@ -8,15 +8,15 @@
     "uniqueLanguages": 110,
     "phraseSlots": 4758,
     "nativePhraseSlots": 4700,
-    "recordedPhraseSlots": 3537,
+    "recordedPhraseSlots": 3541,
     "missingTranslationSlots": 58,
-    "missingRecordingSlots": 1163,
+    "missingRecordingSlots": 1159,
     "fullPrimaryDestinations": 211,
     "fullAllLanguageDestinations": 170,
     "fullLanguageDictionaries": 271,
     "partialLanguageDictionaries": 5,
     "emptyLanguageDictionaries": 90,
-    "validUniqueAudioFiles": 649,
+    "validUniqueAudioFiles": 653,
     "invalidUniqueAudioFiles": 0
   },
   "languages": [
@@ -996,9 +996,9 @@
       "dictionaries": 1,
       "completeDictionaries": 0,
       "phraseSlots": 13,
-      "recordedPhraseSlots": 8,
+      "recordedPhraseSlots": 12,
       "missingTranslationSlots": 0,
-      "missingRecordingSlots": 5
+      "missingRecordingSlots": 1
     },
     {
       "code": "ti",
@@ -39049,9 +39049,9 @@
       "primary": true,
       "total": 13,
       "withNative": 13,
-      "recorded": 8,
+      "recorded": 12,
       "missingNative": 0,
-      "missingAudio": 5,
+      "missingAudio": 1,
       "phrases": [
         {
           "id": "hello",
@@ -39065,7 +39065,11 @@
         {
           "id": "good_morning",
           "native": "อรุณสวัสดิ์",
-          "status": "no-matching-recording"
+          "status": "recorded",
+          "url": "/assets/audio/th/good-morning-0286c784.mp3",
+          "sourceLocale": "th-TH",
+          "generated": false,
+          "nativeReview": false
         },
         {
           "id": "good_evening",
@@ -39106,7 +39110,11 @@
         {
           "id": "please",
           "native": "กรุณา",
-          "status": "no-matching-recording"
+          "status": "recorded",
+          "url": "/assets/audio/th/please-bb2a14d2.wav",
+          "sourceLocale": "th",
+          "generated": false,
+          "nativeReview": false
         },
         {
           "id": "excuse_me",
@@ -39129,12 +39137,20 @@
         {
           "id": "yes",
           "native": "ใช่",
-          "status": "no-matching-recording"
+          "status": "recorded",
+          "url": "/assets/audio/th/yes-470a8bd3.wav",
+          "sourceLocale": "th",
+          "generated": false,
+          "nativeReview": false
         },
         {
           "id": "no",
           "native": "ไม่",
-          "status": "no-matching-recording"
+          "status": "recorded",
+          "url": "/assets/audio/th/no-a9dab1a6.wav",
+          "sourceLocale": "th",
+          "generated": false,
+          "nativeReview": false
         },
         {
           "id": "how_much",
@@ -52132,34 +52148,6 @@
       "languageCode": "ss",
       "id": "where_is_the_toilet",
       "native": "Iphi indlu lencane?",
-      "reason": "no-matching-recording"
-    },
-    {
-      "countryCode": "TH",
-      "languageCode": "th",
-      "id": "good_morning",
-      "native": "อรุณสวัสดิ์",
-      "reason": "no-matching-recording"
-    },
-    {
-      "countryCode": "TH",
-      "languageCode": "th",
-      "id": "please",
-      "native": "กรุณา",
-      "reason": "no-matching-recording"
-    },
-    {
-      "countryCode": "TH",
-      "languageCode": "th",
-      "id": "yes",
-      "native": "ใช่",
-      "reason": "no-matching-recording"
-    },
-    {
-      "countryCode": "TH",
-      "languageCode": "th",
-      "id": "no",
-      "native": "ไม่",
       "reason": "no-matching-recording"
     },
     {

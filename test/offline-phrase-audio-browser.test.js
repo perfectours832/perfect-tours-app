@@ -323,8 +323,20 @@ test('Thai mobile dictionary plays exact recordings and counts each greeting aft
     assert.equal(recordings.get(id).native, 'สวัสดี');
     assert.equal(recordings.get(id).url, recordings.get('hello').url);
   }
-  assert.equal(recordings.get('good_night')?.sha256, '59550e0318b29e7bea9104867675480d5a08ff2486799c84dc215da0d1d1f5b3');
-  assert.equal(recordings.get('thank_you_very_much')?.sha256, '98d97c2412bdfa45753b9702e4b60606866e301c8467f0d697d8b009a2e56af9');
+  const requiredRecordings = {
+    please: 'bb2a14d248c34eb5b7754e6b94d421a7e77b9b18f3320efd7fae56b481f514c1',
+    good_morning: '0286c78484c2e87cf5b8c18a808ffbc9934c5a1be9d7a9496b49c8fc5384dea0',
+    good_night: '59550e0318b29e7bea9104867675480d5a08ff2486799c84dc215da0d1d1f5b3',
+    thank_you: 'f3dd8d0a2b6dc1988d3101346ec723a95906594d274267e1ed9bf131b42bf6f0',
+    thank_you_very_much: '98d97c2412bdfa45753b9702e4b60606866e301c8467f0d697d8b009a2e56af9',
+    excuse_me: 'dd561bd5e94449e41713fca4c864ce57b2b179f0a1228f6f2e9d689810f1d0aa',
+    yes: '470a8bd398f438abd4e8e84f801d7285b3a98e19a492da07c16c765cee9d1b99',
+    no: 'a9dab1a6b921a84ab1da56a55738f23f38b47c42c3a53693a8b7e16903945b20',
+    where_is_the_toilet: '94431a9a3dacfd910013d7230e6fd3de96b72bc33364d98fc286f537312ec128',
+  };
+  for (const [id, sha256] of Object.entries(requiredRecordings)) {
+    assert.equal(recordings.get(id)?.sha256, sha256, id);
+  }
   const files = [...new Set([...recordings.values()].map(clip => clip.url))].sort();
   const {page, context, trip} = await openClient(t, {country:'תאילנד', recordedCount:files.length});
   const savedFiles = await page.evaluate(async () => {
