@@ -39,6 +39,102 @@
     });
   }
 
+  const thaiRecordings = [
+    {
+      "ids": [
+        "hello",
+        "good_evening",
+        "goodbye"
+      ],
+      "native": "สวัสดี",
+      "sourceText": "สวัสดี!",
+      "url": "/assets/audio/th/hello-a293500b.mp3",
+      "sha256": "a293500b46dcea5bc4783c6bbd10d270474e964a874a585ff1220a2e0002d31d",
+      "byteLength": 25934,
+      "sourceUrl": "https://tatoeba.org/en/sentences/show/7784257"
+    },
+    {
+      "ids": [
+        "thank_you_very_much"
+      ],
+      "native": "ขอบคุณมาก",
+      "sourceText": "ขอบคุณมาก",
+      "url": "/assets/audio/th/thank-you-very-much-98d97c24.mp3",
+      "sha256": "98d97c2412bdfa45753b9702e4b60606866e301c8467f0d697d8b009a2e56af9",
+      "byteLength": 29902,
+      "sourceUrl": "https://tatoeba.org/en/sentences/show/8675965"
+    },
+    {
+      "ids": [
+        "good_night"
+      ],
+      "native": "ราตรีสวัสดิ์",
+      "sourceText": "ราตรีสวัสดิ์",
+      "url": "/assets/audio/th/good-night-59550e03.mp3",
+      "sha256": "59550e0318b29e7bea9104867675480d5a08ff2486799c84dc215da0d1d1f5b3",
+      "byteLength": 33979,
+      "sourceUrl": "https://tatoeba.org/en/sentences/show/8676109"
+    },
+    {
+      "ids": [
+        "yes"
+      ],
+      "native": "ใช่",
+      "sourceText": "ใช่",
+      "url": "/assets/audio/th/yes-470a8bd3.wav",
+      "sha256": "470a8bd398f438abd4e8e84f801d7285b3a98e19a492da07c16c765cee9d1b99",
+      "byteLength": 32760,
+      "sourceUrl": "https://tatoeba.org/en/sentences/show/8679137",
+      "attribution": "ThaiVoice (Tatoeba), excerpt edited by Perfect Tours"
+    },
+    {
+      "ids": [
+        "no"
+      ],
+      "native": "ไม่",
+      "sourceText": "ไม่",
+      "url": "/assets/audio/th/no-a9dab1a6.wav",
+      "sha256": "a9dab1a6b921a84ab1da56a55738f23f38b47c42c3a53693a8b7e16903945b20",
+      "byteLength": 25426,
+      "sourceUrl": "https://tatoeba.org/en/sentences/show/7878434",
+      "attribution": "ThaiVoice (Tatoeba), excerpt edited by Perfect Tours"
+    },
+    {
+      "ids": [
+        "good_morning"
+      ],
+      "native": "อรุณสวัสดิ์",
+      "sourceText": "อรุณสวัสดิ์",
+      "url": "/assets/audio/th/good-morning-0286c784.mp3",
+      "sha256": "0286c78484c2e87cf5b8c18a808ffbc9934c5a1be9d7a9496b49c8fc5384dea0",
+      "byteLength": 5841,
+      "sourceUrl": "https://huggingface.co/datasets/CMKL/Porjai-Thai-voice-dataset-central/blob/b4fbcbb638b6942399afad9871297032e6c6eb89/README.md",
+      "attribution": "Artit Suwanbandit, Burin Naowarat, Orathai Sangpetch and Ekapol Chuangsuwanich (Porjai Thai Dialect Corpus, CMKL)",
+      "attributionUrl": "https://doi.org/10.21437/Interspeech.2023-1828",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "locale": "th-TH"
+    },
+    {
+      "ids": [
+        "please"
+      ],
+      "native": "กรุณา",
+      "sourceText": "กรุณา",
+      "url": "/assets/audio/th/please-bb2a14d2.wav",
+      "sha256": "bb2a14d248c34eb5b7754e6b94d421a7e77b9b18f3320efd7fae56b481f514c1",
+      "byteLength": 42126,
+      "sourceUrl": "https://tatoeba.org/en/sentences/show/8817757",
+      "attribution": "TonySpeaks (Tatoeba), excerpt edited by Perfect Tours",
+      "attributionUrl": "https://tatoeba.org/user/profile/TonySpeaks"
+    }
+  ].flatMap(({ids, ...recording}) => ids.map(id => ({
+    id, languageCode: 'th', locale: 'th', appliesToLocales: ['th-TH'],
+    attribution: 'ThaiVoice (Tatoeba)', attributionUrl: 'https://tatoeba.org/user/profile/ThaiVoice',
+    license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    ...recording, sourceVerified: true, nativeReview: false
+  })));
+
   const sourceEntries = [Object.freeze({
     id: 'no', languageCode: 'ka', locale: 'ka-GE', native: 'არა',
     url: '/assets/audio/ka-GE/no.wav',
@@ -147,7 +243,7 @@
     ],
     "sourceVerified": true,
     "nativeReview": false
-  })];
+  }), ...thaiRecordings];
 
   function locale(value) {
     if (typeof value !== 'string') return '';

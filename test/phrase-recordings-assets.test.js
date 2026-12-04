@@ -7,6 +7,10 @@ const os = require('node:os');
 const crypto = require('node:crypto');
 const {buildPublicSite, PUBLIC_ENTRIES} = require('../scripts/build-public-site');
 const recordings = require('../destination-recordings');
+const humanSources = new Map([
+  ...require('../docs/phrase-audio-sources.json'),
+  ...require('../docs/audio-sources/human-runtime-sources-2026-11-26.json')
+].map(source => [source.url, source]));
 const root = path.resolve(__dirname, '..');
 
 test('all sourced recordings retain their exact bytes, checksum, language and attribution in the public build', async t => {
@@ -23,8 +27,13 @@ test('all sourced recordings retain their exact bytes, checksum, language and at
     assert.equal(actual.length, entry.byteLength, entry.url + ' byte count');
     assert.equal(crypto.createHash('sha256').update(actual).digest('hex'), entry.sha256, entry.url + ' content checksum');
     assert.match(entry.sourceUrl, /^https:\/\//);
-    if (!entry.generated) assert.match(entry.sourceUrl, /^https:\/\/commons\.wikimedia\.org\//);
-    else {
+    if (!entry.generated) {
+      const source = humanSources.get(entry.url);
+      assert.ok(source, entry.url + ' documented human recording');
+      assert.equal(entry.sourceUrl, source.sourceUrl);
+      assert.equal(entry.sha256, source.sha256);
+      assert.equal(entry.license, source.license.name || source.license);
+    } else {
       assert.ok(entry.provider && entry.modelLicense, 'Generated audio retains its provider and model licence');
       assert.equal(entry.licenseScope, 'model', 'A model licence is not presented as the copyright licence of its generated output');
     }

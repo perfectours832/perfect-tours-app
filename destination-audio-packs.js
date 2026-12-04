@@ -24,11 +24,16 @@
         const guide = catalog.get(input.countryCode);
         if (!guide || !(guide.languages || []).some(item => item.code === input.languageCode)) fail('invalid-pack');
       }
-      const clips = registry?.listForPhrases?.(input.phrases, input) || [];
-      const files = [...new Map(clips.map(item => [item.url, item])).values()];
-      for (const item of files) if (!validClip(item)) fail('invalid-recording');
+      // Resolve one row at a time: the registry deduplicates URLs in bulk lookups.
+      const clips = input.phrases.map(phrase => registry?.listForPhrases?.([phrase], input)?.[0]).filter(Boolean);
+      const assets = new Map();
+      for (const clip of clips) {
+        const existing = assets.get(clip.url);
+        if (!validClip(clip) || (existing && (existing.sha256 !== clip.sha256 || existing.byteLength !== clip.byteLength))) fail('invalid-recording');
+        assets.set(clip.url, clip);
+      }
       return {countryCode: input.countryCode, languageCode: input.languageCode,
-        total: input.phrases.length, files, key: packPath(input.countryCode, input.languageCode)};
+        total: input.phrases.length, clips, files: [...assets.values()], key: packPath(input.countryCode, input.languageCode)};
     }
     function validClip(item) {
       return item && item.sourceVerified === true &&
@@ -47,7 +52,8 @@
       return data.byteLength === item.byteLength && await digest(data) === item.sha256;
     }
     function validMetadata(value) {
-      return value && value.version === config.version && /^[A-Z]{2}$/.test(value.countryCode) &&
+      return value && typeof value.version === 'string' && /^[a-z0-9._-]{1,64}$/i.test(value.version) &&
+        /^[A-Z]{2}$/.test(value.countryCode) &&
         /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(value.languageCode) &&
         Number.isInteger(value.total) && value.total > 0 && value.total <= 1000 &&
         typeof value.fingerprint === 'string' && Array.isArray(value.files) && value.files.length > 0 &&
@@ -58,7 +64,10 @@
       const cache = await platform.caches.open(config.packsCache);
       const response = await cache.match(absolute(key));
       if (!response) return null;
-      try { const value = await response.json(); return validMetadata(value) ? value : null; }
+      try {
+        const value = await response.json();
+        return validMetadata(value) && packPath(value.countryCode, value.languageCode) === key ? value : null;
+      }
       catch (_) { return null; }
     }
     async function shellComplete() {
@@ -66,18 +75,25 @@
       for (const file of config.shell) if (!(await cache.match(absolute(file)))?.ok) return false;
       return true;
     }
-    async function status(input) {
+    async function status(input, {forPlayback = false} = {}) {
       const selected = options(input);
-      const result = {supported: supported(), total: selected.total, available: selected.files.length,
+      const result = {supported: supported(), total: selected.total, available: selected.clips.length,
         downloaded: 0, ready: false, installed: false, countryCode: selected.countryCode,
         languageCode: selected.languageCode, url: config?.scope || '/offline-dictionary/'};
       if (!result.supported) return result;
       const cache = await platform.caches.open(config.audioCache);
-      for (const item of selected.files) if (await validAudio(await cache.match(absolute(item.url)), item)) result.downloaded++;
+      const cached = new Set();
+      for (const item of selected.files) {
+        if (await validAudio(await cache.match(absolute(item.url)), item)) cached.add(item.url);
+      }
+      result.downloaded = selected.clips.filter(clip => cached.has(clip.url)).length;
       const metadata = await readMetadata(selected.key);
       result.installed = Boolean(metadata);
-      result.ready = Boolean(metadata && selected.files.length && metadata.fingerprint === fingerprint(selected.files) &&
-        metadata.total === selected.total && result.downloaded === selected.files.length && await shellComplete());
+      // The shared dictionary may have been upgraded by a different destination.
+      // Online preparation still refreshes the worker and shell for older packs.
+      result.ready = Boolean(metadata && (forPlayback || metadata.version === config.version) &&
+        selected.files.length && metadata.fingerprint === fingerprint(selected.files) &&
+        metadata.total === selected.total && result.downloaded === result.available && await shellComplete());
       return result;
     }
     async function list() {
