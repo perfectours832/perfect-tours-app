@@ -1,6 +1,6 @@
 {
-  "release": "2026.11.26.1",
-  "date": "2026-11-26",
+  "release": "2026.12.02.1",
+  "date": "2026-12-02",
   "changes": [
     "Install the personal holiday app from the website with its existing icons",
     "Preserve the personal holiday link when opening the installed app",
@@ -18,7 +18,8 @@
     "Keep one consistent generated voice per completed pack and retain original source recordings as fallback",
     "Replace incorrect Greek phrase audio with a validated alternative and quarantine the failed model",
     "Add four sourced human phrase recordings for Bengali, Icelandic and Urdu with honest partial-pack counts",
-    "Add exact-file local speech-content QA and run its safeguards for integration pull requests"
+    "Add exact-file local speech-content QA and run its safeguards for integration pull requests",
+    "Add verified offline Thai phrase recordings and count every playable phrase that shares a sound file"
   ],
   "deploy_note": "This describes repository code, not proof of a completed Netlify deployment."
 }

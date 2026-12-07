@@ -50,13 +50,11 @@ Production release is separate. Preserve Netlify's budget gate and parallel PRs 
 
 ## Current library
 
-- 643 integrity-checked audio files: 631 locally generated files and 12 original source recordings.
-- 44 generated languages; 211 of 251 destinations have all 13 recordings in their primary language.
-- 271 of 366 country/language dictionaries have all 13 recorded phrases; 3,529 phrase positions resolve to recorded audio. Four additional dictionaries have honest partial human-source coverage: Bengali 1/13, Icelandic 1/13, and Urdu 2/13 in each of its two country bindings.
-- 40 primary-country dictionaries still lack a complete permitted source. Other language choices and device voices remain usable when available. The coverage report identifies those gaps explicitly; 58 pre-existing missing translations were not invented or changed.
-- Public build: 703 runtime files on the unified foundation. Source models, scripts, customer documents, withheld synthetic candidates and developer reports are not part of that output.
+The [coverage report](PHRASE-AUDIO-COVERAGE.md) is generated from the active dictionary, recording bindings and file checksums. It reports complete destinations and playable phrases, including partially recorded languages. The [machine-readable report](PHRASE-AUDIO-COVERAGE.json) lists the exact match or missing recording for each row.
 
-Five real-browser cases verify automatic saving, all 13 Georgian/English phrases, offline restart, removal/opt-out, language changes, media decoding, byte ranges and public-cache boundaries. Source voice variants remain explicitly labelled when shared across countries.
+Opening Thailand online saves the available Thai audio automatically. Three greeting rows share one unchanged ThaiVoice recording and occupy one file in the offline cache. The displayed total counts each playable phrase. A previously saved dictionary with matching public files remains available offline after another country's update. The next online visit refreshes its saved version.
+
+Human audio credits include the source and licence for each recording. The [Thai speech review](qa/thai-phrase-content-2026-12-02.json) records unprompted transcription results and source licence evidence for the locally generated clips. Playback verification uses native Chromium media events after an offline restart. A physical Android or iPhone listening check is separate.
 
 Historical verification of the original audio checkpoint: `npm test` passed all **340 tests**, with zero failures or skips; its build contained 698 files. Follow-up content checks and the 26 November human-source addition are described in `AUDIO-CONTENT-FOLLOWUP-2026-11-26.md`. No production deployment was performed by the audio follow-up.
 

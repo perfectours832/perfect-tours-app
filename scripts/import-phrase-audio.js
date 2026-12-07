@@ -93,6 +93,10 @@ function validateFields(entry, corpus) {
       !Number.isFinite(entry.rms) || entry.rms <= 0.00001) fail(`Invalid media measurements: ${entry.key}`);
   if (typeof entry.license !== 'string' || !entry.license || /\bNC\b|\bND\b|non.?commercial|personal.?only|unknown/i.test(entry.license)) fail(`Unsupported model licence: ${entry.key}`);
   https(entry.licenseUrl, 'model licence URL'); https(entry.sourceUrl, 'model source URL');
+  if (entry.datasetSourceUrl || entry.datasetLicenseUrl) {
+    https(entry.datasetSourceUrl, 'voice dataset URL');
+    https(entry.datasetLicenseUrl, 'voice dataset licence URL');
+  }
   if (!entry.attribution || typeof entry.attribution !== 'string') fail(`Missing source attribution: ${entry.key}`);
   if (!Array.isArray(entry.appliesToLocales) || entry.appliesToLocales.some(value => !LOCALE.test(value) || languageKey(value.split('-')[0]) !== languageKey(entry.languageCode))) fail(`Invalid locale binding: ${entry.key}`);
   const original = corpus.get(entry.key);
@@ -107,6 +111,7 @@ function runtimeEntry(entry) {
     sha256: entry.sha256, byteLength: entry.byteLength,
     attribution: entry.attribution, license: entry.license, licenseUrl: entry.licenseUrl,
     modelLicense: entry.license, licenseScope: 'model', sourceUrl: entry.sourceUrl,
+    ...(entry.datasetSourceUrl && {datasetSourceUrl: entry.datasetSourceUrl, datasetLicenseUrl: entry.datasetLicenseUrl}),
     sourceVerified: true, generated: true, preferred: true, nativeReview: entry.nativeReview,
     appliesToLocales: [...new Set(entry.appliesToLocales)].sort(),
     provider: entry.provider, voice: entry.voice || entry.speaker || entry.modelKey || entry.provider,

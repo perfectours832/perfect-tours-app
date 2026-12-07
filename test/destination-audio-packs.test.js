@@ -4,13 +4,14 @@ const assert=require('node:assert/strict');
 const {webcrypto,createHash}=require('node:crypto');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const Packs=require('../destination-audio-packs');
+const Recordings=require('../destination-recordings');
 const origin='https://public.example.test';
 const bytes=Buffer.from('synthetic audio bytes; no pronunciation is claimed');
 const clip={id:'no',native:'არა',languageCode:'ka',locale:'ka-GE',url:'/assets/audio/ka-GE/no.wav',
   sourceVerified:true,byteLength:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')};
 const selection={countryCode:'GE',languageCode:'ka',locale:'ka-GE',phrases:[{id:'no',native:'არა'},{id:'yes',native:'დიახ'}]};
 const config={version:'test-1',shellCache:'perfect-tours-phrase-shell-v1',audioCache:'perfect-tours-phrase-audio-v1',packsCache:'perfect-tours-phrase-packs-v1',scope:'/offline-dictionary/',worker:'/offline-dictionary/sw.js',shell:['/offline-dictionary/index.html','/offline-dictionary/app.js','/offline-dictionary/style.css']};
-function harness(){
+function harness(recordings=[clip]){
  const stores=new Map(),requests=[],registrations=[];let broken='',wrongBytes=false,quota=false;
  const absolute=value=>new URL(typeof value==='string'?value:value.url,origin).href;
  const caches={async open(name){if(!stores.has(name))stores.set(name,new Map());const store=stores.get(name);return{
@@ -18,7 +19,7 @@ function harness(){
   async put(key,value){if(quota)throw new Error('Synthetic quota exceeded');store.set(absolute(key),value.clone());},
   async delete(key){return store.delete(absolute(key));},async keys(){return [...store.keys()].map(url=>new Request(url));}
  }},async delete(name){return stores.delete(name)}};
- const registry={entries:[clip],listForPhrases(phrases,options){return options.languageCode==='ka'&&options.locale==='ka-GE'&&phrases.some(p=>p.native===clip.native)?[clip]:[];}};
+ const registry=Recordings.create(recordings);
  const platform={location:{origin},caches,crypto:webcrypto,Response,isSecureContext:true,setTimeout,clearTimeout,
   navigator:{serviceWorker:{async register(url,options){registrations.push({url,options});return{active:{}};}}},
   async fetch(url,options){requests.push({url,options});if(url.endsWith(broken)&&broken)return new Response('Missing',{status:404});
@@ -45,6 +46,59 @@ test('a failed file download never marks the pack ready and a later retry comple
  const h=harness();h.broken='.wav';await assert.rejects(h.api.download(selection),/could not be downloaded/);
  assert.equal((await h.api.status(selection)).ready,false);assert.deepEqual(await h.api.list(),[]);
  h.broken='';assert.equal((await h.api.download(selection)).ready,true);
+});
+
+test('updating the shared dictionary for Thailand keeps a previously saved Greek pack playable', async () => {
+  const greek = {...clip, languageCode:'el', locale:'el-GR', native:'όχι', url:'/assets/audio/el/no.wav'};
+  const thai = {...clip, languageCode:'th', locale:'th-TH', native:'ไม่', url:'/assets/audio/th/no.wav'};
+  const input = (countryCode, recording) => ({
+    countryCode, languageCode:recording.languageCode, locale:recording.locale,
+    phrases:[{id:'no', native:recording.native}]
+  });
+  const gr = input('GR', greek), th = input('TH', thai);
+  const h = harness([greek, thai]);
+  await h.api.download(gr);
+  const updated = Packs.create(h.platform, Recordings.create([greek, thai]), {...config, version:'test-2'});
+  await updated.download(th);
+  assert.deepEqual((await updated.list()).map(pack => pack.countryCode), ['GR','TH']);
+  assert.equal((await updated.status(gr)).ready, false, 'online preparation must refresh the previous release');
+  assert.equal((await updated.status(gr,{forPlayback:true})).ready, true);
+  h.broken = '.js';
+  await assert.rejects(updated.download(gr), /could not be downloaded/);
+  assert.equal((await updated.status(gr,{forPlayback:true})).ready, true, 'a failed refresh keeps the saved pack');
+  h.stores.get(config.audioCache).delete(origin + greek.url);
+  assert.equal((await updated.status(gr,{forPlayback:true})).ready, false);
+  h.broken = '';
+  assert.equal((await updated.download(gr)).ready, true);
+  assert.equal((await updated.list()).find(pack => pack.countryCode === 'GR').version, 'test-2');
+});
+
+test('several exact rows can share one verified download while an unbound row stays unavailable', async () => {
+  const shared = {...clip, languageCode: 'th', locale: 'th-TH', native: 'สวัสดี', url: '/assets/audio/th/shared.wav'};
+  const ids = ['hello', 'good_evening', 'goodbye'];
+  const h = harness(ids.map(id => ({...shared, id})));
+  const input = {countryCode: 'TH', languageCode: 'th', locale: 'th-TH',
+    phrases: [...ids, 'unbound'].map(id => ({id, native: shared.native}))};
+  const before = await h.api.status(input);
+  assert.equal(before.total, 4);
+  assert.equal(before.available, 3);
+  assert.equal(before.downloaded, 0);
+  const after = await h.api.download(input);
+  assert.equal(after.ready, true);
+  assert.equal(after.downloaded, 3);
+  assert.equal(h.requests.filter(request => request.url === origin + shared.url).length, 1);
+  assert.deepEqual((await h.api.list())[0].files, [shared.url]);
+  h.stores.get(config.audioCache).delete(origin + shared.url);
+  const evicted = await h.api.status(input);
+  assert.equal(evicted.downloaded, 0);
+  assert.equal(evicted.ready, false);
+
+  const conflicting = harness([
+    {...shared, id: 'hello'},
+    {...shared, id: 'good_evening', sha256: 'f'.repeat(64)}
+  ]);
+  await assert.rejects(conflicting.api.download(input), /invalid-recording/);
+  assert.equal(conflicting.requests.length, 0);
 });
 
 test('a pending dictionary worker update activates before a new pack can be marked ready',async()=>{

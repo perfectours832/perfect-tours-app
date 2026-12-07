@@ -190,5 +190,257 @@
       "attributionRequired": true
     },
     "modifications": "none; original OGG downloaded"
+  },
+  {
+    "ids": [
+      "hello",
+      "good_evening",
+      "goodbye"
+    ],
+    "native": "สวัสดี",
+    "sourceText": "สวัสดี!",
+    "languageCode": "th",
+    "locale": "th",
+    "appliesToLocales": [
+      "th-TH"
+    ],
+    "url": "/assets/audio/th/hello-a293500b.mp3",
+    "byteLength": 25934,
+    "sha256": "a293500b46dcea5bc4783c6bbd10d270474e964a874a585ff1220a2e0002d31d",
+    "durationSeconds": 1.253878,
+    "mimeType": "audio/mpeg",
+    "creator": "ThaiVoice",
+    "attributionUrl": "https://tatoeba.org/user/profile/ThaiVoice",
+    "sourceUrl": "https://tatoeba.org/en/sentences/show/7784257",
+    "originalUrl": "https://tatoeba.org/en/audio/download/991105",
+    "audioId": "991105",
+    "sentenceId": "7784257",
+    "audioLicenseExport": "https://downloads.tatoeba.org/exports/per_language/tha/tha_sentences_with_audio.tsv.bz2",
+    "license": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "attributionRequired": true
+    },
+    "modifications": "None. Original MP3.",
+    "sourceVerified": true,
+    "nativeReview": false
+  },
+  {
+    "ids": [
+      "thank_you_very_much"
+    ],
+    "native": "ขอบคุณมาก",
+    "sourceText": "ขอบคุณมาก",
+    "languageCode": "th",
+    "locale": "th",
+    "appliesToLocales": [
+      "th-TH"
+    ],
+    "url": "/assets/audio/th/thank-you-very-much-98d97c24.mp3",
+    "byteLength": 29902,
+    "sha256": "98d97c2412bdfa45753b9702e4b60606866e301c8467f0d697d8b009a2e56af9",
+    "durationSeconds": 1.48898,
+    "mimeType": "audio/mpeg",
+    "creator": "ThaiVoice",
+    "attributionUrl": "https://tatoeba.org/user/profile/ThaiVoice",
+    "sourceUrl": "https://tatoeba.org/en/sentences/show/8675965",
+    "originalUrl": "https://tatoeba.org/en/audio/download/991264",
+    "audioId": "991264",
+    "sentenceId": "8675965",
+    "audioLicenseExport": "https://downloads.tatoeba.org/exports/per_language/tha/tha_sentences_with_audio.tsv.bz2",
+    "license": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "attributionRequired": true
+    },
+    "modifications": "None. Original MP3.",
+    "sourceVerified": true,
+    "nativeReview": false
+  },
+  {
+    "ids": [
+      "good_night"
+    ],
+    "native": "ราตรีสวัสดิ์",
+    "sourceText": "ราตรีสวัสดิ์",
+    "languageCode": "th",
+    "locale": "th",
+    "appliesToLocales": [
+      "th-TH"
+    ],
+    "url": "/assets/audio/th/good-night-59550e03.mp3",
+    "byteLength": 33979,
+    "sha256": "59550e0318b29e7bea9104867675480d5a08ff2486799c84dc215da0d1d1f5b3",
+    "durationSeconds": 1.593469,
+    "mimeType": "audio/mpeg",
+    "creator": "ThaiVoice",
+    "attributionUrl": "https://tatoeba.org/user/profile/ThaiVoice",
+    "sourceUrl": "https://tatoeba.org/en/sentences/show/8676109",
+    "originalUrl": "https://tatoeba.org/en/audio/download/987434",
+    "audioId": "987434",
+    "sentenceId": "8676109",
+    "audioLicenseExport": "https://downloads.tatoeba.org/exports/per_language/tha/tha_sentences_with_audio.tsv.bz2",
+    "license": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "attributionRequired": true
+    },
+    "modifications": "None. Original MP3.",
+    "sourceVerified": true,
+    "nativeReview": false
+  },
+  {
+    "ids": [
+      "yes"
+    ],
+    "native": "ใช่",
+    "sourceText": "ใช่",
+    "originalTranscript": "ใช่ฉันรู้",
+    "languageCode": "th",
+    "locale": "th",
+    "appliesToLocales": [
+      "th-TH"
+    ],
+    "url": "/assets/audio/th/yes-470a8bd3.wav",
+    "byteLength": 32760,
+    "sha256": "470a8bd398f438abd4e8e84f801d7285b3a98e19a492da07c16c765cee9d1b99",
+    "durationSeconds": 0.677,
+    "mimeType": "audio/wav",
+    "creator": "ThaiVoice",
+    "attributionUrl": "https://tatoeba.org/user/profile/ThaiVoice",
+    "sourceUrl": "https://tatoeba.org/en/sentences/show/8679137",
+    "originalUrl": "https://api.tatoeba.org/v1/audio/991273/file",
+    "audioId": "991273",
+    "sentenceId": "8679137",
+    "originalSha256": "b1960114ba65a8fd29b5584a9ff49d6220bf20e4b34cb8b34fd7f7cd8e312488",
+    "audioLicenseExport": "https://downloads.tatoeba.org/exports/per_language/tha/tha_sentences_with_audio.tsv.bz2",
+    "license": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "attributionRequired": true
+    },
+    "modifications": "Excerpt of the first word, 0.130–0.667 s; faded last 8 ms and added 140 ms silence. Converted to mono PCM WAV, 24 kHz.",
+    "boundaryEvidence": "Full native recording starts with ใช่. Its falling voiced vowel decays through 0.66 s, before the high-frequency onset of the next ฉ sound at 0.677–0.683 s. Independent Thai ASR transcribed two cuts ending 0.650 s and 0.670 s as ใช่!.",
+    "sourceVerified": true,
+    "nativeReview": false
+  },
+  {
+    "ids": [
+      "no"
+    ],
+    "native": "ไม่",
+    "sourceText": "ไม่",
+    "originalTranscript": "ไม่ต้องกังวล",
+    "languageCode": "th",
+    "locale": "th",
+    "appliesToLocales": [
+      "th-TH"
+    ],
+    "url": "/assets/audio/th/no-a9dab1a6.wav",
+    "byteLength": 25426,
+    "sha256": "a9dab1a6b921a84ab1da56a55738f23f38b47c42c3a53693a8b7e16903945b20",
+    "durationSeconds": 0.524,
+    "mimeType": "audio/wav",
+    "creator": "ThaiVoice",
+    "attributionUrl": "https://tatoeba.org/user/profile/ThaiVoice",
+    "sourceUrl": "https://tatoeba.org/en/sentences/show/7878434",
+    "originalUrl": "https://api.tatoeba.org/v1/audio/987364/file",
+    "audioId": "987364",
+    "sentenceId": "7878434",
+    "originalSha256": "ed6c1dc3732914602851889c0a2a830e2af00067e2f199b6f143e956d0b6063f",
+    "audioLicenseExport": "https://downloads.tatoeba.org/exports/per_language/tha/tha_sentences_with_audio.tsv.bz2",
+    "license": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "attributionRequired": true
+    },
+    "modifications": "Excerpt of the first word, 0.140–0.524 s; faded last 8 ms and added 140 ms silence. Converted to mono PCM WAV, 24 kHz.",
+    "boundaryEvidence": "Full native recording starts with the negator ไม่. The first syllable decays to the noise floor by 0.50 s; at the cut the 25 ms RMS is below −55 dBFS. The next word ต้อง starts with a separate stop burst at ~0.55 s. A Thai full-utterance recognizer returned ไม่ต้องกังวล.",
+    "sourceVerified": true,
+    "nativeReview": false
+  },
+  {
+    "id": "good_morning",
+    "native": "อรุณสวัสดิ์",
+    "sourceText": "อรุณสวัสดิ์",
+    "url": "/assets/audio/th/good-morning-0286c784.mp3",
+    "sha256": "0286c78484c2e87cf5b8c18a808ffbc9934c5a1be9d7a9496b49c8fc5384dea0",
+    "byteLength": 5841,
+    "languageCode": "th",
+    "locale": "th-TH",
+    "appliesToLocales": [
+      "th-TH"
+    ],
+    "sourceUrl": "https://huggingface.co/datasets/CMKL/Porjai-Thai-voice-dataset-central/blob/b4fbcbb638b6942399afad9871297032e6c6eb89/README.md",
+    "attribution": "Artit Suwanbandit, Burin Naowarat, Orathai Sangpetch and Ekapol Chuangsuwanich (Porjai Thai Dialect Corpus, CMKL)",
+    "attributionUrl": "https://doi.org/10.21437/Interspeech.2023-1828",
+    "license": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "attributionRequired": true
+    },
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceVerified": true,
+    "nativeReview": false,
+    "creator": "Artit Suwanbandit, Burin Naowarat, Orathai Sangpetch and Ekapol Chuangsuwanich (Porjai Thai Dialect Corpus, CMKL)",
+    "mimeType": "audio/mpeg",
+    "durationSeconds": 1.792,
+    "originalFile": "thai-central_230051.mp3",
+    "originalUrl": "https://huggingface.co/datasets/CMKL/Porjai-Thai-voice-dataset-central/resolve/b4fbcbb638b6942399afad9871297032e6c6eb89/data/train-00008-of-00016.parquet",
+    "release": "b4fbcbb638b6942399afad9871297032e6c6eb89",
+    "parquetRowGroup": 101,
+    "indexInRowGroup": 46,
+    "utterance": "thai-central_230051",
+    "modifications": "None. Original MP3 bytes extracted from the pinned public dataset.",
+    "sourceCardSha256": "9f2fbb0723ef396cc85826516dedf4e5bd04d0370a5cf10c50f5a7754e92d090",
+    "secondaryMachineReview": [
+      {
+        "model": "whisper-small",
+        "transcript": "อรุณซาวาศ",
+        "rms": 0.08979031443595886,
+        "duration": 1.792
+      },
+      {
+        "model": "pt-th-asr-model",
+        "transcript": "อรุณ สวัสดิ์",
+        "rms": 0.08979031443595886,
+        "duration": 1.792
+      }
+    ]
+  },
+  {
+    "ids": [
+      "please"
+    ],
+    "native": "กรุณา",
+    "sourceText": "กรุณา",
+    "originalTranscript": "กรุณาอาบน้ำ",
+    "languageCode": "th",
+    "locale": "th",
+    "appliesToLocales": [
+      "th-TH"
+    ],
+    "url": "/assets/audio/th/please-bb2a14d2.wav",
+    "byteLength": 42126,
+    "sha256": "bb2a14d248c34eb5b7754e6b94d421a7e77b9b18f3320efd7fae56b481f514c1",
+    "durationSeconds": 0.872,
+    "mimeType": "audio/wav",
+    "creator": "TonySpeaks",
+    "attributionUrl": "https://tatoeba.org/user/profile/TonySpeaks",
+    "sourceUrl": "https://tatoeba.org/en/sentences/show/8817757",
+    "originalUrl": "https://api.tatoeba.org/v1/audio/987517/file",
+    "audioId": "987517",
+    "sentenceId": "8817757",
+    "originalSha256": "df14044f4c07408d903581fbccaa1c1bc79bcdb1a0f27d0a9d83589d34cb7770",
+    "audioLicenseExport": "https://downloads.tatoeba.org/exports/per_language/tha/tha_sentences_with_audio.tsv.bz2",
+    "license": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "attributionRequired": true
+    },
+    "modifications": "Excerpt of the first word, 0.200–0.932 s; faded last 8 ms and added 140 ms silence. Converted to mono PCM WAV, 24 kHz.",
+    "boundaryEvidence": "The original sentence begins with the three syllables of กรุณา. A 25 ms RMS window reaches a trough at 0.933 s between the decaying vowel of ณา and the onset of อาบ. Thai ASR on a 0.950 s cut read กรุณา!; at 1.060 s it already included the next vowel. The independent ThaiVoice recording of กรุณานั่ง corroborates the three-syllable pronunciation.",
+    "sourceVerified": true,
+    "nativeReview": false
   }
 ]
