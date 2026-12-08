@@ -409,6 +409,42 @@
     ]
   },
   {
+    "id": "good_morning",
+    "native": "อรุณสวัสดิ์",
+    "sourceText": "อรุณสวัสดิ์",
+    "url": "/assets/audio/th/good-morning-7d3cbf80.mp3",
+    "sha256": "7d3cbf80be7aaaccdf5b12a4c69ed0f37960277af514c9e3effbc87b18afb25e",
+    "byteLength": 9634,
+    "languageCode": "th",
+    "locale": "th-TH",
+    "appliesToLocales": [
+      "th-TH"
+    ],
+    "sourceUrl": "https://huggingface.co/datasets/CMKL/Porjai-Thai-voice-dataset-central/blob/b4fbcbb638b6942399afad9871297032e6c6eb89/README.md",
+    "attribution": "Artit Suwanbandit, Burin Naowarat, Orathai Sangpetch and Ekapol Chuangsuwanich (Porjai Thai Dialect Corpus, CMKL); excerpt edited by Perfect Tours",
+    "attributionUrl": "https://doi.org/10.21437/Interspeech.2023-1828",
+    "license": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "attributionRequired": true
+    },
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceVerified": true,
+    "nativeReview": false,
+    "creator": "Artit Suwanbandit, Burin Naowarat, Orathai Sangpetch and Ekapol Chuangsuwanich (Porjai Thai Dialect Corpus, CMKL)",
+    "mimeType": "audio/mpeg",
+    "durationSeconds": 1.04,
+    "originalFile": "thai-central_240822.mp3",
+    "originalUrl": "https://huggingface.co/datasets/CMKL/Porjai-Thai-voice-dataset-central/resolve/b4fbcbb638b6942399afad9871297032e6c6eb89/data/train-00008-of-00016.parquet",
+    "release": "b4fbcbb638b6942399afad9871297032e6c6eb89",
+    "parquetRowGroup": 184,
+    "indexInRowGroup": 90,
+    "utterance": "thai-central_240822",
+    "modifications": "Trimmed the source to 1.70–2.74 seconds, raised gain by 4 dB and encoded as mono MP3. This is the second take in the owner listening comparison.",
+    "sourceCardSha256": "9f2fbb0723ef396cc85826516dedf4e5bd04d0370a5cf10c50f5a7754e92d090",
+    "originalSha256": "dc452320f95636f7f12013b4d9449826d488aa697776018e628f965b75e09e09"
+  },
+  {
     "ids": [
       "please"
     ],

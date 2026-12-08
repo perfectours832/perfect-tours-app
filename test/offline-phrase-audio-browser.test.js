@@ -325,7 +325,7 @@ test('Thai mobile dictionary plays exact recordings and counts each greeting aft
   }
   const requiredRecordings = {
     please: 'bb2a14d248c34eb5b7754e6b94d421a7e77b9b18f3320efd7fae56b481f514c1',
-    good_morning: '0286c78484c2e87cf5b8c18a808ffbc9934c5a1be9d7a9496b49c8fc5384dea0',
+    good_morning: '7d3cbf80be7aaaccdf5b12a4c69ed0f37960277af514c9e3effbc87b18afb25e',
     good_night: '59550e0318b29e7bea9104867675480d5a08ff2486799c84dc215da0d1d1f5b3',
     thank_you: 'f3dd8d0a2b6dc1988d3101346ec723a95906594d274267e1ed9bf131b42bf6f0',
     thank_you_very_much: '98d97c2412bdfa45753b9702e4b60606866e301c8467f0d697d8b009a2e56af9',
