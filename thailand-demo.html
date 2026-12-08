@@ -163,7 +163,38 @@
 #clientPage #client-home #heroDates{color:#f5f1e9;font-size:14px;text-shadow:0 2px 12px #0008;}
 @media(min-width:781px){#clientPage .client-bottom-nav{left:0;right:0;transform:none;padding-inline:max(12px,calc((100% - 620px)/2));}}
 
-#clientPage{background:#faf7f2;color:#252525;font-family:Heebo,Arial,sans-serif} #clientPage .section-heading h2,#clientPage .panel-heading h2{font:600 28px/1.35 Heebo,Arial,sans-serif} #clientPage .client-bottom-nav{inset-inline:12px;bottom:8px;width:calc(100% - 24px);border-radius:22px;background:rgba(250,247,242,.94);backdrop-filter:blur(20px);border:1px solid #eee7df;box-shadow:0 4px 20px #0001;max-width:620px;margin:auto} #clientPage .client-bottom-nav button[aria-current="page"]{color:#a87930;background:transparent} #clientPage #client-home .hero{height:100svh} #clientPage #client-home .hero-inner{padding-bottom:120px} #clientPage #client-home .hero h1{font-size:40px;font-weight:700} #clientPage .client-card,#clientPage .dg-card,#clientPage .pt-activity{background:#f7f3ed;border:0;border-radius:16px} #clientPage .pt-activity>summary{min-height:82px} #clientPage .pt-title{font-size:15px} #clientPage .dg-hero{min-height:230px} #clientPage .client-panel-content{padding:24px 20px} #clientPage .eyebrow{font-size:11px} #clientPage .contact-link,#clientPage .doc{background:#f1ece5;border:0;border-radius:14px;min-height:58px} </style>
+#clientPage{background:#faf7f2;color:#252525;font-family:Heebo,Arial,sans-serif} #clientPage .section-heading h2,#clientPage .panel-heading h2{font:600 28px/1.35 Heebo,Arial,sans-serif} #clientPage .client-bottom-nav{inset-inline:12px;bottom:8px;width:calc(100% - 24px);border-radius:22px;background:rgba(250,247,242,.94);backdrop-filter:blur(20px);border:1px solid #eee7df;box-shadow:0 4px 20px #0001;max-width:620px;margin:auto} #clientPage .client-bottom-nav button[aria-current="page"]{color:#a87930;background:transparent} #clientPage #client-home .hero{height:100svh} #clientPage #client-home .hero-inner{padding-bottom:120px} #clientPage #client-home .hero h1{font-size:40px;font-weight:700} #clientPage .client-card,#clientPage .dg-card,#clientPage .pt-activity{background:#f7f3ed;border:0;border-radius:16px} #clientPage .pt-activity>summary{min-height:82px} #clientPage .pt-title{font-size:15px} #clientPage .dg-hero{min-height:230px} #clientPage .client-panel-content{padding:24px 20px} #clientPage .eyebrow{font-size:11px} #clientPage .contact-link,#clientPage .doc{background:#f1ece5;border:0;border-radius:14px;min-height:58px}  
+#clientPage{background:#f5f0e9;--cream:#f5f0e9;--paper:#faf7f2;--gold:#a66f1b;color:#171717}
+#clientPage .client-header{background:#f5f0e9;border:0}
+#clientPage .client-panel-content{padding:32px 18px 110px}
+#clientPage .section-heading h2,#clientPage .panel-heading h2{font:700 30px/1.3 Heebo,Arial,sans-serif;color:#111}
+#clientPage .section-heading .eyebrow{display:none}
+#clientPage .section-heading p,#clientPage .panel-heading p{font-size:15px;color:#242424}
+#clientPage .client-bottom-nav{position:fixed;inset-inline:10px;bottom:calc(8px + env(safe-area-inset-bottom));width:calc(100% - 20px);padding:5px 4px;border-radius:22px;background:rgba(250,247,242,.96);border:0;box-shadow:0 4px 18px #0001;min-height:65px}
+#clientPage .client-bottom-nav button{font-size:10px;min-height:54px;gap:4px;color:#626262}
+#clientPage .client-bottom-nav button>svg{width:23px;height:23px}
+#clientPage .client-bottom-nav button[aria-current="page"]{color:#a66f1b;font-weight:700;background:transparent}
+#clientPage #client-home .hero{height:100svh;min-height:450px}
+#clientPage #client-home .hero-inner{position:absolute;top:31%;bottom:auto;padding:0 20px;text-align:center}
+#clientPage #client-home .hero h1{font:800 48px/1.15 Heebo,Arial,sans-serif}
+#clientPage #client-home .hero::before{background:linear-gradient(180deg,#0005,transparent 28%,transparent 75%,#0002)}
+#clientPage #client-home #heroDates{font-size:16px}
+#clientPage .dg-hero{border-radius:0;margin:-18px -20px 0;min-height:250px}
+#clientPage .dg-card-grid{gap:9px}
+#clientPage .dg-card{background:#f8f4ee;border:0;box-shadow:0 2px 8px #00000009;border-radius:15px;min-height:105px;text-align:center}
+#clientPage .dg-card-value{font-size:16px}
+#clientPage .pt-activity{background:#eee8e0;border:0;border-radius:16px;overflow:hidden}
+#clientPage .pt-activity>summary{min-height:84px;padding:12px}
+#clientPage .pt-activity-thumb{width:105px;height:70px;object-fit:cover}
+#clientPage .pt-title{font-size:16px;font-weight:600}
+#clientPage .pt-day-button{background:#f8f4ee;border:0;border-radius:12px}
+#clientPage .doc,#clientPage .contact-link{background:#eee8e0;border:0;border-radius:14px;min-height:66px;font-size:16px}
+#clientPage .documents-card,#clientPage .contact-card{background:transparent;border:0;box-shadow:none;padding:0}
+#clientPage .contact-links{gap:12px}
+#clientPage .contact-emblem{display:none}
+#clientPage #client-contact .client-panel-content{padding-top:24px}
+#clientPage .th-contact-photo{display:block;width:calc(100% + 36px);height:220px;object-fit:cover;margin:-24px -18px 22px}
+</style>
   </head>
   <body>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -431,7 +462,7 @@
 
         <section id="client-documents" class="client-panel" data-client-panel="documents" aria-labelledby="documentsHeading" hidden>
           <div class="client-panel-content">
-            <div class="section-heading panel-heading"><span class="eyebrow" data-he="הכול מוכן לדרך" data-en="Ready when you are">הכול מוכן לדרך</span><h2 id="documentsHeading" tabindex="-1" data-he="מסמכי הנסיעה" data-en="Travel documents">מסמכי הנסיעה</h2><p data-he="כל הכרטיסים והאישורים, במקום אחד." data-en="All your tickets and confirmations, in one place.">כל הכרטיסים והאישורים, במקום אחד.</p></div>
+            <div class="section-heading panel-heading"><span class="eyebrow" data-he="הכול מוכן לדרך" data-en="Ready when you are">הכול מוכן לדרך</span><h2 id="documentsHeading" tabindex="-1" data-he="מסמכים" data-en="Travel documents">מסמכים</h2><p data-he="כל הכרטיסים והאישורים, במקום אחד." data-en="All your tickets and confirmations, in one place.">כל הכרטיסים והאישורים, במקום אחד.</p></div>
             <section id="documentsSection" class="client-card documents-card" aria-labelledby="documentsHeading"><div id="docs"></div></section>
             <p id="documentsEmpty" class="pt-empty" hidden></p>
             <footer id="clientFooter"><span data-he="חופשה שתוכננה בשבילכם" data-en="A trip made for you">חופשה שתוכננה בשבילכם</span></footer>
@@ -444,7 +475,7 @@
 
         <section id="client-contact" class="client-panel" data-client-panel="contact" aria-labelledby="contactHeading" hidden>
           <div class="client-panel-content">
-            <div class="section-heading panel-heading"><span class="eyebrow" data-he="לצדכם לאורך החופשה" data-en="With you throughout your trip">לצדכם לאורך החופשה</span><h2 id="contactHeading" tabindex="-1" data-he="הסוכן שלכם" data-en="Your travel agent">הסוכן שלכם</h2><p data-he="לשאלה, לעזרה או לרגע של התייעצות." data-en="For questions, help or a little advice.">לשאלה, לעזרה או לרגע של התייעצות.</p></div>
+            <div class="section-heading panel-heading"><span class="eyebrow" data-he="לצדכם לאורך החופשה" data-en="With you throughout your trip">לצדכם לאורך החופשה</span><h2 id="contactHeading" tabindex="-1" data-he="צור קשר" data-en="Contact">צור קשר</h2><p data-he="לשאלה, לעזרה או לרגע של התייעצות." data-en="For questions, help or a little advice.">לשאלה, לעזרה או לרגע של התייעצות.</p></div>
             <section class="client-card contact-card" aria-labelledby="contactBusinessName">
               <div class="contact-emblem" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 13H3v5h4v-7H4v2Zm16 0h1v5h-4v-7h3v2Zm0 5c0 3-4 3-6 3"/><path d="M11 21h3"/></svg></div>
               <h3 id="contactBusinessName"></h3>
