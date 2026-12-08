@@ -77,7 +77,7 @@ test('the built public site preserves the client, inline phrasebook, install man
   assert.equal((await result.json()).start_url,'/?trip=synthetic-test-token#home');
   await page.locator('#langBtn').click();
   assert.equal(await page.locator('html').getAttribute('dir'),'ltr');
-  assert.equal(await page.locator('#installAppBtn').innerText(),'Install the app');
+  assert.equal(await page.locator('#installAppBtn').innerText(),'Install');
   await page.goto(`${baseURL}/client.html?id=synthetic-test-token#schedule`);
   await page.locator('#client-itinerary').waitFor({state:'visible'});
   assert.equal(new URL(page.url()).searchParams.get('trip'),'synthetic-test-token');
