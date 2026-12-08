@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T01:44:32.152Z",
+  "generatedAt": "2026-12-08T00:39:24.883Z",
   "note": "Counts verify exact phrase/language/dialect matches and existing checksummed files; they do not certify native pronunciation or physical phone audio.",
   "summary": {
     "destinations": 252,
@@ -39066,7 +39066,7 @@
           "id": "good_morning",
           "native": "อรุณสวัสดิ์",
           "status": "recorded",
-          "url": "/assets/audio/th/good-morning-0286c784.mp3",
+          "url": "/assets/audio/th/good-morning-7d3cbf80.mp3",
           "sourceLocale": "th-TH",
           "generated": false,
           "nativeReview": false
