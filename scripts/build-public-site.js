@@ -14,7 +14,7 @@ const PUBLIC_ENTRIES = Object.freeze([
 ]);
 // The fictional Peru acceptance page is built for deploy previews only.
 // Never add it to the ordinary production artifact.
-const ENTRY_SET = new Set([...PUBLIC_ENTRIES, 'peru-demo.html', 'sweden-demo.html', 'new-zealand-demo.html']);
+const ENTRY_SET = new Set([...PUBLIC_ENTRIES, 'peru-demo.html', 'sweden-demo.html', 'new-zealand-demo.html', 'thailand-demo.html']);
 const IMAGE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.avif', '.svg']);
 const AUDIO_LOCALE = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i;
 const AUDIO_FILE = /^[a-z0-9][a-z0-9-]*\.(?:mp3|ogg|wav)$/i;
@@ -202,7 +202,7 @@ async function buildPublicSite({sourceRoot = path.resolve(__dirname, '..'), outp
   } catch (error) { if (error.code !== 'ENOENT') throw error; }
   outputRoot = await resolveFuturePath(outputRoot);
   if (inside(outputRoot, sourceRoot)) fail('The public output must not replace the source directory or one of its parents.');
-  const pending = [...PUBLIC_ENTRIES, ...(process.env.CONTEXT === 'deploy-preview' ? ['peru-demo.html', 'sweden-demo.html', 'new-zealand-demo.html'] : []), ...await destinationImages(sourceRoot), ...await publicPhraseRecordings(sourceRoot)];
+  const pending = [...PUBLIC_ENTRIES, ...(process.env.CONTEXT === 'deploy-preview' ? ['peru-demo.html', 'sweden-demo.html', 'new-zealand-demo.html', 'thailand-demo.html'] : []), ...await destinationImages(sourceRoot), ...await publicPhraseRecordings(sourceRoot)];
   const files = new Set();
   for (let index = 0; index < pending.length; index++) {
     const filename = pending[index];
