@@ -275,6 +275,15 @@ html[dir=ltr] #clientPage #client-itinerary .pt-activity > summary.pt-activity-c
 @media(max-width:360px){#clientPage .client-bottom-nav,#clientPage .client-bottom-nav[class]{inset-inline:10px;}}
 /* Swipe: keep sliding content from widening the page. */
 #clientPage{overflow-x:clip;}
+/* Up-next card (trial): glass card on the cover photo, gold label, serif title. */
+#clientPage #client-home .pt-home-next{max-width:420px;margin:22px auto 0;padding:13px 18px;padding-inline-end:44px;border:1px solid rgba(255,255,255,.22);border-radius:18px;background:rgba(14,19,21,.42);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);color:#fff;text-align:start;box-shadow:0 10px 30px rgba(0,0,0,.18);}
+#clientPage #client-home .pt-home-next-label{color:var(--lx-gold-soft);font-size:11px;letter-spacing:.06em;font-weight:500;}
+#clientPage #client-home .pt-home-next-title{font:500 19px/1.3 var(--lx-serif);color:#fff;}
+#clientPage #client-home .pt-home-next-meta{color:rgba(255,255,255,.82);font-size:12px;}
+/* Demo-only state switcher, floating at the top of the cover. */
+#clientPage #client-home .nz-demo-modes{position:absolute;z-index:3;top:calc(78px + env(safe-area-inset-top));inset-inline:0;margin:0 auto;width:max-content;max-width:calc(100% - 28px);display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(14,19,21,.5);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);}
+#clientPage #client-home .nz-demo-modes button{min-height:34px;padding:4px 12px;border:0;border-radius:999px;background:transparent;color:rgba(255,255,255,.78);font:500 11.5px 'Heebo',Arial,sans-serif;cursor:pointer;}
+#clientPage #client-home .nz-demo-modes button[aria-pressed="true"]{background:var(--lx-gold-soft);color:#17201f;}
 </style>
   </head>
   <body>
@@ -498,12 +507,23 @@ html[dir=ltr] #clientPage #client-itinerary .pt-activity > summary.pt-activity-c
       <main class="client-shell">
         <section id="client-home" class="client-panel" data-client-panel="home" aria-labelledby="heroTitle">
           <div class="sw-coordinate" aria-hidden="true"><span>PERFECT TOURS</span><span>NEW ZEALAND · 2026</span></div><div class="hero" id="top">
+            <div class="nz-demo-modes" role="group" aria-label="מצב הדגמה">
+              <button type="button" data-demo-mode="before" aria-pressed="false">לפני הטיול</button>
+              <button type="button" data-demo-mode="today" aria-pressed="true">באמצע היום</button>
+              <button type="button" data-demo-mode="done" aria-pressed="false">סוף היום</button>
+            </div>
             <div class="hero-inner">
               <h1 id="heroTitle" tabindex="-1"></h1>
               <div class="hero-dates-row">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="15" rx="2"/><path d="M8 3v6m8-6v6M4 11h16"/></svg>
                 <p id="heroDates"></p>
               </div>
+              <button id="homeNext" class="pt-home-next" type="button" hidden>
+                <span id="homeNextLabel" class="pt-home-next-label"></span>
+                <strong id="homeNextTitle" class="pt-home-next-title"></strong>
+                <span id="homeNextMeta" class="pt-home-next-meta"></span>
+                <svg class="pt-home-next-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+              </button>
             </div>
           </div>
           <div class="sw-route"><div><small data-he="החופשה שלכם" data-en="Your escape">החופשה שלכם</small><strong data-he="כל רגע, מתוכנן בשבילכם" data-en="Every moment, thoughtfully planned">כל רגע, מתוכנן בשבילכם</strong><button type="button" id="swRouteButton" data-he="לצפייה במסלול" data-en="View itinerary">לצפייה במסלול</button></div><svg viewBox="0 0 76 76" role="img" aria-label="קו מסלול"><circle cx="38" cy="38" r="34" fill="none" stroke="#dad3c8" stroke-width="1"/><path d="M16 53Q31 48 37 35T61 21" fill="none" stroke="#ad9066" stroke-width="1.7" stroke-dasharray="3 4"/><circle cx="16" cy="53" r="4" fill="#ad9066" stroke="none"/><circle cx="61" cy="21" r="4" fill="#ad9066" stroke="none"/><path d="M37 5v9m0 48v9M5 38h9m48 0h9" stroke="#d0c9bd" stroke-width="1"/></svg></div><details id="homeTripDetails" class="pt-trip-detail pt-home-trip">
@@ -586,6 +606,7 @@ html[dir=ltr] #clientPage #client-itinerary .pt-activity > summary.pt-activity-c
     <!-- Demo only: Supabase intentionally never loaded -->
     <script src="itinerary-model.js"></script>
     <script src="trip-presentation.js"></script>
+    <script src="trip-today.js"></script>
     <script src="pwa-install.js"></script>
     <script src="client-content-guard.js"></script>
     <script src="destination-guides-data.js"></script>

@@ -520,11 +520,12 @@
 
   // Home "up next" card: a glance at what is happening now, linking to today's itinerary.
   let upNextTimer = 0;
-  function renderUpNext(trip, lang) {
+  // `now` is only for demo pages that simulate a time of day; real trips use the clock.
+  function renderUpNext(trip, lang, now) {
     const card = document.getElementById('homeNext');
     if (!card) return;
     clearInterval(upNextTimer);
-    const summary = window.TripToday?.summarize(trip) || null;
+    const summary = window.TripToday?.summarize(trip, now instanceof Date ? {now} : {}) || null;
     card.hidden = !summary;
     if (!summary) return;
     const w = words(lang);
@@ -552,7 +553,7 @@
       card.dataset.bound = '1';
       card.addEventListener('click', () => document.getElementById('client-tab-itinerary')?.click());
     }
-    upNextTimer = setInterval(() => { if (card.isConnected) renderUpNext(trip, lang); }, 60000);
+    if (!(now instanceof Date)) upNextTimer = setInterval(() => { if (card.isConnected) renderUpNext(trip, lang); }, 60000);
   }
 
   function documentCategory(doc) {
@@ -683,7 +684,7 @@
       timezoneHint.textContent = timezone ? w.timezone(zoneName) : '';
     }
     renderTimeline(document.getElementById('timeline'), trip.itinerary, lang, {feedback: options.feedback, startDate: trip.start_date, endDate: trip.end_date, timezone, destination: trip.destination, coverImage: window.TripPresentation?.cover?.(trip)?.url || M.safeUrl(trip.cover_image_url)});
-    renderUpNext(trip, lang);
+    renderUpNext(trip, lang, options.now);
     const documents = renderDocuments(document.getElementById('docs'), trip.documents, lang);
     const sections = {
       flightDetails: Boolean(trip.outbound_flight || trip.return_flight),

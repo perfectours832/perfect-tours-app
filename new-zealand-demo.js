@@ -1,7 +1,27 @@
 /* Preview-only, read-only New Zealand itinerary (same page as the Sweden demo). No fake reservations or customer data. */
 (() => {
   'use strict';
-  const dayDates = ['2026-12-14','2026-12-15','2026-12-16','2026-12-17'];
+  // Trial: dates follow today in New Zealand, so the home "up next" card is live.
+  // Demo modes: 'today' and 'done' put "today" on day 3 and simulate the New Zealand
+  // clock at 09:35 or 21:00 (same date); 'before' starts the trip in 5 days.
+  const ZONE = 'Pacific/Auckland';
+  let dayDates = [];
+  let demoNow;
+  const pad = n => String(n).padStart(2, '0');
+  const shiftDate = (date, days) => {
+    const [y, m, d] = date.split('-').map(Number);
+    const value = new Date(Date.UTC(y, m - 1, d + days));
+    return `${value.getUTCFullYear()}-${pad(value.getUTCMonth() + 1)}-${pad(value.getUTCDate())}`;
+  };
+  function setDemoMode(mode) {
+    const real = new Date();
+    const {date: today, minutes} = window.TripToday.clock(real, ZONE);
+    const start = mode === 'before' ? shiftDate(today, 5) : shiftDate(today, -2);
+    dayDates = [0, 1, 2, 3].map(n => shiftDate(start, n));
+    const target = {today: 9 * 60 + 35, done: 21 * 60}[mode];
+    demoNow = target === undefined ? undefined : new Date(real.getTime() + (target - minutes) * 60000);
+  }
+  setDemoMode('today');
   // Approximate public centroids for the route map only; not for navigation.
   const places = {"arrival":[-45.0211,168.7392],"lakefront":[-45.0326,168.6596],"gardens":[-45.0368,168.662],"evening":[-45.0312,168.6626],"depart":[-45.4144,167.718],"mirror":[-44.996,168.007],"cruise":[-44.6414,167.8974],"back":[-45.0312,168.6626],"glenorchy":[-44.85,168.388],"lagoon":[-44.846,168.383],"arrowtown":[-44.942,168.834],"dinner":[-45.0312,168.6626],"skyline":[-45.028,168.653],"checkout":[-45.0312,168.6626],"flight":[-45.0211,168.7392]};
   // Freely licensed Wikimedia Commons photos (CC BY / CC BY-SA / CC0); author and
@@ -47,7 +67,7 @@
     entry_time: '',
     reservation_status: ''
   });
-  const trip = {
+  const buildTrip = () => ({
     id: 'new-zealand-demo-proposal',
     public_id: 'new-zealand-preview-proposal',
     status: 'active',
@@ -78,7 +98,9 @@
       activity(4,"flight","14:00","העברה לשדה התעופה","נסיעה לשדה לקראת טיסת ההמשך לפי כרטיסים שטרם הוזמנו.",45,"Queenstown Airport, New Zealand")
     ],
     cover_image_url: photoUrl(photos.cover)
-  };
+  });
+  let trip = buildTrip();
+  let currentLang = 'he';
   const settings = {
     business_name: 'Perfect Tours',
     contact_phone: '',
@@ -279,6 +301,7 @@
     panel.querySelector('.client-panel-content')?.prepend(notice);
     window.ClientView.render(trip, settings, 'he', {
       preview: true,
+      now: demoNow,
       resetNavigation: true,
       feedback: localFeedback
     });
@@ -303,10 +326,17 @@
     }
     panel.querySelector('.client-panel-content')?.append(credits);
     document.getElementById('langBtn')?.addEventListener('click', () => {
-      const lang = document.documentElement.lang === 'he' ? 'en' : 'he';
-      window.ClientView.render(trip, settings, lang, {preview:true,feedback:localFeedback});
+      currentLang = document.documentElement.lang === 'he' ? 'en' : 'he';
+      window.ClientView.render(trip, settings, currentLang, {preview:true,now:demoNow,feedback:localFeedback});
       refineHeroTitle();
     });
+    document.querySelectorAll('[data-demo-mode]').forEach(button => button.addEventListener('click', () => {
+      document.querySelectorAll('[data-demo-mode]').forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+      setDemoMode(button.dataset.demoMode);
+      trip = buildTrip();
+      window.ClientView.render(trip, settings, currentLang, {preview:true,now:demoNow,resetNavigation:true,feedback:localFeedback});
+      refineHeroTitle();
+    }));
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once:true});
   else start();
