@@ -180,6 +180,349 @@
 #clientPage .pt-document-group h3 { margin: 12px 3px 0; font-size: 11px; line-height: 1.5; color: #80682f; font-weight: 500; }
 body:has(#clientPage:not(.hidden)) > .toast { bottom: calc(90px + env(safe-area-inset-bottom)); }
 
+/* Public app shell; itinerary data is stored separately as AES-GCM ciphertext. */
+#clientPage .pt-flight-banner {
+  margin: 0; padding: 10px 16px; position: relative; z-index: 5;
+  background: #f4e9d4; color: #514020; font-size: 12px;
+  font-weight: 600; line-height: 1.5; text-align: center;
+}
+#clientPage .pt-auto-offline-card[hidden], #clientPage .pt-auto-offline-status[hidden] { display: none !important; }
+#clientPage .pt-auto-offline-card { margin: 7px 3px 0; }
+#clientPage .pt-auto-offline-card.pt-auto-offline-error {
+  margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid #efd8c8; background: #fff8f3;
+}
+#clientPage .pt-auto-offline-status { margin: 0; color: #8a513d; font-size: 12px; line-height: 1.6; }
+
+
+/* Premium customer itinerary. Scoped to the itinerary screen; other app tabs
+   retain their existing design and form behavior. */
+#clientPage #client-itinerary { --pt-luxe-ink: #32271e; --pt-luxe-gold: #ad8742; background: #f9f5ee; overflow-anchor: none; }
+#clientPage #client-itinerary .client-panel-content { padding-top: 14px; max-width: 780px; margin-inline: auto; }
+#clientPage #client-itinerary .section-heading { margin-bottom: 9px; }
+#clientPage #client-itinerary .section-heading h2 { color: #352819; font-size: clamp(23px, 5vw, 29px); font-weight: 700; }
+#clientPage #client-itinerary .pt-itinerary-hero { position: relative; isolation: isolate; min-height: 124px; overflow: hidden; border-radius: 16px; margin: 6px 0 12px; background: linear-gradient(125deg, #5e513f, #a98b5d); display: flex; align-items: end; }
+#clientPage #client-itinerary .pt-itinerary-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, #17130ebd, transparent 88%); }
+#clientPage #client-itinerary .pt-itinerary-hero > img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#clientPage #client-itinerary .pt-itinerary-hero-copy { display: grid; gap: 4px; padding: 19px; color: #fff; text-shadow: 0 1px 3px #0007; }
+#clientPage #client-itinerary .pt-itinerary-hero-copy > span { font-size: 22px; font-weight: 700; line-height: 1.3; }
+#clientPage #client-itinerary .pt-itinerary-hero-copy > small { font-size: 12px; color: #fffbf2; }
+#clientPage #client-itinerary .pt-day-nav { top: calc(var(--client-header-height) + env(safe-area-inset-top)); margin-bottom: 8px; padding: 9px 2px 13px; gap: 7px; background: #f9f5ee; }
+#clientPage #client-itinerary .pt-day-button { min-width: 95px; min-height: 59px; background: #f0e9dc; border: 1px solid #ebe0ce; color: #554634; border-radius: 13px; font-size: 13px; font-weight: 650; padding: 8px 11px; box-shadow: none; }
+#clientPage #client-itinerary .pt-day-button small { font-size: 10px; color: #857662; }
+#clientPage #client-itinerary .pt-day-button[aria-pressed=true] { background: linear-gradient(135deg, #d2b574, #a37b31); color: white; border-color: #a37b31; box-shadow: 0 4px 11px #a37b312d; }
+#clientPage #client-itinerary .pt-day-button[aria-pressed=true] small { color: white; }
+#clientPage #client-itinerary .pt-day-heading { background: #fffdf9; border-radius: 15px; padding: 17px 14px; margin-bottom: 14px; border: 1px solid #efe5d7; align-items: center; }
+#clientPage #client-itinerary .pt-day-heading > div { display: grid; gap: 3px; }
+#clientPage #client-itinerary .pt-day-kicker { color: #aa8b53; font-size: 11px; }
+#clientPage #client-itinerary .pt-day-heading h3 { color: #30261c; font-size: 20px; font-weight: 750; line-height: 1.3; }
+#clientPage #client-itinerary .pt-day-heading time { font-size: 12px; color: #746756; }
+#clientPage #client-itinerary .pt-day-heading > span { padding: 6px 9px; border-radius: 20px; background: #f6eedf; color: #80653a; white-space: nowrap; font-size: 11px; }
+#clientPage #client-itinerary .pt-day-content { position: relative; }
+#clientPage #client-itinerary .pt-activity { overflow: visible; margin: 0 0 12px 0; border: 1px solid #eadecc; border-radius: 16px; background: #fffdf9; box-shadow: 0 4px 11px #513a200b; }
+#clientPage #client-itinerary .pt-activity > summary { min-height: 92px; display: flex; gap: 10px; padding: 10px; align-items: center; }
+#clientPage #client-itinerary .pt-activity .pt-time { position: relative; color: #563c18; font-size: 15px; font-weight: 750; flex: 0 0 46px; text-align: center; }
+#clientPage #client-itinerary .pt-activity-overview { flex: 1; min-width: 0; display: grid; gap: 3px; }
+#clientPage #client-itinerary .pt-activity-overview .pt-title { color: #34281e; font-size: 15px; font-weight: 750; line-height: 1.35; }
+#clientPage #client-itinerary .pt-activity-excerpt { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: #6b5c4b; font-size: 11px; font-weight: 400; line-height: 1.5; overflow-wrap: anywhere; }
+#clientPage #client-itinerary .pt-activity-tag { display: inline-block; justify-self: start; padding: 2px 7px; border-radius: 30px; background: #f4ecda; color: #8a6b36; font-size: 10px; }
+#clientPage #client-itinerary .pt-activity-thumb { flex: 0 0 81px; width: 81px; height: 75px; border-radius: 11px; object-fit: cover; background: #f0e5d2; }
+#clientPage #client-itinerary .pt-activity-thumb-fallback { display: grid; place-items: center; color: #ac864b; font-size: 28px; }
+#clientPage #client-itinerary .pt-activity .pt-chevron { flex: 0 0 7px; margin-inline: 1px; border-color: #a98a57; }
+/* Keep other timeline cards keyboard/touch reachable even with one detail expanded. */
+#clientPage #client-itinerary .pt-detail-mode > .pt-activity[open] { border-color: #cbae73; box-shadow: 0 7px 23px #62441b12; }
+#clientPage #client-itinerary .pt-detail-mode > .pt-activity[open] > summary { background: #f7edda; border-radius: 15px 15px 0 0; }
+#clientPage #client-itinerary .pt-activity-body { padding: 14px; border: none; background: #fffdf9; border-radius: 16px; }
+#clientPage #client-itinerary .pt-detail-back { display: inline-flex; min-height: 42px; align-items: center; gap: 8px; color: #735728; border: 0; background: #f3ead9; border-radius: 22px; padding: 7px 14px; font-size: 12px; cursor: pointer; margin-bottom: 10px; }
+#clientPage #client-itinerary .pt-detail-header { display: grid; gap: 4px; margin: 2px 0 15px; }
+#clientPage #client-itinerary .pt-detail-eyebrow { font-size: 11px; color: #977b4d; }
+#clientPage #client-itinerary .pt-detail-header h4 { margin: 0; font-size: clamp(21px, 5.5vw, 27px); line-height: 1.25; color: #342419; }
+#clientPage #client-itinerary .pt-detail-subtitle { font-size: 12px; color: #675a47; }
+#clientPage #client-itinerary .pt-activity-photo { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 14px; margin-bottom: 13px; background: #e9dec9; }
+#clientPage #client-itinerary .pt-activity-photo-fallback { display: grid; place-items: center; color: #a58756; font-size: 44px; background: linear-gradient(140deg,#f2eadc,#e9d6b8); }
+#clientPage #client-itinerary .pt-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; border: 0; margin: 7px 0 12px; padding: 0; }
+#clientPage #client-itinerary .pt-facts > div { background: #f7f0e6; border-radius: 11px; padding: 10px 6px; text-align: center; }
+#clientPage #client-itinerary .pt-facts dt { color: #897450; font-size: 11px; }
+#clientPage #client-itinerary .pt-facts dd { color: #3b2e22; font-size: 13px; font-weight: 750; line-height: 1.4; }
+#clientPage #client-itinerary .pt-detail-address { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 9px; border: 1px solid #e6dac8; border-radius: 12px; padding: 11px; margin-bottom: 12px; }
+#clientPage #client-itinerary .pt-detail-address > span { display: grid; gap: 3px; min-width: 0; flex: 1; color: #4c4034; font-size: 12px; overflow-wrap: anywhere; }
+#clientPage #client-itinerary .pt-detail-address > span > strong { font-size: 12px; color: #8a6d3e; }
+#clientPage #client-itinerary .pt-detail-description { background: #faf6ee; border: 1px solid #eee4d7; padding: 13px; border-radius: 13px; margin: 8px 0 12px; }
+#clientPage #client-itinerary .pt-detail-description h5 { color: #3b2e23; font-size: 15px; margin: 0 0 6px; }
+#clientPage #client-itinerary .pt-detail-description .pt-description { margin: 0; font-size: 13px; color: #55483d; line-height: 1.75; }
+#clientPage #client-itinerary .pt-detail-booking { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 12px; margin-bottom: 11px; border-radius: 12px; background: #eaf0e7; color: #456349; font-size: 12px; }
+#clientPage #client-itinerary .pt-detail-booking strong { font-size: 13px; }
+#clientPage #client-itinerary .pt-activity-actions { gap: 10px; margin-top: 10px; }
+#clientPage #client-itinerary .pt-activity-actions a, #clientPage #client-itinerary .pt-detail-address .pt-map { border-color: #c7a45e; border-radius: 24px; min-height: 43px; color: #6d532a; padding: 9px 17px; font-size: 12px; font-weight: 650; }
+#clientPage #client-itinerary .pt-detail-address .pt-map { background: linear-gradient(135deg,#c9a756,#ab842f); color: white; white-space: nowrap; }
+#clientPage #client-itinerary .pt-activity-actions .pt-map { background: linear-gradient(135deg,#c9a756,#ab842f); color: white; }
+#clientPage #client-itinerary .pt-entry-note { background: #faf0db; border: 1px solid #e7d7b7; color: #755b32; border-radius: 11px; }
+#clientPage #client-itinerary .pt-ticket-note { background: #fff8ed; border-radius: 11px; }
+@media (max-width: 390px) {
+  #clientPage #client-itinerary .pt-activity > summary { gap: 7px; }
+  #clientPage #client-itinerary .pt-activity-thumb { width: 68px; flex-basis: 68px; height: 72px; }
+  #clientPage #client-itinerary .pt-activity .pt-time { flex-basis: 41px; font-size: 13px; }
+  #clientPage #client-itinerary .pt-activity-overview .pt-title { font-size: 14px; }
+  #clientPage #client-itinerary .pt-facts dt { font-size: 10px; }
+  #clientPage #client-itinerary .pt-facts dd { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #clientPage #client-itinerary .pt-chevron { transition: none; }
+}
+
+
+/* Owner feedback 2026-11-27: one visual heading, with the actual attraction
+   photo as the background. Tap that same heading to toggle the card. */
+#clientPage #client-itinerary .pt-activity { overflow: hidden; }
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading,
+#clientPage #client-itinerary .pt-detail-mode > .pt-activity[open] > summary.pt-activity-cover-heading {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: 128px;
+  padding: 19px 15px;
+  background: linear-gradient(115deg, #4f5e62, #a08c68);
+  color: #fff;
+  border-radius: 15px;
+  overflow: hidden;
+  align-items: end;
+  gap: 12px;
+}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(21,24,25,.89), rgba(29,30,29,.39) 63%, rgba(29,30,29,.22));
+  pointer-events: none;
+}
+#clientPage #client-itinerary .pt-activity-cover {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading :is(.pt-title,.pt-time,.pt-activity-excerpt,.pt-chevron) {
+  color: #fff;
+  border-color: #fff;
+  text-shadow: 0 1px 4px rgba(0,0,0,.62);
+}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-time {
+  flex-basis: 48px;
+  align-self: center;
+  font-size: 15px;
+  font-weight: 750;
+}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-activity-overview {
+  gap: 5px;
+}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-title {
+  font-size: clamp(17px,4.4vw,21px);
+  line-height: 1.25;
+  font-weight: 750;
+}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-activity-excerpt {
+  line-height: 1.55;
+  font-size: 12px;
+  opacity: .96;
+}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-activity-tag,
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-ticket {
+  color: #fff;
+  border: 1px solid #ffffff66;
+  background: #201e1b88;
+  font-size: 10px;
+  font-weight: 550;
+  text-shadow: none;
+}
+#clientPage #client-itinerary .pt-activity[open] > summary.pt-activity-cover-heading {
+  border-radius: 15px 15px 0 0;
+}
+#clientPage #client-itinerary .pt-activity[open] .pt-activity-body {
+  border-radius: 0 0 15px 15px;
+  padding: 16px 13px;
+}
+#clientPage #client-itinerary .pt-detail-mode .pt-day-heading,
+#clientPage #client-itinerary .pt-detail-mode .pt-activity:not([open]) {
+  display: revert;
+}
+@media (max-width:390px) {
+  #clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading { min-height: 116px; padding: 14px 10px; gap: 8px; }
+  #clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-time { flex-basis: 42px; font-size: 13px; }
+}
+
+/* Owner acceptance: uniform activity header height (all titles, all days, all images).
+   Clamp text rather than permitting variable-height cards; expanded content stays fluid. */
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading,
+#clientPage #client-itinerary .pt-detail-mode > .pt-activity[open] > summary.pt-activity-cover-heading {
+  box-sizing: border-box;
+  height: 82px;
+  min-height: 82px;
+  max-height: 82px;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-activity-overview {
+  min-height: 0;
+  max-height: 132px;
+  overflow: hidden;
+  align-content: center;
+}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  max-height: 2.6em;
+}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-activity-excerpt {
+  -webkit-line-clamp: 2;
+  max-height: 3.1em;
+}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-activity-tag,
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-ticket {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+@media (max-width: 390px) {
+  #clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading,
+  #clientPage #client-itinerary .pt-detail-mode > .pt-activity[open] > summary.pt-activity-cover-heading {
+    height: 82px;
+    min-height: 82px;
+    max-height: 82px;
+  }
+}
+/* Preview-only fictional itinerary banner: transparent but never an intrusive TEST label. */
+#clientPage .peru-demo-notice { margin: 12px 22px 4px; border: 1px solid #e7d4ad; border-radius: 12px; padding: 10px 13px; background: #fffbf2; color: #695437; font-size: 12px; line-height: 1.55; text-align: center; }
+
+
+/* Compact client route map in place of the redundant daily heading. */
+#clientPage #client-itinerary .pt-day-map {
+  overflow: hidden;
+  border: 1px solid #e3d9c8;
+  border-radius: 15px;
+  margin: 4px 0 14px;
+  background: #fffaf0;
+  box-shadow: 0 2px 7px #5a421709;
+}
+#clientPage #client-itinerary .pt-day-map-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px 7px;
+  color: #55422b;
+  font-size: 13px;
+}
+#clientPage #client-itinerary .pt-day-map-heading { font-weight: 650; color: #55422b; }
+#clientPage #client-itinerary .pt-day-map-header strong { font-weight: 700; }
+#clientPage #client-itinerary .pt-day-map-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 35px;
+  padding: 6px 10px;
+  border: 1px solid #dac9a5;
+  border-radius: 24px;
+  color: #735627;
+  background: #f5ead4;
+  font-size: 11px;
+  font-weight: 650;
+  text-decoration: none;
+}
+#clientPage #client-itinerary .pt-day-map-frame {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  height: 148px;
+  border: 0;
+  background: #e9ece2;
+}
+#clientPage #client-itinerary .pt-map-attribution {
+  display: block;
+  text-align: start;
+  padding: 3px 10px 5px;
+  font-size: 9px;
+  color: #65736a;
+}
+#clientPage #client-itinerary .pt-day-map-link-only { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; }
+
+/* Only two slim feedback/change controls while closed. Real forms, history and
+   validation are retained unchanged inside the expanded disclosures. */
+#clientPage #client-itinerary .pt-activity-body > .cf-activity,
+#clientPage #client-itinerary .pt-activity-body > .peru-demo-feedback {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  align-items: start;
+  gap: 7px;
+  border: 0;
+  padding: 0;
+  margin: 10px 0 2px;
+}
+#clientPage #client-itinerary .pt-activity-body > .cf-activity > .cf-details,
+#clientPage #client-itinerary .pt-activity-body > .peru-demo-feedback > .cf-details {
+  min-width: 0;
+  border: 1px solid #d8c39b;
+  border-radius: 22px;
+  background: #fcf7ed;
+  margin: 0;
+  overflow: hidden;
+}
+#clientPage #client-itinerary .pt-activity-body > .cf-activity > .cf-details > summary,
+#clientPage #client-itinerary .pt-activity-body > .peru-demo-feedback > .cf-details > summary {
+  min-height: 38px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  color: #73582a;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.3;
+  cursor: pointer;
+}
+#clientPage #client-itinerary .pt-activity-body > .cf-activity > .cf-details[open],
+#clientPage #client-itinerary .pt-activity-body > .peru-demo-feedback > .cf-details[open] {
+  grid-column: 1 / -1;
+  border-radius: 12px;
+  background: #fffdf8;
+}
+#clientPage #client-itinerary .peru-demo-feedback .cf-disclosure-body { padding: 4px 12px 12px; }
+@media (max-width: 390px) {
+  #clientPage #client-itinerary .pt-day-map-frame { height: 132px; }
+  #clientPage #client-itinerary .pt-activity-body > .cf-activity > .cf-details > summary,
+  #clientPage #client-itinerary .pt-activity-body > .peru-demo-feedback > .cf-details > summary { padding: 6px 9px; font-size: 11px; }
+}
+
+/* Owner: fixed time column with vertical divider for quick schedule scanning. */
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading,
+#clientPage #client-itinerary .pt-detail-mode > .pt-activity[open] > summary.pt-activity-cover-heading {
+ display:flex; flex-direction:row; justify-content:flex-start; align-items:center; gap:12px; padding:14px 12px;
+}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-time {
+ flex:0 0 58px; box-sizing:border-box; padding:8px 5px; border-left:1px solid rgba(255,255,255,.65); text-align:center;
+}
+#clientPage[dir="ltr"] #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-time {border-left:0;border-right:1px solid rgba(255,255,255,.65);}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-activity-overview {flex:1; min-width:0; text-align:start; align-content:center;}
+@media(max-width:390px){
+ #clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading {gap:8px;}
+ #clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-time {flex-basis:54px;}
+}
+
+/* Compact itinerary: equal photo strips, readable two-line titles. */
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading,
+#clientPage #client-itinerary .pt-detail-mode > .pt-activity[open] > summary.pt-activity-cover-heading {padding:8px 10px;gap:8px;}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-title {font-size:16px;line-height:1.25;}
+#clientPage #client-itinerary .pt-activity > summary.pt-activity-cover-heading .pt-time {font-size:14px;}
+#clientPage #client-itinerary .pt-day-map-frame {height:160px;min-height:160px;max-height:none;}
+#clientPage #client-itinerary .pt-day-map {scroll-margin-top:150px;}
+
 /* Home "up next" card inside the hero: glanceable now/next for travellers. */
 #clientPage .pt-home-next { position: relative; display: grid; gap: 2px; width: 100%; min-height: 64px; margin-top: 16px; padding: 11px 14px; padding-inline-end: 40px; border: 1px solid #ffffff40; border-radius: 12px; background: #0b233699; color: #fff; text-align: start; font: inherit; cursor: pointer; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 #clientPage .pt-home-next-label { color: #f1d9a8; font-size: 11px; line-height: 1.5; font-weight: 500; }

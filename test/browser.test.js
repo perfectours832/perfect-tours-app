@@ -105,6 +105,67 @@ async function openClientItinerary(page) {
   await page.locator('#client-itinerary').waitFor({ state: 'visible' });
 }
 
+test('Peru preview uses real customer UI with three full days and uniformly sized interactive cards', async t => {
+  const page = await openFixture(t, {pathname: '/peru-demo.html'});
+  await page.locator('#client-itinerary').waitFor({state:'visible'});
+  const loading = page.locator('#loading');
+  assert.equal(await loading.isVisible(), false,
+    'Loading splash must disappear when the customer itinerary is ready');
+  const layout = await page.evaluate(() => ({
+    customerTop: Math.round(document.getElementById('clientPage').getBoundingClientRect().top),
+    loadingHeight: Math.round(document.getElementById('loading').getBoundingClientRect().height)
+  }));
+  assert.equal(layout.loadingHeight, 0, 'Hidden loading section must not reserve a viewport');
+  assert.ok(layout.customerTop <= 1, `Customer app should start at the top: ${JSON.stringify(layout)}`);
+  const timeline = page.locator('#timeline');
+  assert.equal(await timeline.locator('.pt-day-button').count(), 3);
+  assert.match(await timeline.locator('.pt-itinerary-hero').innerText(), /פרו|קוסקו/);
+  assert.doesNotMatch(await page.locator('#clientPage').innerText(), /TEST ONLY|טיוטת בדיקה/,
+    'Customer-facing demo uses realistic editorial labels');
+  assert.equal(await page.locator('#clientPage .peru-demo-notice').count(), 1);
+  assert.match(await page.locator('#clientPage .peru-demo-notice').innerText(), /להמחשה בלבד/);
+  for (const [index, expected] of [[0,5],[1,6],[2,5]]) {
+    await timeline.locator('.pt-day-button').nth(index).click();
+    assert.equal(await timeline.locator('.pt-day-heading').count(), 0,
+      'Redundant daily summary section is completely removed');
+    assert.equal(await timeline.locator('.pt-day-map-frame').count(), 1,
+      'Each illustrated Peru day has a real embedded OpenStreetMap frame');
+    assert.match(await timeline.locator('.pt-day-map-frame').getAttribute('src'), /^https:\/\/www\.openstreetmap\.org\/export\/embed\.html\?/);
+    const route = timeline.locator('.pt-day-map-link');
+    assert.match(await route.getAttribute('href'), /^https:\/\/www\.google\.com\/maps\/dir\//);
+    assert.equal(await route.count(), 1);
+    const cards = timeline.locator('.pt-activity');
+    assert.equal(await cards.count(), expected, 'Day '+(index+1)+' has a complete schedule');
+    const heights = await cards.locator(':scope > summary').evaluateAll(items =>
+      items.map(item => Math.round(item.getBoundingClientRect().height)));
+    assert.ok(heights.every(height => height === heights[0] && height === 154),
+      'All collapsed attraction headings have identical 154px height: '+JSON.stringify(heights));
+    await assertNoOverflow(page);
+  }
+  await timeline.locator('.pt-day-button').first().click();
+  const cards = timeline.locator('.pt-activity');
+  await cards.first().locator(':scope > summary').click();
+  assert.equal(await cards.first().getAttribute('open'), '');
+  await cards.nth(1).locator(':scope > summary').click();
+  assert.equal(await cards.first().getAttribute('open'), null);
+  assert.equal(await cards.nth(1).getAttribute('open'), '');
+  assert.equal(await cards.nth(1).locator('.peru-demo-feedback .cf-details').count(), 2);
+  const compact = await cards.nth(1).locator('.peru-demo-feedback > .cf-details > summary').evaluateAll(nodes =>
+    nodes.map(node => ({top: Math.round(node.getBoundingClientRect().top),
+      height: Math.round(node.getBoundingClientRect().height)})));
+  assert.equal(compact.length, 2);
+  assert.equal(compact[0].top, compact[1].top, 'Report and change options share one compact row');
+  assert.ok(compact.every(x => x.height <= 44), 'Closed feedback actions take no more than one compact row');
+  await cards.nth(1).locator('.peru-demo-feedback .cf-details').nth(1).locator(':scope > summary').click();
+  await cards.nth(1).locator('[data-demo-request]').fill('נעדיף שעה מאוחרת יותר');
+  await cards.nth(1).locator('[data-demo-send]').click();
+  assert.match(await cards.nth(1).locator('.peru-demo-result').last().innerText(), /לא נשלח מידע/);
+  await cards.nth(1).locator(':scope > summary').click();
+  assert.equal(await cards.nth(1).getAttribute('open'), null);
+  await fs.mkdir(path.join(root,'artifacts'), {recursive:true});
+  await page.screenshot({path:path.join(root,'artifacts','peru-demo-client-android.png'),fullPage:false});
+});
+
 test('Android client groups days, keeps summaries compact and distinguishes booked tickets from entry time', async t => {
   const page = await openFixture(t);
   await openClientItinerary(page);
@@ -122,14 +183,17 @@ test('Android client groups days, keeps summaries compact and distinguishes book
   const summaryText = await summary.innerText();
   assert.match(summaryText, /10:00/);
   assert.match(summaryText, /כרטיס/);
-  assert.doesNotMatch(summaryText, /קומה|כתובת|10:15/);
+  assert.match(summaryText, /קומה ראשונה/, 'Customer timeline shows a short activity preview');
+  assert.doesNotMatch(summaryText, /10:15|כתובת|supplier_reference/,
+    'Fixed booking details and internal metadata remain in the opened card');
   assert.equal(await summary.locator('a, button, input').count(), 0);
   assert.equal(await museum.getAttribute('open'), null);
   await summary.click();
   assert.match(await museum.innerText(), /10:15/);
   assert.match(await museum.innerText(), /120|שעתיים|2 שעות/);
   assert.match(await museum.innerText(), /קומה ראשונה \| סיור מודרך/);
-  assert.equal(await museum.locator('img').count(), 1);
+  assert.equal(await museum.locator(':scope > summary img.pt-activity-cover').count(), 1, 'The attraction photo forms its heading background');
+  assert.equal(await museum.locator('.pt-activity-body .pt-activity-photo').count(), 0, 'No repeated giant hero image inside the expanded card');
   assert.equal(await museum.locator('a[href="https://maps.example.test/museum"]').count(), 1);
   assert.equal(await museum.locator('a[href="https://documents.example.test/ticket.pdf"]').count(), 1);
   assert.match(await museum.innerText(), /דילוג|לוותר/);
@@ -150,6 +214,47 @@ test('Android client groups days, keeps summaries compact and distinguishes book
   assert.equal(await page.locator('html').getAttribute('dir'), 'ltr');
   assert.equal(await page.locator('html').getAttribute('lang'), 'en');
   await assertNoOverflow(page);
+});
+
+test('customer premium timeline opens a full attraction detail and returns without losing day choice', async t => {
+  const page = await openFixture(t);
+  await openClientItinerary(page);
+  const timeline = page.locator('#timeline');
+  assert.equal(await timeline.locator('.pt-itinerary-hero').count(), 1);
+  assert.match(await timeline.locator('.pt-itinerary-hero').innerText(), /רומא/);
+  assert.equal(await timeline.locator('.pt-day-button').count(), 2);
+  const firstDay = timeline.locator('.pt-day-button').first();
+  await firstDay.click();
+  assert.equal(await timeline.locator('.pt-activity-cover').count(), 1, 'Only sourced imagery is used; missing activity photos get a quiet gradient');
+  const museum = timeline.locator('.pt-activity').filter({hasText:'מוזיאון הוותיקן'});
+  await museum.locator(':scope > summary').click();
+  await page.waitForFunction(() => document.querySelector('#timeline .pt-day-content')?.classList.contains('pt-detail-mode'));
+  assert.equal(await museum.isVisible(), true);
+  assert.equal(await timeline.locator('.pt-activity[open]').count(), 1);
+  assert.match(await museum.locator(':scope > summary .pt-title').textContent(), /מוזיאון הוותיקן/);
+  assert.equal(await museum.locator('.pt-detail-header').count(), 0, 'Title does not repeat after expansion');
+  assert.equal(await museum.locator('.pt-detail-booking').count(), 1);
+  assert.equal(await museum.locator('.pt-detail-description').count(), 1);
+  assert.equal(await museum.locator('[data-return-to-day]').count(), 0, 'No redundant back-to-schedule button');
+  assert.equal(await timeline.locator('.pt-activity:not([open])').first().isVisible(), true,
+    'Other activities remain keyboard/touch accessible while a detail is open');
+  const breakfast = timeline.locator('.pt-activity').first();
+  await breakfast.locator(':scope > summary').click();
+  assert.equal(await museum.getAttribute('open'), null, 'Opening a second activity closes the previous one');
+  await museum.locator(':scope > summary').click();
+  assert.equal(await breakfast.getAttribute('open'), null);
+  assert.equal(await museum.locator('.pt-detail-address .pt-map').getAttribute('href'), 'https://maps.example.test/museum');
+  assert.equal(await museum.locator('.pt-activity-actions .pt-document').getAttribute('href'), 'https://documents.example.test/ticket.pdf');
+  await assertNoOverflow(page);
+  await museum.locator(':scope > summary').click();
+  assert.equal(await museum.getAttribute('open'), null);
+  assert.equal(await timeline.locator('.pt-day-content').evaluate(node => node.classList.contains('pt-detail-mode')), false);
+  assert.equal(await timeline.locator('.pt-activity').count(), 2);
+  assert.equal(await firstDay.getAttribute('aria-pressed'), 'true');
+  await timeline.locator('.pt-day-button').nth(1).click();
+  assert.equal(await timeline.locator('.pt-activity').count(), 1);
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.length), 0,
+    'Viewing trip and navigating attraction detail never changes the official itinerary');
 });
 
 test('ticket purchase alone does not invent a mandatory entry time', async t => {
@@ -245,6 +350,35 @@ test('structured editing preserves multiline text, unknown metadata and order th
   assert.equal(await page.locator('[data-day-index="0"][data-activity-index="1"][data-field="duration_minutes"]').inputValue(), '135');
 });
 
+test('a Hebrew agent can generate all dated itinerary days without replacing any existing work', async t => {
+  const page = await openFixture(t, {trips: [], authenticated: true, pathname: '/'});
+  await page.locator('[data-new-trip]').first().click();
+  const generate = page.locator('[data-action="create-days-from-dates"]');
+  assert.equal(await generate.isVisible(), true);
+  // An incomplete date range must not create any partial itinerary.
+  await generate.click();
+  assert.equal(await page.locator('.editor-day').count(), 0);
+  await page.locator('#clientName').fill('לקוח פיילוט לבדיקה TEST ONLY');
+  await chooseCountry(page, 'יוון');
+  await page.locator('#startDate').fill('2026-11-29');
+  await page.locator('#endDate').fill('2026-12-02');
+  await generate.click();
+  assert.equal(await page.locator('.editor-day').count(), 4);
+  assert.equal(await page.locator('[data-action="create-days-from-dates"]').count(), 0,
+    'Never expose an overwrite action once a route has been started');
+  const dates = await page.locator('.editor-day [data-field="date"]').evaluateAll(nodes => nodes.map(n => n.value));
+  assert.deepEqual(dates, ['2026-11-29','2026-11-30','2026-12-01','2026-12-02']);
+  assert.equal(await page.locator('.editor-day [data-field="label"]').first().inputValue(), 'יום 1');
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.length), 0,
+    'Scaffolding changes only the local draft, never the published trip');
+  await page.locator('#saveDraftBtn').click();
+  await page.waitForFunction(() => window.__testRpcWrites.some(write => write.rpc === 'pt_trip_save_draft'));
+  const saved = await draftPayload(page);
+  assert.deepEqual(saved.itinerary.map(row => row.day_date), dates);
+  assert.ok(saved.itinerary.every(row => row.kind === 'day'));
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.some(write => write.rpc === 'pt_trip_publish_draft')), false);
+});
+
 test('a new draft trip saves an empty day and a moved activity, then reloads both', async t => {
   const page = await openFixture(t, { trips: [], authenticated: true, pathname: '/' });
   await page.locator('[data-new-trip]').first().click();
@@ -302,6 +436,48 @@ test('a new draft trip saves an empty day and a moved activity, then reloads bot
   await waitPublication(page);
   assert.deepEqual((await draftPayload(page, 1)).itinerary, savedDraft.itinerary);
   assert.deepEqual(await page.evaluate(() => window.__testTrips[0].itinerary), savedDraft.itinerary);
+});
+
+test('duplicate a booked attraction without copying ticket, document, supplier reference or old activity ID', async t => {
+  const page = await openFixture(t, {trips:[structuredClone(structuredTrip)], authenticated:true, pathname:'/'});
+  await editTrip(page);
+  const original = page.locator('.editor-activity').filter({hasText:'מוזיאון הוותיקן'}).first();
+  const previousId = await original.getAttribute('data-activity-id');
+  const panel = await original.getAttribute('data-activity-panel');
+  await original.locator(':scope > summary').click();
+  await original.locator('[data-action="duplicate-activity"]').click();
+  const [di,ai] = panel.split('-').map(Number);
+  const clone = page.locator(`[data-activity-panel="${di}-${ai + 1}"]`);
+  assert.equal(await clone.count(), 1);
+  assert.notEqual(await clone.getAttribute('data-activity-id'), previousId);
+  assert.equal(await clone.locator('[data-field="title"]').inputValue(), 'מוזיאון הוותיקן · בדיקה');
+  assert.equal(await clone.locator('[data-field="time"]').inputValue(), '10:00');
+  assert.equal(await clone.locator('[data-field="address"]').inputValue(), 'כתובת בדיקה, רומא');
+  assert.equal(await clone.locator('[data-field="ticket_purchased"]').isChecked(), false);
+  assert.equal(await clone.locator('[data-field="entry_time"]').inputValue(), '');
+  assert.equal(await clone.locator('[data-field="reservation_status"]').inputValue(), '');
+  assert.equal(await clone.locator('[data-field="document_url"]').inputValue(), '');
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.length), 0,
+    'A duplicate is a local draft change, not a server write');
+  await clone.locator('[data-field="title"]').fill('סיור נוסף · ללא כרטיס');
+  assert.equal(await page.locator(`[data-activity-panel="${di}-${ai}"] [data-field="title"]`).inputValue(), 'מוזיאון הוותיקן · בדיקה');
+  await page.locator('#saveDraftBtn').click();
+  await page.waitForFunction(() => window.__testRpcWrites.some(x => x.rpc === 'pt_trip_save_draft'));
+  const draft = await draftPayload(page);
+  // Legacy unsafe links on unrelated activities must not block a normal
+  // itinerary edit or leak into a newly persisted structured itinerary.
+  const older = draft.itinerary.find(x => x.activity_id === 'test-breakfast');
+  assert.equal(older.map_url, '');
+  assert.equal(older.image_url, '');
+  assert.equal(older.document_url, '');
+  const copied = draft.itinerary.find(x => x.title === 'סיור נוסף · ללא כרטיס');
+  assert.ok(copied);
+  assert.notEqual(copied.activity_id, previousId);
+  assert.equal(copied.ticket_purchased, false);
+  assert.ok(!copied.entry_time && !copied.document_url && !copied.supplier_reference);
+  assert.ok(!copied.reservation_status || copied.reservation_status === 'none');
+  assert.equal(await page.evaluate(() =>
+    window.__testRpcWrites.some(x => x.rpc === 'pt_trip_publish_draft')), false);
 });
 
 test('legacy import requires a valid preview and explicit apply, and leaves the source available', async t => {
@@ -809,4 +985,26 @@ test('discarding a stale draft requires confirmation that the server draft is ac
   assert.equal(await page.locator('#discardDraftBtn').isVisible(), true, 'A contradictory response does not claim that the stale draft was removed');
   assert.equal(await page.locator('#destination').inputValue(), structuredTrip.destination);
   assert.doesNotMatch(await page.locator('#draftState').innerText(), /הטיוטה הישנה הוסרה/);
+});
+
+
+// Genuine browser screenshots: the app's own client-view renderer populated
+// with the existing synthetic Rome fixture. No production data, Supabase calls
+// or AI-generated interface is involved. Only included in pull-request QA.
+test('capture real demo screenshots of the synthetic Rome itinerary and its actual attraction card', async t => {
+  const page = await openFixture(t, {trips:[structuredClone(structuredTrip)]});
+  await page.setViewportSize({width:393,height:852});
+  await openClientItinerary(page);
+  await page.locator('#timeline .pt-day-button').first().click();
+  const museum=page.locator('#timeline details').filter({hasText:'מוזיאון הוותיקן'});
+  await museum.locator('summary').waitFor({state:'visible'});
+  const folder=path.join(root,'artifacts');
+  await fs.mkdir(folder,{recursive:true});
+  await page.screenshot({path:path.join(folder,'demo-itinerary.jpg'),type:'jpeg',quality:82,fullPage:true,animations:'disabled'});
+  await museum.locator('summary').click();
+  assert.equal(await museum.getAttribute('open'),'');
+  assert.match(await museum.innerText(),/כניסה|כרטיס|10:15/);
+  await page.screenshot({path:path.join(folder,'demo-attraction.jpg'),type:'jpeg',quality:82,fullPage:true,animations:'disabled'});
+  assert.ok((await fs.stat(path.join(folder,'demo-itinerary.jpg'))).size>3000);
+  assert.ok((await fs.stat(path.join(folder,'demo-attraction.jpg'))).size>3000);
 });
