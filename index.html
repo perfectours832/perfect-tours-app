@@ -7,7 +7,7 @@
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
     <meta name="theme-color" content="#102d46" />
-    <meta name="perfect-tours-release" content="2026.11.13.2" />
+    <meta name="perfect-tours-release" content="2026.11.26.1" />
     <meta name="application-name" content="Perfect Tours" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -239,9 +239,10 @@
           </section>
         </div>
       </main>
-      <footer class="admin-release-footer"><span>גרסת מערכת: <bdi dir="ltr">2026.11.13.2</bdi></span><a href="./release.json" target="_blank" rel="noopener noreferrer">פרטי גרסה</a></footer>
+      <footer class="admin-release-footer"><span>גרסת מערכת: <bdi dir="ltr">2026.11.26.1</bdi></span><a href="./release.json" target="_blank" rel="noopener noreferrer">פרטי גרסה</a></footer>
     </div>
     <div id="clientPage" class="hidden">
+      <p id="clientOfflineBanner" class="pt-flight-banner" role="status" hidden>✈️ מצב טיסה · המסלול שמור לקריאה בלבד. מסמכים ודיווחים דורשים אינטרנט.</p>
       <header class="client-header">
         <div class="client-header-inner">
           <div class="client-brand">
@@ -261,6 +262,12 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="15" rx="2"/><path d="M8 3v6m8-6v6M4 11h16"/></svg>
                 <p id="heroDates"></p>
               </div>
+              <button id="homeNext" class="pt-home-next" type="button" hidden>
+                <span id="homeNextLabel" class="pt-home-next-label"></span>
+                <strong id="homeNextTitle" class="pt-home-next-title"></strong>
+                <span id="homeNextMeta" class="pt-home-next-meta"></span>
+                <svg class="pt-home-next-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+              </button>
             </div>
           </div>
           <details id="homeTripDetails" class="pt-trip-detail pt-home-trip">
@@ -295,7 +302,6 @@
               <p id="itineraryTimezone" class="pt-timezone-note" hidden></p>
               <div id="timeline"></div>
             </section>
-            <div id="tripFeedback"></div>
           </div>
         </section>
 
@@ -326,7 +332,9 @@
               </div>
               <p id="contactEmpty" class="client-empty" data-he="פרטי הקשר יתעדכנו כאן בהמשך." data-en="Contact details will be added here." hidden>פרטי הקשר יתעדכנו כאן בהמשך.</p>
             </section>
+            <div id="tripFeedback"></div>
             <div id="clientInstall"></div>
+            <div id="clientOffline"></div>
           </div>
         </section>
       </main>
@@ -342,6 +350,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
     <script src="itinerary-model.js"></script>
     <script src="trip-presentation.js"></script>
+    <script src="trip-today.js"></script>
     <script src="pwa-install.js"></script>
     <script src="client-content-guard.js"></script>
     <script src="destination-guides-data.js"></script>
@@ -352,6 +361,12 @@
     <script src="destination-speech.js"></script>
     <script src="destination-hebrew-pronunciation.js"></script>
     <script src="destination-phrase-library.js"></script>
+    <script src="destination-recordings-generated.js"></script>
+    <script src="destination-recordings.js"></script>
+    <script src="destination-recorded-speech.js"></script>
+    <script src="offline-dictionary/config.js"></script>
+    <script src="destination-audio-packs.js"></script>
+    <script src="destination-audio-controls.js"></script>
     <script src="destination-guide.js"></script>
     <script src="client-view.js"></script>
     <script src="trip-editor.js"></script>
@@ -359,6 +374,7 @@
     <script src="client-feedback.js"></script>
     <script src="agent-feedback.js"></script>
     <script src="trip-documents-editor.js"></script>
+    <script src="auto-offline.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

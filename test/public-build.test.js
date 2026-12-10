@@ -71,6 +71,30 @@ test('the actual project publishes current runtime assets byte-for-byte, includi
   }
 });
 
+test('Peru editorial demo is deployed to preview only and excluded from ordinary builds', async t => {
+  const temporary = await fs.mkdtemp(path.join(os.tmpdir(), 'perfect-tours-peru-preview-'));
+  t.after(() => fs.rm(temporary, {recursive:true, force:true}));
+  const ordinary = path.join(temporary,'ordinary');
+  const preview = path.join(temporary,'preview');
+  const originalContext = process.env.CONTEXT;
+  try {
+    delete process.env.CONTEXT;
+    const productionBundle = await buildPublicSite({sourceRoot:repository,outputRoot:ordinary});
+    assert.equal(productionBundle.files.includes('peru-demo.html'), false);
+    assert.equal(productionBundle.files.includes('peru-demo.js'), false);
+    process.env.CONTEXT = 'deploy-preview';
+    const demoBundle = await buildPublicSite({sourceRoot:repository,outputRoot:preview});
+    assert.ok(demoBundle.files.includes('peru-demo.html'));
+    assert.ok(demoBundle.files.includes('peru-demo.js'));
+    const previewHTML = await fs.readFile(path.join(preview,'peru-demo.html'),'utf8');
+    assert.match(previewHTML,/src="peru-demo.js"/);
+    assert.doesNotMatch(previewHTML,/src="app.js"|supabase-js@/);
+  } finally {
+    if(originalContext===undefined) delete process.env.CONTEXT;
+    else process.env.CONTEXT=originalContext;
+  }
+});
+
 test('unreferenced source, archives, secrets and arbitrary asset files never enter public output', async t => {
   const f = await fixture(t);
   for (const file of ['private-plan.js', 'secrets.js', '.env', 'backup.zip', 'old.sql', 'package.json', 'AGENTS.md',
