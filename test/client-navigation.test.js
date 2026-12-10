@@ -669,3 +669,46 @@ test('the same destination renderer accepts another country from the catalog wit
   assert.doesNotMatch(await page.locator('#destinationGuide').innerText(), /Georgia|GEL|גיאורגיה/);
   assert.equal(await page.evaluate(() => window.__testWrites.length + window.__testRpcWrites.length), 0);
 });
+
+test('home shows a countdown before the trip and the next activity during it, opening today’s itinerary', async t => {
+  const before = await openFixture(t);
+  const card = before.locator('#homeNext');
+  await card.waitFor({ state: 'visible' });
+  assert.equal(await card.getAttribute('data-state'), 'before');
+  assert.equal(await before.locator('#homeNextTitle').innerText(), 'עוד 4 ימים לחופשה');
+
+  const trip = navigationTrip();
+  trip.destination_timezone = 'Europe/Rome';
+  // 07:00 UTC is 08:00 in Rome on the first trip day; breakfast at 08:30 is next.
+  const during = await openFixture(t, { trips: [trip], fixedTime: '2026-11-10T07:00:00Z', viewport: { width: 360, height: 740 } });
+  const live = during.locator('#homeNext');
+  await live.waitFor({ state: 'visible' });
+  assert.equal(await live.getAttribute('data-state'), 'today');
+  assert.equal(await during.locator('#homeNextLabel').innerText(), 'הבא בתור היום');
+  assert.equal(await during.locator('#homeNextTitle').innerText(), 'קפה בשכונה · בדיקה');
+  assert.equal(await during.locator('#homeNextMeta').innerText(), '08:30 · בעוד 30 דק׳ · עוד פעילות אחת היום');
+  await assertNoOverflow(during);
+  const box = await live.boundingBox();
+  assert.ok(box.height >= 44, 'the card is a comfortable touch target');
+  await screenshot(during, 'home-up-next-he.png');
+
+  await live.click();
+  await panel(during, 'itinerary').waitFor({ state: 'visible' });
+  await assertActivePanel(during, 'itinerary');
+  assert.equal(await during.locator('#timeline .pt-day-button[aria-pressed="true"]').getAttribute('aria-current'), 'date', 'today’s day is selected');
+
+  await tab(during, 'home').click();
+  await during.locator('#langBtn').click();
+  await during.waitForFunction(() => document.documentElement.lang === 'en');
+  assert.equal(await during.locator('#homeNextLabel').innerText(), 'Up next today');
+  assert.equal(await during.locator('#homeNextMeta').innerText(), '08:30 · in 30 min · 1 more activity today');
+});
+
+test('the up-next card stays hidden after the trip and for legacy text itineraries', async t => {
+  const after = await openFixture(t, { fixedTime: '2026-11-20T12:00:00Z' });
+  assert.equal(await after.locator('#homeNext').isVisible(), false);
+  const legacy = navigationTrip();
+  legacy.itinerary = 'יום 1: טקסט חופשי · בדיקה';
+  const text = await openFixture(t, { trips: [legacy], fixedTime: '2026-11-10T07:00:00Z' });
+  assert.equal(await text.locator('#homeNext').isVisible(), false);
+});

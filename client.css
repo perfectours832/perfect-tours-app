@@ -179,3 +179,12 @@
 #clientPage .pt-hotel-name { margin: 0 0 10px; font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
 #clientPage .pt-document-group h3 { margin: 12px 3px 0; font-size: 11px; line-height: 1.5; color: #80682f; font-weight: 500; }
 body:has(#clientPage:not(.hidden)) > .toast { bottom: calc(90px + env(safe-area-inset-bottom)); }
+
+/* Home "up next" card inside the hero: glanceable now/next for travellers. */
+#clientPage .pt-home-next { position: relative; display: grid; gap: 2px; width: 100%; min-height: 64px; margin-top: 16px; padding: 11px 14px; padding-inline-end: 40px; border: 1px solid #ffffff40; border-radius: 12px; background: #0b233699; color: #fff; text-align: start; font: inherit; cursor: pointer; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+#clientPage .pt-home-next-label { color: #f1d9a8; font-size: 11px; line-height: 1.5; font-weight: 500; }
+#clientPage .pt-home-next-title { font-size: 17px; line-height: 1.35; font-weight: 600; overflow-wrap: anywhere; }
+#clientPage .pt-home-next-meta { color: #e4e9ec; font-size: 12px; line-height: 1.5; }
+#clientPage .pt-home-next-meta:empty { display: none; }
+#clientPage .pt-home-next-arrow { position: absolute; inset-inline-end: 12px; top: 50%; width: 20px; height: 20px; transform: translateY(-50%); opacity: .85; }
+html[dir="ltr"] #clientPage .pt-home-next-arrow { transform: translateY(-50%) scaleX(-1); }

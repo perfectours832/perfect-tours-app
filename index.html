@@ -261,6 +261,12 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="15" rx="2"/><path d="M8 3v6m8-6v6M4 11h16"/></svg>
                 <p id="heroDates"></p>
               </div>
+              <button id="homeNext" class="pt-home-next" type="button" hidden>
+                <span id="homeNextLabel" class="pt-home-next-label"></span>
+                <strong id="homeNextTitle" class="pt-home-next-title"></strong>
+                <span id="homeNextMeta" class="pt-home-next-meta"></span>
+                <svg class="pt-home-next-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+              </button>
             </div>
           </div>
           <details id="homeTripDetails" class="pt-trip-detail pt-home-trip">
@@ -342,6 +348,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0"></script>
     <script src="itinerary-model.js"></script>
     <script src="trip-presentation.js"></script>
+    <script src="trip-today.js"></script>
     <script src="pwa-install.js"></script>
     <script src="client-content-guard.js"></script>
     <script src="destination-guides-data.js"></script>

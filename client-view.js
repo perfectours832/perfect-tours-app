@@ -32,7 +32,11 @@
     noContact: 'Your agent’s contact details will appear here.',
     today: 'Today', switchLanguage: 'החלפה לעברית',
     timezone: zone => `Itinerary times use local time at your destination · ${zone}`,
-    emptyDetails: 'Your trip details will appear here when your agent adds them.'
+    emptyDetails: 'Your trip details will appear here when your agent adds them.',
+    nextLabel: 'Up next today', soonLabel: 'Your getaway is coming', doneLabel: 'Today',
+    startsTomorrow: 'Your getaway starts tomorrow', startsIn: days => `${days} days to your getaway`,
+    dayDone: 'Today’s plan is complete', openItinerary: 'View itinerary',
+    now: 'Now', inMinutes: minutes => `in ${minutes} min`, laterToday: count => count === 1 ? '1 more activity today' : `${count} more activities today`
   } : {
     itinerary: 'המסלול שלכם', days: 'ימי החופשה', day: 'יום', activities: 'פעילויות',
     empty: 'המסלול שלכם יופיע כאן בהמשך.', emptyDay: 'יום בקצב שלכם. עדיין לא נוספו פעילויות.',
@@ -52,7 +56,11 @@
     noContact: 'פרטי ההתקשרות עם הסוכן יופיעו כאן.',
     today: 'היום', switchLanguage: 'Switch to English',
     timezone: zone => `שעות המסלול לפי הזמן המקומי ביעד · ${zone}`,
-    emptyDetails: 'פרטי החופשה יופיעו כאן לאחר שהסוכן יוסיף אותם.'
+    emptyDetails: 'פרטי החופשה יופיעו כאן לאחר שהסוכן יוסיף אותם.',
+    nextLabel: 'הבא בתור היום', soonLabel: 'החופשה מתקרבת', doneLabel: 'היום שלכם',
+    startsTomorrow: 'החופשה מתחילה מחר', startsIn: days => `עוד ${days} ימים לחופשה`,
+    dayDone: 'סיימתם את התוכנית של היום', openItinerary: 'לצפייה במסלול',
+    now: 'עכשיו', inMinutes: minutes => `בעוד ${minutes} דק׳`, laterToday: count => count === 1 ? 'עוד פעילות אחת היום' : `עוד ${count} פעילויות היום`
   };
 
   function dateFormat(value, lang, short = false) {
@@ -306,6 +314,43 @@
     show(activeIndex);
   }
 
+  // Home "up next" card: a glance at what is happening now, linking to today's itinerary.
+  let upNextTimer = 0;
+  function renderUpNext(trip, lang) {
+    const card = document.getElementById('homeNext');
+    if (!card) return;
+    clearInterval(upNextTimer);
+    const summary = window.TripToday?.summarize(trip) || null;
+    card.hidden = !summary;
+    if (!summary) return;
+    const w = words(lang);
+    let label = w.nextLabel, title = '', meta = [];
+    if (summary.state === 'before') {
+      label = w.soonLabel;
+      title = summary.daysUntil === 1 ? w.startsTomorrow : w.startsIn(summary.daysUntil);
+      meta = [w.openItinerary];
+    } else if (summary.state === 'done') {
+      label = w.doneLabel;
+      title = w.dayDone;
+      meta = [w.openItinerary];
+    } else {
+      title = summary.next.title;
+      if (summary.next.time) meta.push(summary.next.time);
+      if (summary.minutesUntil === 0) meta.push(w.now);
+      else if (summary.minutesUntil > 0 && summary.minutesUntil < 120) meta.push(w.inMinutes(summary.minutesUntil));
+      if (summary.later > 0) meta.push(w.laterToday(summary.later));
+    }
+    card.dataset.state = summary.state;
+    text('homeNextLabel', label);
+    text('homeNextTitle', title);
+    text('homeNextMeta', meta.join(' · '));
+    if (!card.dataset.bound) {
+      card.dataset.bound = '1';
+      card.addEventListener('click', () => document.getElementById('client-tab-itinerary')?.click());
+    }
+    upNextTimer = setInterval(() => { if (card.isConnected) renderUpNext(trip, lang); }, 60000);
+  }
+
   function documentCategory(doc) {
     const explicit = (typeof doc.category === 'string' ? doc.category : typeof doc.type === 'string' ? doc.type : '').toLowerCase();
     const aliases = {flight: 'flights', flights: 'flights', boarding_pass: 'flights', check_in: 'flights', hotel: 'hotel', accommodation: 'hotel', ticket: 'tickets', tickets: 'tickets', attraction: 'tickets', other: 'other'};
@@ -434,6 +479,7 @@
       timezoneHint.textContent = timezone ? w.timezone(zoneName) : '';
     }
     renderTimeline(document.getElementById('timeline'), trip.itinerary, lang, {feedback: options.feedback, startDate: trip.start_date, endDate: trip.end_date, timezone});
+    renderUpNext(trip, lang);
     const documents = renderDocuments(document.getElementById('docs'), trip.documents, lang);
     const sections = {
       flightDetails: Boolean(trip.outbound_flight || trip.return_flight),
