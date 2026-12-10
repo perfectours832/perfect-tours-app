@@ -10,7 +10,9 @@ const PUBLIC_ENTRIES = Object.freeze([
   '404.html', 'offline.html', 'sw.js', 'app.webmanifest', 'release.json',
   '_headers', '_redirects', 'robots.txt'
 ]);
-const ENTRY_SET = new Set(PUBLIC_ENTRIES);
+// Owner demo pages: published only in Netlify Deploy Previews, never in production.
+const PREVIEW_ONLY_ENTRIES = Object.freeze(['up-next-demo.html']);
+const ENTRY_SET = new Set([...PUBLIC_ENTRIES, ...PREVIEW_ONLY_ENTRIES]);
 const IMAGE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.avif', '.svg']);
 const FORBIDDEN_DIRECTORIES = new Set(['docs', 'test', 'tests', 'scripts', 'supabase', 'netlify', 'node_modules', 'artifacts', 'test-results']);
 const SENSITIVE_ROOT_FILES = new Set(['secrets.js', 'secret.js', 'credentials.js', 'config.local.js']);
@@ -172,7 +174,7 @@ async function buildPublicSite({sourceRoot = path.resolve(__dirname, '..'), outp
   } catch (error) { if (error.code !== 'ENOENT') throw error; }
   outputRoot = await resolveFuturePath(outputRoot);
   if (inside(outputRoot, sourceRoot)) fail('The public output must not replace the source directory or one of its parents.');
-  const pending = [...PUBLIC_ENTRIES, ...await destinationImages(sourceRoot)];
+  const pending = [...PUBLIC_ENTRIES, ...(process.env.CONTEXT === 'deploy-preview' ? PREVIEW_ONLY_ENTRIES : []), ...await destinationImages(sourceRoot)];
   const files = new Set();
   for (let index = 0; index < pending.length; index++) {
     const filename = pending[index];
