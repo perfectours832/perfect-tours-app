@@ -137,6 +137,30 @@ async function sendRequest(page, message = 'נעדיף להתחיל מאוחר �
   return page.evaluate(() => window.__testFeedback['test-trip-1'].requests.at(-1).id);
 }
 
+test('customer sees one report and one change-request disclosure, with no duplicate shortcuts', async t => {
+  const page = await openFixture(t);
+  await openActivity(page, 'test-museum', {report: false});
+  const card = page.locator('details.pt-activity[data-activity-id="test-museum"]');
+  assert.equal(await card.locator('.pt-detail-feedback-actions, [data-client-feedback]').count(), 0,
+    'Removed duplicated shortcut buttons');
+  assert.equal(await card.locator('.cf-request-details').count(), 1,
+    'Only one change-request disclosure');
+  assert.equal(await card.locator('.cf-report-details').count(), 1,
+    'Only one report and rating disclosure');
+  await card.locator('.cf-request-details > summary').click();
+  assert.equal(await card.locator('.cf-request-details').getAttribute('open'), '');
+  assert.equal(await requestForm(page).isVisible(), true);
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.length), 0,
+    'Opening the request form does not write or submit anything');
+  await card.locator('.cf-report-details > summary').click();
+  assert.equal(await card.locator('.cf-report-details').getAttribute('open'), '');
+  assert.equal(await activityForm(page, 'test-museum').isVisible(), true);
+  await assertNoOverflow(page);
+  await card.locator(':scope > summary').click();
+  assert.equal(await card.getAttribute('open'), null);
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.length), 0);
+});
+
 test('activity completion, rating, comment and delay survive a client reload without changing the official itinerary', async t => {
   const page = await openFixture(t);
   let form = await openActivity(page);
