@@ -640,6 +640,21 @@ test('an agent can save a private working draft, preview it without writes, relo
   assert.equal(await page.evaluate(() => window.__testWrites.length), 0);
 });
 
+test('a form submission without an explicit publish button saves a private draft only', async t => {
+  const page = await openFixture(t, { authenticated: true, pathname: '/' });
+  await editTrip(page);
+  await page.locator('#clientName').fill('Synthetic draft only');
+  await page.locator('#tripForm').evaluate(form => form.requestSubmit());
+  await page.waitForFunction(() => window.__testRpcWrites.some(write => write.rpc === 'pt_trip_save_draft'));
+  await page.waitForFunction(() => !document.getElementById('adminPage').inert);
+  assert.equal(await page.evaluate(() => window.__testRpcWrites.some(write => write.rpc === 'pt_trip_publish_draft')), false);
+  assert.equal(await page.evaluate(() => window.__testTrips[0].client_name), structuredTrip.client_name);
+  assert.equal(await page.evaluate(() => window.__testDrafts['test-trip-1'].data.client_name), 'Synthetic draft only');
+  await page.locator('#saveBtn').click();
+  await waitPublication(page);
+  assert.equal(await page.evaluate(() => window.__testTrips[0].client_name), 'Synthetic draft only');
+});
+
 test('a concurrent working draft cannot be overwritten by an editor loaded before it was saved', async t => {
   const page = await openFixture(t, { authenticated: true, pathname: '/' });
   await editTrip(page);
