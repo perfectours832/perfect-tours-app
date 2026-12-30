@@ -261,6 +261,9 @@ async function buildPublicSite({sourceRoot = path.resolve(__dirname, '..'), outp
 
 module.exports = {buildPublicSite, PUBLIC_ENTRIES};
 if (require.main === module) {
-  buildPublicSite().then(result => process.stdout.write(`Built ${result.files.length} public runtime files in ${result.outputRoot}\n`))
+  buildPublicSite().then(async result => {
+    if (process.env.CONTEXT === 'deploy-preview') await require('./build-agent-demo').buildAgentDemo(result.outputRoot);
+    process.stdout.write(`Built ${result.files.length} public runtime files in ${result.outputRoot}\n`);
+  })
     .catch(error => {process.stderr.write(`Public build failed: ${error.message}\n`); process.exitCode = 1;});
 }
