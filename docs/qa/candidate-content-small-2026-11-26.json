@@ -1,0 +1,1444 @@
+{
+  "schema": 1,
+  "comparisonVersion": "unicode-exact-with-inconclusive-diacritics-v2",
+  "generatedAt": "2026-11-26T20:03:01.535194+00:00",
+  "method": "Local faster-whisper CPU int8, explicit language, 16kHz PCM; automated text comparison only",
+  "limitation": "Neither machine matches nor successful playback certify native pronunciation; review mismatches with controls before replacement.",
+  "recognizer": {
+    "name": "whisper-small",
+    "filesSha256": {
+      "config.json": "b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828",
+      "model.bin": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+      "tokenizer.json": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab",
+      "vocabulary.txt": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+    }
+  },
+  "catalogueSha256": "70f22bc12025679c39aa7096357259d60644d3c600ea9ed525576bd3b077650e",
+  "selection": {
+    "languages": [
+      "bn",
+      "is",
+      "ur"
+    ],
+    "ids": null,
+    "samplePerLanguageSourceVoice": 0
+  },
+  "records": [
+    {
+      "key": "a7e62f71885bdd7f758226c092302f801ac9014d065fb0bf629bbbb93b7e59fc",
+      "id": "excuse_me",
+      "languageCode": "bn",
+      "voiceGroup": "bn",
+      "url": "/assets/audio/bn-BD/excuse-me-a7e62f71885b-18c72dd6.mp3",
+      "expected": "মাফ করবেন",
+      "registeredSha256": "18c72dd62d3c8bd58ad6b8af2126cadca72c7026ebed7068ef45c79a2288ee3f",
+      "source": {
+        "provider": "piper",
+        "modelKey": "bn_BD-google-medium",
+        "modelSha256": "825dd8c2315957e0287a14b9744eca1852a688bc369ae33cf8d005b28d9e4ab1",
+        "modelRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+        "locale": "bn-BD"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "18c72dd62d3c8bd58ad6b8af2126cadca72c7026ebed7068ef45c79a2288ee3f",
+      "byteLength": 12583,
+      "recognizerLanguage": "bn",
+      "decodedDurationSeconds": 1.161,
+      "recognized": "माव कुर्बन",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " माव कुर्बन",
+          "avgLogprob": -0.6396
+        }
+      ],
+      "reportedRecognizerLanguage": "bn",
+      "normalizedExpected": "মাফ করবেন",
+      "normalizedRecognized": "माव कुर्बन",
+      "characterSimilarity": 0.1053,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "43a55c1a552d371c3b4602a84fccda6506c9e32632a35dcfd850ff5d388d7d23",
+      "id": "good_evening",
+      "languageCode": "bn",
+      "voiceGroup": "bn",
+      "url": "/assets/audio/bn-BD/good-evening-43a55c1a552d-9d6dd380.mp3",
+      "expected": "শুভ সন্ধ্যা",
+      "registeredSha256": "9d6dd38086be2c9a75bead8aa2fa5e4f65981b60dce960f90d9683f1fc422f47",
+      "source": {
+        "provider": "piper",
+        "modelKey": "bn_BD-google-medium",
+        "modelSha256": "825dd8c2315957e0287a14b9744eca1852a688bc369ae33cf8d005b28d9e4ab1",
+        "modelRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+        "locale": "bn-BD"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "9d6dd38086be2c9a75bead8aa2fa5e4f65981b60dce960f90d9683f1fc422f47",
+      "byteLength": 11538,
+      "recognizerLanguage": "bn",
+      "decodedDurationSeconds": 1.0681,
+      "recognized": "शूब शान्ता",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " शूब शान्ता",
+          "avgLogprob": -0.6185
+        }
+      ],
+      "reportedRecognizerLanguage": "bn",
+      "normalizedExpected": "শুভ সন্ধ্যা",
+      "normalizedRecognized": "शूब शान्ता",
+      "characterSimilarity": 0.0952,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "d21e41189e5ff9a548a683ab5fa9fa70d2d2e3fa448cafa335a806a4bf5bbb54",
+      "id": "good_morning",
+      "languageCode": "bn",
+      "voiceGroup": "bn",
+      "url": "/assets/audio/bn-BD/good-morning-d21e41189e5f-48a1c1ed.mp3",
+      "expected": "শুভ সকাল",
+      "registeredSha256": "48a1c1edc9fd8eed385ec55c352065ca755c88a7d2e954706d0f3ea51729ab36",
+      "source": {
+        "provider": "piper",
+        "modelKey": "bn_BD-google-medium",
+        "modelSha256": "825dd8c2315957e0287a14b9744eca1852a688bc369ae33cf8d005b28d9e4ab1",
+        "modelRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+        "locale": "bn-BD"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "48a1c1edc9fd8eed385ec55c352065ca755c88a7d2e954706d0f3ea51729ab36",
+      "byteLength": 11277,
+      "recognizerLanguage": "bn",
+      "decodedDurationSeconds": 1.0449,
+      "recognized": "शुबशोकल",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " शुबशोकल",
+          "avgLogprob": -0.5967
+        }
+      ],
+      "reportedRecognizerLanguage": "bn",
+      "normalizedExpected": "শুভ সকাল",
+      "normalizedRecognized": "शुबशोकल",
+      "characterSimilarity": 0.0,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "0608afd918a038fbee99acd7f1f52e10df12d6afb38e35f2d8aff1a11bcad806",
+      "id": "good_night",
+      "languageCode": "bn",
+      "voiceGroup": "bn",
+      "url": "/assets/audio/bn-BD/good-night-0608afd918a0-fe404708.mp3",
+      "expected": "শুভ রাত্রি",
+      "registeredSha256": "fe4047080c5e18974289c15bd28ebcaa7db059db5c57d9ac6521cb1083c3554f",
+      "source": {
+        "provider": "piper",
+        "modelKey": "bn_BD-google-medium",
+        "modelSha256": "825dd8c2315957e0287a14b9744eca1852a688bc369ae33cf8d005b28d9e4ab1",
+        "modelRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+        "locale": "bn-BD"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "fe4047080c5e18974289c15bd28ebcaa7db059db5c57d9ac6521cb1083c3554f",
+      "byteLength": 11277,
+      "recognizerLanguage": "bn",
+      "decodedDurationSeconds": 1.0217,
+      "recognized": "श्व्व्ड़्द्दी",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " श्व्व्ड़्द्दी",
+          "avgLogprob": -0.6578
+        }
+      ],
+      "reportedRecognizerLanguage": "bn",
+      "normalizedExpected": "শুভ রাত্রি",
+      "normalizedRecognized": "श्व्व्ड़्द्दी",
+      "characterSimilarity": 0.0,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "6f7d15f83c727fea6be7e5abd98ae76f1eb0f44f495acf2c9f4626a4104d70a2",
+      "id": "goodbye",
+      "languageCode": "bn",
+      "voiceGroup": "bn",
+      "url": "/assets/audio/bn-BD/goodbye-6f7d15f83c72-cabf8cd7.mp3",
+      "expected": "বিদায়",
+      "registeredSha256": "cabf8cd78e627be22346c261b16e23921723cc50a37097a568b090f7b28443ca",
+      "source": {
+        "provider": "piper",
+        "modelKey": "bn_BD-google-medium",
+        "modelSha256": "825dd8c2315957e0287a14b9744eca1852a688bc369ae33cf8d005b28d9e4ab1",
+        "modelRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+        "locale": "bn-BD"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "cabf8cd78e627be22346c261b16e23921723cc50a37097a568b090f7b28443ca",
+      "byteLength": 10754,
+      "recognizerLanguage": "bn",
+      "decodedDurationSeconds": 0.9752,
+      "recognized": "बिड़़",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " बिड़़",
+          "avgLogprob": -0.7748
+        }
+      ],
+      "reportedRecognizerLanguage": "bn",
+      "normalizedExpected": "বিদায়",
+      "normalizedRecognized": "बिड़़",
+      "characterSimilarity": 0.0,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "ed9de2cef1237246312115c23467fce4ef98422a36b002060d91fedf483eaf83",
+      "id": "hello",
+      "languageCode": "bn",
+      "voiceGroup": "bn",
+      "url": "/assets/audio/bn-BD/hello-ed9de2cef123-bf8a072e.mp3",
+      "expected": "হ্যালো",
+      "registeredSha256": "bf8a072e40691f809c29a7a678373b3d37c45647ec7b76a45e9f58ef38efb1bd",
+      "source": {
+        "provider": "piper",
+        "modelKey": "bn_BD-google-medium",
+        "modelSha256": "825dd8c2315957e0287a14b9744eca1852a688bc369ae33cf8d005b28d9e4ab1",
+        "modelRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+        "locale": "bn-BD"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "bf8a072e40691f809c29a7a678373b3d37c45647ec7b76a45e9f58ef38efb1bd",
+      "byteLength": 8926,
+      "recognizerLanguage": "bn",
+      "decodedDurationSeconds": 0.7895,
+      "recognized": "Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 0.78,
+          "text": " Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ Ḥ",
+          "avgLogprob": -0.1739
+        }
+      ],
+      "reportedRecognizerLanguage": "bn",
+      "normalizedExpected": "হ্যালো",
+      "normalizedRecognized": "ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ ḥ",
+      "characterSimilarity": 0.0,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "2e3368e4ce6fe788bf62ce3bda4db018f1c07291f84528281b3d00bc03840754",
+      "id": "how_much",
+      "languageCode": "bn",
+      "voiceGroup": "bn",
+      "url": "/assets/audio/bn-BD/how-much-2e3368e4ce6f-ea25cb11.mp3",
+      "expected": "এটার দাম কত?",
+      "registeredSha256": "ea25cb117c97cf0427b2d96134a307663cec63444def35b224684b1823951ce5",
+      "source": {
+        "provider": "piper",
+        "modelKey": "bn_BD-google-medium",
+        "modelSha256": "825dd8c2315957e0287a14b9744eca1852a688bc369ae33cf8d005b28d9e4ab1",
+        "modelRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+        "locale": "bn-BD"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "ea25cb117c97cf0427b2d96134a307663cec63444def35b224684b1823951ce5",
+      "byteLength": 12844,
+      "recognizerLanguage": "bn",
+      "decodedDurationSeconds": 1.1959,
+      "recognized": "ये ते दाम को तो",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " ये ते दाम को तो",
+          "avgLogprob": -0.5767
+        }
+      ],
+      "reportedRecognizerLanguage": "bn",
+      "normalizedExpected": "এটার দাম কত",
+      "normalizedRecognized": "ये ते दाम को तो",
+      "characterSimilarity": 0.1538,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "2776a1b38eca55872c01f85d1e0c39f1a9d37fa76d74185c4db799d43e65f365",
+      "id": "no",
+      "languageCode": "bn",
+      "voiceGroup": "bn",
+      "url": "/assets/audio/bn-BD/no-2776a1b38eca-23014407.mp3",
+      "expected": "না",
+      "registeredSha256": "23014407c0ed0c0b0d0a079a31e8d864505fe993c0f49039c2d2c7d54e7e1f4d",
+      "source": {
+        "provider": "piper",
+        "modelKey": "bn_BD-google-medium",
+        "modelSha256": "825dd8c2315957e0287a14b9744eca1852a688bc369ae33cf8d005b28d9e4ab1",
+        "modelRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+        "locale": "bn-BD"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "23014407c0ed0c0b0d0a079a31e8d864505fe993c0f49039c2d2c7d54e7e1f4d",
+      "byteLength": 8664,
+      "recognizerLanguage": "bn",
+      "decodedDurationSeconds": 0.7779,
+      "recognized": "ना",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " ना",
+          "avgLogprob": -0.4929
+        }
+      ],
+      "reportedRecognizerLanguage": "bn",
+      "normalizedExpected": "না",
+      "normalizedRecognized": "ना",
+      "characterSimilarity": 0.0,
+      "status": "inconclusive",
+      "reason": "short-utterance-needs-independent-review"
+    },
+    {
+      "key": "3db1ecf2c886727939ecaaf8df3830b0084b4afb40713be6ca5f4859fc76b49c",
+      "id": "please",
+      "languageCode": "bn",
+      "voiceGroup": "bn",
+      "url": "/assets/audio/bn-BD/please-3db1ecf2c886-fd917f11.mp3",
+      "expected": "দয়া করে",
+      "registeredSha256": "fd917f111c5f1d9497e6a80cdf13a0bdb92afe5175e4f38c0176b6675177bb1e",
+      "source": {
+        "provider": "piper",
+        "modelKey": "bn_BD-google-medium",
+        "modelSha256": "825dd8c2315957e0287a14b9744eca1852a688bc369ae33cf8d005b28d9e4ab1",
+        "modelRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+        "locale": "bn-BD"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "fd917f111c5f1d9497e6a80cdf13a0bdb92afe5175e4f38c0176b6675177bb1e",
+      "byteLength": 11015,
+      "recognizerLanguage": "bn",
+      "decodedDurationSeconds": 1.0101,
+      "recognized": "तो कोरे",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " तो कोरे",
+          "avgLogprob": -0.6929
+        }
+      ],
+      "reportedRecognizerLanguage": "bn",
+      "normalizedExpected": "দয়া করে",
+      "normalizedRecognized": "तो कोरे",
+      "characterSimilarity": 0.1333,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "22c02e84832bbb57c0dbc6a014a92668b668c3ed3d0163ceaf888fa43f110212",
+      "id": "thank_you",
+      "languageCode": "bn",
+      "voiceGroup": "bn",
+      "url": "/assets/audio/bn-BD/thank-you-22c02e84832b-d3f4285b.mp3",
+      "expected": "ধন্যবাদ",
+      "registeredSha256": "d3f4285b28e9889aad4cc576d693bdaadf8419e70b27013689074603a6effab3",
+      "source": {
+        "provider": "piper",
+        "modelKey": "bn_BD-google-medium",
+        "modelSha256": "825dd8c2315957e0287a14b9744eca1852a688bc369ae33cf8d005b28d9e4ab1",
+        "modelRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+        "locale": "bn-BD"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "d3f4285b28e9889aad4cc576d693bdaadf8419e70b27013689074603a6effab3",
+      "byteLength": 12060,
+      "recognizerLanguage": "bn",
+      "decodedDurationSeconds": 1.103,
+      "recognized": "तोना बाद",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " तोना बाद",
+          "avgLogprob": -0.6066
+        }
+      ],
+      "reportedRecognizerLanguage": "bn",
+      "normalizedExpected": "ধন্যবাদ",
+      "normalizedRecognized": "तोना बाद",
+      "characterSimilarity": 0.0,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "476d8f2e0c93cdbc12dbbcac61dbdb6ab11b78ef27152753f7a6c2d5eaf868cb",
+      "id": "thank_you_very_much",
+      "languageCode": "bn",
+      "voiceGroup": "bn",
+      "url": "/assets/audio/bn-BD/thank-you-very-much-476d8f2e0c93-109526a5.mp3",
+      "expected": "অনেক ধন্যবাদ",
+      "registeredSha256": "109526a58eb68c7d59f755882f505f80f255d8e8d7b811ba82c347e9bc59995a",
+      "source": {
+        "provider": "piper",
+        "modelKey": "bn_BD-google-medium",
+        "modelSha256": "825dd8c2315957e0287a14b9744eca1852a688bc369ae33cf8d005b28d9e4ab1",
+        "modelRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+        "locale": "bn-BD"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "109526a58eb68c7d59f755882f505f80f255d8e8d7b811ba82c347e9bc59995a",
+      "byteLength": 13628,
+      "recognizerLanguage": "bn",
+      "decodedDurationSeconds": 1.2655,
+      "recognized": "अने दुनबत",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " अने दुनबत",
+          "avgLogprob": -0.5891
+        }
+      ],
+      "reportedRecognizerLanguage": "bn",
+      "normalizedExpected": "অনেক ধন্যবাদ",
+      "normalizedRecognized": "अने दुनबत",
+      "characterSimilarity": 0.0952,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "befd1cb39b955bcc58128838c6f1604efa667390a5f522af928f1b320a2e4b8d",
+      "id": "where_is_the_toilet",
+      "languageCode": "bn",
+      "voiceGroup": "bn",
+      "url": "/assets/audio/bn-BD/where-is-the-toilet-befd1cb39b95-8ccf4aee.mp3",
+      "expected": "বাথরুম কোথায়?",
+      "registeredSha256": "8ccf4aeefdf4b0f9e02d10d2a1379a2c39623c3af5d729ba364326f0ae6e3fea",
+      "source": {
+        "provider": "piper",
+        "modelKey": "bn_BD-google-medium",
+        "modelSha256": "825dd8c2315957e0287a14b9744eca1852a688bc369ae33cf8d005b28d9e4ab1",
+        "modelRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+        "locale": "bn-BD"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "8ccf4aeefdf4b0f9e02d10d2a1379a2c39623c3af5d729ba364326f0ae6e3fea",
+      "byteLength": 14673,
+      "recognizerLanguage": "bn",
+      "decodedDurationSeconds": 1.37,
+      "recognized": "बाठोरुम कोठाल",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " बाठोरुम कोठाल",
+          "avgLogprob": -0.9119
+        }
+      ],
+      "reportedRecognizerLanguage": "bn",
+      "normalizedExpected": "বাথরুম কোথায়",
+      "normalizedRecognized": "बाठोरुम कोठाल",
+      "characterSimilarity": 0.0769,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "619d095a7fd5016d2338036f9b89711b1e499ca84f2fcd284ed834e0fcf1b74a",
+      "id": "yes",
+      "languageCode": "bn",
+      "voiceGroup": "bn",
+      "url": "/assets/audio/bn-BD/yes-619d095a7fd5-646a0697.mp3",
+      "expected": "হ্যাঁ",
+      "registeredSha256": "646a069798ad0b39fd15c0efa85f442d905e4bf09faff2431bd44fbf238803a3",
+      "source": {
+        "provider": "piper",
+        "modelKey": "bn_BD-google-medium",
+        "modelSha256": "825dd8c2315957e0287a14b9744eca1852a688bc369ae33cf8d005b28d9e4ab1",
+        "modelRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+        "locale": "bn-BD"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "646a069798ad0b39fd15c0efa85f442d905e4bf09faff2431bd44fbf238803a3",
+      "byteLength": 7881,
+      "recognizerLanguage": "bn",
+      "decodedDurationSeconds": 0.6966,
+      "recognized": "है",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 0.5,
+          "text": " है",
+          "avgLogprob": -1.0676
+        }
+      ],
+      "reportedRecognizerLanguage": "bn",
+      "normalizedExpected": "হ্যাঁ",
+      "normalizedRecognized": "है",
+      "characterSimilarity": 0.0,
+      "status": "inconclusive",
+      "reason": "short-utterance-needs-independent-review"
+    },
+    {
+      "key": "7b13e45cd890e1aaa6c9f1d526b749efc2f0c25ca5eafde8430d23e92d0b9e98",
+      "id": "excuse_me",
+      "languageCode": "is",
+      "voiceGroup": "is",
+      "url": "/assets/audio/is-IS/excuse-me-7b13e45cd890-4f3521c4.mp3",
+      "expected": "fyrirgefðu",
+      "registeredSha256": "4f3521c46ab0d4580018cb4d52555ea012a77e688dbdcb8f17c8813426f086cd",
+      "source": {
+        "provider": "piper",
+        "modelKey": "is_IS-bui-medium",
+        "modelSha256": "3a645b2d2850e4098f01f3765cece931836c03741e01a5cc514d09d39d37c05c",
+        "modelRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+        "locale": "is-IS"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "4f3521c46ab0d4580018cb4d52555ea012a77e688dbdcb8f17c8813426f086cd",
+      "byteLength": 10493,
+      "recognizerLanguage": "is",
+      "decodedDurationSeconds": 0.9521,
+      "recognized": "Fyrir kæðurðu.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " Fyrir kæðurðu.",
+          "avgLogprob": -0.685
+        }
+      ],
+      "reportedRecognizerLanguage": "is",
+      "normalizedExpected": "fyrirgefðu",
+      "normalizedRecognized": "fyrir kæðurðu",
+      "characterSimilarity": 0.6087,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "b453b1a40ba75467a276656a2e1c8bc9e265b19d93231f46922e9dfba8bfeb64",
+      "id": "good_evening",
+      "languageCode": "is",
+      "voiceGroup": "is",
+      "url": "/assets/audio/is-IS/good-evening-b453b1a40ba7-16a37eac.mp3",
+      "expected": "gott kvöld",
+      "registeredSha256": "16a37eacd5054bf05669fd29e91cc4b9e57b2405513981d6a22fc66bbda6ecc4",
+      "source": {
+        "provider": "piper",
+        "modelKey": "is_IS-bui-medium",
+        "modelSha256": "3a645b2d2850e4098f01f3765cece931836c03741e01a5cc514d09d39d37c05c",
+        "modelRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+        "locale": "is-IS"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "16a37eacd5054bf05669fd29e91cc4b9e57b2405513981d6a22fc66bbda6ecc4",
+      "byteLength": 8926,
+      "recognizerLanguage": "is",
+      "decodedDurationSeconds": 0.7895,
+      "recognized": "gott kvullt.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " gott kvullt.",
+          "avgLogprob": -0.7888
+        }
+      ],
+      "reportedRecognizerLanguage": "is",
+      "normalizedExpected": "gott kvöld",
+      "normalizedRecognized": "gott kvullt",
+      "characterSimilarity": 0.7619,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "be8a8015af52e13bd21ea93509ae62f2c5baf591aa7ea9bd5e3a0942eecf7da5",
+      "id": "good_morning",
+      "languageCode": "is",
+      "voiceGroup": "is",
+      "url": "/assets/audio/is-IS/good-morning-be8a8015af52-2b9e15dc.mp3",
+      "expected": "góðan daginn",
+      "registeredSha256": "2b9e15dca848c45f3b6fcad1b072d25df62d96575778e3fbf856c8d97d63c1d1",
+      "source": {
+        "provider": "piper",
+        "modelKey": "is_IS-bui-medium",
+        "modelSha256": "3a645b2d2850e4098f01f3765cece931836c03741e01a5cc514d09d39d37c05c",
+        "modelRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+        "locale": "is-IS"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "2b9e15dca848c45f3b6fcad1b072d25df62d96575778e3fbf856c8d97d63c1d1",
+      "byteLength": 11277,
+      "recognizerLanguage": "is",
+      "decodedDurationSeconds": 1.0449,
+      "recognized": "Góðan það índ.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " Góðan það índ.",
+          "avgLogprob": -0.7901
+        }
+      ],
+      "reportedRecognizerLanguage": "is",
+      "normalizedExpected": "góðan daginn",
+      "normalizedRecognized": "góðan það índ",
+      "characterSimilarity": 0.56,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "a3fb2ae79146b804505e0566002ef982ae2b0cf8c028d197e051e54d6b9d6392",
+      "id": "good_night",
+      "languageCode": "is",
+      "voiceGroup": "is",
+      "url": "/assets/audio/is-IS/good-night-a3fb2ae79146-ff6af0ed.mp3",
+      "expected": "góða nótt",
+      "registeredSha256": "ff6af0eda02b86774f19105c9380455f34bb7d680c8b083c397d0f593e2245b6",
+      "source": {
+        "provider": "piper",
+        "modelKey": "is_IS-bui-medium",
+        "modelSha256": "3a645b2d2850e4098f01f3765cece931836c03741e01a5cc514d09d39d37c05c",
+        "modelRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+        "locale": "is-IS"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "ff6af0eda02b86774f19105c9380455f34bb7d680c8b083c397d0f593e2245b6",
+      "byteLength": 10493,
+      "recognizerLanguage": "is",
+      "decodedDurationSeconds": 0.9521,
+      "recognized": "Góðan átt.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " Góðan átt.",
+          "avgLogprob": -0.9378
+        }
+      ],
+      "reportedRecognizerLanguage": "is",
+      "normalizedExpected": "góða nótt",
+      "normalizedRecognized": "góðan átt",
+      "characterSimilarity": 0.7778,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "07e5e768133cd66abb333484bbf633fc27e242596718c0282864181e841d3997",
+      "id": "goodbye",
+      "languageCode": "is",
+      "voiceGroup": "is",
+      "url": "/assets/audio/is-IS/goodbye-07e5e768133c-94136e24.mp3",
+      "expected": "bless",
+      "registeredSha256": "94136e24af2d55c708f5cc09029ca0d6e840e4e0ab0cd0e05beba5b0749b09f2",
+      "source": {
+        "provider": "piper",
+        "modelKey": "is_IS-bui-medium",
+        "modelSha256": "3a645b2d2850e4098f01f3765cece931836c03741e01a5cc514d09d39d37c05c",
+        "modelRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+        "locale": "is-IS"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "94136e24af2d55c708f5cc09029ca0d6e840e4e0ab0cd0e05beba5b0749b09f2",
+      "byteLength": 6575,
+      "recognizerLanguage": "is",
+      "decodedDurationSeconds": 0.5573,
+      "recognized": "Liss.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 0.5,
+          "text": " Liss.",
+          "avgLogprob": -1.1578
+        }
+      ],
+      "reportedRecognizerLanguage": "is",
+      "normalizedExpected": "bless",
+      "normalizedRecognized": "liss",
+      "characterSimilarity": 0.6667,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "fddb67eaf556b9dc1f66578672c7e03ee280fb9951cdd6c0118cfb4c8a02fa97",
+      "id": "hello",
+      "languageCode": "is",
+      "voiceGroup": "is",
+      "url": "/assets/audio/is-IS/hello-fddb67eaf556-a338236a.mp3",
+      "expected": "halló",
+      "registeredSha256": "a338236a52457e71219ce610eeb976841c94838bca2b27388f3fdde7ded9ca90",
+      "source": {
+        "provider": "piper",
+        "modelKey": "is_IS-bui-medium",
+        "modelSha256": "3a645b2d2850e4098f01f3765cece931836c03741e01a5cc514d09d39d37c05c",
+        "modelRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+        "locale": "is-IS"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "a338236a52457e71219ce610eeb976841c94838bca2b27388f3fdde7ded9ca90",
+      "byteLength": 8664,
+      "recognizerLanguage": "is",
+      "decodedDurationSeconds": 0.7779,
+      "recognized": "Það er núð.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " Það er núð.",
+          "avgLogprob": -1.1075
+        }
+      ],
+      "reportedRecognizerLanguage": "is",
+      "normalizedExpected": "halló",
+      "normalizedRecognized": "það er núð",
+      "characterSimilarity": 0.1333,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "8eb9aefde1be569e1b2ab75f13598bb99b232b71589a146e6b922a069d022701",
+      "id": "how_much",
+      "languageCode": "is",
+      "voiceGroup": "is",
+      "url": "/assets/audio/is-IS/how-much-8eb9aefde1be-1a01c7f5.mp3",
+      "expected": "hvað kostar þetta?",
+      "registeredSha256": "1a01c7f56c1bd0a09645dd634419c6618691e640ef901e804e32c0c1efe7baf6",
+      "source": {
+        "provider": "piper",
+        "modelKey": "is_IS-bui-medium",
+        "modelSha256": "3a645b2d2850e4098f01f3765cece931836c03741e01a5cc514d09d39d37c05c",
+        "modelRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+        "locale": "is-IS"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "1a01c7f56c1bd0a09645dd634419c6618691e640ef901e804e32c0c1efe7baf6",
+      "byteLength": 11538,
+      "recognizerLanguage": "is",
+      "decodedDurationSeconds": 1.0566,
+      "recognized": "það kost að þetta.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " það kost að þetta.",
+          "avgLogprob": -0.5941
+        }
+      ],
+      "reportedRecognizerLanguage": "is",
+      "normalizedExpected": "hvað kostar þetta",
+      "normalizedRecognized": "það kost að þetta",
+      "characterSimilarity": 0.8235,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "8f79daa819280d99e85f26fc79aba6e92522db941461f838330bc9e4a57d8ed8",
+      "id": "no",
+      "languageCode": "is",
+      "voiceGroup": "is",
+      "url": "/assets/audio/is-IS/no-8f79daa81928-e9e1c728.mp3",
+      "expected": "nei",
+      "registeredSha256": "e9e1c728757dd2bbe8e1565100a6c0bc4aa95008e6d0ea8a196d35941d1e6957",
+      "source": {
+        "provider": "piper",
+        "modelKey": "is_IS-bui-medium",
+        "modelSha256": "3a645b2d2850e4098f01f3765cece931836c03741e01a5cc514d09d39d37c05c",
+        "modelRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+        "locale": "is-IS"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "e9e1c728757dd2bbe8e1565100a6c0bc4aa95008e6d0ea8a196d35941d1e6957",
+      "byteLength": 7620,
+      "recognizerLanguage": "is",
+      "decodedDurationSeconds": 0.6734,
+      "recognized": "Það í.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " Það í.",
+          "avgLogprob": -0.9835
+        }
+      ],
+      "reportedRecognizerLanguage": "is",
+      "normalizedExpected": "nei",
+      "normalizedRecognized": "það í",
+      "characterSimilarity": 0.0,
+      "status": "inconclusive",
+      "reason": "short-utterance-needs-independent-review"
+    },
+    {
+      "key": "801974e57eaf290505f3d44ced04425476dfa36df2cbeb18043dc5a21e7a56bd",
+      "id": "please",
+      "languageCode": "is",
+      "voiceGroup": "is",
+      "url": "/assets/audio/is-IS/please-801974e57eaf-ad722a8a.mp3",
+      "expected": "vinsamlegast",
+      "registeredSha256": "ad722a8acf05019c5678e9d018e7607516be8a29f330c5eac8726c15cf680088",
+      "source": {
+        "provider": "piper",
+        "modelKey": "is_IS-bui-medium",
+        "modelSha256": "3a645b2d2850e4098f01f3765cece931836c03741e01a5cc514d09d39d37c05c",
+        "modelRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+        "locale": "is-IS"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "ad722a8acf05019c5678e9d018e7607516be8a29f330c5eac8726c15cf680088",
+      "byteLength": 11277,
+      "recognizerLanguage": "is",
+      "decodedDurationSeconds": 1.0217,
+      "recognized": "Vinsam last!",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " Vinsam last!",
+          "avgLogprob": -0.8156
+        }
+      ],
+      "reportedRecognizerLanguage": "is",
+      "normalizedExpected": "vinsamlegast",
+      "normalizedRecognized": "vinsam last",
+      "characterSimilarity": 0.8696,
+      "status": "inconclusive",
+      "reason": "possible-spelling-or-recognition-variant"
+    },
+    {
+      "key": "a3e3eb0b3c4e75891a610ebc68eafcd33b24ca0114789e584e6f0a395cf5953a",
+      "id": "thank_you",
+      "languageCode": "is",
+      "voiceGroup": "is",
+      "url": "/assets/audio/is-IS/thank-you-a3e3eb0b3c4e-5f2ed955.mp3",
+      "expected": "takk",
+      "registeredSha256": "5f2ed9552a48a429c5fb2ea29c9918917a038436be64731460285164b6f5991a",
+      "source": {
+        "provider": "piper",
+        "modelKey": "is_IS-bui-medium",
+        "modelSha256": "3a645b2d2850e4098f01f3765cece931836c03741e01a5cc514d09d39d37c05c",
+        "modelRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+        "locale": "is-IS"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "5f2ed9552a48a429c5fb2ea29c9918917a038436be64731460285164b6f5991a",
+      "byteLength": 7097,
+      "recognizerLanguage": "is",
+      "decodedDurationSeconds": 0.6154,
+      "recognized": "Það er það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það þa",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 0.61,
+          "text": " Það er það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það þa",
+          "avgLogprob": -0.1271
+        }
+      ],
+      "reportedRecognizerLanguage": "is",
+      "normalizedExpected": "takk",
+      "normalizedRecognized": "það er það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það það þa",
+      "characterSimilarity": 0.0066,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "1e073b56f729fd355cd2b3c7107a537a110a845a64dae77f4e893ab5e65389be",
+      "id": "thank_you_very_much",
+      "languageCode": "is",
+      "voiceGroup": "is",
+      "url": "/assets/audio/is-IS/thank-you-very-much-1e073b56f729-9aa6bb9d.mp3",
+      "expected": "þakka þér fyrir",
+      "registeredSha256": "9aa6bb9d97b9a5e4bf40436ba2f08947f8628481eb6d3c653963b14c2c04eefe",
+      "source": {
+        "provider": "piper",
+        "modelKey": "is_IS-bui-medium",
+        "modelSha256": "3a645b2d2850e4098f01f3765cece931836c03741e01a5cc514d09d39d37c05c",
+        "modelRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+        "locale": "is-IS"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "9aa6bb9d97b9a5e4bf40436ba2f08947f8628481eb6d3c653963b14c2c04eefe",
+      "byteLength": 13628,
+      "recognizerLanguage": "is",
+      "decodedDurationSeconds": 1.2655,
+      "recognized": "farka fyrir fyrir.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " farka fyrir fyrir.",
+          "avgLogprob": -0.4751
+        }
+      ],
+      "reportedRecognizerLanguage": "is",
+      "normalizedExpected": "þakka þér fyrir",
+      "normalizedRecognized": "farka fyrir fyrir",
+      "characterSimilarity": 0.6875,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "14b65bcb5d1d9fcf60a9737c66c2089e256b8a4a32cc324e673e2dd80688e25e",
+      "id": "where_is_the_toilet",
+      "languageCode": "is",
+      "voiceGroup": "is",
+      "url": "/assets/audio/is-IS/where-is-the-toilet-14b65bcb5d1d-23e43357.mp3",
+      "expected": "hvar er klósettið?",
+      "registeredSha256": "23e433570d83836ef0fd086c73e0184b65a6280048e7836b7b84a9e158a824bf",
+      "source": {
+        "provider": "piper",
+        "modelKey": "is_IS-bui-medium",
+        "modelSha256": "3a645b2d2850e4098f01f3765cece931836c03741e01a5cc514d09d39d37c05c",
+        "modelRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+        "locale": "is-IS"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "23e433570d83836ef0fd086c73e0184b65a6280048e7836b7b84a9e158a824bf",
+      "byteLength": 13889,
+      "recognizerLanguage": "is",
+      "decodedDurationSeconds": 1.2888,
+      "recognized": "Það er klósætit.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " Það er klósætit.",
+          "avgLogprob": -0.6108
+        }
+      ],
+      "reportedRecognizerLanguage": "is",
+      "normalizedExpected": "hvar er klósettið",
+      "normalizedRecognized": "það er klósætit",
+      "characterSimilarity": 0.6875,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "9a0843c697484a203cd78cfc8862ad297bc602971f080c27bd005732257c12d2",
+      "id": "yes",
+      "languageCode": "is",
+      "voiceGroup": "is",
+      "url": "/assets/audio/is-IS/yes-9a0843c69748-1e8f9206.mp3",
+      "expected": "já",
+      "registeredSha256": "1e8f9206d14f2840fea6d239d01476ad48bfa99344a0389ac422fd61ee634236",
+      "source": {
+        "provider": "piper",
+        "modelKey": "is_IS-bui-medium",
+        "modelSha256": "3a645b2d2850e4098f01f3765cece931836c03741e01a5cc514d09d39d37c05c",
+        "modelRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+        "locale": "is-IS"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "1e8f9206d14f2840fea6d239d01476ad48bfa99344a0389ac422fd61ee634236",
+      "byteLength": 5791,
+      "recognizerLanguage": "is",
+      "decodedDurationSeconds": 0.4761,
+      "recognized": "Jó.",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 0.5,
+          "text": " Jó.",
+          "avgLogprob": -0.9371
+        }
+      ],
+      "reportedRecognizerLanguage": "is",
+      "normalizedExpected": "já",
+      "normalizedRecognized": "jó",
+      "characterSimilarity": 0.5,
+      "status": "inconclusive",
+      "reason": "short-utterance-needs-independent-review"
+    },
+    {
+      "key": "482792b6fc64d979017c613000ab93a8c2f4b85f683011520e56f118935a7ce0",
+      "id": "excuse_me",
+      "languageCode": "ur",
+      "voiceGroup": "ur",
+      "url": "/assets/audio/ur-PK/excuse-me-482792b6fc64-7439ac4f.mp3",
+      "expected": "مُعاف کِیجِیے",
+      "registeredSha256": "7439ac4facd98a5ea49e5243af685cc9efe3f95be510eb1d11edd86ac195eb20",
+      "source": {
+        "provider": "piper",
+        "modelKey": "ur_PK-fasih-medium",
+        "modelSha256": "dd90575d8729222b1a90b3fc7137118588f7e3c89c41e4b88dfc8e4194313522",
+        "modelRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+        "locale": "ur-PK"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "7439ac4facd98a5ea49e5243af685cc9efe3f95be510eb1d11edd86ac195eb20",
+      "byteLength": 8664,
+      "recognizerLanguage": "ur",
+      "decodedDurationSeconds": 0.7663,
+      "recognized": "موف کی دیئے",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 0.8,
+          "text": " موف کی دیئے",
+          "avgLogprob": -0.6841
+        }
+      ],
+      "reportedRecognizerLanguage": "ur",
+      "normalizedExpected": "مُعاف کِیجِیے",
+      "normalizedRecognized": "موف کی دیئے",
+      "characterSimilarity": 0.5833,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "e3c4ca853768e660750e0bf13e30476638867d0b91f7502b108df77f13e07c0c",
+      "id": "good_evening",
+      "languageCode": "ur",
+      "voiceGroup": "ur",
+      "url": "/assets/audio/ur-PK/good-evening-e3c4ca853768-c2b8efde.mp3",
+      "expected": "شام بَخَیر",
+      "registeredSha256": "c2b8efde4adca94225809616cbdce740879d19a0ba9d573f969f2501232eb517",
+      "source": {
+        "provider": "piper",
+        "modelKey": "ur_PK-fasih-medium",
+        "modelSha256": "dd90575d8729222b1a90b3fc7137118588f7e3c89c41e4b88dfc8e4194313522",
+        "modelRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+        "locale": "ur-PK"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "c2b8efde4adca94225809616cbdce740879d19a0ba9d573f969f2501232eb517",
+      "byteLength": 7358,
+      "recognizerLanguage": "ur",
+      "decodedDurationSeconds": 0.6386,
+      "recognized": "شام بکہ",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": " شام بکہ",
+          "avgLogprob": -0.5494
+        }
+      ],
+      "reportedRecognizerLanguage": "ur",
+      "normalizedExpected": "شام بَخَیر",
+      "normalizedRecognized": "شام بکہ",
+      "characterSimilarity": 0.5882,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "9776917dd7e2c12251e5030cf2ab743c3e8e65df59654db2e66b7f8a5c9d0848",
+      "id": "good_morning",
+      "languageCode": "ur",
+      "voiceGroup": "ur",
+      "url": "/assets/audio/ur-PK/good-morning-9776917dd7e2-b62b617b.mp3",
+      "expected": "صُبْح بَخَیر",
+      "registeredSha256": "b62b617b1bdabac51430aa8ce1d64e8e8aa867582082a3766c5222eb453d4954",
+      "source": {
+        "provider": "piper",
+        "modelKey": "ur_PK-fasih-medium",
+        "modelSha256": "dd90575d8729222b1a90b3fc7137118588f7e3c89c41e4b88dfc8e4194313522",
+        "modelRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+        "locale": "ur-PK"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "b62b617b1bdabac51430aa8ce1d64e8e8aa867582082a3766c5222eb453d4954",
+      "byteLength": 6052,
+      "recognizerLanguage": "ur",
+      "decodedDurationSeconds": 0.5225,
+      "recognized": "سبا بہر",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 0.5,
+          "text": " سبا بہر",
+          "avgLogprob": -0.5975
+        }
+      ],
+      "reportedRecognizerLanguage": "ur",
+      "normalizedExpected": "صُبْح بَخَیر",
+      "normalizedRecognized": "سبا بہر",
+      "characterSimilarity": 0.4211,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "d65dc154ca4a72536399161ef4a75d60af3105cb7001c70386b10b4b74f73fe4",
+      "id": "good_night",
+      "languageCode": "ur",
+      "voiceGroup": "ur",
+      "url": "/assets/audio/ur-PK/good-night-d65dc154ca4a-e00b2fdd.mp3",
+      "expected": "شَب بَخَیر",
+      "registeredSha256": "e00b2fddde3b24da43c245c4dfaacd4cf715617644662c53f2fb44fa65bd847a",
+      "source": {
+        "provider": "piper",
+        "modelKey": "ur_PK-fasih-medium",
+        "modelSha256": "dd90575d8729222b1a90b3fc7137118588f7e3c89c41e4b88dfc8e4194313522",
+        "modelRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+        "locale": "ur-PK"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "e00b2fddde3b24da43c245c4dfaacd4cf715617644662c53f2fb44fa65bd847a",
+      "byteLength": 7097,
+      "recognizerLanguage": "ur",
+      "decodedDurationSeconds": 0.6154,
+      "recognized": "شاید بھاک ہے",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 0.72,
+          "text": " شاید بھاک ہے",
+          "avgLogprob": -0.8757
+        }
+      ],
+      "reportedRecognizerLanguage": "ur",
+      "normalizedExpected": "شَب بَخَیر",
+      "normalizedRecognized": "شاید بھاک ہے",
+      "characterSimilarity": 0.2727,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "d07ce7238fe41a4188aaaa4c7acf55adf3196f518bf0f29db10cf9c96e2d6f59",
+      "id": "goodbye",
+      "languageCode": "ur",
+      "voiceGroup": "ur",
+      "url": "/assets/audio/ur-PK/goodbye-d07ce7238fe4-b7d54186.mp3",
+      "expected": "خُدا حافِظ",
+      "registeredSha256": "b7d54186596c82ca897f2466090463c4e0f9de4c5f0157bec95f6f315fc257b9",
+      "source": {
+        "provider": "piper",
+        "modelKey": "ur_PK-fasih-medium",
+        "modelSha256": "dd90575d8729222b1a90b3fc7137118588f7e3c89c41e4b88dfc8e4194313522",
+        "modelRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+        "locale": "ur-PK"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "b7d54186596c82ca897f2466090463c4e0f9de4c5f0157bec95f6f315fc257b9",
+      "byteLength": 7620,
+      "recognizerLanguage": "ur",
+      "decodedDurationSeconds": 0.6734,
+      "recognized": "کوئی دا حافی",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 0.68,
+          "text": " کوئی دا حافی",
+          "avgLogprob": -0.721
+        }
+      ],
+      "reportedRecognizerLanguage": "ur",
+      "normalizedExpected": "خُدا حافِظ",
+      "normalizedRecognized": "کوئی دا حافی",
+      "characterSimilarity": 0.5455,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "f5477af44f6934c2f6ffb7ffb94e7e281c646dcbb130fb79eb2c535a1ee605cf",
+      "id": "hello",
+      "languageCode": "ur",
+      "voiceGroup": "ur",
+      "url": "/assets/audio/ur-PK/hello-f5477af44f69-68347e8c.mp3",
+      "expected": "سَلام عَلَیکُم",
+      "registeredSha256": "68347e8cd70e0086bcb5c8c61df46020e5ac1500c08732552f4d7c7778f5377b",
+      "source": {
+        "provider": "piper",
+        "modelKey": "ur_PK-fasih-medium",
+        "modelSha256": "dd90575d8729222b1a90b3fc7137118588f7e3c89c41e4b88dfc8e4194313522",
+        "modelRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+        "locale": "ur-PK"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "68347e8cd70e0086bcb5c8c61df46020e5ac1500c08732552f4d7c7778f5377b",
+      "byteLength": 8926,
+      "recognizerLanguage": "ur",
+      "decodedDurationSeconds": 0.7895,
+      "recognized": "سلام علیکم",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 0.8,
+          "text": " سلام علیکم",
+          "avgLogprob": -0.3431
+        }
+      ],
+      "reportedRecognizerLanguage": "ur",
+      "normalizedExpected": "سَلام عَلَیکُم",
+      "normalizedRecognized": "سلام علیکم",
+      "characterSimilarity": 0.8333,
+      "status": "inconclusive",
+      "reason": "diacritic-variant-needs-independent-review"
+    },
+    {
+      "key": "4fb84da54ad0cbf7d5832df7221e270dc19108666c3f5a468ce2d6138983ca9e",
+      "id": "how_much",
+      "languageCode": "ur",
+      "voiceGroup": "ur",
+      "url": "/assets/audio/ur-PK/how-much-4fb84da54ad0-fda0cb23.mp3",
+      "expected": "یہ کتنے کا ہے؟",
+      "registeredSha256": "fda0cb233811e4828d41efb9e26747a4167d0d421e60216a5739de34e3e88b14",
+      "source": {
+        "provider": "piper",
+        "modelKey": "ur_PK-fasih-medium",
+        "modelSha256": "dd90575d8729222b1a90b3fc7137118588f7e3c89c41e4b88dfc8e4194313522",
+        "modelRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+        "locale": "ur-PK"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "fda0cb233811e4828d41efb9e26747a4167d0d421e60216a5739de34e3e88b14",
+      "byteLength": 8403,
+      "recognizerLanguage": "ur",
+      "decodedDurationSeconds": 0.7431,
+      "recognized": "یہ کتنے کا ہے",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 0.8,
+          "text": " یہ کتنے کا ہے",
+          "avgLogprob": -0.3714
+        }
+      ],
+      "reportedRecognizerLanguage": "ur",
+      "normalizedExpected": "یہ کتنے کا ہے",
+      "normalizedRecognized": "یہ کتنے کا ہے",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "70d2e440cc686b1551c4354ba593480df9b29a39da57c2cf08d89414d1df30f8",
+      "id": "no",
+      "languageCode": "ur",
+      "voiceGroup": "ur",
+      "url": "/assets/audio/ur-PK/no-70d2e440cc68-8d852b8d.mp3",
+      "expected": "نہیں",
+      "registeredSha256": "8d852b8d8b2c41d7ee3948fff9eb73564a21a5c1bfa554c219c25973b1bd4c6b",
+      "source": {
+        "provider": "piper",
+        "modelKey": "ur_PK-fasih-medium",
+        "modelSha256": "dd90575d8729222b1a90b3fc7137118588f7e3c89c41e4b88dfc8e4194313522",
+        "modelRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+        "locale": "ur-PK"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "8d852b8d8b2c41d7ee3948fff9eb73564a21a5c1bfa554c219c25973b1bd4c6b",
+      "byteLength": 3962,
+      "recognizerLanguage": "ur",
+      "decodedDurationSeconds": 0.3135,
+      "recognized": "ای",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 0.5,
+          "text": " ای",
+          "avgLogprob": -0.4605
+        }
+      ],
+      "reportedRecognizerLanguage": "ur",
+      "normalizedExpected": "نہیں",
+      "normalizedRecognized": "ای",
+      "characterSimilarity": 0.3333,
+      "status": "inconclusive",
+      "reason": "short-utterance-needs-independent-review"
+    },
+    {
+      "key": "87ea844d6ec2a720767630a12497fa62b051474b559897da3f868127de3c1d35",
+      "id": "please",
+      "languageCode": "ur",
+      "voiceGroup": "ur",
+      "url": "/assets/audio/ur-PK/please-87ea844d6ec2-215d82b6.mp3",
+      "expected": "لُطْفاً",
+      "registeredSha256": "215d82b6170a0694741a3430e0de6f455844a642e2f3471775cac52023cd9222",
+      "source": {
+        "provider": "piper",
+        "modelKey": "ur_PK-fasih-medium",
+        "modelSha256": "dd90575d8729222b1a90b3fc7137118588f7e3c89c41e4b88dfc8e4194313522",
+        "modelRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+        "locale": "ur-PK"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "215d82b6170a0694741a3430e0de6f455844a642e2f3471775cac52023cd9222",
+      "byteLength": 5530,
+      "recognizerLanguage": "ur",
+      "decodedDurationSeconds": 0.4528,
+      "recognized": "جیر فاہن",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 0.5,
+          "text": " جیر فاہن",
+          "avgLogprob": -0.8313
+        }
+      ],
+      "reportedRecognizerLanguage": "ur",
+      "normalizedExpected": "لُطْفاً",
+      "normalizedRecognized": "جیر فاہن",
+      "characterSimilarity": 0.2667,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "7f6a6350d90abf016b83d420d823dfc31d1df4e3810be5d6015ab97ebf7433ca",
+      "id": "thank_you",
+      "languageCode": "ur",
+      "voiceGroup": "ur",
+      "url": "/assets/audio/ur-PK/thank-you-7f6a6350d90a-9e4d7e3d.mp3",
+      "expected": "شُکْرِیَہ",
+      "registeredSha256": "9e4d7e3d02d19f9bb4f8dc7395bbad750b66ce2aff94a70683c8ff7de09df04b",
+      "source": {
+        "provider": "piper",
+        "modelKey": "ur_PK-fasih-medium",
+        "modelSha256": "dd90575d8729222b1a90b3fc7137118588f7e3c89c41e4b88dfc8e4194313522",
+        "modelRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+        "locale": "ur-PK"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "9e4d7e3d02d19f9bb4f8dc7395bbad750b66ce2aff94a70683c8ff7de09df04b",
+      "byteLength": 5269,
+      "recognizerLanguage": "ur",
+      "decodedDurationSeconds": 0.4412,
+      "recognized": "چکیا",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 0.5,
+          "text": " چکیا",
+          "avgLogprob": -0.5966
+        }
+      ],
+      "reportedRecognizerLanguage": "ur",
+      "normalizedExpected": "شُکْرِیَہ",
+      "normalizedRecognized": "چکیا",
+      "characterSimilarity": 0.3077,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "60d447daede5b13689da486361153f2ca1243163ac55674f5290d7920d6aa6aa",
+      "id": "thank_you_very_much",
+      "languageCode": "ur",
+      "voiceGroup": "ur",
+      "url": "/assets/audio/ur-PK/thank-you-very-much-60d447daede5-45ed256c.mp3",
+      "expected": "بہت شکریہ",
+      "registeredSha256": "45ed256cb39b69c721602931a31546dd7b30498173c7913944fb30492530f170",
+      "source": {
+        "provider": "piper",
+        "modelKey": "ur_PK-fasih-medium",
+        "modelSha256": "dd90575d8729222b1a90b3fc7137118588f7e3c89c41e4b88dfc8e4194313522",
+        "modelRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+        "locale": "ur-PK"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "45ed256cb39b69c721602931a31546dd7b30498173c7913944fb30492530f170",
+      "byteLength": 9448,
+      "recognizerLanguage": "ur",
+      "decodedDurationSeconds": 0.8476,
+      "recognized": "بہت شکریہ",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 0.8,
+          "text": " بہت شکریہ",
+          "avgLogprob": -0.2916
+        }
+      ],
+      "reportedRecognizerLanguage": "ur",
+      "normalizedExpected": "بہت شکریہ",
+      "normalizedRecognized": "بہت شکریہ",
+      "characterSimilarity": 1.0,
+      "status": "machine-match",
+      "reason": "normalized-text-match"
+    },
+    {
+      "key": "af5af5f0cf607517ba96568b1c11c528d6b6cddb936619239b4fc08f1f6b0d07",
+      "id": "where_is_the_toilet",
+      "languageCode": "ur",
+      "voiceGroup": "ur",
+      "url": "/assets/audio/ur-PK/where-is-the-toilet-af5af5f0cf60-e3b59c26.mp3",
+      "expected": "پاخانَہ کَہاں ہَے؟",
+      "registeredSha256": "e3b59c26806faa0a36a001108dbffd5927c6af486f0875d33bc6ce5715a1dff4",
+      "source": {
+        "provider": "piper",
+        "modelKey": "ur_PK-fasih-medium",
+        "modelSha256": "dd90575d8729222b1a90b3fc7137118588f7e3c89c41e4b88dfc8e4194313522",
+        "modelRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+        "locale": "ur-PK"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "e3b59c26806faa0a36a001108dbffd5927c6af486f0875d33bc6ce5715a1dff4",
+      "byteLength": 9709,
+      "recognizerLanguage": "ur",
+      "decodedDurationSeconds": 0.8824,
+      "recognized": "آخانہ کہاں ہے",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 1.0,
+          "text": " آخانہ کہاں ہے",
+          "avgLogprob": -0.3928
+        }
+      ],
+      "reportedRecognizerLanguage": "ur",
+      "normalizedExpected": "پاخانَہ کَہاں ہَے",
+      "normalizedRecognized": "آخانہ کہاں ہے",
+      "characterSimilarity": 0.8,
+      "status": "mismatch",
+      "reason": "recognized-content-differs-review-required"
+    },
+    {
+      "key": "83e8c0981d94537d00e6fe3ae48ee4f14364d79c3a88c48f17d15eb7acf26199",
+      "id": "yes",
+      "languageCode": "ur",
+      "voiceGroup": "ur",
+      "url": "/assets/audio/ur-PK/yes-83e8c0981d94-222301f7.mp3",
+      "expected": "ہاں",
+      "registeredSha256": "222301f78a7e8944f8cadaceae4e457353ad971bf7eee8f5447cd0d0883c422e",
+      "source": {
+        "provider": "piper",
+        "modelKey": "ur_PK-fasih-medium",
+        "modelSha256": "dd90575d8729222b1a90b3fc7137118588f7e3c89c41e4b88dfc8e4194313522",
+        "modelRevision": "5ec43b186ef915a195d3ddbcfd9916e76c503c3f",
+        "locale": "ur-PK"
+      },
+      "nativeSpeakerApproved": false,
+      "audioSha256": "222301f78a7e8944f8cadaceae4e457353ad971bf7eee8f5447cd0d0883c422e",
+      "byteLength": 3962,
+      "recognizerLanguage": "ur",
+      "decodedDurationSeconds": 0.2903,
+      "recognized": "کیا؟",
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 0.5,
+          "text": " کیا؟",
+          "avgLogprob": -0.7143
+        }
+      ],
+      "reportedRecognizerLanguage": "ur",
+      "normalizedExpected": "ہاں",
+      "normalizedRecognized": "کیا",
+      "characterSimilarity": 0.3333,
+      "status": "inconclusive",
+      "reason": "short-utterance-needs-independent-review"
+    }
+  ],
+  "summary": {
+    "selected": 39,
+    "checked": 39,
+    "statusCounts": {
+      "inconclusive": 8,
+      "machine-match": 2,
+      "mismatch": 29
+    },
+    "complete": true,
+    "allSelectedMachineMatches": false,
+    "nativeSpeakerApproved": false
+  }
+}

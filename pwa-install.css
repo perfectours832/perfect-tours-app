@@ -1,19 +1,93 @@
-/* A compact install action inside Contact; the holiday cover stays unchanged. */
+/* A discreet client-only install row; instructions belong to a modal, never an expanding card. */
 #clientInstall[hidden], #clientInstall [hidden] { display: none !important; }
-#clientInstall { margin-top: 14px; min-width: 0; }
-#clientInstall .pt-install-card { padding: 16px; border: 1px solid var(--edge, #e5dfd3); border-radius: 13px; background: var(--paper, #fffefa); color: var(--ink, #17374a); }
-#clientInstall .pt-install-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
-#clientInstall .pt-install-icon { flex: 0 0 auto; display: grid; place-items: center; width: 40px; height: 44px; border: 1px solid #e7ddc9; border-radius: 10px; color: #94763b; background: #f5f0e5; }
-#clientInstall .pt-install-icon svg { width: 22px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+#clientInstall { margin-top: 12px; min-width: 0; }
+#clientInstall .pt-install-card {
+  display: flex; align-items: center; gap: 12px;
+  min-height: 66px; padding: 11px 12px;
+  border: 1px solid var(--edge, #e5dfd3);
+  border-radius: 14px; background: var(--paper, #fffefa);
+  color: var(--ink, #17374a);
+}
+#clientInstall .pt-install-header {
+  display: flex; flex: 1 1 auto; align-items: center;
+  gap: 10px; min-width: 0;
+}
+#clientInstall .pt-install-icon {
+  flex: 0 0 35px; display: grid; place-items: center;
+  width: 35px; height: 35px; border: 1px solid #e7ddc9;
+  border-radius: 10px; overflow: hidden; background: #f5f0e5;
+}
+#clientInstall .pt-install-icon img { width: 28px; height: 28px; object-fit: contain; }
 #clientInstall .pt-install-header > div { min-width: 0; }
-#clientInstall h3 { margin: 0 0 3px; font-size: 14px; font-weight: 500; line-height: 1.5; overflow-wrap: anywhere; }
-#clientInstall .pt-install-header p { margin: 0; font-size: 11px; color: #62716e; line-height: 1.7; }
-#clientInstall .pt-install-button { display: block; width: 100%; min-height: 46px; padding: 11px 14px; border: 1px solid var(--navy, #102d42); border-radius: 9px; background: var(--navy, #102d42); color: #fff; font: inherit; font-size: 13px; font-weight: 500; line-height: 1.6; cursor: pointer; }
+#clientInstall h3 {
+  margin: 0 0 2px; font-size: 13px; font-weight: 650;
+  line-height: 1.4; overflow-wrap: anywhere;
+}
+#clientInstall .pt-install-header p {
+  margin: 0; font-size: 11px; color: #687779; line-height: 1.4;
+}
+#clientInstall .pt-install-button {
+  flex: 0 0 auto; display: inline-flex; align-items: center;
+  justify-content: center; min-width: 82px; min-height: 42px;
+  max-width: 126px; padding: 8px 13px;
+  border: 1px solid #a18a63; border-radius: 10px;
+  background: #f7f3e9; color: #304855; -webkit-text-fill-color: #304855;
+  font: inherit; font-size: 12px; font-weight: 700;
+  line-height: 1.35; text-align: center; cursor: pointer;
+}
 #clientInstall .pt-install-button:disabled { opacity: .7; cursor: wait; }
-#clientInstall .pt-install-button:focus-visible { outline: 3px solid #b28a48; outline-offset: 3px; }
-#clientInstall .pt-install-status { margin: 10px 0 0; color: #635b42; font-size: 11px; line-height: 1.8; }
-#clientInstall .pt-install-instructions { margin-top: 13px; padding-top: 12px; border-top: 1px solid #ebe5d9; color: #526874; font-size: 12px; line-height: 1.9; overflow-wrap: anywhere; }
-#clientInstall .pt-install-instructions > p { margin: 0 0 8px; }
-#clientInstall .pt-install-instructions ol { margin: 0; padding-inline-start: 20px; }
-#clientInstall .pt-install-instructions li + li { margin-top: 7px; }
-#clientInstall .pt-install-instructions .pt-install-connection { margin: 11px 0 0; color: #7d683d; font-size: 10px; }
+#clientInstall .pt-install-button:focus-visible,
+#clientInstall .pt-install-close:focus-visible {
+  outline: 3px solid #b28a48; outline-offset: 3px;
+}
+
+/* A real browser modal keeps setup guidance off the normal Contact page. */
+#clientInstall dialog.pt-install-instructions:not([open]) { display: none !important; }
+#clientInstall dialog.pt-install-instructions {
+  position: fixed; box-sizing: border-box;
+  width: min(410px, calc(100vw - 28px));
+  max-width: calc(100vw - 28px); max-height: calc(100dvh - 36px);
+  margin: auto; padding: 0; overflow: auto;
+  border: 1px solid #ded5c2; border-radius: 19px;
+  background: #fffefa; color: #17374a;
+  box-shadow: 0 22px 75px rgba(16, 45, 66, .23);
+  font-family: 'Heebo', Arial, sans-serif;
+  text-align: start;
+}
+#clientInstall dialog.pt-install-instructions::backdrop {
+  background: rgba(12, 31, 45, .54);
+}
+#clientInstall .pt-install-sheet { padding: 20px; }
+#clientInstall .pt-install-guide-header {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; margin-bottom: 15px;
+}
+#clientInstall .pt-install-guide-header h3 { font-size: 18px; margin: 0; }
+#clientInstall .pt-install-close {
+  display: grid; flex: 0 0 36px; place-items: center;
+  width: 36px; height: 36px; padding: 0;
+  border: 1px solid #e1dbcf; border-radius: 10px;
+  background: #f7f4ed; color: #294456; font: inherit;
+  font-size: 24px; font-weight: 400; cursor: pointer;
+}
+#clientInstall .pt-install-manual {
+  margin: 0 0 12px; color: #516571; font-size: 13px;
+  line-height: 1.65;
+}
+#clientInstall .pt-install-instructions ol {
+  margin: 0; padding-inline-start: 22px;
+  font-size: 13px; line-height: 1.85;
+}
+#clientInstall .pt-install-instructions li { padding-inline-start: 4px; }
+#clientInstall .pt-install-instructions li + li { margin-top: 8px; }
+#clientInstall .pt-install-status {
+  margin: 0 0 12px; color: #735d3c; font-size: 12px; line-height: 1.65;
+}
+@media (max-width: 360px) {
+  #clientInstall .pt-install-card { gap: 7px; padding: 10px; }
+  #clientInstall .pt-install-header { gap: 7px; }
+  #clientInstall .pt-install-icon { flex-basis: 30px; width: 30px; height: 30px; }
+  #clientInstall .pt-install-icon img { width: 25px; height: 25px; }
+  #clientInstall .pt-install-button { min-width: 72px; padding-inline: 9px; }
+  #clientInstall .pt-install-sheet { padding: 16px; }
+}

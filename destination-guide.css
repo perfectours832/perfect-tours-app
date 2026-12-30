@@ -162,3 +162,4 @@
   .destination-guide .dg-phrase-meaning > strong { font-size: 14px; }
   .destination-guide .dg-phrase-phonetic { font-size: 12px; }
 }
+/* Phrasebook audio downloads operate silently, without an inline manager. */

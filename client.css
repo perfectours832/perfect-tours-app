@@ -179,3 +179,17 @@
 #clientPage .pt-hotel-name { margin: 0 0 10px; font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
 #clientPage .pt-document-group h3 { margin: 12px 3px 0; font-size: 11px; line-height: 1.5; color: #80682f; font-weight: 500; }
 body:has(#clientPage:not(.hidden)) > .toast { bottom: calc(90px + env(safe-area-inset-bottom)); }
+
+/* Public app shell; itinerary data is stored separately as AES-GCM ciphertext. */
+#clientPage .pt-flight-banner {
+  margin: 0; padding: 10px 16px; position: relative; z-index: 5;
+  background: #f4e9d4; color: #514020; font-size: 12px;
+  font-weight: 600; line-height: 1.5; text-align: center;
+}
+#clientPage .pt-auto-offline-card[hidden], #clientPage .pt-auto-offline-status[hidden] { display: none !important; }
+#clientPage .pt-auto-offline-card { margin: 7px 3px 0; }
+#clientPage .pt-auto-offline-card.pt-auto-offline-error {
+  margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid #efd8c8; background: #fff8f3;
+}
+#clientPage .pt-auto-offline-status { margin: 0; color: #8a513d; font-size: 12px; line-height: 1.6; }

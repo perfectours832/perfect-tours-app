@@ -33,6 +33,70 @@ test('reference-based enrichment expands all generic country tips and facts with
     }
   }
 });
+test('official Israeli travel resources are linked for all overseas generic guides, never for Israel or Antarctica',()=>{
+  const generic=guides.filter(g=>g.generic);
+  assert.equal(generic.length,251);
+  const mission='https://www.gov.il/he/departments/dynamiccollectors/israeli-consular-services';
+  const warning='https://www.gov.il/he/departments/dynamiccollectors/travel-warnings-nsc';
+  let overseas=0;
+  for(const g of generic){
+    const entries=(g.embassy||[]);
+    assert.ok(!entries.some(e=>/google.com\/search/.test(e.url)),g.code+' no unofficial embassy Google search');
+    if(['IL','AQ'].includes(g.code)){
+      assert.equal(entries.some(e=>e.url===mission),false,g.code+' is not an overseas destination');
+      assert.equal(g.tips.some(t=>t.sourceId==='israel-nsc-travel-warnings'),false,g.code+' no outbound travel warnings');
+      continue;
+    }
+    overseas++;
+    const found=entries.find(e=>e.url===mission);
+    assert.ok(found,g.code+' should link the real MFA mission directory');
+    assert.ok(/לא בכל יעד/.test(found.text.he),g.code+' must not promise an in-country mission');
+    assert.ok(g.sources.some(s=>s.id==='israel-missions-directory'&&s.url===mission),g.code+' MFA attribution');
+    assert.ok(g.sources.some(s=>s.id==='israel-nsc-travel-warnings'&&s.url===warning),g.code+' advisory attribution');
+    assert.ok(g.tips.some(item=>item.sourceId==='israel-nsc-travel-warnings'),g.code+' official travel warnings linked from tips');
+    assert.equal(g.contentQuality.lastVerified,null,g.code+' source links do not certify live accuracy');
+  }
+  assert.equal(overseas,249);
+});
+
+test('only 27 EU member states receive sourced 112; non-EU emergency numbers are never guessed',()=>{
+  const eu=new Set(['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU',
+    'IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE']);
+  assert.equal(eu.size,27);
+  const generic=guides.filter(g=>g.generic);
+  let added=0;
+  for(const g of generic){
+    const number=(g.emergency||[]).filter(item=>item.number==='112');
+    if(eu.has(g.code)){
+      assert.equal(number.length,1,g.code+' verified 112');
+      assert.equal(number[0].sourceId,'eu-emergency-112',g.code);
+      assert.ok(g.sources.some(s=>s.id==='eu-emergency-112'&&s.url==='https://digital-strategy.ec.europa.eu/en/policies/112'),g.code);
+      added++;
+    }else{
+      assert.equal(number.length,0,g.code+' cannot infer 112 outside the EU');
+      assert.equal(g.sources.filter(s=>s.id==='eu-emergency-112').length,0,g.code);
+    }
+  }
+  assert.equal(added,27);
+  assert.equal(runtime.DestinationCatalog.get('GE').emergency[0].number,'112',
+    'Georgia retains its separately sourced curated emergency number');
+});
+
+test('practical information appears in the actual guide without adding a new dictionary or changing the six tiles',()=>{
+  const doc={hidden:false,addEventListener(){},removeEventListener(){},createElement(){return {}}};
+  const host={innerHTML:'',ownerDocument:doc,dataset:{},classList:{add(){},remove(){}},
+    setAttribute(){},removeAttribute(){},querySelector(){return null;},querySelectorAll(){return []},
+    addEventListener(){},removeEventListener(){}};
+  const mounted=runtime.DestinationGuide.mount(host,{trip:{destination:'איטליה'},language:'he'});
+  assert.equal((host.innerHTML.match(/data-guide-card=/g)||[]).length,6);
+  assert.match(host.innerHTML,/dg-travel/);
+  assert.match(host.innerHTML,/tel:112/);
+  assert.match(host.innerHTML,/israeli-consular-services/);
+  assert.match(host.innerHTML,/travel-warnings-nsc/);
+  assert.match(host.innerHTML,/מדברים מקומית/);
+  mounted.destroy();
+});
+
 test('a curated guide and a test-only reference object are not mutated',()=>{
   const curated=runtime.DestinationCatalog.get('GE');
   assert.ok(!curated.generic);

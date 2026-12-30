@@ -9,6 +9,8 @@
     "test:browser": "node --test test/browser.test.js",
     "test:feedback": "node --test test/feedback*.test.js",
     "test:database": "bash scripts/test-database.sh",
+    "audio:import": "node scripts/import-phrase-audio.js",
+    "audio:coverage": "node scripts/audit-phrase-audio.js --check",
     "start": "python3 -m http.server 4173 --bind 127.0.0.1"
   },
   "devDependencies": {

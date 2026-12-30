@@ -20,7 +20,7 @@
       translate: 'עברית לשפה המקומית', converter: 'לפתיחת המרת מטבע בגוגל', facts: 'עובדות שכדאי להכיר',
       tips: 'טיפים לדרך', dictionary: 'מדברים מקומית', phrases: 'ביטויים שימושיים', phonetic: 'תעתיק הגייה מקורב',
       speak: phrase => `השמעת ${phrase}`, stop: 'עצירת ההשמעה', speaking: 'משמיע את הביטוי…', preparing: 'מכין את ההשמעה…',
-      unsupported: 'השמעה בשפה המקומית אינה זמינה במכשיר הזה. אפשר להיעזר בביטוי המוצג ובתעתיק, אם קיים.',
+      unsupported: 'השמעה אינה זמינה כרגע לשפה הזו. אפשר לקרוא את הביטוי ולהיעזר בתעתיק, אם קיים.',
       speechError: 'לא הצלחנו להשמיע את הביטוי. אפשר להיעזר בביטוי המוצג ובתעתיק, אם קיים.',
       travel: 'מידע שימושי למטייל', more: 'טיפים ועובדות', emergency: 'מספרי חירום', embassy: 'שגרירות ישראל', chabad: 'בתי חב״ד', kosher: 'אוכל כשר',
       transport: 'להתנייד ביעד', customs: 'מנהגים שכדאי להכיר', details: 'פרטים עדכניים', source: 'מקור',
@@ -35,7 +35,7 @@
       translate: 'Hebrew to the local language', converter: 'Open Google currency conversion', facts: 'Things to know',
       tips: 'Tips for your trip', dictionary: 'Speak like a local', phrases: 'useful phrases', phonetic: 'Approximate pronunciation in Hebrew',
       speak: phrase => `Listen to ${phrase}`, stop: 'Stop playback', speaking: 'Playing the phrase…', preparing: 'Preparing playback…',
-      unsupported: 'Speech in this language is not available on this device. You can use the native phrase and pronunciation guide, when available.',
+      unsupported: 'Audio is not currently available for this language. You can read the native phrase and pronunciation guide, when available.',
       speechError: 'The phrase could not be played. You can use the native phrase and pronunciation guide, when available.',
       travel: 'Useful travel information', more: 'Tips & facts', emergency: 'Emergency numbers', embassy: 'Embassy of Israel', chabad: 'Chabad centres', kosher: 'Kosher food',
       transport: 'Getting around', customs: 'Local customs', details: 'Current details', source: 'Source',
@@ -124,6 +124,8 @@
     const guide = root.DestinationCatalog?.resolve?.(trip) || null;
     const city = guide ? root.DestinationCatalog?.city?.(guide, trip) : null;
     let destroyed = false, isActive = false, timer = null, speech = null, currentPhrase = null, speechRun = 0;
+    let audioControls = null;
+    const speechEngine = root.DestinationRecordedSpeech || root.DestinationSpeech;
     host.classList.add('destination-guide');
     host.setAttribute('lang', lang);
     host.setAttribute('dir', lang === 'he' ? 'rtl' : 'ltr');
@@ -503,14 +505,15 @@
         dialectNote.hidden = !message;
       }
       const language = dictionaryLanguages.find(item => item.code === target);
-      if (speechPhrases.some(Boolean) && root.DestinationSpeech?.create) {
-        speech = root.DestinationSpeech.create({
+      if (speechPhrases.some(Boolean) && speechEngine?.create) {
+        speech = speechEngine.create({
           languageCode: target,
           locale: str(language?.locale),
           allowedVoiceLocales: dialectVoiceLocales(target),
           onChange: syncSpeech
         });
       }
+      updateAudioControls(target);
       syncSpeech();
     };
     host.addEventListener('change', onDictionaryLanguageChange);
@@ -530,14 +533,25 @@
       }
     }
 
-    if (guide && speechPhrases.some(Boolean) && root.DestinationSpeech?.create) {
+    function updateAudioControls(selected) {
+      if (!guide || !root.DestinationAudioControls?.mount) return;
+      const language = dictionaryLanguages.find(item => item.code === selected);
+      const options = {countryCode: guide.code, languageCode: selected,
+        locale: str(language?.locale), allowedVoiceLocales: dialectVoiceLocales(selected),
+        phrases: speechPhrases, uiLanguage: lang};
+      if (audioControls) audioControls.update(options);
+      else audioControls = root.DestinationAudioControls.mount(host, options);
+    }
+
+    if (guide && speechPhrases.some(Boolean) && speechEngine?.create) {
       const selected = fallbackDictionary ? fallbackLanguage : targetLanguage;
       const language = dictionaryLanguages.find(item => item.code === selected);
-      if (selected) speech = root.DestinationSpeech.create({
+      if (selected) speech = speechEngine.create({
         languageCode: selected, locale: str(language?.locale),
         allowedVoiceLocales: dialectVoiceLocales(selected), onChange: syncSpeech
       });
     }
+    updateAudioControls(fallbackDictionary ? fallbackLanguage : targetLanguage);
     syncSpeech();
     updateClock();
     doc.addEventListener('visibilitychange', refreshActivity);
@@ -555,6 +569,7 @@
         if (timer !== null) root.clearInterval(timer);
         timer = null;
         speech?.destroy?.();
+        audioControls?.destroy?.();
         host.removeEventListener('change', onDictionaryLanguageChange);
         host.removeEventListener('click', onClick);
         doc.removeEventListener('visibilitychange', refreshActivity);

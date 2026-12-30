@@ -16,11 +16,25 @@
       <h2>נחוץ חיבור לאינטרנט</h2>
       <p>כדי לפתוח את פרטי החופשה והמסלול העדכני, התחברו לאינטרנט ונסו שוב.</p>
       <button type="button" onclick="location.reload()">ניסיון נוסף · Try again</button>
+      <p><a id="savedDictionary" href="/offline-dictionary/" referrerpolicy="no-referrer" hidden>פתיחת המילון שהורד · Open saved dictionary</a></p>
       <section class="english" lang="en" dir="ltr">
         <h2>Connect to the internet</h2>
         <p>Your holiday details and current itinerary need an internet connection. Reconnect, then try again.</p>
       </section>
       <small>פרטי החופשה אינם מוצגים במצב לא מקוון.</small>
     </main>
+    <script>
+      // Only public pack identifiers are checked; personal URLs are never read.
+      if ('caches' in window) {
+        caches.has('perfect-tours-phrase-packs-v1').then(function (exists) {
+          return exists ? caches.open('perfect-tours-phrase-packs-v1').then(function (cache) { return cache.keys(); }) : [];
+        }).then(function (requests) {
+          if (requests.some(function (request) {
+            var url = new URL(request.url);
+            return url.origin === location.origin && !url.search && /^\/offline-dictionary\/packs\/[A-Z]{2}-[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*\.json$/.test(url.pathname);
+          })) document.getElementById('savedDictionary').hidden = false;
+        }).catch(function () {});
+      }
+    </script>
   </body>
 </html>

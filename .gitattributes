@@ -1,0 +1,9 @@
+# Reproducible data and media remain in Git; collapse them in code review.
+destination-recordings-generated.js linguist-generated=true
+docs/phrase-audio-generated-sources.json linguist-generated=true
+docs/PHRASE-AUDIO-COVERAGE.json linguist-generated=true
+assets/audio/** binary linguist-generated=true
+# Preserve verbatim third-party licence notices, including their source spacing.
+docs/audio-sources/*-model-card.md whitespace=-blank-at-eol
+docs/qa/*-2026-11-26.json linguist-generated=true
+docs/audio-candidates/**/*.zip binary linguist-generated=true

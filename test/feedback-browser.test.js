@@ -217,7 +217,12 @@ test('day summaries and final vacation/service ratings persist as internal feedb
   await form.locator('[name="tomorrow_preferences"]').fill('מחר נעדיף יותר זמן חופשי');
   await form.locator('button[type="submit"]').click();
   await waitRpcWrite(page, 'pt_feedback_save_day');
-  const review = page.locator('.cf-trip-form');
+  // Vacation and agent/service ratings belong to Contact, not the itinerary.
+  assert.equal(await page.locator('#client-itinerary #tripFeedback').count(), 0);
+  await page.locator('#client-tab-contact').click();
+  await page.locator('#client-contact').waitFor({state:'visible'});
+  const review = page.locator('#client-contact .cf-trip-form');
+  assert.equal(await review.count(),1);
   const reviewDetails = review.locator('xpath=ancestor::details[1]');
   if (await reviewDetails.getAttribute('open') === null) await reviewDetails.locator(':scope > summary').click();
   await chooseRating(review, 'vacation_rating', 5);
@@ -228,6 +233,11 @@ test('day summaries and final vacation/service ratings persist as internal feedb
   await page.reload();
   form = await openDaySummary(page, 'test-day-1');
   assert.equal(await form.locator('[name="rating"][value="4"]').isChecked(), true);
+  await page.locator('#client-tab-contact').click();
+  const persistedReview = page.locator('#client-contact .cf-trip-form');
+  assert.equal(await persistedReview.locator('[name="vacation_rating"][value="5"]').isChecked(), true);
+  assert.equal(await persistedReview.locator('[name="service_rating"][value="4"]').isChecked(), true);
+  assert.equal(await page.locator('#client-itinerary .cf-trip-form').count(),0);
   assert.equal(await form.locator('[name="tomorrow_preferences"]').inputValue(), 'מחר נעדיף יותר זמן חופשי');
   const persisted = await page.evaluate(() => window.__testFeedback['test-trip-1']);
   assert.equal(persisted.trip_review.vacation_rating, 5);
