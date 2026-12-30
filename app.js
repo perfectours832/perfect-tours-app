@@ -478,7 +478,8 @@
   async function saveTrip(event) {
     event.preventDefault();
     if (saving) return;
-    const publish = event.submitter?.id !== 'saveDraftBtn';
+    // Only the explicitly selected publish button may update the public trip.
+    const publish = event.submitter?.id === 'saveBtn';
     const generation = sessionGeneration;
     const editRun = editGeneration;
     $('saveError').classList.add('hidden');
